@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mô phỏng Thí nghiệm Rutherford & Blackett - Vật lí 12</title>
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <script src="../assets/vendor/three/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #162330;
+      color: #f8fafc;
+    }
+    .lab-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .hud-glass {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    /* Custom thin scrollbar */
+    .thin-scroll::-webkit-scrollbar { width: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: rgba(15, 25, 36, 0.5); border-radius: 99px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 99px; }
+    .valve-btn { cursor: pointer; transition: filter 0.15s ease; }
+    .valve-btn:hover { filter: brightness(1.2); }
+    .valve-btn:active { filter: brightness(0.9); }
+  </style>
+</head>
+<body class="w-full overflow-x-hidden lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- HEADER CỐ ĐỊNH (~78px) -->
+  <header class="w-full shrink-0 bg-[#162330] border-b border-slate-700/80 shadow-lg z-30 relative overflow-visible">
+    <div class="w-full flex flex-col lg:flex-row min-h-[78px] relative">
+
+      <!-- Dải màu 2 (lớp dưới bên phải): Thanh vàng nhạt + Tên bài thí nghiệm -->
+      <div class="w-full lg:w-[40%] lg:absolute lg:top-0 lg:right-0 lg:bottom-0 flex flex-col z-10 order-2 lg:order-none">
+        <div class="bg-[#fde68a] text-[#162330] font-extrabold text-[11px] sm:text-xs tracking-wider text-right pr-4 pl-10 py-1.5 whitespace-nowrap truncate">
+          VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+        </div>
+        <div class="flex-1 flex items-center justify-center px-3 py-1.5 bg-[#1b2c3d]/95">
+          <h2 id="headerExpTitle" class="text-white font-bold text-xs sm:text-sm md:text-[15px] text-center leading-tight">
+            Thí nghiệm Rutherford &amp; Blackett về phản ứng hạt nhân
+          </h2>
+        </div>
+      </div>
+
+      <!-- Dải màu 1 (lớp giữa bên trái): Ruy-băng vàng cam chạy từ mép trái & phủ đè lên dải màu 2 -->
+      <div class="w-full lg:w-[66%] flex flex-col justify-start relative z-20 order-1 lg:order-none">
+        <!-- Dải ruy-băng vàng cam vát chéo phải -->
+        <div class="w-full relative h-[50px] sm:h-[52px] flex items-center pl-[74px] sm:pl-[86px] pr-12 sm:pr-16 shadow-md"
+             style="background: linear-gradient(90deg, #ea580c 0%, #f59e0b 52%, #fbbf24 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%);">
+          <h1 class="text-white font-extrabold tracking-wide text-sm sm:text-base md:text-lg lg:text-xl whitespace-nowrap truncate drop-shadow">
+            CHƯƠNG 4: VẬT LÝ HẠT NHÂN
+          </h1>
+        </div>
+        <!-- Thanh phụ xám xanh ngay dưới ruy-băng -->
+        <div class="h-[26px] w-[72%] sm:w-[62%] bg-[#2d4154]/90 border-b border-r border-slate-500/40 flex items-center pl-[76px] sm:pl-[88px] pr-4"
+             style="clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);">
+          <span class="text-[11px] sm:text-xs text-slate-200 font-medium tracking-wide whitespace-nowrap truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 12
+          </span>
+        </div>
+
+        <!-- Huy hiệu hình khiên (lớp trên cùng z-30, đè lên cả dải màu vàng cam và thanh phụ) -->
+        <div class="absolute left-2 sm:left-3 top-[2px] w-[62px] h-[76px] sm:w-[68px] sm:h-[82px] flex items-center justify-center z-30 drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)] pointer-events-none">
+          <svg viewBox="0 0 88 98" class="w-full h-full">
+            <path d="M44 3 L80 16 L76 58 C73 74 58 86 44 95 C30 86 15 74 12 58 L8 16 Z" fill="#172f46" stroke="#eab308" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M44 8.5 L74.5 20 L71 57 C68.5 71 55.5 81 44 88.5 C32.5 81 19.5 71 17 57 L13.5 20 Z" fill="none" stroke="#fde68a" stroke-width="1.2" opacity="0.85"/>
+            <text x="44" y="25" text-anchor="middle" fill="#fde68a" font-size="6.2" font-weight="800" letter-spacing="0.2">NỀN TẢNG VẬT LÍ</text>
+            <!-- Biểu tượng nguyên tử -->
+            <g transform="translate(44, 47)">
+              <circle cx="0" cy="0" r="4.8" fill="#fbbf24"/>
+              <ellipse cx="0" cy="0" rx="19" ry="7.2" fill="none" stroke="#fde68a" stroke-width="1.7"/>
+              <ellipse cx="0" cy="0" rx="19" ry="7.2" fill="none" stroke="#fde68a" stroke-width="1.7" transform="rotate(60)"/>
+              <ellipse cx="0" cy="0" rx="19" ry="7.2" fill="none" stroke="#fde68a" stroke-width="1.7" transform="rotate(120)"/>
+              <circle cx="19" cy="0" r="1.8" fill="#fde68a"/>
+              <circle cx="-9.5" cy="16.4" r="1.8" fill="#fde68a"/>
+              <circle cx="-9.5" cy="-16.4" r="1.8" fill="#fde68a"/>
+            </g>
+            <text x="44" y="71" text-anchor="middle" fill="#f8fafc" font-size="5.8" font-weight="700">MÔ PHỎNG</text>
+            <text x="44" y="78" text-anchor="middle" fill="#f8fafc" font-size="5.8" font-weight="700">THÍ NGHIỆM</text>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- SÂN KHẤU THÍ NGHIỆM TRUNG TÂM -->
+  <main class="relative flex-1 w-full min-h-[500px] lg:min-h-0 flex flex-col overflow-hidden">
+    <!-- Nền 2 mảng: Tường phòng lab (62%) + Mặt bàn thí nghiệm (38%) -->
+    <div class="absolute inset-0 flex flex-col pointer-events-none">
+      <div class="h-[62%] w-full lab-grid" style="background-color: #1b2a38; background-image: linear-gradient(180deg, #1b2a38 0%, #263849 100%), linear-gradient(to right, rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.08) 1px, transparent 1px); background-size: 100% 100%, 28px 28px, 28px 28px;"></div>
+      <div class="h-[38%] w-full border-t-2 border-slate-400/70" style="background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);"></div>
+    </div>
+
+    <!-- Container chứa HUD + SVG sân khấu -->
+    <div class="relative z-10 flex-1 w-full flex flex-col lg:flex-row items-stretch justify-between gap-3 p-2 sm:p-3 overflow-y-auto lg:overflow-hidden">
+
+      <!-- THẺ HUD TRÁI: DỤNG CỤ & GIẢI THÍCH -->
+      <aside id="hudLeft" class="hud-glass rounded-xl p-3 w-full lg:w-[270px] xl:w-[290px] shrink-0 flex flex-col gap-2 shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between border-b border-slate-600/60 pb-1.5">
+          <h3 class="text-amber-400 font-bold text-xs tracking-wider uppercase">DỤNG CỤ THÍ NGHIỆM</h3>
+          <span id="badgeMode" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">1919</span>
+        </div>
+
+        <ul id="equipmentList" class="text-xs text-slate-200 space-y-1">
+          <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span>Nguồn phóng xạ <b>²¹⁰₈₄Po</b> tại P phát hạt α (⁴₂He)</span></li>
+          <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span>Buồng khí chứa hạt nhân Nitrogen (¹⁴₇N)</span></li>
+          <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span>Hai van A: <b>bơm N₂</b> (trái) &amp; <b>điều áp</b> (phải)</span></li>
+          <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span>Màn huỳnh quang ZnS (S) &amp; Kính hiển vi (K)</span></li>
+        </ul>
+
+        <div class="mt-1 pt-2 border-t border-slate-600/60 flex-1 flex flex-col min-h-0">
+          <h4 class="text-sky-300 font-bold text-[11px] uppercase mb-1">Giải thích hiện tượng</h4>
+          <div class="thin-scroll overflow-y-auto pr-1 text-[11.5px] leading-relaxed text-slate-200/95 space-y-1.5 max-h-[180px] lg:max-h-none flex-1">
+            <p><b>Phương trình phản ứng:</b><br>
+              <span class="inline-block bg-slate-900/70 px-1.5 py-0.5 rounded text-amber-300 font-mono text-[11px] mt-0.5">
+                ⁴₂He + ¹⁴₇N → ¹⁷₈O + ¹₁H
+              </span>
+            </p>
+            <p>• <b>Hạt màu xanh (¹₁H):</b> là hạt nhân <b>proton</b> sinh ra sau phản ứng hạt nhân. Hạt này có tầm bay xa hơn hạt α.</p>
+            <p>• <b>Hạt làm phát sáng màn S:</b> chính là hạt <b>proton (¹₁H)</b> bay đến đập vào màn phủ ZnS tạo ra các đốm lóe sáng mà mắt quan sát được qua kính hiển vi K.</p>
+            <p>• <b>Van điều áp (A phải):</b> dùng để xả bớt khí dư, giữ áp suất N₂ trong buồng ổn định (hoặc hút chân không để đối chứng).</p>
+            <p>• <b>Mẹo tương tác:</b> Bấm trực tiếp vào <b>van A trái</b> trên hình để bơm thêm khí Nitrogen và <b>van A phải</b> để xả bớt khí.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- SÂN KHẤU SVG TRUNG TÂM -->
+      <section class="flex-1 min-w-0 flex flex-col items-center justify-center relative">
+        <!-- Hộp thông báo nhỏ (không dùng alert) -->
+        <div id="toastMsg" class="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-slate-900/90 border border-amber-400/50 text-amber-200 text-xs font-medium opacity-0 transition-opacity duration-300 shadow-lg whitespace-nowrap">
+          Đã bơm thêm khí Nitrogen (N₂)
+        </div>
+
+        <!-- SVG THÍ NGHIỆM 1: RUTHERFORD -->
+        <div id="stageRutherford" class="w-full h-full flex items-center justify-center">
+          <svg id="rutherfordSvg" viewBox="0 0 760 400" class="w-full h-auto max-h-[380px] drop-shadow-2xl select-none">
+            <defs>
+              <linearGradient id="chamberGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#1e293b" stop-opacity="0.88"/>
+              </linearGradient>
+              <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="50%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <radialGradient id="flashGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="1"/>
+                <stop offset="40%" stop-color="#4ade80" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Chân đế kim loại trên mặt bàn -->
+            <rect x="130" y="304" width="440" height="16" rx="4" fill="url(#metalGrad)" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="175" y="320" width="24" height="26" rx="2" fill="#475569"/>
+            <rect x="500" y="320" width="24" height="26" rx="2" fill="#475569"/>
+
+            <!-- Ống dẫn khí TRÁI (Bơm N2) -->
+            <rect x="208" y="42" width="16" height="86" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Van A TRÁI (Tương tác) -->
+            <g id="valvePump" class="valve-btn" onclick="pumpNitrogen()" title="Nhấn để bơm thêm khí Nitrogen">
+              <circle cx="216" cy="78" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="202" y="74" width="28" height="8" rx="3" fill="#38bdf8"/>
+              <text x="216" y="36" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">Van A (Bơm N₂)</text>
+              <text x="216" y="114" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="600">+ Nhấn bơm</text>
+            </g>
+
+            <!-- Ống dẫn khí PHẢI (Van điều áp) -->
+            <rect x="466" y="42" width="16" height="86" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Van A PHẢI (Tương tác) -->
+            <g id="valveRelief" class="valve-btn" onclick="releaseNitrogen()" title="Nhấn để xả bớt khí (Điều áp)">
+              <circle cx="474" cy="78" r="18" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+              <rect x="460" y="74" width="28" height="8" rx="3" fill="#f59e0b"/>
+              <text x="474" y="36" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">Van A (Điều áp)</text>
+              <text x="474" y="114" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="600">- Nhấn xả</text>
+            </g>
+
+            <!-- Buồng khí chính -->
+            <rect x="145" y="128" width="400" height="176" rx="8" fill="url(#chamberGrad)" stroke="#94a3b8" stroke-width="3"/>
+            <!-- Mặt bích trái & phải -->
+            <rect x="133" y="118" width="14" height="196" rx="3" fill="url(#metalGrad)" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="543" y="118" width="14" height="196" rx="3" fill="url(#metalGrad)" stroke="#cbd5e1" stroke-width="1"/>
+
+            <!-- Vùng chứa hạt chuyển động -->
+            <g id="chamberParticles"></g>
+
+            <!-- Giá đỡ nguồn phóng xạ P (di chuyển theo thanh trượt) -->
+            <g id="sourceGroup" transform="translate(270, 0)">
+              <rect x="-4" y="218" width="8" height="86" fill="#64748b"/>
+              <rect x="-18" y="294" width="36" height="10" rx="2" fill="#94a3b8"/>
+              <rect x="-10" y="202" width="20" height="22" rx="3" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5"/>
+              <circle cx="0" cy="213" r="4" fill="#ef4444"/>
+              <text x="0" y="192" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">P (²¹⁰Po)</text>
+            </g>
+
+            <!-- Màn huỳnh quang S (ZnS) -->
+            <rect x="545" y="162" width="9" height="106" rx="2" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.2"/>
+            <text x="549" y="150" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">S (ZnS)</text>
+            <!-- Đốm sáng huỳnh quang -->
+            <g id="scintillationLayer"></g>
+
+            <!-- Kính hiển vi K -->
+            <g transform="translate(562, 185)">
+              <polygon points="0,18 32,8 32,52 0,42" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="32" y="12" width="86" height="36" rx="4" fill="url(#metalGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="118" y="18" width="22" height="24" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="76" y="70" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">Kính hiển vi (K)</text>
+            </g>
+
+            <!-- Chú thích màu hạt dưới buồng -->
+            <g transform="translate(150, 368)">
+              <circle cx="8" cy="0" r="5" fill="#f97316"/>
+              <text x="18" y="4" fill="#e2e8f0" font-size="11.5" font-weight="600">Hạt α (⁴₂He)</text>
+              <circle cx="115" cy="0" r="6" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1"/>
+              <text x="126" y="4" fill="#e2e8f0" font-size="11.5" font-weight="600">Khí Nitrogen (¹⁴₇N)</text>
+              <circle cx="265" cy="0" r="5" fill="#38bdf8"/>
+              <text x="275" y="4" fill="#7dd3fc" font-size="11.5" font-weight="600">Proton (¹₁H - phát sáng màn S)</text>
+              <circle cx="475" cy="0" r="6.5" fill="#c084fc"/>
+              <text x="486" y="4" fill="#d8b4fe" font-size="11.5" font-weight="600">Hạt nhân ¹⁷₈O</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- SVG THÍ NGHIỆM 2: BLACKETT (BUỒNG SƯƠNG 1925) -->
+        <div id="stageBlackett" class="w-full h-full hidden items-center justify-center">
+          <svg id="blackettSvg" viewBox="0 0 760 400" class="w-full h-auto max-h-[380px] drop-shadow-2xl select-none">
+            <rect x="110" y="34" width="540" height="310" rx="14" fill="#0b1320" stroke="#64748b" stroke-width="3"/>
+            <text x="380" y="64" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="800">BUỒNG SƯƠNG WILSON (THÍ NGHIỆM BLACKETT - 1925)</text>
+            <text x="380" y="84" text-anchor="middle" fill="#94a3b8" font-size="11.5">Dấu vết chụp ảnh tương tác tạo nhánh chữ Y: ⁴₂He + ¹⁴₇N → ¹⁷₈O + ¹₁H</text>
+
+            <!-- Vết sương tĩnh nền -->
+            <line x1="200" y1="330" x2="290" y2="110" stroke="rgba(226,232,240,0.2)" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="520" y1="330" x2="460" y2="110" stroke="rgba(226,232,240,0.2)" stroke-width="2" stroke-dasharray="4 3"/>
+
+            <!-- Nhánh động -->
+            <g id="blackettTracks"></g>
+            <text x="380" y="372" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">
+              Vết dài mảnh là Proton (¹₁H) • Vết ngắn đậm là Oxygen-17 (¹⁷₈O)
+            </text>
+          </svg>
+        </div>
+
+        <!-- MÔ PHỎNG 3: CẬN CẢNH 3D CẤU TẠO HẠT NHÂN -->
+        <div id="stage3D" class="w-full h-full hidden flex-col items-center justify-center relative">
+          <div id="threeContainer" class="w-full h-full min-h-[320px] max-h-[400px] rounded-xl overflow-hidden border border-slate-600/70 bg-[#0b1320] shadow-2xl cursor-grab active:cursor-grabbing relative">
+            <div class="pointer-events-none absolute top-2.5 left-3 z-10 bg-slate-900/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 backdrop-blur">
+              <div class="font-bold text-amber-400">Cận cảnh 3D: ⁴₂He + ¹⁴₇N → ¹⁷₈O + ¹₁H</div>
+              <div id="phase3DLabel" class="text-sky-300 font-medium mt-0.5">Giai đoạn 1: Hạt α tiến lại gần hạt nhân ¹⁴₇N</div>
+            </div>
+            <div class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 bg-slate-900/80 border border-slate-700/80 rounded-full px-3 py-1 text-[10.5px] text-slate-200 backdrop-blur whitespace-nowrap">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Proton (p⁺)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>Neutron (n⁰)</span>
+              <span class="text-amber-300/90 hidden sm:inline">• Kéo chuột để xoay 3D</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- THẺ HUD PHẢI: THÔNG SỐ & ĐỒ THỊ -->
+      <aside id="hudRight" class="hud-glass rounded-xl p-3 w-full lg:w-[270px] xl:w-[290px] shrink-0 flex flex-col gap-2.5 shadow-xl transition-all duration-300">
+        <h3 class="text-amber-400 font-bold text-xs tracking-wider uppercase border-b border-slate-600/60 pb-1.5">
+          THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+        </h3>
+
+        <!-- 3 ô số kỹ thuật số -->
+        <div class="grid grid-cols-3 lg:grid-cols-1 gap-2">
+          <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <span class="text-[10.5px] text-slate-400 font-medium">Số phân tử N₂</span>
+            <span id="statN2" class="text-base font-extrabold text-amber-400 font-mono">18</span>
+          </div>
+          <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <span class="text-[10.5px] text-slate-400 font-medium">Phản ứng đã xảy ra</span>
+            <span id="statReactions" class="text-base font-extrabold text-sky-400 font-mono">0</span>
+          </div>
+          <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <span class="text-[10.5px] text-slate-400 font-medium">Đốm sáng trên màn S</span>
+            <span id="statFlashes" class="text-base font-extrabold text-emerald-400 font-mono">0</span>
+          </div>
+        </div>
+
+        <!-- Đồ thị SVG thời gian thực -->
+        <div class="flex-1 bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 flex flex-col min-h-[140px]">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+            <span class="font-semibold text-slate-300">Tốc độ phát sáng (đốm/s)</span>
+            <span id="graphStatus" class="text-emerald-400 font-mono">LIVE</span>
+          </div>
+          <svg id="liveChart" viewBox="0 0 240 110" class="w-full flex-1">
+            <line x1="20" y1="10" x2="20" y2="95" stroke="#475569" stroke-width="1"/>
+            <line x1="20" y1="95" x2="232" y2="95" stroke="#475569" stroke-width="1"/>
+            <line x1="20" y1="52" x2="232" y2="52" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
+            <polyline id="chartLine" fill="none" stroke="#38bdf8" stroke-width="2" points="20,95 232,95"/>
+            <text x="12" y="16" text-anchor="end" fill="#64748b" font-size="8">Max</text>
+            <text x="12" y="96" text-anchor="end" fill="#64748b" font-size="8">0</text>
+            <text x="125" y="107" text-anchor="middle" fill="#64748b" font-size="8">Thời gian (t)</text>
+          </svg>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- THANH DOCK ĐIỀU KHIỂN DƯỚI ĐÁY -->
+  <footer class="w-full shrink-0 bg-[#121e2b] border-t border-slate-700/80 px-3 py-2 z-30 shadow-2xl">
+    <div class="w-full flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Trái: 3 nút điều khiển -->
+      <div class="flex items-center gap-1.5">
+        <button id="btnStart" onclick="startSim()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition cursor-pointer">
+          ▶ BẮT ĐẦU
+        </button>
+        <button id="btnPause" onclick="pauseSim()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition cursor-pointer">
+          ⏸ TẠM DỪNG
+        </button>
+        <button onclick="resetSim()" class="px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold shadow transition cursor-pointer">
+          ↻ THIẾT LẬP LẠI
+        </button>
+      </div>
+
+      <!-- Giữa: Tabs & Thanh trượt vị trí nguồn P -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex bg-slate-900/90 p-0.5 rounded-lg border border-slate-700">
+          <button id="tabRutherford" onclick="switchTab('rutherford')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+            Rutherford (1919)
+          </button>
+          <button id="tabBlackett" onclick="switchTab('blackett')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+            Blackett (1925)
+          </button>
+          <button id="tab3D" onclick="switchTab('3d')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+            Cận cảnh 3D
+          </button>
+        </div>
+
+        <div id="sliderWrap" class="flex items-center gap-2 text-xs text-slate-300">
+          <label for="sourceSlider" class="font-medium whitespace-nowrap">Vị trí nguồn P:</label>
+          <input id="sourceSlider" type="range" min="185" max="420" value="270" oninput="updateSourcePos(this.value)" class="w-24 sm:w-28 accent-amber-400 cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Phải: Ẩn/hiện HUD -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleHUD()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-bold transition cursor-pointer">
+          🎛️ Hiện thông số
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Trạng thái mô phỏng
+    let isRunning = true;
+    let activeTab = 'rutherford';
+    let hudVisible = true;
+    let sourceX = 270;
+    let reactionCount = 0;
+    let flashCount = 0;
+    let recentFlashes = 0;
+    let chartData = new Array(22).fill(0);
+    let lastChartTick = performance.now();
+    let lastAlphaEmit = performance.now();
+
+    // Biến cho mô phỏng 3D (Three.js)
+    let threeInited = false;
+    let scene3D, camera3D, renderer3D, root3D;
+    let heGroup, nGroup, oGroup, p3DMesh, flash3DMesh;
+    let threeTime = 0;
+    let isDragging3D = false;
+    let prevPointer = { x: 0, y: 0 };
+    let targetRot = { x: 0.28, y: 0.45 };
+
+    const chamberGroup = document.getElementById('chamberParticles');
+    const scintLayer = document.getElementById('scintillationLayer');
+    const blackettGroup = document.getElementById('blackettTracks');
+
+    const n2Molecules = [];
+    const alphas = [];
+    const protons = [];
+    const oxygens = [];
+    const flashes = [];
+
+    const CHAMBER = { minX: 156, maxX: 534, minY: 138, maxY: 294 };
+
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.style.opacity = '1';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    function createSVGEl(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function addN2(count = 1) {
+      for (let i = 0; i < count; i++) {
+        if (n2Molecules.length >= 45) break;
+        const x = CHAMBER.minX + 10 + Math.random() * (CHAMBER.maxX - CHAMBER.minX - 20);
+        const y = CHAMBER.minY + 10 + Math.random() * (CHAMBER.maxY - CHAMBER.minY - 20);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.45 + Math.random() * 0.7;
+        const el = createSVGEl('circle', {
+          cx: x, cy: y, r: 5.5,
+          fill: '#94a3b8', stroke: '#e2e8f0', 'stroke-width': 1
+        });
+        chamberGroup.appendChild(el);
+        n2Molecules.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, el });
+      }
+      document.getElementById('statN2').textContent = n2Molecules.length;
+    }
+
+    function pumpNitrogen() {
+      addN2(5);
+      showToast('Van A (trái): Đã bơm thêm 5 phân tử Nitrogen (N₂)');
+    }
+
+    function releaseNitrogen() {
+      let removed = 0;
+      for (let i = 0; i < 5; i++) {
+        if (n2Molecules.length <= 0) break;
+        const m = n2Molecules.pop();
+        m.el.remove();
+        removed++;
+      }
+      document.getElementById('statN2').textContent = n2Molecules.length;
+      showToast(removed > 0 ? `Van A (điều áp): Đã xả bớt ${removed} phân tử N₂` : 'Buồng khí đã gần chân không!');
+    }
+
+    function updateSourcePos(val) {
+      sourceX = Number(val);
+      document.getElementById('sourceGroup').setAttribute('transform', `translate(${sourceX}, 0)`);
+    }
+
+    function emitAlpha() {
+      const y = 213;
+      const spread = (Math.random() - 0.5) * 0.45;
+      const speed = 2.6;
+      const el = createSVGEl('circle', { cx: sourceX + 10, cy: y, r: 4, fill: '#f97316' });
+      chamberGroup.appendChild(el);
+      alphas.push({
+        x: sourceX + 10, y,
+        vx: Math.cos(spread) * speed,
+        vy: Math.sin(spread) * speed,
+        dist: 0, maxDist: 170, el
+      });
+    }
+
+    function spawnFlash(y) {
+      flashCount++;
+      recentFlashes++;
+      document.getElementById('statFlashes').textContent = flashCount;
+      const el = createSVGEl('circle', { cx: 549, cy: y, r: 10, fill: 'url(#flashGrad)' });
+      scintLayer.appendChild(el);
+      flashes.push({ el, life: 1.0 });
+    }
+
+    function triggerReaction(x, y) {
+      reactionCount++;
+      document.getElementById('statReactions').textContent = reactionCount;
+
+      // Hạt Proton (màu xanh dương) bay nhanh về phía màn huỳnh quang S
+      const pAngle = (Math.random() - 0.5) * 0.35;
+      const pSpeed = 4.2;
+      const pEl = createSVGEl('circle', { cx: x, cy: y, r: 4.5, fill: '#38bdf8', stroke: '#e0f2fe', 'stroke-width': 1 });
+      chamberGroup.appendChild(pEl);
+      protons.push({ x, y, vx: Math.cos(pAngle) * pSpeed, vy: Math.sin(pAngle) * pSpeed, el: pEl });
+
+      // Hạt nhân O-17 (màu tím) giật lùi chậm
+      const oAngle = (Math.random() > 0.5 ? 1 : -1) * (0.6 + Math.random() * 0.5);
+      const oSpeed = 1.1;
+      const oEl = createSVGEl('circle', { cx: x, cy: y, r: 6.5, fill: '#c084fc', stroke: '#f3e8ff', 'stroke-width': 1 });
+      chamberGroup.appendChild(oEl);
+      oxygens.push({ x, y, vx: Math.cos(oAngle) * oSpeed, vy: Math.sin(oAngle) * oSpeed, life: 1.0, el: oEl });
+    }
+
+    function drawBlackettAnimation(t) {
+      if (activeTab !== 'blackett') return;
+      const cycle = (t / 3200) % 1;
+      blackettGroup.innerHTML = '';
+
+      // Điểm va chạm tại (370, 210)
+      const colX = 370, colY = 210;
+      const alphaProg = Math.min(1, cycle / 0.4);
+      const ax = 395 + (colX - 395) * alphaProg;
+      const ay = 330 + (colY - 330) * alphaProg;
+
+      blackettGroup.appendChild(createSVGEl('line', { x1: 395, y1: 330, x2: ax, y2: ay, stroke: '#f97316', 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+      blackettGroup.appendChild(createSVGEl('circle', { cx: ax, cy: ay, r: 5, fill: '#fb923c' }));
+      blackettGroup.appendChild(createSVGEl('text', { x: 408, y: 315, fill: '#fdba74', 'font-size': 12, 'font-weight': 700 }).appendChild(document.createTextNode('⁴₂He (hạt α)')).parentNode);
+
+      if (cycle > 0.4) {
+        const p2 = Math.min(1, (cycle - 0.4) / 0.55);
+        // Nhánh Proton (dài, mảnh, xanh)
+        const px = colX + (420 - colX) * p2;
+        const py = colY + (95 - colY) * p2;
+        blackettGroup.appendChild(createSVGEl('line', { x1: colX, y1: colY, x2: px, y2: py, stroke: '#38bdf8', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+        blackettGroup.appendChild(createSVGEl('circle', { cx: px, cy: py, r: 4.5, fill: '#38bdf8' }));
+
+        // Nhánh O-17 (ngắn, đậm, tím)
+        const ox = colX + (295 - colX) * p2;
+        const oy = colY + (155 - colY) * p2;
+        blackettGroup.appendChild(createSVGEl('line', { x1: colX, y1: colY, x2: ox, y2: oy, stroke: '#c084fc', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+        blackettGroup.appendChild(createSVGEl('circle', { cx: ox, cy: oy, r: 6.5, fill: '#c084fc' }));
+
+        const txtP = createSVGEl('text', { x: 430, y: 112, fill: '#7dd3fc', 'font-size': 12, 'font-weight': 700 });
+        txtP.textContent = '¹₁H (Proton)';
+        blackettGroup.appendChild(txtP);
+
+        const txtO = createSVGEl('text', { x: 225, y: 148, fill: '#d8b4fe', 'font-size': 12, 'font-weight': 700 });
+        txtO.textContent = '¹⁷₈O (Oxygen-17)';
+        blackettGroup.appendChild(txtO);
+      }
+
+      const nuc = createSVGEl('circle', { cx: colX, cy: colY, r: 7, fill: '#eab308', stroke: '#fef08a', 'stroke-width': 1.5 });
+      blackettGroup.appendChild(nuc);
+    }
+
+    function updateChart() {
+      chartData.shift();
+      chartData.push(recentFlashes);
+      recentFlashes = 0;
+      const maxVal = Math.max(4, ...chartData);
+      const pts = chartData.map((v, idx) => {
+        const x = 20 + (idx / (chartData.length - 1)) * 212;
+        const y = 95 - (v / maxVal) * 80;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      document.getElementById('chartLine').setAttribute('points', pts);
+    }
+
+    function buildNucleus3D(protonsCount, neutronsCount, radiusScale = 1) {
+      const group = new THREE.Group();
+      const total = protonsCount + neutronsCount;
+      const pMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.28, metalness: 0.15 });
+      const nMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.2 });
+      const sphereGeo = new THREE.SphereGeometry(0.42, 20, 20);
+
+      // Phân bố đều các nuclôn theo dạng khối cầu chặt (Fibonacci sphere + lớp trong)
+      const positions = [];
+      for (let i = 0; i < total; i++) {
+        const y = total === 1 ? 0 : 1 - (i / (total - 1)) * 2;
+        const rAtY = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = 2.399963229728653 * i; // golden angle
+        const shellR = total <= 4 ? 0.44 : (i % 3 === 0 ? 0.55 : 0.92);
+        positions.push(new THREE.Vector3(
+          Math.cos(theta) * rAtY * shellR * radiusScale,
+          y * shellR * radiusScale,
+          Math.sin(theta) * rAtY * shellR * radiusScale
+        ));
+      }
+
+      for (let i = 0; i < total; i++) {
+        const mesh = new THREE.Mesh(sphereGeo, i < protonsCount ? pMat : nMat);
+        mesh.position.copy(positions[i]);
+        group.add(mesh);
+      }
+      return group;
+    }
+
+    function init3D() {
+      if (threeInited || typeof THREE === 'undefined') return;
+      const container = document.getElementById('threeContainer');
+      const w = Math.max(300, container.clientWidth);
+      const h = Math.max(300, container.clientHeight);
+
+      scene3D = new THREE.Scene();
+      camera3D = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera3D.position.set(0, 0.6, 11.5);
+
+      renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer3D.setSize(w, h);
+      renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer3D.domElement);
+
+      // Ánh sáng
+      const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+      scene3D.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.1);
+      keyLight.position.set(6, 8, 10);
+      scene3D.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      rimLight.position.set(-8, -4, -6);
+      scene3D.add(rimLight);
+
+      root3D = new THREE.Group();
+      scene3D.add(root3D);
+
+      // Tạo các hạt nhân: He-4 (2p,2n), N-14 (7p,7n), O-17 (8p,9n), H-1 (1p)
+      heGroup = buildNucleus3D(2, 2, 1.0);
+      nGroup = buildNucleus3D(7, 7, 1.15);
+      oGroup = buildNucleus3D(8, 9, 1.25);
+
+      const pGeo = new THREE.SphereGeometry(0.42, 24, 24);
+      const pMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.2 });
+      p3DMesh = new THREE.Mesh(pGeo, pMat);
+
+      const fGeo = new THREE.SphereGeometry(1.6, 24, 24);
+      const fMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0 });
+      flash3DMesh = new THREE.Mesh(fGeo, fMat);
+
+      root3D.add(heGroup, nGroup, oGroup, p3DMesh, flash3DMesh);
+
+      // Xoay bằng chuột & cảm ứng
+      const dom = renderer3D.domElement;
+      const startDrag = (x, y) => { isDragging3D = true; prevPointer = { x, y }; };
+      const moveDrag = (x, y) => {
+        if (!isDragging3D) return;
+        targetRot.y += (x - prevPointer.x) * 0.009;
+        targetRot.x = Math.max(-1.1, Math.min(1.1, targetRot.x + (y - prevPointer.y) * 0.009));
+        prevPointer = { x, y };
+      };
+      const endDrag = () => { isDragging3D = false; };
+
+      dom.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      dom.addEventListener('touchstart', e => {
+        if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      dom.addEventListener('touchmove', e => {
+        if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      dom.addEventListener('touchend', endDrag);
+
+      window.addEventListener('resize', () => {
+        if (!renderer3D || activeTab !== '3d') return;
+        const nw = Math.max(300, container.clientWidth);
+        const nh = Math.max(300, container.clientHeight);
+        camera3D.aspect = nw / nh;
+        camera3D.updateProjectionMatrix();
+        renderer3D.setSize(nw, nh);
+      });
+
+      threeInited = true;
+    }
+
+    function update3DScene() {
+      if (!threeInited) return;
+      threeTime = (threeTime + 0.0085) % 1;
+      const label = document.getElementById('phase3DLabel');
+
+      // Làm mượt góc xoay
+      root3D.rotation.x += (targetRot.x - root3D.rotation.x) * 0.08;
+      root3D.rotation.y += (targetRot.y - root3D.rotation.y) * 0.08;
+
+      if (threeTime < 0.42) {
+        // Giai đoạn 1: Hạt He-4 tiến lại gần N-14
+        const t = threeTime / 0.42;
+        heGroup.visible = true; nGroup.visible = true;
+        oGroup.visible = false; p3DMesh.visible = false;
+        heGroup.position.set(-5.2 + t * 4.3, Math.sin(t * Math.PI) * 0.25, 0);
+        nGroup.position.set(0.6 - t * 0.4, 0, 0);
+        heGroup.rotation.y += 0.03;
+        nGroup.rotation.y -= 0.015;
+        flash3DMesh.material.opacity = 0;
+        if (label) label.textContent = 'Giai đoạn 1: Hạt α (2p, 2n) bay tới bắn phá hạt nhân ¹⁴₇N (7p, 7n)';
+      } else if (threeTime < 0.54) {
+        // Giai đoạn 2: Va chạm & tạo hạt nhân hợp phần kích thích
+        const t = (threeTime - 0.42) / 0.12;
+        heGroup.visible = false; nGroup.visible = false;
+        oGroup.visible = true; p3DMesh.visible = false;
+        oGroup.position.set(0, 0, 0);
+        const pulse = 1 + Math.sin(t * Math.PI) * 0.14;
+        oGroup.scale.set(pulse, pulse, pulse);
+        flash3DMesh.material.opacity = Math.sin(t * Math.PI) * 0.55;
+        flash3DMesh.scale.set(pulse, pulse, pulse);
+        if (label) label.textContent = 'Giai đoạn 2: Tương tác hạt nhân, hợp nhất & tái sắp xếp các nuclôn';
+      } else {
+        // Giai đoạn 3: Tách thành O-17 (8p, 9n) và Proton H-1 (1p)
+        const t = (threeTime - 0.54) / 0.46;
+        heGroup.visible = false; nGroup.visible = false;
+        oGroup.visible = true; p3DMesh.visible = true;
+        oGroup.scale.set(1, 1, 1);
+        oGroup.position.set(-t * 1.4, -t * 0.55, 0);
+        p3DMesh.position.set(t * 5.2, t * 2.1, 0);
+        oGroup.rotation.y += 0.018;
+        flash3DMesh.material.opacity = Math.max(0, 0.25 - t * 0.6);
+        if (label) label.textContent = 'Giai đoạn 3: Tách thành ¹⁷₈O (8p, 9n) và Proton ¹₁H (1p) bay ra';
+      }
+
+      renderer3D.render(scene3D, camera3D);
+    }
+
+    function animate(now) {
+      if (isRunning) {
+        if (activeTab === 'rutherford') {
+          // Chuyển động nhiệt của N2
+          for (const m of n2Molecules) {
+            m.x += m.vx; m.y += m.vy;
+            if (m.x < CHAMBER.minX || m.x > CHAMBER.maxX) m.vx *= -1;
+            if (m.y < CHAMBER.minY || m.y > CHAMBER.maxY) m.vy *= -1;
+            m.el.setAttribute('cx', m.x);
+            m.el.setAttribute('cy', m.y);
+          }
+
+          // Bắn hạt alpha định kỳ
+          if (now - lastAlphaEmit > 260) {
+            emitAlpha();
+            lastAlphaEmit = now;
+          }
+
+          // Cập nhật hạt alpha & kiểm tra va chạm với N2
+          for (let i = alphas.length - 1; i >= 0; i--) {
+            const a = alphas[i];
+            a.x += a.vx; a.y += a.vy;
+            a.dist += Math.hypot(a.vx, a.vy);
+            let removed = false;
+
+            for (const m of n2Molecules) {
+              if (Math.hypot(a.x - m.x, a.y - m.y) < 10.5 && Math.random() < 0.25) {
+                triggerReaction(a.x, a.y);
+                a.el.remove();
+                alphas.splice(i, 1);
+                removed = true;
+                break;
+              }
+            }
+            if (removed) continue;
+
+            if (a.dist > a.maxDist || a.x > CHAMBER.maxX + 8 || a.y < CHAMBER.minY || a.y > CHAMBER.maxY) {
+              a.el.remove();
+              alphas.splice(i, 1);
+            } else {
+              a.el.setAttribute('cx', a.x);
+              a.el.setAttribute('cy', a.y);
+            }
+          }
+
+          // Cập nhật hạt proton (màu xanh) -> đập vào màn S
+          for (let i = protons.length - 1; i >= 0; i--) {
+            const p = protons[i];
+            p.x += p.vx; p.y += p.vy;
+            if (p.x >= 544) {
+              if (p.y >= 162 && p.y <= 268) spawnFlash(p.y);
+              p.el.remove();
+              protons.splice(i, 1);
+            } else if (p.y < CHAMBER.minY || p.y > CHAMBER.maxY) {
+              p.el.remove();
+              protons.splice(i, 1);
+            } else {
+              p.el.setAttribute('cx', p.x);
+              p.el.setAttribute('cy', p.y);
+            }
+          }
+
+          // Cập nhật O-17
+          for (let i = oxygens.length - 1; i >= 0; i--) {
+            const o = oxygens[i];
+            o.x += o.vx; o.y += o.vy;
+            o.life -= 0.015;
+            if (o.life <= 0) {
+              o.el.remove();
+              oxygens.splice(i, 1);
+            } else {
+              o.el.setAttribute('cx', o.x);
+              o.el.setAttribute('cy', o.y);
+              o.el.setAttribute('opacity', o.life.toFixed(2));
+            }
+          }
+
+          // Cập nhật đốm sáng trên màn S
+          for (let i = flashes.length - 1; i >= 0; i--) {
+            const f = flashes[i];
+            f.life -= 0.04;
+            if (f.life <= 0) {
+              f.el.remove();
+              flashes.splice(i, 1);
+            } else {
+              f.el.setAttribute('opacity', f.life.toFixed(2));
+            }
+          }
+
+          if (now - lastChartTick > 1000) {
+            updateChart();
+            lastChartTick = now;
+          }
+        } else if (activeTab === 'blackett') {
+          drawBlackettAnimation(now);
+        } else if (activeTab === '3d') {
+          update3DScene();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function startSim() {
+      isRunning = true;
+      document.getElementById('graphStatus').textContent = 'LIVE';
+      document.getElementById('graphStatus').className = 'text-emerald-400 font-mono';
+    }
+
+    function pauseSim() {
+      isRunning = false;
+      document.getElementById('graphStatus').textContent = 'PAUSED';
+      document.getElementById('graphStatus').className = 'text-amber-400 font-mono';
+    }
+
+    function resetSim() {
+      reactionCount = 0; flashCount = 0; recentFlashes = 0;
+      document.getElementById('statReactions').textContent = '0';
+      document.getElementById('statFlashes').textContent = '0';
+      chartData.fill(0);
+      updateChart();
+      [...alphas, ...protons, ...oxygens, ...flashes].forEach(obj => obj.el.remove());
+      alphas.length = 0; protons.length = 0; oxygens.length = 0; flashes.length = 0;
+      while (n2Molecules.length) n2Molecules.pop().el.remove();
+      addN2(18);
+      startSim();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const rStage = document.getElementById('stageRutherford');
+      const bStage = document.getElementById('stageBlackett');
+      const dStage = document.getElementById('stage3D');
+      const rBtn = document.getElementById('tabRutherford');
+      const bBtn = document.getElementById('tabBlackett');
+      const dBtn = document.getElementById('tab3D');
+      const sliderWrap = document.getElementById('sliderWrap');
+
+      const activeCls = 'px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+      const idleCls = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
+
+      rStage.classList.add('hidden'); rStage.classList.remove('flex');
+      bStage.classList.add('hidden'); bStage.classList.remove('flex');
+      dStage.classList.add('hidden'); dStage.classList.remove('flex');
+      rBtn.className = idleCls; bBtn.className = idleCls; dBtn.className = idleCls;
+
+      if (tab === 'rutherford') {
+        rStage.classList.remove('hidden'); rStage.classList.add('flex');
+        rBtn.className = activeCls;
+        sliderWrap.classList.remove('hidden');
+        document.getElementById('badgeMode').textContent = '1919';
+      } else if (tab === 'blackett') {
+        bStage.classList.remove('hidden'); bStage.classList.add('flex');
+        bBtn.className = activeCls;
+        sliderWrap.classList.add('hidden');
+        document.getElementById('badgeMode').textContent = '1925';
+      } else if (tab === '3d') {
+        dStage.classList.remove('hidden'); dStage.classList.add('flex');
+        dBtn.className = activeCls;
+        sliderWrap.classList.add('hidden');
+        document.getElementById('badgeMode').textContent = '3D';
+        init3D();
+      }
+    }
+
+    function toggleHUD() {
+      hudVisible = !hudVisible;
+      document.getElementById('hudLeft').style.display = hudVisible ? 'flex' : 'none';
+      document.getElementById('hudRight').style.display = hudVisible ? 'flex' : 'none';
+    }
+
+    window.onload = function () {
+      addN2(18);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
