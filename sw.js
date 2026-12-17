@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261217-090717';
+const CACHE_VERSION = 'ebook-html-20261217-101801';
 
 const CORE_ASSETS = [
   './',
@@ -7,6 +7,8 @@ const CORE_ASSETS = [
   './assets/css/app.css',
   './assets/js/app.js',
   './assets/icons/book-icon.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
   './books/default-book.js',
   './assets/vendor/tailwindcss.js',
   './assets/vendor/Tone.js',
