@@ -29,6 +29,12 @@ window.DEFAULT_EBOOKS = [
         "title": "Chương 3: Từ Trường & Cảm Ứng Điện Từ",
         "description": "Tương tác từ, lực từ, cảm ứng điện từ, máy phát điện, máy biến áp và sóng điện từ.",
         "accent": "#a78bfa"
+      },
+      {
+        "id": "chuong4",
+        "title": "Chương 4",
+        "description": "",
+        "accent": "#34d399"
       }
     ],
     "pages": [
@@ -259,6 +265,18 @@ window.DEFAULT_EBOOKS = [
         "chapterId": "chuong3",
         "title": "Mô phỏng Thí nghiệm Vật lí 12: Nam châm rơi qua ống đồng rỗng",
         "src": "chuong3/16_nam-cham-roi-ong-dong.html"
+      },
+      {
+        "id": "chuong4-01",
+        "chapterId": "chuong4",
+        "title": "Vật Lý Hạt Nhân - Thí Nghiệm Tán Xạ Rutherford",
+        "src": "chuong4/1_thinghiemrederpho.html"
+      },
+      {
+        "id": "chuong4-02",
+        "chapterId": "chuong4",
+        "title": "VẬT LÝ HẠT NHÂN — Mô phỏng Cấu trúc Nguyên tử 3D",
+        "src": "chuong4/2_cautaohatnhan.html"
       }
     ]
   }
