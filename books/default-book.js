@@ -32,8 +32,8 @@ window.DEFAULT_EBOOKS = [
       },
       {
         "id": "chuong4",
-        "title": "Chương 4",
-        "description": "",
+        "title": "Chương 4: Vật Lí Hạt Nhân",
+        "description": "Thí nghiệm tán xạ Rutherford và cấu trúc nguyên tử hạt nhân.",
         "accent": "#34d399"
       }
     ],
