@@ -45,76 +45,76 @@ window.DEFAULT_EBOOKS = [
         "src": "chuong1/01_cautructhe.html"
       },
       {
-        "id": "chuong1-02",
+       "id": "chuong1-02",
+        "chapterId": "chuong1",
+        "title": "Vật Lí 12 - Sự Chuyển Thể Của Nước & Chất Kết Tinh",
+        "src": "chuong1/13_chuyenthe.html"
+      },
+      {
+        "id": "chuong1-03",
         "chapterId": "chuong1",
         "title": "Vật Lí 12 - Mô Phỏng Thí Nghiệm: Quá Trình Bay Hơi",
         "src": "chuong1/02_Tocdobayhoi.html"
       },
       {
-        "id": "chuong1-03",
+        "id": "chuong1-04",
         "chapterId": "chuong1",
         "title": "Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12",
         "src": "chuong1/03_vongtuanhoan.html"
       },
       {
-        "id": "chuong1-04",
+        "id": "chuong1-05",
         "chapterId": "chuong1",
         "title": "Sự thay đổi nội năng khi đun nóng khí trong ống nghiệm - Vật lí 12",
         "src": "chuong1/04_noinagthanhconang.html"
       },
       {
-        "id": "chuong1-05",
+        "id": "chuong1-06",
         "chapterId": "chuong1",
         "title": "Thí nghiệm Joule: Cơ năng thành Nội năng - Vật lí 12",
         "src": "chuong1/05_conang_noinang.html"
       },
       {
-        "id": "chuong1-06",
+        "id": "chuong1-07",
         "chapterId": "chuong1",
         "title": "Mô phỏng Thí nghiệm Vật lí 12 - Động Cơ Nhiệt",
         "src": "chuong1/06_docodottrong.html"
       },
       {
-        "id": "chuong1-07",
+        "id": "chuong1-08",
         "chapterId": "chuong1",
         "title": "Truyền nhiệt năng & Cân bằng nhiệt - Vật lí 12",
         "src": "chuong1/07_truyennhietnang.html"
       },
       {
-        "id": "chuong1-08",
+        "id": "chuong1-09",
         "chapterId": "chuong1",
         "title": "Thí Nghiệm Vật Lí 12: Thang Nhiệt Độ Celsius & Kelvin",
         "src": "chuong1/08_thangnhietdo.html"
       },
       {
-        "id": "chuong1-09",
+        "id": "chuong1-10",
         "chapterId": "chuong1",
         "title": "Mô Phỏng Thí Nghiệm Vật Lí 12: Đo Nhiệt Dung Riêng Của Nước",
         "src": "chuong1/09_donhietdungrieng.html"
       },
       {
-        "id": "chuong1-10",
+        "id": "chuong1-11",
         "chapterId": "chuong1",
         "title": "Đo nhiệt nóng chảy riêng của nước đá - Vật lí 12",
         "src": "chuong1/10_do nhiet nong chay rieng.html"
       },
       {
-        "id": "chuong1-11",
+        "id": "chuong1-12",
         "chapterId": "chuong1",
         "title": "Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12",
         "src": "chuong1/11_vongtuanhoan.html"
       },
       {
-        "id": "chuong1-12",
+        "id": "chuong1-13",
         "chapterId": "chuong1",
         "title": "Mô phỏng Thí nghiệm Vật lí 12 - Xác định nhiệt hóa hơi riêng của chất lỏng",
         "src": "chuong1/12_nhiethoahoirieng.html"
-      },
-      {
-        "id": "chuong1-13",
-        "chapterId": "chuong1",
-        "title": "Vật Lí 12 - Sự Chuyển Thể Của Nước & Chất Kết Tinh",
-        "src": "chuong1/13_chuyenthe.html"
       },
       {
         "id": "chuong2-01",
