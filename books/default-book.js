@@ -1,0 +1,275 @@
+/**
+ * Danh sách các cuốn Ebook mặc định được quét tự động bởi scripts/update_books.py.
+ * Hỗ trợ cả mở trực tiếp file:// và máy chủ HTTP / PWA Offline.
+ */
+window.DEFAULT_EBOOKS = [
+  {
+    "id": "default-vatly12",
+    "isDefault": true,
+    "title": "Vật Lí 12 — Sách Mô Phỏng Thí Nghiệm",
+    "subtitle": "Bộ thí nghiệm tương tác trực quan 2D & 3D theo chương trình GDPT mới",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12",
+    "edition": "Phiên bản Tương tác • Online & Offline",
+    "coverTheme": "amber-navy",
+    "chapters": [
+      {
+        "id": "chuong1",
+        "title": "Chương 1: Vật Lí Nhiệt",
+        "description": "Cấu trúc chất, nội năng, định luật I nhiệt động lực học và các quá trình chuyển thể.",
+        "accent": "#f59e0b"
+      },
+      {
+        "id": "chuong2",
+        "title": "Chương 2: Vật Lí Chất Khí",
+        "description": "Chuyển động Brown, mô hình khí lí tưởng và các định luật Boyle, Charles, đẳng tích.",
+        "accent": "#38bdf8"
+      },
+      {
+        "id": "chuong3",
+        "title": "Chương 3: Từ Trường & Cảm Ứng Điện Từ",
+        "description": "Tương tác từ, lực từ, cảm ứng điện từ, máy phát điện, máy biến áp và sóng điện từ.",
+        "accent": "#a78bfa"
+      }
+    ],
+    "pages": [
+      {
+        "id": "chuong1-01",
+        "chapterId": "chuong1",
+        "title": "Vật lí 12 • Cấu trúc mạng phân tử các thể (Rắn - Lỏng - Khí)",
+        "src": "chuong1/01_cautructhe.html"
+      },
+      {
+        "id": "chuong1-02",
+        "chapterId": "chuong1",
+        "title": "Vật Lí 12 - Mô Phỏng Thí Nghiệm: Quá Trình Bay Hơi",
+        "src": "chuong1/02_Tocdobayhoi.html"
+      },
+      {
+        "id": "chuong1-03",
+        "chapterId": "chuong1",
+        "title": "Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12",
+        "src": "chuong1/03_vongtuanhoan.html"
+      },
+      {
+        "id": "chuong1-04",
+        "chapterId": "chuong1",
+        "title": "Sự thay đổi nội năng khi đun nóng khí trong ống nghiệm - Vật lí 12",
+        "src": "chuong1/04_noinagthanhconang.html"
+      },
+      {
+        "id": "chuong1-05",
+        "chapterId": "chuong1",
+        "title": "Thí nghiệm Joule: Cơ năng thành Nội năng - Vật lí 12",
+        "src": "chuong1/05_conang_noinang.html"
+      },
+      {
+        "id": "chuong1-06",
+        "chapterId": "chuong1",
+        "title": "Mô phỏng Thí nghiệm Vật lí 12 - Động Cơ Nhiệt",
+        "src": "chuong1/06_docodottrong.html"
+      },
+      {
+        "id": "chuong1-07",
+        "chapterId": "chuong1",
+        "title": "Truyền nhiệt năng & Cân bằng nhiệt - Vật lí 12",
+        "src": "chuong1/07_truyennhietnang.html"
+      },
+      {
+        "id": "chuong1-08",
+        "chapterId": "chuong1",
+        "title": "Thí Nghiệm Vật Lí 12: Thang Nhiệt Độ Celsius & Kelvin",
+        "src": "chuong1/08_thangnhietdo.html"
+      },
+      {
+        "id": "chuong1-09",
+        "chapterId": "chuong1",
+        "title": "Mô Phỏng Thí Nghiệm Vật Lí 12: Đo Nhiệt Dung Riêng Của Nước",
+        "src": "chuong1/09_donhietdungrieng.html"
+      },
+      {
+        "id": "chuong1-10",
+        "chapterId": "chuong1",
+        "title": "Đo nhiệt nóng chảy riêng của nước đá - Vật lí 12",
+        "src": "chuong1/10_do nhiet nong chay rieng.html"
+      },
+      {
+        "id": "chuong1-11",
+        "chapterId": "chuong1",
+        "title": "Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12",
+        "src": "chuong1/11_vongtuanhoan.html"
+      },
+      {
+        "id": "chuong1-12",
+        "chapterId": "chuong1",
+        "title": "Mô phỏng Thí nghiệm Vật lí 12 - Xác định nhiệt hóa hơi riêng của chất lỏng",
+        "src": "chuong1/12_nhiethoahoirieng.html"
+      },
+      {
+        "id": "chuong1-13",
+        "chapterId": "chuong1",
+        "title": "Vật Lí 12 - Sự Chuyển Thể Của Nước & Chất Kết Tinh",
+        "src": "chuong1/13_chuyenthe.html"
+      },
+      {
+        "id": "chuong2-01",
+        "chapterId": "chuong2",
+        "title": "Thí nghiệm quan sát chuyển động Brown - Vật lí 12",
+        "src": "chuong2/1_chuyendonghatkhoi.html"
+      },
+      {
+        "id": "chuong2-02",
+        "chapterId": "chuong2",
+        "title": "Khảo Sát Quá Trình Đẳng Nhiệt (Định Luật Boyle) - Vật Lí 12",
+        "src": "chuong2/2_mophongdlboyle.html"
+      },
+      {
+        "id": "chuong2-03",
+        "chapterId": "chuong2",
+        "title": "Vật Lí 12 - Mô Phỏng Định Luật Boyle-Mariotte",
+        "src": "chuong2/3_bongtrongkhikem.html"
+      },
+      {
+        "id": "chuong2-04",
+        "chapterId": "chuong2",
+        "title": "Mô Phỏng Bọt Khí Nổi & Định Luật Boyle - Vật Lí 12",
+        "src": "chuong2/4_botkhi.html"
+      },
+      {
+        "id": "chuong2-05",
+        "chapterId": "chuong2",
+        "title": "Áp suất chất khí (Bình kín)",
+        "src": "chuong2/5_rotnuocvaobinh.html"
+      },
+      {
+        "id": "chuong2-06",
+        "chapterId": "chuong2",
+        "title": "Vật lí 12 - Khảo sát Quá trình Đẳng nhiệt (Định luật Boyle)",
+        "src": "chuong2/6_TNlboyle.html"
+      },
+      {
+        "id": "chuong2-07",
+        "chapterId": "chuong2",
+        "title": "Định luật Charles — Sách Mô Phỏng Thí Nghiệm Vật lí 12",
+        "src": "chuong2/7_mophongcharles.html"
+      },
+      {
+        "id": "chuong2-08",
+        "chapterId": "chuong2",
+        "title": "Mô Phỏng Thí Nghiệm Vật Lí 12 - Áp Suất Khí & Áp Suất Tiếp Xúc",
+        "src": "chuong2/8_bombanhxe.html"
+      },
+      {
+        "id": "chuong2-09",
+        "chapterId": "chuong2",
+        "title": "Vật Lí 12 - Mô Phỏng Quá Trình Đẳng Tích",
+        "src": "chuong2/9_quatrinhdangtich.html"
+      },
+      {
+        "id": "chuong3-01",
+        "chapterId": "chuong3",
+        "title": "Mô Phỏng Tương Tác Từ - Vật Lí 12",
+        "src": "chuong3/1_tuongtactu.html"
+      },
+      {
+        "id": "chuong3-02",
+        "chapterId": "chuong3",
+        "title": "Mô phỏng 3D Từ trường các dạng mạch điện - Vật lí 12",
+        "src": "chuong3/2_tutruongdangmach.html"
+      },
+      {
+        "id": "chuong3-03",
+        "chapterId": "chuong3",
+        "title": "Mô Phỏng Thí Nghiệm: Cân Lực Từ & Đo Cảm Ứng Từ - Vật Lí 12",
+        "src": "chuong3/3_canluctu.html"
+      },
+      {
+        "id": "chuong3-04",
+        "chapterId": "chuong3",
+        "title": "Mô Phỏng Thí Nghiệm: Từ Thông & Cảm Ứng Điện Từ - Vật Lí 12",
+        "src": "chuong3/4_camungtu.html"
+      },
+      {
+        "id": "chuong3-05",
+        "chapterId": "chuong3",
+        "title": "Vật Lí 12 • Máy Phát Điện Xoay Chiều Khung Quay",
+        "src": "chuong3/5_mayphatkhungquay.html"
+      },
+      {
+        "id": "chuong3-06",
+        "chapterId": "chuong3",
+        "title": "Vật Lí 12 • Máy Phát Điện Xoay Chiều Khung Quay",
+        "src": "chuong3/6_mayphatkhungquay_1.html"
+      },
+      {
+        "id": "chuong3-07",
+        "chapterId": "chuong3",
+        "title": "Nguyên Lý Hoạt Động Của Micro Điện Động - Vật Lí 12",
+        "src": "chuong3/7_micro.html"
+      },
+      {
+        "id": "chuong3-08",
+        "chapterId": "chuong3",
+        "title": "Vật Lí 12 • Máy Gia Tốc Hạt Cyclotron 3D",
+        "src": "chuong3/8_xyclotron.html"
+      },
+      {
+        "id": "chuong3-09",
+        "chapterId": "chuong3",
+        "title": "Nguyên lý làm việc của Khối phổ kế - Vật lí 12",
+        "src": "chuong3/9_khoiphoke.html"
+      },
+      {
+        "id": "chuong3-10",
+        "chapterId": "chuong3",
+        "title": "Bộ Cảm Ứng (Pickup) Trong Đàn Guitar Điện - Mô Phỏng Thí Nghiệm Vật Lí 12",
+        "src": "chuong3/10_pickupdien.html"
+      },
+      {
+        "id": "chuong3-11",
+        "chapterId": "chuong3",
+        "title": "Mô phỏng Hệ thống Phanh Điện Từ - Vật lí 12",
+        "src": "chuong3/11_phanhtu.html"
+      },
+      {
+        "id": "chuong3-12",
+        "chapterId": "chuong3",
+        "title": "Mô Phỏng Nguyên Lí Máy Biến Áp (2D & 3D) - Vật Lí 12",
+        "src": "chuong3/12_maybienap.html"
+      },
+      {
+        "id": "chuong3-13",
+        "chapterId": "chuong3",
+        "title": "Nguyên Lý Hoạt Động Của Loa - Mô Phỏng 2D & 3D",
+        "src": "chuong3/13_Loa.html"
+      },
+      {
+        "id": "chuong3-14",
+        "chapterId": "chuong3",
+        "title": "Mô phỏng Sóng Điện Từ & Điện Trường Xoáy - Vật lí 12",
+        "src": "chuong3/14_songdientu.html"
+      },
+      {
+        "id": "chuong3-15",
+        "chapterId": "chuong3",
+        "title": "Mô Phỏng Nguyên Lý Máy Phát Điện - Vật Lí 12",
+        "src": "chuong3/15_pindinamo.html"
+      },
+      {
+        "id": "chuong3-16",
+        "chapterId": "chuong3",
+        "title": "Mô phỏng Thí nghiệm Vật lí 12: Nam châm rơi qua ống đồng rỗng",
+        "src": "chuong3/16_nam-cham-roi-ong-dong.html"
+      }
+    ]
+  }
+];
+window.DEFAULT_EBOOK = window.DEFAULT_EBOOKS[0] || {
+  id: "default-empty",
+  isDefault: true,
+  title: "Thư viện Ebook HTML",
+  subtitle: "Chưa có trang HTML nào",
+  author: "Ebook HTML",
+  coverTheme: "amber-navy",
+  chapters: [{ id: "ch1", title: "Chương 1", description: "", accent: "#f59e0b" }],
+  pages: []
+};

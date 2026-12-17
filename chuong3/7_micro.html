@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nguyên Lý Hoạt Động Của Micro Điện Động - Vật Lí 12</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- MathJax Configuration & CDN -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="../assets/vendor/mathjax/tex-svg.js"></script>
+
+  <style>
+    :root {
+      --header-bg: #162330;
+      --hud-bg: rgba(24, 38, 53, 0.86);
+      --metric-bg: #0f1924;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #162330;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header Ribbon Clip Path (Diagonal Slant Right Edge) */
+    .ribbon-slant {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+    }
+
+    /* Glassmorphism HUD Cards */
+    .hud-glass {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 14px 34px rgba(2, 8, 20, 0.48);
+    }
+
+    /* Custom Scrollbar for Explanation Box */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 25, 36, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.75);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #0f1924;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #0f1924;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #0f1924;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col select-none">
+
+  <!-- ===================================================================== -->
+  <!-- 1. FIXED HEADER (~78px, #162330, matching design system & reference)  -->
+  <!-- ===================================================================== -->
+  <header class="relative w-full h-auto lg:h-[78px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 overflow-hidden">
+    <div class="relative w-full h-full flex flex-col lg:flex-row">
+      
+      <!-- Left Section (~62% width): Shield Badge + Diagonal Amber Ribbon + Sub-label -->
+      <div class="relative w-full lg:w-[62%] flex flex-col justify-between z-10">
+        <!-- Top Amber Slanted Ribbon -->
+        <div class="ribbon-slant h-[46px] pl-[78px] sm:pl-[86px] pr-10 flex items-center shadow-md">
+          <h1 class="text-white font-extrabold text-sm sm:text-lg lg:text-[20px] tracking-wide uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] truncate">
+            CHƯƠNG 3: TỪ TRƯỜNG
+          </h1>
+        </div>
+        <!-- Sub-label below Ribbon -->
+        <div class="h-[31px] pl-[78px] sm:pl-[86px] pr-6 flex items-center bg-[#162330]">
+          <span class="text-slate-300 text-[11px] sm:text-xs font-medium tracking-wide truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 12
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Section (~38-40% width): Pale Yellow Top Bar + Centered Experiment Title -->
+      <div class="relative w-full lg:w-[40%] lg:-ml-[2%] flex flex-col justify-between bg-[#162330]">
+        <!-- Pale Yellow Top Horizontal Bar (#fde68a) -->
+        <div class="h-[30px] bg-[#fde68a] pl-6 pr-4 flex items-center justify-center lg:justify-end shadow-sm">
+          <span class="text-[#162330] font-extrabold text-[11px] sm:text-xs tracking-wider uppercase truncate">
+            VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <!-- Dark Lower Right Area: Centered Bold Experiment Title -->
+        <div class="h-[47px] px-4 flex items-center justify-center bg-[#162330]">
+          <h2 class="text-white font-bold text-sm sm:text-base lg:text-[18px] text-center tracking-tight truncate">
+            Nguyên lý Micro điện động
+          </h2>
+        </div>
+      </div>
+
+      <!-- Top-Left Gold-Bordered Shield Badge with Atom SVG -->
+      <div class="absolute left-2.5 sm:left-3.5 top-1 z-20 pointer-events-none flex items-center">
+        <svg width="64" height="70" viewBox="0 0 84 92" class="drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]">
+          <defs>
+            <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <linearGradient id="shieldInner" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e3348" />
+              <stop offset="100%" stop-color="#0f1c29" />
+            </linearGradient>
+          </defs>
+          <!-- Outer Shield -->
+          <path d="M42 3 L78 16 L78 46 C78 67 61 81 42 89 C23 81 6 67 6 46 L6 16 Z" fill="url(#shieldGold)" />
+          <!-- Inner Dark Blue Shield -->
+          <path d="M42 7 L74 19 L74 45.5 C74 64 58.5 76.8 42 84.2 C25.5 76.8 10 64 10 45.5 L10 19 Z" fill="url(#shieldInner)" />
+          <!-- Curved Top & Bottom Micro Labels -->
+          <text x="42" y="19" text-anchor="middle" fill="#fde68a" font-size="6.3" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+          <!-- Atom Symbol -->
+          <g transform="translate(42, 44)">
+            <ellipse cx="0" cy="0" rx="18" ry="7" fill="none" stroke="#fbbf24" stroke-width="1.5" transform="rotate(30)" />
+            <ellipse cx="0" cy="0" rx="18" ry="7" fill="none" stroke="#fbbf24" stroke-width="1.5" transform="rotate(-30)" />
+            <ellipse cx="0" cy="0" rx="18" ry="7" fill="none" stroke="#fbbf24" stroke-width="1.5" transform="rotate(90)" />
+            <circle cx="0" cy="0" r="3.8" fill="#fde68a" />
+            <circle cx="15.5" cy="0" r="1.8" fill="#fde68a" transform="rotate(30)" />
+            <circle cx="-15.5" cy="0" r="1.8" fill="#fde68a" transform="rotate(-30)" />
+            <circle cx="0" cy="-15.5" r="1.8" fill="#fde68a" />
+          </g>
+          <text x="42" y="68" text-anchor="middle" fill="#fde68a" font-size="5.6" font-weight="700">MÔ PHỎNG</text>
+          <text x="42" y="75" text-anchor="middle" fill="#fde68a" font-size="5.6" font-weight="700">THÍ NGHIỆM</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CENTRAL LAB STAGE + FLOATING GLASSMORPHISM HUD CARDS               -->
+  <!-- ===================================================================== -->
+  <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+    
+    <!-- 2.5D Lab Stage SVG (Wall 62% + Perspective Table 38% + 2.5D Dynamic Microphone) -->
+    <div class="relative w-full h-[430px] sm:h-[490px] lg:h-full shrink-0">
+      <svg id="lab-stage-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+        <defs>
+          <!-- Lab Wall Gradient (Top 62%: y = 0..471) -->
+          <linearGradient id="wallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1b2a38" />
+            <stop offset="100%" stop-color="#263849" />
+          </linearGradient>
+
+          <!-- Technical Grid Pattern -->
+          <pattern id="techGrid" width="36" height="36" patternUnits="userSpaceOnUse">
+            <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1" />
+            <path d="M 180 0 L 0 0 0 180" fill="none" stroke="rgba(148, 163, 184, 0.14)" stroke-width="1.2" />
+          </pattern>
+
+          <!-- Perspective Lab Table Gradient (Bottom 38%: y = 471..760) -->
+          <linearGradient id="tableGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="35%" stop-color="#7c8ea3" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+
+          <!-- Table Specular Highlight -->
+          <radialGradient id="tableHighlight" cx="50%" cy="22%" r="55%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.34)" />
+            <stop offset="65%" stop-color="rgba(255,255,255,0.06)" />
+            <stop offset="100%" stop-color="rgba(15,23,42,0.18)" />
+          </radialGradient>
+
+          <!-- 2.5D Metallic Casing Gradients -->
+          <linearGradient id="casingOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#475569" />
+            <stop offset="25%" stop-color="#94a3b8" />
+            <stop offset="55%" stop-color="#334155" />
+            <stop offset="88%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+
+          <linearGradient id="casingInterior" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0b121b" />
+            <stop offset="50%" stop-color="#172331" />
+            <stop offset="100%" stop-color="#090f17" />
+          </linearGradient>
+
+          <!-- 2.5D Magnet Pole Gradients (North Red & South Blue) -->
+          <linearGradient id="magnetNorth" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f87171" />
+            <stop offset="35%" stop-color="#dc2626" />
+            <stop offset="85%" stop-color="#991b1b" />
+            <stop offset="100%" stop-color="#7f1d1d" />
+          </linearGradient>
+
+          <linearGradient id="magnetSouth" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa" />
+            <stop offset="35%" stop-color="#2563eb" />
+            <stop offset="85%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#1e3a8a" />
+          </linearGradient>
+
+          <!-- 2.5D Diaphragm Blue Gradient -->
+          <radialGradient id="diaphragmGrad" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#7dd3fc" />
+            <stop offset="45%" stop-color="#0284c7" />
+            <stop offset="85%" stop-color="#0369a1" />
+            <stop offset="100%" stop-color="#0c4a6e" />
+          </radialGradient>
+
+          <!-- 2.5D Copper Coil Gradient -->
+          <linearGradient id="copperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fde047" />
+            <stop offset="28%" stop-color="#f59e0b" />
+            <stop offset="72%" stop-color="#b45309" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+
+          <!-- Stand & Junction Box Metallic Gradient -->
+          <linearGradient id="standMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="35%" stop-color="#64748b" />
+            <stop offset="70%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+
+          <!-- Soft Drop Shadow Filter -->
+          <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#020617" flood-opacity="0.55" />
+          </filter>
+
+          <!-- Glow Filter for Induced Current Particles -->
+          <filter id="currentGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- ==================== BACKGROUND: LAB WALL & 2.5D TABLE ==================== -->
+        <!-- Top 62% Lab Wall (760 * 0.62 = 471.2) -->
+        <rect x="0" y="0" width="1440" height="472" fill="url(#wallGrad)" />
+        <rect x="0" y="0" width="1440" height="472" fill="url(#techGrid)" />
+
+        <!-- Subtle Ambient Spotlight on Lab Wall -->
+        <ellipse cx="720" cy="270" rx="440" ry="190" fill="rgba(56, 189, 248, 0.06)" />
+
+        <!-- Bottom 38% Perspective Lab Table -->
+        <rect x="0" y="472" width="1440" height="288" fill="url(#tableGrad)" />
+        <rect x="0" y="472" width="1440" height="288" fill="url(#tableHighlight)" />
+        <!-- Table Horizon Edge & Trim -->
+        <line x1="0" y1="472" x2="1440" y2="472" stroke="#cbd5e1" stroke-width="2.5" stroke-opacity="0.65" />
+        <line x1="0" y1="475" x2="1440" y2="475" stroke="#334155" stroke-width="2" stroke-opacity="0.5" />
+
+        <!-- Perspective Table Grid Lines for 2.5D Depth -->
+        <g stroke="rgba(15, 23, 42, 0.14)" stroke-width="1.2">
+          <line x1="260" y1="472" x2="40" y2="760" />
+          <line x1="490" y1="472" x2="380" y2="760" />
+          <line x1="720" y1="472" x2="720" y2="760" />
+          <line x1="950" y1="472" x2="1060" y2="760" />
+          <line x1="1180" y1="472" x2="1400" y2="760" />
+          <line x1="0" y1="535" x2="1440" y2="535" />
+          <line x1="0" y1="625" x2="1440" y2="625" />
+        </g>
+
+        <!-- ==================== CENTRAL 2.5D APPARATUS GROUP ==================== -->
+        <g id="apparatus-root" transform="translate(0, -14)">
+
+          <!-- Ground Cast Shadows on Lab Table -->
+          <ellipse cx="735" cy="575" rx="235" ry="26" fill="rgba(15, 23, 42, 0.42)" />
+          <ellipse cx="985" cy="588" rx="85" ry="15" fill="rgba(15, 23, 42, 0.36)" />
+
+          <!-- Heavy 2.5D Microphone Base Stand on Table -->
+          <g filter="url(#dropShadow)">
+            <!-- Base Plate (2.5D Isometric Rounded Pedestal) -->
+            <path d="M 625 562 L 845 562 L 872 580 L 598 580 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <rect x="598" y="580" width="274" height="12" rx="4" fill="#0f172a" />
+            <ellipse cx="735" cy="562" rx="88" ry="13" fill="#334155" stroke="#64748b" stroke-width="1.2" />
+            <!-- Vertical Support Pillar -->
+            <rect x="721" y="422" width="28" height="140" rx="4" fill="url(#standMetal)" />
+            <!-- Cradle Collar Holding Microphone Body -->
+            <path d="M 702 414 C 702 435, 768 435, 768 414 L 762 432 C 762 448, 708 448, 708 432 Z" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
+          </g>
+
+          <!-- Output Signal Junction Box & Oscilloscope Terminal Block on Table -->
+          <g transform="translate(925, 526)" filter="url(#dropShadow)">
+            <!-- 2.5D Box Top -->
+            <polygon points="16,0 118,0 132,14 4,14" fill="#334155" stroke="#64748b" stroke-width="1" />
+            <!-- 2.5D Box Front -->
+            <rect x="4" y="14" width="128" height="46" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <!-- Binding Posts (+ / -) -->
+            <circle cx="34" cy="36" r="7" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5" />
+            <circle cx="64" cy="36" r="7" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5" />
+            <!-- Mini Status LED & Label -->
+            <rect x="84" y="25" width="38" height="22" rx="3" fill="#0f172a" stroke="#334155" />
+            <text x="103" y="39" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-weight="700" class="font-mono-num">OUT ~</text>
+          </g>
+
+          <!-- ==================== 2.5D CUTAWAY DYNAMIC MICROPHONE ==================== -->
+          <g id="mic-body" filter="url(#dropShadow)">
+            
+            <!-- Back Outer Cylindrical Casing Shell (2.5D Perspective Cylinder) -->
+            <path d="M 555 215 L 875 232 C 902 234, 916 276, 916 325 C 916 374, 902 416, 875 418 L 555 435 Z"
+                  fill="url(#casingOuter)" stroke="#64748b" stroke-width="1.8" />
+
+            <!-- Cutaway Interior Cavity (Dark Recessed Chamber) -->
+            <path d="M 555 227 L 866 243 C 886 245, 898 280, 898 325 C 898 370, 886 405, 866 407 L 555 423 Z"
+                  fill="url(#casingInterior)" stroke="#334155" stroke-width="1.4" />
+
+            <!-- Cutaway Rim Bevel Highlights (Top & Bottom Cross-Section Walls) -->
+            <polygon points="555,215 875,232 866,243 555,227" fill="#94a3b8" opacity="0.65" />
+            <polygon points="555,435 875,418 866,407 555,423" fill="#475569" opacity="0.75" />
+
+            <!-- Rear End Cap Ellipse -->
+            <ellipse cx="875" cy="325" rx="22" ry="93" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+
+            <!-- ==================== PERMANENT MAGNET (N - RED, S - BLUE) ==================== -->
+            <g id="permanent-magnet">
+              <!-- Outer C-Yoke / Ring Magnet Frame (South Pole S - Blue) -->
+              <!-- Top S Pole Arm -->
+              <path d="M 640 250 L 845 258 L 845 280 L 640 274 Z" fill="url(#magnetSouth)" stroke="#93c5fd" stroke-width="1" />
+              <!-- Bottom S Pole Arm -->
+              <path d="M 640 400 L 845 392 L 845 370 L 640 376 Z" fill="url(#magnetSouth)" stroke="#93c5fd" stroke-width="1" />
+              <!-- Rear Magnetic Yoke Connecting Top & Bottom S Poles -->
+              <path d="M 822 258 L 854 260 C 868 262, 874 290, 874 325 C 874 360, 868 388, 854 390 L 822 392 Z"
+                    fill="url(#magnetSouth)" stroke="#93c5fd" stroke-width="1" />
+
+              <!-- Central Cylindrical Core Pole (North Pole N - Red) -->
+              <path d="M 628 293 L 826 293 L 826 357 L 628 357 Z" fill="url(#magnetNorth)" stroke="#fca5a5" stroke-width="1" />
+              <!-- 2.5D Front Face of N-Pole Cylinder -->
+              <ellipse cx="628" cy="325" rx="11" ry="32" fill="#f87171" stroke="#fecaca" stroke-width="1.2" />
+
+              <!-- Pole Labels N & S -->
+              <text x="655" y="330" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">N</text>
+              <text x="755" y="270" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">S</text>
+              <text x="755" y="388" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">S</text>
+
+              <!-- Radial & Curved Magnetic Field Lines (B) in Air Gap -->
+              <g id="magnetic-field-lines" stroke="#38bdf8" stroke-width="1.3" fill="none" opacity="0.68">
+                <!-- Upper Air Gap Field Lines (N -> S) -->
+                <path d="M 642 293 C 642 284, 646 278, 650 274" stroke-dasharray="3,2" />
+                <path d="M 672 293 L 672 275" />
+                <path d="M 702 293 L 702 276" />
+                <path d="M 732 293 L 732 277" />
+                <!-- Lower Air Gap Field Lines (N -> S) -->
+                <path d="M 642 357 C 642 366, 646 372, 650 376" stroke-dasharray="3,2" />
+                <path d="M 672 357 L 672 375" />
+                <path d="M 702 357 L 702 374" />
+                <path d="M 732 357 L 732 373" />
+                <!-- Field Direction Arrowheads -->
+                <polygon points="672,276 668,283 676,283" fill="#38bdf8" stroke="none" />
+                <polygon points="702,277 698,284 706,284" fill="#38bdf8" stroke="none" />
+                <polygon points="672,374 668,367 676,367" fill="#38bdf8" stroke="none" />
+                <polygon points="702,373 698,366 706,366" fill="#38bdf8" stroke="none" />
+              </g>
+            </g>
+
+            <!-- ==================== MOVING ASSEMBLY: DIAPHRAGM + VOICE COIL ==================== -->
+            <!-- Translated horizontally along X-axis via JS requestAnimationFrame -->
+            <g id="moving-assembly">
+              <!-- Cylindrical Former Bobbin Attached to Diaphragm -->
+              <rect x="568" y="285" width="98" height="80" rx="3" fill="rgba(148, 163, 184, 0.25)" stroke="#94a3b8" stroke-width="1" />
+
+              <!-- 2.5D Copper Voice Coil Windings (12 Concentric 2.5D Elliptical Loops) -->
+              <g id="voice-coil-windings">
+                <!-- Back halves of coil turns -->
+                <g stroke="#92400e" stroke-width="3.2" fill="none">
+                  <path d="M 580 284 A 11 41 0 0 0 580 366" />
+                  <path d="M 587 284 A 11 41 0 0 0 587 366" />
+                  <path d="M 594 284 A 11 41 0 0 0 594 366" />
+                  <path d="M 601 284 A 11 41 0 0 0 601 366" />
+                  <path d="M 608 284 A 11 41 0 0 0 608 366" />
+                  <path d="M 615 284 A 11 41 0 0 0 615 366" />
+                  <path d="M 622 284 A 11 41 0 0 0 622 366" />
+                  <path d="M 629 284 A 11 41 0 0 0 629 366" />
+                  <path d="M 636 284 A 11 41 0 0 0 636 366" />
+                  <path d="M 643 284 A 11 41 0 0 0 643 366" />
+                  <path d="M 650 284 A 11 41 0 0 0 650 366" />
+                </g>
+                <!-- Front illuminated halves of coil turns -->
+                <g stroke="url(#copperGrad)" stroke-width="3.6" fill="none">
+                  <path d="M 580 284 A 11 41 0 0 1 580 366" />
+                  <path d="M 587 284 A 11 41 0 0 1 587 366" />
+                  <path d="M 594 284 A 11 41 0 0 1 594 366" />
+                  <path d="M 601 284 A 11 41 0 0 1 601 366" />
+                  <path d="M 608 284 A 11 41 0 0 1 608 366" />
+                  <path d="M 615 284 A 11 41 0 0 1 615 366" />
+                  <path d="M 622 284 A 11 41 0 0 1 622 366" />
+                  <path d="M 629 284 A 11 41 0 0 1 629 366" />
+                  <path d="M 636 284 A 11 41 0 0 1 636 366" />
+                  <path d="M 643 284 A 11 41 0 0 1 643 366" />
+                  <path d="M 650 284 A 11 41 0 0 1 650 366" />
+                </g>
+              </g>
+
+              <!-- Induced Current Dots Moving Along Coil Turns -->
+              <g id="coil-current-particles" filter="url(#currentGlow)">
+                <circle class="coil-dot" cx="584" cy="296" r="3.4" fill="#fde047" />
+                <circle class="coil-dot" cx="598" cy="312" r="3.4" fill="#fde047" />
+                <circle class="coil-dot" cx="612" cy="328" r="3.4" fill="#fde047" />
+                <circle class="coil-dot" cx="626" cy="344" r="3.4" fill="#fde047" />
+                <circle class="coil-dot" cx="640" cy="358" r="3.4" fill="#fde047" />
+                <circle class="coil-dot" cx="647" cy="304" r="3.4" fill="#fde047" />
+              </g>
+
+              <!-- 2.5D Elastic Blue Diaphragm (Màng rung đàn hồi) -->
+              <g id="diaphragm-disc">
+                <!-- Elastic Surround Suspension Ring -->
+                <ellipse cx="562" cy="325" rx="18" ry="96" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.55" />
+                <!-- Main Diaphragm Membrane -->
+                <ellipse cx="560" cy="325" rx="15" ry="90" fill="url(#diaphragmGrad)" stroke="#bae6fd" stroke-width="1.8" />
+                <!-- Center Dust Dome -->
+                <path d="M 556 294 C 542 304, 542 346, 556 356" fill="rgba(186, 230, 253, 0.35)" stroke="#e0f2fe" stroke-width="1.4" />
+              </g>
+            </g>
+
+            <!-- Front Protective Acoustic Grille Rim (2.5D Ring) -->
+            <ellipse cx="553" cy="325" rx="19" ry="110" fill="none" stroke="#94a3b8" stroke-width="4.5" />
+            <ellipse cx="551" cy="325" rx="19" ry="110" fill="none" stroke="#334155" stroke-width="1.5" />
+
+            <!-- ==================== OUTPUT SIGNAL WIRES & CURRENT CARRIERS ==================== -->
+            <!-- Wire 1 (Top Coil Lead -> Junction Box Red Terminal) -->
+            <path id="lead-wire-top" d="M 615 284 C 660 245, 795 245, 855 310 C 895 355, 925 465, 959 555"
+                  fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Wire 2 (Bottom Coil Lead -> Junction Box Cyan Terminal) -->
+            <path id="lead-wire-bot" d="M 615 366 C 665 405, 795 405, 845 365 C 885 335, 945 455, 989 555"
+                  fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
+
+            <!-- Animated Charge Carriers & Direction Arrows Along Output Wires -->
+            <g id="wire-current-indicators" filter="url(#currentGlow)">
+              <!-- Top Wire Charge Dots -->
+              <circle id="w1-dot-0" r="4" fill="#fde047" />
+              <circle id="w1-dot-1" r="4" fill="#fde047" />
+              <circle id="w1-dot-2" r="4" fill="#fde047" />
+              <circle id="w1-dot-3" r="4" fill="#fde047" />
+              <!-- Bottom Wire Charge Dots -->
+              <circle id="w2-dot-0" r="4" fill="#38bdf8" />
+              <circle id="w2-dot-1" r="4" fill="#38bdf8" />
+              <circle id="w2-dot-2" r="4" fill="#38bdf8" />
+              <circle id="w2-dot-3" r="4" fill="#38bdf8" />
+              <!-- Directional Arrowheads on Wires -->
+              <polygon id="w1-arrow" points="-6,-5 7,0 -6,5" fill="#fde047" />
+              <polygon id="w2-arrow" points="-6,-5 7,0 -6,5" fill="#38bdf8" />
+            </g>
+
+            <!-- ==================== INCOMING 2.5D SOUND WAVEFRONTS ==================== -->
+            <g id="sound-waves-group">
+              <!-- Wavefronts rendered dynamically by JS -->
+              <path id="wave-0" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+              <path id="wave-1" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+              <path id="wave-2" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+              <path id="wave-3" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+              <path id="wave-4" fill="none" stroke="#38bdf8" stroke-linecap="round" />
+
+              <!-- Acoustic Propagation Direction Arrow -->
+              <g transform="translate(395, 325)">
+                <line x1="0" y1="0" x2="72" y2="0" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="5,3" />
+                <polygon points="72,-5 84,0 72,5" fill="#fbbf24" />
+                <text x="38" y="-10" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Sóng âm</text>
+              </g>
+            </g>
+
+            <!-- ==================== CALLOUT ANNOTATIONS (1 TO 5) ==================== -->
+            <g id="callout-annotations" font-family="Inter, sans-serif">
+              <!-- (1) Sóng âm tới -->
+              <g>
+                <polyline points="435,235 415,175 340,175" fill="none" stroke="#94a3b8" stroke-width="1.3" />
+                <circle cx="435" cy="235" r="3" fill="#38bdf8" />
+                <rect x="232" y="161" width="112" height="24" rx="12" fill="rgba(15,25,36,0.9)" stroke="#38bdf8" stroke-width="1.2" />
+                <text x="288" y="177" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">(1) Sóng âm tới</text>
+              </g>
+
+              <!-- (2) Màng rung -->
+              <g>
+                <polyline points="558,236 535,148 455,148" fill="none" stroke="#94a3b8" stroke-width="1.3" />
+                <circle cx="558" cy="236" r="3" fill="#38bdf8" />
+                <rect x="355" y="134" width="104" height="24" rx="12" fill="rgba(15,25,36,0.9)" stroke="#38bdf8" stroke-width="1.2" />
+                <text x="407" y="150" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">(2) Màng rung</text>
+              </g>
+
+              <!-- (3) Cuộn dây cảm ứng -->
+              <g>
+                <polyline points="614,284 645,148 730,148" fill="none" stroke="#94a3b8" stroke-width="1.3" />
+                <circle cx="614" cy="284" r="3" fill="#fbbf24" />
+                <rect x="726" y="134" width="144" height="24" rx="12" fill="rgba(15,25,36,0.9)" stroke="#fbbf24" stroke-width="1.2" />
+                <text x="798" y="150" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">(3) Cuộn dây cảm ứng</text>
+              </g>
+
+              <!-- (4) Nam châm vĩnh cửu -->
+              <g>
+                <polyline points="775,262 815,182 895,182" fill="none" stroke="#94a3b8" stroke-width="1.3" />
+                <circle cx="775" cy="262" r="3" fill="#f87171" />
+                <rect x="891" y="168" width="146" height="24" rx="12" fill="rgba(15,25,36,0.9)" stroke="#f87171" stroke-width="1.2" />
+                <text x="964" y="184" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">(4) Nam châm vĩnh cửu</text>
+              </g>
+
+              <!-- (5) Dây dẫn tín hiệu -->
+              <g>
+                <polyline points="922,445 965,412 1030,412" fill="none" stroke="#94a3b8" stroke-width="1.3" />
+                <circle cx="922" cy="445" r="3" fill="#fde047" />
+                <rect x="1026" y="398" width="136" height="24" rx="12" fill="rgba(15,25,36,0.9)" stroke="#fde047" stroke-width="1.2" />
+                <text x="1094" y="414" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">(5) Dây dẫn tín hiệu</text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LEFT FLOATING HUD CARD: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG  -->
+    <!-- =================================================================== -->
+    <aside id="hud-left" class="hud-glass rounded-2xl p-3.5 w-full lg:w-[305px] xl:w-[325px] lg:absolute lg:left-3.5 lg:top-3.5 lg:bottom-[72px] z-20 flex flex-col gap-2.5 mx-auto my-2 lg:my-0 max-w-[96vw]">
+      <!-- Equipment List Header -->
+      <div class="flex items-center justify-between border-b border-slate-600/50 pb-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+          <h3 class="text-xs font-extrabold tracking-wider uppercase text-amber-300">
+            DỤNG CỤ THÍ NGHIỆM
+          </h3>
+        </div>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-600/50">
+          2.5D Lab
+        </span>
+      </div>
+
+      <!-- Equipment Checklist with Green Checkmarks (✓) -->
+      <ul class="space-y-1.5 text-[12px] text-slate-200 shrink-0">
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold leading-4">✓</span>
+          <span>Màng rung đàn hồi siêu mỏng (2)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold leading-4">✓</span>
+          <span>Cuộn dây đồng gắn liền màng rung (3)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold leading-4">✓</span>
+          <span>Nam châm vĩnh cửu mạnh N–S (4)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold leading-4">✓</span>
+          <span>Vỏ bảo vệ cắt bổ &amp; Lưới chắn âm</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold leading-4">✓</span>
+          <span>Dây dẫn &amp; Dao động ký đo tín hiệu (5)</span>
+        </li>
+      </ul>
+
+      <!-- Phenomenon Explanation with Independent Vertical Scrollbar -->
+      <div class="flex-1 min-h-[130px] flex flex-col bg-[#0f1924]/85 rounded-xl border border-slate-700/70 p-2.5 overflow-hidden">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5 shrink-0 flex items-center gap-1.5">
+          <span>📘 Giải thích hiện tượng</span>
+        </div>
+        <div class="custom-scroll overflow-y-auto pr-1.5 space-y-2 text-[11.5px] leading-relaxed text-slate-300">
+          <p>
+            <strong class="text-amber-300">• Bản chất vật lí:</strong> Micro điện động hoạt động dựa trên <em>hiện tượng cảm ứng điện từ</em>, biến đổi dao động cơ học của sóng âm thành tín hiệu điện xoay chiều.
+          </p>
+          <p>
+            <strong class="text-sky-300">• Cơ chế tạo dòng cảm ứng:</strong> Sóng âm làm màng rung và cuộn dây dao động điều hòa dọc trục nam châm:
+            \[ x(t) = A\cos(\omega t) \]
+            Khi cuộn dây dịch chuyển trong khe từ trường hướng kính của nam châm, từ thông \(\Phi(t)\) qua cuộn dây biến thiên tuần hoàn, làm xuất hiện suất điện động cảm ứng:
+            \[ e(t) = -\frac{d\Phi}{dt} = E_0\sin(\omega t) \]
+          </p>
+          <p>
+            <strong class="text-emerald-300">• Đặc điểm pha &amp; tần số:</strong> Tín hiệu điện \(e(t)\) có <em>cùng tần số \(f\)</em> với sóng âm, nhưng <strong>lệch pha \(\frac{\pi}{2}\)</strong> so với li độ \(x(t)\): đạt cực đại khi màng rung đi qua vị trí cân bằng (\(x = 0\)) và bằng \(0\) khi màng ở hai biên (\(x = \pm A\)).
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT FLOATING HUD CARD: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ DAO ĐỘNG KÝ     -->
+    <!-- =================================================================== -->
+    <aside id="hud-right" class="hud-glass rounded-2xl p-3.5 w-full lg:w-[345px] xl:w-[365px] lg:absolute lg:right-3.5 lg:top-3.5 lg:bottom-[72px] z-20 flex flex-col gap-2.5 mx-auto mb-3 lg:mb-0 max-w-[96vw]">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-slate-600/50 pb-2 shrink-0 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] shrink-0"></span>
+          <h3 class="text-xs font-extrabold tracking-wider uppercase text-sky-300 whitespace-nowrap">
+            THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+          </h3>
+        </div>
+      </div>
+
+      <!-- 3 Fixed-Geometry Digital Readout Boxes (#0f1924) -->
+      <div class="grid grid-cols-1 gap-2 shrink-0">
+        <!-- Box 1: Frequency f -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[11.5px] text-slate-300 font-medium whitespace-nowrap shrink-0">1. Tần số âm / điện <i class="font-serif text-amber-200">f</i>:</span>
+          <span id="readout-freq" class="font-mono-num text-sm font-bold text-amber-300 min-w-[76px] text-right whitespace-nowrap shrink-0">440 Hz</span>
+        </div>
+
+        <!-- Box 2: Diaphragm Displacement x(t) -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[11.5px] text-slate-300 font-medium whitespace-nowrap shrink-0">2. Li độ màng <i class="font-serif text-sky-200">x</i>(<i class="font-serif text-sky-200">t</i>):</span>
+          <span id="readout-disp" class="font-mono-num text-sm font-bold text-sky-400 min-w-[88px] text-right whitespace-nowrap shrink-0">+0.00 mm</span>
+        </div>
+
+        <!-- Box 3: Induced Voltage e(t) + Fixed-Width Direction Pill -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl px-3 py-2 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] text-slate-300 font-medium whitespace-nowrap shrink-0">3. Điện áp cảm ứng <i class="font-serif text-amber-200">e</i>(<i class="font-serif text-amber-200">t</i>):</span>
+            <span id="readout-emf" class="font-mono-num text-sm font-bold text-amber-400 min-w-[88px] text-right whitespace-nowrap shrink-0">+0.00 mV</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800">
+            <span class="text-[11px] text-slate-400 whitespace-nowrap shrink-0">Trạng thái màng:</span>
+            <span id="motion-state-pill" class="inline-block w-[124px] text-center py-0.5 rounded text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 whitespace-nowrap shrink-0">
+              Màng tiến vào →
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Half: Real-Time SVG Oscilloscope Chart -->
+      <div class="flex-1 min-h-[175px] bg-[#0f1924] border border-slate-700/80 rounded-xl p-2.5 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between gap-2 text-[10.5px] mb-1 shrink-0">
+          <span class="font-bold text-slate-200 uppercase tracking-wide whitespace-nowrap shrink-0">Dao động ký 2 kênh</span>
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold border border-slate-700 whitespace-nowrap shrink-0">
+            Lệch pha π/2
+          </span>
+        </div>
+
+        <!-- Live SVG Chart -->
+        <div class="relative flex-1 w-full min-h-[115px]">
+          <svg id="osc-svg" viewBox="0 0 300 130" preserveAspectRatio="none" class="w-full h-full block rounded bg-[#091018] border border-slate-800">
+            <!-- Oscilloscope Coordinate Grid -->
+            <g stroke="rgba(148, 163, 184, 0.14)" stroke-width="0.8">
+              <line x1="0" y1="32.5" x2="300" y2="32.5" />
+              <line x1="0" y1="97.5" x2="300" y2="97.5" />
+              <line x1="60" y1="0" x2="60" y2="130" />
+              <line x1="120" y1="0" x2="120" y2="130" />
+              <line x1="180" y1="0" x2="180" y2="130" />
+              <line x1="240" y1="0" x2="240" y2="130" />
+            </g>
+            <!-- Center Time Axis t -->
+            <line x1="0" y1="65" x2="300" y2="65" stroke="rgba(203, 213, 225, 0.45)" stroke-width="1" stroke-dasharray="3,2" />
+            <!-- Wave 1: Displacement x(t) (#38bdf8) -->
+            <path id="osc-path-x" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Wave 2: Induced EMF e(t) (#fbbf24) -->
+            <path id="osc-path-e" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Live Right-Edge Sampling Dots -->
+            <circle id="osc-dot-x" cx="288" cy="65" r="3.6" fill="#38bdf8" stroke="#091018" stroke-width="1" />
+            <circle id="osc-dot-e" cx="288" cy="65" r="3.6" fill="#fbbf24" stroke="#091018" stroke-width="1" />
+          </svg>
+        </div>
+
+        <!-- Chart Legend -->
+        <div class="flex items-center justify-between gap-2 text-[10.5px] pt-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span class="w-3 h-0.5 bg-[#38bdf8] inline-block shrink-0"></span>
+            <span class="text-sky-300 font-medium whitespace-nowrap"><i class="font-serif">x</i>(<i class="font-serif">t</i>) Li độ</span>
+          </div>
+          <div class="flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span class="w-3 h-0.5 bg-[#fbbf24] inline-block shrink-0"></span>
+            <span class="text-amber-300 font-medium whitespace-nowrap"><i class="font-serif">e</i>(<i class="font-serif">t</i>) Cảm ứng</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3. FIXED BOTTOM CONTROL DOCK                                          -->
+  <!-- ===================================================================== -->
+  <footer class="w-full bg-[#162330]/95 backdrop-blur-md border-t border-slate-700/80 px-3 sm:px-4 py-2 shrink-0 z-30 overflow-x-hidden">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 xl:gap-3">
+      
+      <!-- Left: 3 Playback Buttons -->
+      <div class="flex items-center gap-1.5 xl:gap-2 shrink-0">
+        <button id="btn-start" type="button" class="px-2.5 xl:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-md transition flex items-center gap-1 whitespace-nowrap shrink-0">
+          <span>▶</span><span>BẮT ĐẦU</span>
+        </button>
+        <button id="btn-pause" type="button" class="px-2.5 xl:px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 font-bold text-xs border border-slate-600 transition flex items-center gap-1 whitespace-nowrap shrink-0">
+          <span>⏸</span><span>TẠM DỪNG</span>
+        </button>
+        <button id="btn-reset" type="button" class="px-2.5 xl:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold text-xs border border-slate-600 transition flex items-center gap-1 whitespace-nowrap shrink-0">
+          <span>↻</span><span>THIẾT LẬP LẠI</span>
+        </button>
+      </div>
+
+      <!-- Center: Frequency f Slider, Amplitude A Slider & Cycle Phase Progress Bar -->
+      <div class="flex-1 min-w-0 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 xl:gap-4 px-1">
+        <!-- Slider 1: Frequency f (100Hz - 1000Hz) -->
+        <div class="flex items-center gap-1.5 min-w-[165px] flex-1 max-w-[235px]">
+          <label for="slider-freq" class="text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0">Tần số <i class="font-serif text-amber-200">f</i>:</label>
+          <input id="slider-freq" type="range" min="100" max="1000" step="10" value="440" class="lab-slider flex-1 min-w-[60px]" />
+          <span id="dock-freq-val" class="font-mono-num text-[11px] font-bold text-amber-300 w-[54px] text-right whitespace-nowrap shrink-0">440 Hz</span>
+        </div>
+
+        <!-- Slider 2: Amplitude A (20% - 100%) -->
+        <div class="flex items-center gap-1.5 min-w-[155px] flex-1 max-w-[220px]">
+          <label for="slider-amp" class="text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0">Biên độ <i class="font-serif text-sky-200">A</i>:</label>
+          <input id="slider-amp" type="range" min="20" max="100" step="5" value="75" class="lab-slider flex-1 min-w-[55px]" />
+          <span id="dock-amp-val" class="font-mono-num text-[11px] font-bold text-sky-300 w-[54px] text-right whitespace-nowrap shrink-0">1.13 mm</span>
+        </div>
+
+        <!-- Cycle Phase Progress Bar (0 -> T) -->
+        <div class="hidden 2xl:flex items-center gap-1.5 shrink-0">
+          <span class="text-[11px] font-semibold text-slate-400 whitespace-nowrap shrink-0">Pha <i class="font-serif">T</i>:</span>
+          <div class="w-20 h-2 bg-[#0f1924] rounded-full overflow-hidden border border-slate-700 shrink-0">
+            <div id="phase-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 w-0"></div>
+          </div>
+          <span id="phase-deg-val" class="font-mono-num text-[10.5px] font-bold text-slate-300 w-[34px] text-right whitespace-nowrap shrink-0">0°</span>
+        </div>
+      </div>
+
+      <!-- Right: Speed Toggle (Slow 0.25x / Normal 1x) + HUD Toggle -->
+      <div class="flex items-center gap-1.5 xl:gap-2 shrink-0">
+        <button id="btn-speed" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs border border-amber-500/40 transition w-[125px] text-center whitespace-nowrap shrink-0">
+          🐢 Chậm 0.25x
+        </button>
+        <button id="btn-toggle-hud" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/40 transition flex items-center justify-center gap-1.5 w-[125px] whitespace-nowrap shrink-0">
+          <span>🎛️</span><span id="hud-toggle-label" class="whitespace-nowrap">Ẩn thông số</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 4. REAL-TIME PHYSICS SIMULATION ENGINE (requestAnimationFrame)        -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Simulation State
+      const state = {
+        running: true,
+        freq: 440,          // Hz (100 .. 1000)
+        ampPercent: 75,     // % (20 .. 100)
+        slowMode: true,     // true => 0.25x (easy to observe zero-crossing & reversal), false => 1x
+        hudVisible: true,
+        phase: 0,           // radians
+        waveOffset: 0,      // acoustic wave travel offset [0..1)
+        chargeOffset: 0,    // charge carrier position [0..1)
+        lastTimestamp: null
+      };
+
+      // DOM References
+      const movingAssembly = document.getElementById('moving-assembly');
+      const diaphragmDisc = document.getElementById('diaphragm-disc');
+      const coilDots = Array.from(document.querySelectorAll('.coil-dot'));
+
+      const leadWireTop = document.getElementById('lead-wire-top');
+      const leadWireBot = document.getElementById('lead-wire-bot');
+      const w1Dots = [0, 1, 2, 3].map(i => document.getElementById(`w1-dot-${i}`));
+      const w2Dots = [0, 1, 2, 3].map(i => document.getElementById(`w2-dot-${i}`));
+      const w1Arrow = document.getElementById('w1-arrow');
+      const w2Arrow = document.getElementById('w2-arrow');
+
+      const wavePaths = [0, 1, 2, 3, 4].map(i => document.getElementById(`wave-${i}`));
+
+      const readoutFreq = document.getElementById('readout-freq');
+      const readoutDisp = document.getElementById('readout-disp');
+      const readoutEmf = document.getElementById('readout-emf');
+      const motionStatePill = document.getElementById('motion-state-pill');
+
+      const oscPathX = document.getElementById('osc-path-x');
+      const oscPathE = document.getElementById('osc-path-e');
+      const oscDotX = document.getElementById('osc-dot-x');
+      const oscDotE = document.getElementById('osc-dot-e');
+
+      const sliderFreq = document.getElementById('slider-freq');
+      const sliderAmp = document.getElementById('slider-amp');
+      const dockFreqVal = document.getElementById('dock-freq-val');
+      const dockAmpVal = document.getElementById('dock-amp-val');
+      const phaseProgressBar = document.getElementById('phase-progress-bar');
+      const phaseDegVal = document.getElementById('phase-deg-val');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnPause = document.getElementById('btn-pause');
+      const btnReset = document.getElementById('btn-reset');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnToggleHud = document.getElementById('btn-toggle-hud');
+      const hudToggleLabel = document.getElementById('hud-toggle-label');
+      const hudLeft = document.getElementById('hud-left');
+      const hudRight = document.getElementById('hud-right');
+
+      // Base positions for coil particles
+      const baseCoilDotCoords = [
+        { x: 584, y: 296 },
+        { x: 598, y: 312 },
+        { x: 612, y: 328 },
+        { x: 626, y: 344 },
+        { x: 640, y: 358 },
+        { x: 647, y: 304 }
+      ];
+
+      // Sync UI labels with initial state
+      function syncControlUI() {
+        sliderFreq.value = state.freq;
+        sliderAmp.value = state.ampPercent;
+        const maxAmpMm = (1.5 * (state.ampPercent / 100)).toFixed(2);
+        dockFreqVal.textContent = `${state.freq} Hz`;
+        dockAmpVal.textContent = `${maxAmpMm} mm`;
+        readoutFreq.textContent = `${state.freq} Hz`;
+
+        if (state.running) {
+          btnStart.classList.add('ring-2', 'ring-emerald-300/70');
+          btnPause.classList.remove('ring-2', 'ring-amber-300/70');
+        } else {
+          btnPause.classList.add('ring-2', 'ring-amber-300/70');
+          btnStart.classList.remove('ring-2', 'ring-emerald-300/70');
+        }
+
+        if (state.slowMode) {
+          btnSpeed.textContent = '🐢 Chậm 0.25x';
+          btnSpeed.className = 'px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs border border-amber-500/40 transition w-[125px] text-center whitespace-nowrap shrink-0';
+        } else {
+          btnSpeed.textContent = '⚡ Chuẩn 1x';
+          btnSpeed.className = 'px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/40 transition w-[125px] text-center whitespace-nowrap shrink-0';
+        }
+      }
+
+      // Event Listeners for Buttons & Sliders
+      btnStart.addEventListener('click', () => {
+        state.running = true;
+        state.lastTimestamp = null;
+        syncControlUI();
+      });
+
+      btnPause.addEventListener('click', () => {
+        state.running = false;
+        syncControlUI();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.running = true;
+        state.freq = 440;
+        state.ampPercent = 75;
+        state.slowMode = true;
+        state.phase = 0;
+        state.waveOffset = 0;
+        state.chargeOffset = 0;
+        state.lastTimestamp = null;
+        syncControlUI();
+        renderFrame(0);
+      });
+
+      btnSpeed.addEventListener('click', () => {
+        state.slowMode = !state.slowMode;
+        syncControlUI();
+      });
+
+      btnToggleHud.addEventListener('click', () => {
+        state.hudVisible = !state.hudVisible;
+        if (state.hudVisible) {
+          hudLeft.classList.remove('hidden');
+          hudRight.classList.remove('hidden');
+          hudToggleLabel.textContent = 'Ẩn thông số';
+        } else {
+          hudLeft.classList.add('hidden');
+          hudRight.classList.add('hidden');
+          hudToggleLabel.textContent = 'Hiện thông số';
+        }
+      });
+
+      sliderFreq.addEventListener('input', (e) => {
+        state.freq = Number(e.target.value);
+        dockFreqVal.textContent = `${state.freq} Hz`;
+        readoutFreq.textContent = `${state.freq} Hz`;
+        if (!state.running) renderFrame(0);
+      });
+
+      sliderAmp.addEventListener('input', (e) => {
+        state.ampPercent = Number(e.target.value);
+        const maxAmpMm = (1.5 * (state.ampPercent / 100)).toFixed(2);
+        dockAmpVal.textContent = `${maxAmpMm} mm`;
+        if (!state.running) renderFrame(0);
+      });
+
+      // Helper: Position dots and directional arrow along an SVG path
+      function updateWireIndicators(pathEl, dots, arrowEl, offset, direction) {
+        if (!pathEl || typeof pathEl.getTotalLength !== 'function') return;
+        const len = pathEl.getTotalLength();
+        if (len <= 0) return;
+
+        const count = dots.length;
+        for (let i = 0; i < count; i++) {
+          let t = (i / count + offset) % 1;
+          if (t < 0) t += 1;
+          const pt = pathEl.getPointAtLength(t * len);
+          dots[i].setAttribute('cx', pt.x.toFixed(1));
+          dots[i].setAttribute('cy', pt.y.toFixed(1));
+        }
+
+        if (arrowEl) {
+          const midDist = len * 0.56;
+          const p1 = pathEl.getPointAtLength(Math.max(0, midDist - 2));
+          const p2 = pathEl.getPointAtLength(Math.min(len, midDist + 2));
+          let angleDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+          if (direction < 0) angleDeg += 180;
+          arrowEl.setAttribute('transform', `translate(${p1.x.toFixed(1)}, ${p1.y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`);
+        }
+      }
+
+      // Render a single simulation frame
+      function renderFrame(dt) {
+        const ampNorm = state.ampPercent / 100;
+        const speedMult = state.slowMode ? 0.25 : 1.0;
+
+        if (state.running && dt > 0) {
+          // Visual angular frequency scaled so oscillations remain smooth & legible at any f
+          const visualFreqHz = (0.65 + (state.freq / 1000) * 1.65) * speedMult;
+          state.phase = (state.phase + 2 * Math.PI * visualFreqHz * dt) % (2 * Math.PI);
+          state.waveOffset = (state.waveOffset + (0.45 + (state.freq / 1000) * 0.65) * speedMult * dt) % 1;
+        }
+
+        const cosVal = Math.cos(state.phase);
+        const sinVal = Math.sin(state.phase);
+
+        // Physical quantities: x(t) = A cos(wt), e(t) = E0 sin(wt)
+        const maxAmpMm = 1.5 * ampNorm;
+        const dispMm = maxAmpMm * cosVal;
+        const freqScale = 0.55 + 0.45 * (state.freq / 1000);
+        const maxEmfMv = 18.0 * ampNorm * freqScale;
+        const emfMv = maxEmfMv * sinVal;
+        const absEmf = Math.abs(emfMv);
+
+        if (state.running && dt > 0) {
+          state.chargeOffset = (state.chargeOffset + sinVal * 0.75 * speedMult * dt) % 1;
+        }
+
+        // 1. Translate Diaphragm & Voice Coil Assembly horizontally
+        const maxStrokePx = 19;
+        const dx = dispMm / 1.5 * maxStrokePx;
+        movingAssembly.setAttribute('transform', `translate(${dx.toFixed(2)}, 0)`);
+
+        // Subtle diaphragm flexing
+        const flexScaleX = (1 - (dispMm / 1.5) * 0.08).toFixed(3);
+        diaphragmDisc.setAttribute('transform', `translate(560, 325) scale(${flexScaleX}, 1) translate(-560, -325)`);
+
+        // 2. Animate Incoming Sound Wavefronts (Left -> Diaphragm)
+        const numWaves = wavePaths.length;
+        for (let i = 0; i < numWaves; i++) {
+          const u = (i / numWaves + state.waveOffset) % 1;
+          const xCenter = 240 + u * 295; // travels from x=240 to x=535
+          const halfH = 68 + u * 36;
+          const bulge = 18 + u * 10;
+          const d = `M ${(xCenter - bulge).toFixed(1)} ${(325 - halfH).toFixed(1)} Q ${(xCenter + bulge).toFixed(1)} 325 ${(xCenter - bulge).toFixed(1)} ${(325 + halfH).toFixed(1)}`;
+          wavePaths[i].setAttribute('d', d);
+
+          const envelope = Math.sin(u * Math.PI);
+          const opacity = envelope * (0.22 + 0.72 * ampNorm);
+          const strokeW = 1.6 + 2.4 * ampNorm * envelope;
+          wavePaths[i].setAttribute('stroke-opacity', opacity.toFixed(2));
+          wavePaths[i].setAttribute('stroke-width', strokeW.toFixed(2));
+        }
+
+        // 3. Animate Induced Current Particles on Coil & Output Wires
+        const currentIntensity = Math.min(1, Math.abs(sinVal) * 1.35);
+        const dotOpacity = (0.15 + 0.85 * currentIntensity).toFixed(2);
+        const dotRadius = (2.2 + 2.0 * currentIntensity).toFixed(2);
+        const activeColor = sinVal >= 0 ? '#fde047' : '#38bdf8';
+
+        for (let i = 0; i < coilDots.length; i++) {
+          const base = baseCoilDotCoords[i];
+          const yShift = Math.sin(state.phase * 2 + i) * 6 * sinVal;
+          coilDots[i].setAttribute('cx', base.x.toFixed(1));
+          coilDots[i].setAttribute('cy', (base.y + yShift).toFixed(1));
+          coilDots[i].setAttribute('r', dotRadius);
+          coilDots[i].setAttribute('fill', activeColor);
+          coilDots[i].setAttribute('fill-opacity', dotOpacity);
+        }
+
+        updateWireIndicators(leadWireTop, w1Dots, w1Arrow, state.chargeOffset, sinVal >= 0 ? 1 : -1);
+        updateWireIndicators(leadWireBot, w2Dots, w2Arrow, -state.chargeOffset, sinVal >= 0 ? -1 : 1);
+
+        [...w1Dots, ...w2Dots].forEach((dot) => {
+          dot.setAttribute('r', dotRadius);
+          dot.setAttribute('fill', activeColor);
+          dot.setAttribute('fill-opacity', dotOpacity);
+        });
+        w1Arrow.setAttribute('fill', activeColor);
+        w2Arrow.setAttribute('fill', activeColor);
+        w1Arrow.setAttribute('fill-opacity', dotOpacity);
+        w2Arrow.setAttribute('fill-opacity', dotOpacity);
+
+        // 4. Update Digital Readouts & Motion State Pill
+        readoutDisp.textContent = `${dispMm >= 0 ? '+' : ''}${dispMm.toFixed(2)} mm`;
+        readoutEmf.textContent = `${emfMv >= 0 ? '+' : ''}${emfMv.toFixed(2)} mV`;
+
+        const deg = Math.round((state.phase * 180) / Math.PI) % 360;
+        const pct = ((state.phase / (2 * Math.PI)) * 100).toFixed(1);
+        phaseProgressBar.style.width = `${pct}%`;
+        phaseDegVal.textContent = `${deg}°`;
+
+        // Fixed-width Motion State Pill (Màng tiến vào / Màng lùi ra / Ở biên)
+        if (absEmf < 0.12) {
+          motionStatePill.textContent = 'Ở biên (v = 0)';
+          motionStatePill.className = 'inline-block w-[124px] text-center py-0.5 rounded text-[11px] font-bold bg-slate-700/80 text-slate-200 border border-slate-500/50 whitespace-nowrap shrink-0';
+        } else if (sinVal > 0) {
+          motionStatePill.textContent = 'Màng tiến vào →';
+          motionStatePill.className = 'inline-block w-[124px] text-center py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap shrink-0';
+        } else {
+          motionStatePill.textContent = '← Màng lùi ra';
+          motionStatePill.className = 'inline-block w-[124px] text-center py-0.5 rounded text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap shrink-0';
+        }
+
+        // 5. Update 2-Channel SVG Oscilloscope Paths
+        const chartW = 288;
+        const midY = 65;
+        const maxWaveAmpPx = 46;
+        const cycles = 2.2 + ((state.freq - 100) / 900) * 2.0;
+
+        let dX = '';
+        let dE = '';
+        for (let px = 0; px <= chartW; px += 3) {
+          const normX = px / chartW;
+          const theta = state.phase - (1 - normX) * cycles * 2 * Math.PI;
+          const yX = midY - ampNorm * Math.cos(theta) * maxWaveAmpPx;
+          const yE = midY - ampNorm * freqScale * Math.sin(theta) * maxWaveAmpPx;
+          dX += (px === 0 ? `M ${px} ${yX.toFixed(1)}` : ` L ${px} ${yX.toFixed(1)}`);
+          dE += (px === 0 ? `M ${px} ${yE.toFixed(1)}` : ` L ${px} ${yE.toFixed(1)}`);
+        }
+
+        oscPathX.setAttribute('d', dX);
+        oscPathE.setAttribute('d', dE);
+
+        const curYX = midY - ampNorm * cosVal * maxWaveAmpPx;
+        const curYE = midY - ampNorm * freqScale * sinVal * maxWaveAmpPx;
+        oscDotX.setAttribute('cy', curYX.toFixed(1));
+        oscDotE.setAttribute('cy', curYE.toFixed(1));
+      }
+
+      // Main animation loop
+      function loop(timestamp) {
+        if (state.lastTimestamp === null) {
+          state.lastTimestamp = timestamp;
+        }
+        const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.05);
+        state.lastTimestamp = timestamp;
+
+        renderFrame(dt);
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize UI & Start Simulation
+      syncControlUI();
+      renderFrame(0);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Thí nghiệm Vật lí 12: Nam châm rơi qua ống đồng rỗng</title>
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --bg-header: #162330;
+      --hud-glass: rgba(24, 38, 53, 0.86);
+      --tile-dark: #0f1924;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: #162330;
+      color: #f1f5f9;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Header slanted geometry */
+    .header-ribbon {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+    }
+
+    .header-top-pill {
+      background: #fde68a;
+      clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    /* Lab Stage Two-Tone Background */
+    .lab-wall {
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.065) 1px, transparent 1px),
+        linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+    }
+
+    .lab-bench {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 10%, transparent 32%),
+        linear-gradient(180deg, #94a3b8 0%, #7b8ca0 40%, #64748b 100%);
+      box-shadow: inset 0 2px 0 rgba(241, 245, 249, 0.55);
+    }
+
+    /* Glassmorphism HUD Cards */
+    .hud-card {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 16px 36px -8px rgba(4, 10, 18, 0.65);
+    }
+
+    .digital-tile {
+      background: #0f1924;
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Independent custom vertical scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 25, 36, 0.55);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.75);
+    }
+
+    /* Custom range slider */
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #233447;
+      outline: none;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #0f1924;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #0f1924;
+      cursor: pointer;
+    }
+
+    /* Eddy current dash animations */
+    @keyframes flowRight {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowLeft {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 24; }
+    }
+    .eddy-flow-right {
+      animation: flowRight 0.55s linear infinite;
+    }
+    .eddy-flow-left {
+      animation: flowLeft 0.55s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col bg-[#162330] select-none">
+
+  <!-- ==================== 1. HEADER (~78px) ==================== -->
+  <header class="shrink-0 w-full bg-[#162330] border-b border-slate-700/70 lg:h-[78px] relative overflow-hidden z-30">
+    <!-- Floating Crest Shield Badge (spans across ribbon & subtitle like reference) -->
+    <div class="hidden sm:flex items-center justify-center absolute left-2.5 lg:left-3.5 top-1/2 -translate-y-1/2 z-30 pointer-events-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]">
+      <svg viewBox="0 0 88 104" class="w-[62px] h-[72px]" role="img" aria-label="Nền tảng Vật lí - Mô phỏng thí nghiệm">
+        <defs>
+          <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e3348"/>
+            <stop offset="55%" stop-color="#152536"/>
+            <stop offset="100%" stop-color="#0d1824"/>
+          </linearGradient>
+          <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef3c7"/>
+            <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <radialGradient id="atomCore" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fffbeb"/>
+            <stop offset="45%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </radialGradient>
+          <path id="shieldTopArc" d="M 15 26 C 25 13, 63 13, 73 26"/>
+        </defs>
+
+        <!-- Outer Shield Silhouette -->
+        <path d="M 44 3 C 30 3 16 9 8 17 L 8 62 C 8 81 26 94 44 101 C 62 94 80 81 80 62 L 80 17 C 72 9 58 3 44 3 Z"
+              fill="url(#shieldBg)" stroke="#fde68a" stroke-width="1.8"/>
+        <!-- Inner Thin Gold Crest Line -->
+        <path d="M 44 6.8 C 31.5 6.8 19 12 11.8 19.2 L 11.8 61.2 C 11.8 78 28 90 44 96.4 C 60 90 76.2 78 76.2 61.2 L 76.2 19.2 C 69 12 56.5 6.8 44 6.8 Z"
+              fill="none" stroke="url(#shieldGold)" stroke-width="1.15" opacity="0.9"/>
+
+        <!-- Curved Top Title -->
+        <text fill="#fde68a" font-size="7.5" font-weight="800" letter-spacing="0.35" font-family="Be Vietnam Pro, sans-serif">
+          <textPath href="#shieldTopArc" startOffset="50%" text-anchor="middle">NỀN TẢNG VẬT LÍ</textPath>
+        </text>
+
+        <!-- Central Gold Atom Icon -->
+        <g transform="translate(44, 46)">
+          <ellipse rx="19" ry="7.2" transform="rotate(32)" fill="none" stroke="#f6c453" stroke-width="1.45"/>
+          <ellipse rx="19" ry="7.2" transform="rotate(-32)" fill="none" stroke="#f6c453" stroke-width="1.45"/>
+          <ellipse rx="19" ry="7.2" transform="rotate(90)" fill="none" stroke="#f6c453" stroke-width="1.45"/>
+          <!-- Electrons -->
+          <circle cx="-13" cy="-8.5" r="1.7" fill="#fef3c7"/>
+          <circle cx="14.5" cy="-6" r="1.7" fill="#fef3c7"/>
+          <circle cx="0" cy="18.5" r="1.7" fill="#fef3c7"/>
+          <!-- Glowing Nucleus -->
+          <circle r="4.3" fill="url(#atomCore)"/>
+        </g>
+
+        <!-- Bottom 2-line Label -->
+        <text x="44" y="75.5" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="700" letter-spacing="0.25" font-family="Be Vietnam Pro, sans-serif">MÔ PHỎNG</text>
+        <text x="44" y="85.5" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="700" letter-spacing="0.25" font-family="Be Vietnam Pro, sans-serif">THÍ NGHIỆM</text>
+      </svg>
+    </div>
+
+    <div class="w-full h-full flex flex-col lg:flex-row relative">
+
+      <!-- Left Block (~62% width on desktop) -->
+      <div class="w-full lg:w-[62%] h-full flex flex-col justify-between relative z-10">
+        <!-- Top Gradient Ribbon -->
+        <div class="header-ribbon h-[48px] flex items-center pl-4 sm:pl-[86px] lg:pl-[92px] pr-8 sm:pr-10 shadow-md relative">
+          <!-- Compact mobile-only shield icon -->
+          <svg viewBox="0 0 88 104" class="w-7 h-8 mr-2 shrink-0 sm:hidden" aria-hidden="true">
+            <path d="M 44 3 C 30 3 16 9 8 17 L 8 62 C 8 81 26 94 44 101 C 62 94 80 81 80 62 L 80 17 C 72 9 58 3 44 3 Z"
+                  fill="#162330" stroke="#fde68a" stroke-width="3"/>
+            <g transform="translate(44, 48)" stroke="#f6c453" stroke-width="2.5" fill="none">
+              <ellipse rx="20" ry="8" transform="rotate(32)"/>
+              <ellipse rx="20" ry="8" transform="rotate(-32)"/>
+              <ellipse rx="20" ry="8" transform="rotate(90)"/>
+              <circle r="5" fill="#fbbf24" stroke="none"/>
+            </g>
+          </svg>
+
+          <h1 class="text-white font-extrabold text-xs sm:text-sm md:text-base xl:text-[18px] tracking-wide uppercase truncate drop-shadow-sm">
+            CHƯƠNG 3: VẬT LÝ TỪ TRƯỜNG
+          </h1>
+        </div>
+
+        <!-- Subtitle directly below the ribbon -->
+        <div class="h-[30px] flex items-center pl-4 sm:pl-[86px] lg:pl-[92px] text-[11px] sm:text-xs text-slate-200/95 font-medium tracking-wide bg-[#1b2b3b]">
+          Sách mô phỏng thí nghiệm - Vật lí 12
+        </div>
+      </div>
+
+      <!-- Right Block (~40% width on desktop, subtly overlapping ribbon slant cleanly) -->
+      <div class="w-full lg:w-[40%] lg:-ml-[2%] h-full flex flex-col justify-between relative z-20">
+        <!-- Light Yellow Top Bar -->
+        <div class="header-top-pill h-[28px] flex items-center justify-center lg:justify-end px-4 sm:px-6 text-[#162330] font-extrabold text-[10.5px] sm:text-xs tracking-wider uppercase shadow-sm">
+          VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+        </div>
+        <!-- Prominent Experiment Title -->
+        <div class="flex-1 flex items-center justify-center px-4 py-1.5 lg:py-0 bg-[#162330]/95 lg:bg-transparent">
+          <h2 class="text-white font-extrabold text-sm sm:text-base xl:text-[17px] tracking-wide uppercase text-center leading-tight">
+            NAM CHÂM RƠI QUA ỐNG ĐỒNG RỖNG
+          </h2>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== 2. MAIN LAB STAGE + FLOATING HUDs ==================== -->
+  <main class="flex-1 relative min-h-[540px] lg:min-h-0 flex flex-col lg:block overflow-hidden">
+
+    <!-- Background Two-Zone Lab Stage -->
+    <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+      <div class="h-[62%] w-full lab-wall relative">
+        <!-- Subtle ambient spotlight -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(56,189,248,0.10),transparent_62%)]"></div>
+      </div>
+      <div class="h-[38%] w-full lab-bench relative">
+        <div class="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-slate-200/20 to-transparent"></div>
+      </div>
+    </div>
+
+    <!-- Center Interactive SVG Apparatus -->
+    <div id="stageContainer"
+         class="relative lg:absolute lg:inset-0 z-10 flex items-center justify-center h-[430px] sm:h-[480px] lg:h-full transition-all duration-300 lg:px-[285px] xl:px-[335px] py-2">
+      <svg id="labSvg" viewBox="0 0 600 460" preserveAspectRatio="xMidYMid meet"
+           class="w-full h-full max-h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]">
+        <defs>
+          <!-- Metallic Copper Tube Gradients -->
+          <linearGradient id="copperOuter" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7c2d12"/>
+            <stop offset="18%" stop-color="#c2410c"/>
+            <stop offset="38%" stop-color="#fdba74"/>
+            <stop offset="56%" stop-color="#ea580c"/>
+            <stop offset="82%" stop-color="#9a3412"/>
+            <stop offset="100%" stop-color="#5a1e0b"/>
+          </linearGradient>
+          <linearGradient id="copperInner" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3b1206"/>
+            <stop offset="50%" stop-color="#5c210e"/>
+            <stop offset="100%" stop-color="#2c0d04"/>
+          </linearGradient>
+          <linearGradient id="copperRim" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#9a3412"/>
+            <stop offset="45%" stop-color="#fed7aa"/>
+            <stop offset="100%" stop-color="#7c2d12"/>
+          </linearGradient>
+
+          <!-- PVC Control Tube Gradient -->
+          <linearGradient id="pvcOuter" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="rgba(148,163,184,0.48)"/>
+            <stop offset="30%" stop-color="rgba(226,232,240,0.62)"/>
+            <stop offset="65%" stop-color="rgba(148,163,184,0.34)"/>
+            <stop offset="100%" stop-color="rgba(100,116,139,0.52)"/>
+          </linearGradient>
+
+          <!-- Steel Stand Rod -->
+          <linearGradient id="steelRod" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="35%" stop-color="#e2e8f0"/>
+            <stop offset="70%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+
+          <!-- Magnet Poles -->
+          <linearGradient id="poleSouth" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1d4ed8"/>
+            <stop offset="35%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </linearGradient>
+          <linearGradient id="poleNorth" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b91c1c"/>
+            <stop offset="35%" stop-color="#f87171"/>
+            <stop offset="100%" stop-color="#7f1d1d"/>
+          </linearGradient>
+
+          <!-- Glow filter for Eddy Currents -->
+          <filter id="eddyGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+
+          <!-- Arrowheads -->
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#22d3ee"/>
+          </marker>
+          <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fb7185"/>
+          </marker>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24"/>
+          </marker>
+          <marker id="dotPointer" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+            <circle cx="4" cy="4" r="3" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- ===== BENCH SHADOWS & BASE ===== -->
+        <ellipse cx="300" cy="414" rx="195" ry="12" fill="rgba(15, 23, 42, 0.35)"/>
+
+        <!-- Lab Stand (Left Pillar) -->
+        <g id="labStand">
+          <!-- Heavy Cast Iron Base -->
+          <path d="M 65 402 L 175 402 L 185 415 L 55 415 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+          <rect x="65" y="396" width="110" height="7" rx="2" fill="#334155"/>
+          <!-- Vertical Steel Rod -->
+          <rect x="108" y="34" width="10" height="364" rx="2" fill="url(#steelRod)"/>
+          <ellipse cx="113" cy="34" rx="5" ry="2" fill="#e2e8f0"/>
+          <!-- Top Release Arm -->
+          <rect x="104" y="42" width="18" height="14" rx="2" fill="#334155" stroke="#64748b" stroke-width="1"/>
+          <rect id="topArmBar" x="118" y="46" width="182" height="5" rx="2" fill="url(#steelRod)"/>
+          <!-- Upper & Lower Bosshead Clamps -->
+          <rect x="104" y="130" width="18" height="14" rx="2" fill="#334155" stroke="#64748b" stroke-width="1"/>
+          <rect id="clampArmTop" x="118" y="134" width="136" height="5" rx="2" fill="url(#steelRod)"/>
+          <rect x="104" y="295" width="18" height="14" rx="2" fill="#334155" stroke="#64748b" stroke-width="1"/>
+          <rect id="clampArmBot" x="118" y="299" width="136" height="5" rx="2" fill="url(#steelRod)"/>
+        </g>
+
+        <!-- ===== PRIMARY TUBE GROUP (Copper or Slotted Copper) ===== -->
+        <g id="primaryTubeGroup" transform="translate(300, 0)">
+          <!-- Height Ruler Scale (0 - 80 cm) -->
+          <g id="rulerScale" transform="translate(-62, 90)" opacity="0.82">
+            <line x1="0" y1="0" x2="0" y2="250" stroke="#94a3b8" stroke-width="1"/>
+            <g fill="#cbd5e1" font-size="8.5" font-family="JetBrains Mono, monospace" text-anchor="end">
+              <line x1="-5" y1="0" x2="0" y2="0" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="-7" y="3">0 cm</text>
+              <line x1="-4" y1="62.5" x2="0" y2="62.5" stroke="#94a3b8"/>
+              <text x="-7" y="65.5">20</text>
+              <line x1="-4" y1="125" x2="0" y2="125" stroke="#94a3b8"/>
+              <text x="-7" y="128">40</text>
+              <line x1="-4" y1="187.5" x2="0" y2="187.5" stroke="#94a3b8"/>
+              <text x="-7" y="190.5">60</text>
+              <line x1="-5" y1="250" x2="0" y2="250" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="-7" y="253">80 cm</text>
+            </g>
+          </g>
+
+          <!-- Rubber Shock Pad at Bottom -->
+          <rect x="-36" y="384" width="72" height="14" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+          <rect x="-32" y="384" width="64" height="4" rx="1.5" fill="#334155"/>
+
+          <!-- Clamp Gripper Ring Around Tube -->
+          <rect x="-35" y="131" width="70" height="11" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="-35" y="296" width="70" height="11" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+
+          <!-- Copper Tube Back Body & Inner Bore -->
+          <rect id="cuBodyOuter" x="-30" y="90" width="60" height="250" fill="url(#copperOuter)"/>
+          <!-- Cutaway Window (reveals interior bore & falling magnet) -->
+          <rect id="cuInnerBore" x="-22" y="90" width="44" height="250" fill="url(#copperInner)"/>
+          <!-- Left & Right Cutaway Wall Thickness Indicators (width updated by d slider) -->
+          <rect id="cuWallLeft" x="-30" y="90" width="8" height="250" fill="url(#copperOuter)" stroke="#fb923c" stroke-opacity="0.35" stroke-width="0.6"/>
+          <rect id="cuWallRight" x="22" y="90" width="8" height="250" fill="url(#copperOuter)" stroke="#fb923c" stroke-opacity="0.35" stroke-width="0.6"/>
+
+          <!-- Thermal Joule Heating Shimmer Overlay -->
+          <rect id="cuHeatOverlay" x="-22" y="90" width="44" height="250" fill="#fb923c" opacity="0" pointer-events="none"/>
+
+          <!-- Longitudinal Slit (visible only in 'slotted' mode) -->
+          <g id="slitOverlay" opacity="0">
+            <rect x="-2.5" y="90" width="5" height="250" fill="#1d2d3d"/>
+            <line x1="-2.5" y1="90" x2="-2.5" y2="340" stroke="#fdba74" stroke-width="0.9"/>
+            <line x1="2.5" y1="90" x2="2.5" y2="340" stroke="#fdba74" stroke-width="0.9"/>
+          </g>
+
+          <!-- Top & Bottom 3D Rims -->
+          <ellipse cx="0" cy="90" rx="30" ry="6.5" fill="url(#copperRim)" stroke="#fed7aa" stroke-width="0.8"/>
+          <ellipse cx="0" cy="90" rx="22" ry="4.5" fill="#2c0d04"/>
+          <path d="M -30 340 A 30 6.5 0 0 0 30 340" fill="none" stroke="#9a3412" stroke-width="2"/>
+
+          <!-- Translucent Glass Front Cover over Cutaway (gives cylindrical tube feel) -->
+          <rect x="-22" y="90" width="44" height="250" fill="rgba(255,237,213,0.06)" pointer-events="none"/>
+
+          <!-- Release Latch at Top -->
+          <g id="cuDropLatch" transform="translate(0, 48)">
+            <rect x="-12" y="-6" width="24" height="10" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+            <circle cx="0" cy="-1" r="2.5" fill="#22c55e" id="cuLatchLed"/>
+          </g>
+
+          <!-- ===== PRIMARY MAGNET & DYNAMIC PHYSICS OVERLAYS ===== -->
+          <g id="cuMagnetGroup" transform="translate(0, 65)">
+            <!-- Magnetic Field Lines (B) -->
+            <g id="cuFieldLines" opacity="0.72" stroke="#38bdf8" stroke-width="1.15" fill="none" stroke-dasharray="3.5 2.5">
+              <path d="M -11 -10 C -26 -14, -26 14, -11 10"/>
+              <path d="M 11 -10 C 26 -14, 26 14, 11 10"/>
+              <path d="M -8 -16 C -36 -26, -36 26, -8 16" opacity="0.65"/>
+              <path d="M 8 -16 C 36 -26, 36 26, 8 16" opacity="0.65"/>
+              <line x1="0" y1="-26" x2="0" y2="26" stroke-dasharray="none" opacity="0.45" marker-end="url(#arrowCyan)"/>
+            </g>
+
+            <!-- Eddy Current Loops (Above = clockwise / front leftwards, Below = CCW / front rightwards) -->
+            <g id="cuEddyGroup" filter="url(#eddyGlow)" opacity="0">
+              <!-- Upper Eddy Loop (receding S pole -> downward B_ind -> CW from top -> front goes LEFT) -->
+              <g transform="translate(0, -28)">
+                <ellipse cx="0" cy="0" rx="26" ry="7.5" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="6 4" class="eddy-flow-left"/>
+                <path d="M 10 6.5 L -10 6.5" stroke="#c4b5fd" stroke-width="2" marker-end="url(#arrowCyan)"/>
+                <text x="33" y="3" fill="#ddd6fe" font-size="9" font-weight="700" font-family="Be Vietnam Pro, sans-serif">I (hút S)</text>
+              </g>
+              <!-- Lower Eddy Loop (approaching N pole -> upward B_ind -> CCW from top -> front goes RIGHT) -->
+              <g transform="translate(0, 28)">
+                <ellipse cx="0" cy="0" rx="26" ry="7.5" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="6 4" class="eddy-flow-right"/>
+                <path d="M -10 6.5 L 10 6.5" stroke="#67e8f9" stroke-width="2" marker-end="url(#arrowCyan)"/>
+                <text x="33" y="3" fill="#a5f3fc" font-size="9" font-weight="700" font-family="Be Vietnam Pro, sans-serif">I (đẩy N)</text>
+              </g>
+            </g>
+
+            <!-- Cylindrical Neodymium Magnet (Top = S blue, Bottom = N red) -->
+            <rect x="-12" y="-16" width="24" height="16" rx="2" fill="url(#poleSouth)" stroke="#93c5fd" stroke-width="0.7"/>
+            <rect x="-12" y="0" width="24" height="16" rx="2" fill="url(#poleNorth)" stroke="#fca5a5" stroke-width="0.7"/>
+            <rect x="-12" y="-1" width="24" height="2" fill="#e2e8f0" opacity="0.55"/>
+            <text x="0" y="-4.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">S</text>
+            <text x="0" y="12" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">N</text>
+
+            <!-- Force Vectors P (down) and F_từ (up) -->
+            <g id="cuForceVectors">
+              <!-- Gravity P -->
+              <line x1="-18" y1="0" x2="-18" y2="34" stroke="#fb7185" stroke-width="2.4" marker-end="url(#arrowRose)"/>
+              <text x="-23" y="30" text-anchor="end" fill="#fda4af" font-size="10" font-weight="700">P</text>
+              <!-- Magnetic Braking Force F_từ -->
+              <g id="cuBrakeVecGroup" opacity="0">
+                <line id="cuBrakeLine" x1="18" y1="0" x2="18" y2="-34" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+                <text id="cuBrakeLabel" x="23" y="-26" text-anchor="start" fill="#67e8f9" font-size="10" font-weight="700">F<tspan dy="2" font-size="7.5">từ</tspan></text>
+              </g>
+            </g>
+          </g>
+
+          <!-- Tube Label Pill Below Pad -->
+          <rect x="-56" y="405" width="112" height="20" rx="10" fill="#0f1924" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1"/>
+          <text id="cuTubeTitle" x="0" y="418.5" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">Ống đồng rỗng (Cu)</text>
+        </g>
+
+        <!-- ===== COMPARISON PVC TUBE GROUP (visible in 'compare' mode) ===== -->
+        <g id="pvcTubeGroup" transform="translate(430, 0)" opacity="0" pointer-events="none">
+          <!-- Arm extension from main stand -->
+          <line x1="-215" y1="48.5" x2="0" y2="48.5" stroke="#94a3b8" stroke-width="4"/>
+          <line x1="-185" y1="136.5" x2="-30" y2="136.5" stroke="#94a3b8" stroke-width="4"/>
+          <line x1="-185" y1="301.5" x2="-30" y2="301.5" stroke="#94a3b8" stroke-width="4"/>
+
+          <!-- Rubber Shock Pad -->
+          <rect x="-36" y="384" width="72" height="14" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+          <rect x="-32" y="384" width="64" height="4" rx="1.5" fill="#334155"/>
+
+          <!-- Clamp Rings -->
+          <rect x="-35" y="131" width="70" height="11" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="-35" y="296" width="70" height="11" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+
+          <!-- Translucent PVC Body -->
+          <rect x="-30" y="90" width="60" height="250" fill="url(#pvcOuter)" stroke="#cbd5e1" stroke-opacity="0.5" stroke-width="1"/>
+          <ellipse cx="0" cy="90" rx="30" ry="6.5" fill="rgba(226,232,240,0.45)" stroke="#e2e8f0" stroke-width="0.8"/>
+          <ellipse cx="0" cy="90" rx="22" ry="4.5" fill="rgba(30,41,59,0.55)"/>
+          <path d="M -30 340 A 30 6.5 0 0 0 30 340" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+
+          <!-- Drop Latch -->
+          <g transform="translate(0, 48)">
+            <rect x="-12" y="-6" width="24" height="10" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+            <circle cx="0" cy="-1" r="2.5" fill="#22c55e" id="pvcLatchLed"/>
+          </g>
+
+          <!-- PVC Magnet -->
+          <g id="pvcMagnetGroup" transform="translate(0, 65)">
+            <rect x="-12" y="-16" width="24" height="16" rx="2" fill="url(#poleSouth)" stroke="#93c5fd" stroke-width="0.7"/>
+            <rect x="-12" y="0" width="24" height="16" rx="2" fill="url(#poleNorth)" stroke="#fca5a5" stroke-width="0.7"/>
+            <text x="0" y="-4.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">S</text>
+            <text x="0" y="12" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">N</text>
+            <!-- Only Gravity P acts on it -->
+            <line x1="-18" y1="0" x2="-18" y2="34" stroke="#fb7185" stroke-width="2.4" marker-end="url(#arrowRose)"/>
+            <text x="-23" y="30" text-anchor="end" fill="#fda4af" font-size="10" font-weight="700">P</text>
+          </g>
+
+          <!-- PVC Label Pill -->
+          <rect x="-58" y="405" width="116" height="20" rx="10" fill="#0f1924" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1"/>
+          <text x="0" y="418.5" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700">Ống nhựa PVC (Đ.chứng)</text>
+
+          <!-- PVC Fall Time Badge -->
+          <rect x="-46" y="18" width="92" height="20" rx="5" fill="#0f1924" stroke="#475569" stroke-width="1"/>
+          <text id="pvcTimeBadge" x="0" y="31.5" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">t_PVC = 0.00 s</text>
+        </g>
+
+        <!-- ===== STATIC & DYNAMIC LEADER-LINE ANNOTATIONS ===== -->
+        <g id="annotationsLayer">
+          <!-- Release mechanism annotation -->
+          <g id="annoRelease">
+            <polyline id="annoReleasePoly" points="288,48 250,28 220,28" fill="none" stroke="#fbbf24" stroke-width="1.1" marker-start="url(#dotPointer)"/>
+            <rect id="annoReleaseBox" x="128" y="16" width="92" height="18" rx="4" fill="rgba(15,25,36,0.88)" stroke="rgba(251,191,36,0.4)"/>
+            <text id="annoReleaseText" x="174" y="28.5" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="600">Chốt thả nam châm</text>
+          </g>
+
+          <!-- Copper Tube Wall annotation -->
+          <g id="annoWall">
+            <polyline points="329,165 376,145 430,145" fill="none" stroke="#fbbf24" stroke-width="1.1" marker-start="url(#dotPointer)"/>
+            <rect x="430" y="133" width="142" height="24" rx="4" fill="rgba(15,25,36,0.88)" stroke="rgba(251,191,36,0.4)"/>
+            <text id="annoWallText" x="501" y="148.5" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="600">Thành ống đồng (d = 2.0 mm)</text>
+          </g>
+
+          <!-- Dynamic Eddy Current / Physics Status Annotation -->
+          <g id="annoDynamic" transform="translate(330, 235)">
+            <polyline points="-18,0 24,-12 72,-12" fill="none" stroke="#22d3ee" stroke-width="1.1" marker-start="url(#dotPointer)"/>
+            <rect x="72" y="-26" width="166" height="32" rx="5" fill="rgba(15,25,36,0.9)" stroke="rgba(34,211,238,0.45)"/>
+            <text id="annoDynTitle" x="155" y="-12" text-anchor="middle" fill="#67e8f9" font-size="9.5" font-weight="700">Dòng điện xoáy (Foucault)</text>
+            <text id="annoDynSub" x="155" y="0" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Sinh lực từ hãm F_từ ngược chiều rơi</text>
+          </g>
+
+          <!-- Shock Pad annotation -->
+          <g id="annoPad">
+            <polyline points="335,391 382,374 432,374" fill="none" stroke="#94a3b8" stroke-width="1.1" marker-start="url(#dotPointer)"/>
+            <rect x="432" y="363" width="116" height="20" rx="4" fill="rgba(15,25,36,0.88)" stroke="rgba(148,163,184,0.35)"/>
+            <text x="490" y="376.5" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="600">Đệm cao su giảm chấn</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ==================== LEFT HUD CARD: DỤNG CỤ THÍ NGHIỆM ==================== -->
+    <aside id="hudLeft"
+           class="hud-card rounded-xl p-3.5 mx-3 mb-3 lg:mx-0 lg:mb-0 lg:absolute lg:top-3 lg:bottom-3 lg:left-3 lg:w-[272px] xl:w-[306px] z-20 flex flex-col gap-2.5 transition-all duration-300">
+      <div class="flex items-center justify-between border-b border-slate-600/50 pb-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+          <h3 class="text-xs xl:text-[13px] font-extrabold tracking-wider text-amber-300 uppercase">DỤNG CỤ THÍ NGHIỆM</h3>
+        </div>
+        <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-600/50">VL12</span>
+      </div>
+
+      <!-- Apparatus List with Green Checkmarks -->
+      <ul class="space-y-1.5 text-[11.5px] xl:text-xs text-slate-200 shrink-0">
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold shrink-0">✓</span>
+          <span>Ống đồng nguyên chất rỗng (dài 80 cm, dẫn điện tốt)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold shrink-0">✓</span>
+          <span>Nam châm vĩnh cửu NdFeB hình trụ (cực N–S)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold shrink-0">✓</span>
+          <span>Ống nhựa PVC đối chứng &amp; ống đồng xẻ rãnh dọc</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold shrink-0">✓</span>
+          <span>Giá đỡ thí nghiệm, chốt thả &amp; đệm giảm chấn</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold shrink-0">✓</span>
+          <span>Cảm biến vận tốc &amp; đồng hồ bấm giây điện tử</span>
+        </li>
+      </ul>
+
+      <!-- Phenomenon Explanation with Independent Vertical Scrollbar -->
+      <div class="flex-1 min-h-[140px] flex flex-col border-t border-slate-600/50 pt-2">
+        <div class="flex items-center justify-between mb-1.5 shrink-0">
+          <h4 class="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">Giải thích hiện tượng</h4>
+          <span class="text-[10px] text-slate-400">Cuộn để đọc</span>
+        </div>
+        <div class="flex-1 overflow-y-auto custom-scroll pr-2 text-[11.5px] leading-relaxed text-slate-300 space-y-2">
+          <p>
+            <strong class="text-amber-300">1. Cảm ứng điện từ &amp; Dòng Foucault:</strong>
+            Khi nam châm rơi qua ống đồng, từ thông qua mỗi vòng tiết diện thành ống biến thiên, làm xuất hiện suất điện động cảm ứng <span class="font-mono-tech text-cyan-300">e_c = -ΔΦ/Δt</span> sinh ra các <em>dòng điện xoáy (Foucault)</em> chạy quanh thành ống.
+          </p>
+          <p>
+            <strong class="text-amber-300">2. Định luật Len-xơ:</strong>
+            Dòng điện xoáy sinh ra từ trường chống lại sự biến thiên từ thông:
+            phía <strong>dưới</strong> nam châm tạo cực cùng tên đẩy cực N lên; phía <strong>trên</strong> tạo cực khác tên hút cực S lên. Cả hai hợp thành lực từ hãm <span class="font-mono-tech text-cyan-300">F_từ = k·v</span> hướng lên trên.
+          </p>
+          <p>
+            <strong class="text-amber-300">3. Các giai đoạn rơi:</strong>
+            <br/>• <em>Ngoài ống:</em> Rơi tự do (<span class="font-mono-tech">a = g</span>).
+            <br/>• <em>Vừa vào ống:</em> <span class="font-mono-tech">F_từ &gt; P</span> nên nam châm hãm mạnh, vận tốc giảm nhanh.
+            <br/>• <em>Trong ống:</em> Đạt cân bằng động <span class="font-mono-tech text-emerald-300">F_từ ≈ P = mg</span>, nam châm rơi thẳng đều rất chậm với vận tốc giới hạn <span class="font-mono-tech text-amber-200">v_gh = mg / k</span>.
+          </p>
+          <p>
+            <strong class="text-amber-300">4. Bảo toàn năng lượng:</strong>
+            Thế năng hấp dẫn giảm dần không biến thành động năng lớn mà chuyển hóa thành nhiệt lượng Jun–Len-xơ (<span class="font-mono-tech">Q = I²Rt</span>) làm ấm nhẹ thành ống đồng. Trong ống nhựa (cách điện) hoặc ống đồng xẻ rãnh dọc, dòng xoáy bị triệt tiêu nên nam châm rơi nhanh gần như tự do.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT HUD CARD: THÔNG SỐ & ĐỒ THỊ ==================== -->
+    <aside id="hudRight"
+           class="hud-card rounded-xl p-3.5 mx-3 mb-3 lg:mx-0 lg:mb-0 lg:absolute lg:top-3 lg:bottom-3 lg:right-3 lg:w-[288px] xl:w-[322px] z-20 flex flex-col gap-2.5 transition-all duration-300">
+      <div class="flex items-center justify-between border-b border-slate-600/50 pb-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+          <h3 class="text-xs xl:text-[13px] font-extrabold tracking-wider text-cyan-300 uppercase">THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ</h3>
+        </div>
+        <span id="phasePill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-400/40">Sẵn sàng</span>
+      </div>
+
+      <!-- 3 Dark Digital Readout Tiles (#0f1924) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 shrink-0">
+        <!-- Tile 1: Velocity -->
+        <div class="digital-tile rounded-lg px-3 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Vận tốc rơi v</div>
+            <div id="subVgh" class="text-[10px] text-amber-300/80 font-mono-tech">v_gh ≈ 0.11 m/s</div>
+          </div>
+          <div class="text-right">
+            <span id="readoutVel" class="font-mono-tech text-lg xl:text-xl font-bold text-cyan-300">0.00</span>
+            <span class="text-[11px] text-slate-400 ml-0.5">m/s</span>
+          </div>
+        </div>
+
+        <!-- Tile 2: Magnetic Braking Force -->
+        <div class="digital-tile rounded-lg px-3 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Lực từ hãm F_từ</div>
+            <div id="subForceRatio" class="text-[10px] text-slate-400 font-mono-tech">0% P (P = 245 mN)</div>
+          </div>
+          <div class="text-right">
+            <span id="readoutForce" class="font-mono-tech text-lg xl:text-xl font-bold text-amber-300">0</span>
+            <span class="text-[11px] text-slate-400 ml-0.5">mN</span>
+          </div>
+        </div>
+
+        <!-- Tile 3: Elapsed Time -->
+        <div class="digital-tile rounded-lg px-3 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Thời gian rơi t</div>
+            <div id="subDepth" class="text-[10px] text-emerald-300/85 font-mono-tech">Quãng đường: 0.0 cm</div>
+          </div>
+          <div class="text-right">
+            <span id="readoutTime" class="font-mono-tech text-lg xl:text-xl font-bold text-emerald-300">0.00</span>
+            <span class="text-[11px] text-slate-400 ml-0.5">s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time SVG Chart -->
+      <div class="flex-1 min-h-[165px] digital-tile rounded-lg p-2.5 flex flex-col">
+        <div class="flex items-center justify-between mb-1 shrink-0">
+          <span class="text-[10.5px] font-bold tracking-wide text-slate-200 uppercase">Đồ thị v(t) theo thời gian thực</span>
+          <div class="flex items-center gap-2 text-[9.5px]">
+            <span class="flex items-center gap-1 text-cyan-300"><i class="inline-block w-2.5 h-0.5 bg-cyan-300"></i>Ống Cu</span>
+            <span id="legendPvc" class="hidden items-center gap-1 text-rose-300"><i class="inline-block w-2.5 h-0.5 bg-rose-400"></i>PVC</span>
+          </div>
+        </div>
+
+        <svg id="chartSvg" viewBox="0 0 280 155" class="w-full flex-1 min-h-0 overflow-visible">
+          <!-- Grid lines -->
+          <g stroke="rgba(148,163,184,0.14)" stroke-width="0.8">
+            <line x1="34" y1="15" x2="270" y2="15"/>
+            <line x1="34" y1="45" x2="270" y2="45"/>
+            <line x1="34" y1="75" x2="270" y2="75"/>
+            <line x1="34" y1="105" x2="270" y2="105"/>
+          </g>
+
+          <!-- Axes -->
+          <line x1="34" y1="10" x2="34" y2="132" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="34" y1="132" x2="272" y2="132" stroke="#64748b" stroke-width="1.2"/>
+
+          <!-- Y Axis Labels (m/s) -->
+          <g fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono, monospace" text-anchor="end">
+            <text x="30" y="18" id="yTickMax">4.5</text>
+            <text x="30" y="48" id="yTickMid1">3.4</text>
+            <text x="30" y="78" id="yTickMid2">2.2</text>
+            <text x="30" y="108" id="yTickLow">1.1</text>
+            <text x="30" y="135">0</text>
+          </g>
+          <text x="8" y="14" fill="#cbd5e1" font-size="8.5" font-weight="700">v(m/s)</text>
+
+          <!-- X Axis Labels (t in s) -->
+          <g fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono, monospace" text-anchor="middle">
+            <text x="34" y="145">0</text>
+            <text x="112" y="145" id="xTick1">2.7s</text>
+            <text x="190" y="145" id="xTick2">5.3s</text>
+            <text x="268" y="145" id="xTickMax">8.0s</text>
+          </g>
+
+          <!-- Terminal Velocity Reference Line -->
+          <line id="vghRefLine" x1="34" y1="128" x2="270" y2="128" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3" opacity="0.75"/>
+          <text id="vghRefText" x="268" y="124" text-anchor="end" fill="#fbbf24" font-size="8" font-family="JetBrains Mono, monospace">v_gh</text>
+
+          <!-- Curves -->
+          <polyline id="pvcCurve" fill="none" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="3 2" points="" opacity="0"/>
+          <polyline id="cuCurve" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points=""/>
+          <circle id="cuDot" cx="34" cy="132" r="3.2" fill="#22d3ee" stroke="#0f1924" stroke-width="1.2" opacity="0"/>
+        </svg>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ==================== 3. BOTTOM CONTROL DOCK ==================== -->
+  <footer class="shrink-0 bg-[#111c27] border-t border-slate-700/80 px-3 sm:px-4 py-2 z-30">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Left: Playback Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnStart" type="button"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-xs tracking-wide shadow-md shadow-emerald-950/50 transition flex items-center gap-1 cursor-pointer">
+          <span>▶</span> BẮT ĐẦU
+        </button>
+        <button id="btnPause" type="button"
+                class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-slate-100 font-semibold text-xs tracking-wide transition flex items-center gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                disabled>
+          <span>⏸</span> TẠM DỪNG
+        </button>
+        <button id="btnReset" type="button"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/70 active:scale-[0.98] text-slate-200 font-semibold text-xs tracking-wide transition flex items-center gap-1 cursor-pointer">
+          <span>↻</span> THIẾT LẬP LẠI
+        </button>
+      </div>
+
+      <!-- Center: Mode Tabs + Input Sliders + Progress Bar -->
+      <div class="flex flex-wrap items-center justify-center gap-3 xl:gap-4 flex-1 min-w-[260px]">
+        <!-- Experiment Mode Tabs -->
+        <div class="inline-flex rounded-lg bg-[#0b131c] p-0.5 border border-slate-700/80" role="tablist" aria-label="Chế độ ống">
+          <button type="button" data-mode="copper"
+                  class="mode-tab px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer bg-amber-500 text-slate-950">
+            Ống đồng
+          </button>
+          <button type="button" data-mode="compare"
+                  class="mode-tab px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+            So sánh Đồng–Nhựa
+          </button>
+          <button type="button" data-mode="slotted"
+                  class="mode-tab px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+            Ống xẻ rãnh
+          </button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-[11px] text-slate-300">
+            <span class="font-semibold text-amber-300 whitespace-nowrap">Từ trường B₀:</span>
+            <input id="sliderB" type="range" min="0.5" max="1.8" step="0.1" value="1.0" class="lab-slider w-20 sm:w-24"/>
+            <span id="valB" class="font-mono-tech text-[11px] text-cyan-300 w-8">1.0×</span>
+          </label>
+          <label class="flex items-center gap-2 text-[11px] text-slate-300">
+            <span class="font-semibold text-amber-300 whitespace-nowrap">Độ dày d:</span>
+            <input id="sliderD" type="range" min="1.0" max="4.0" step="0.5" value="2.0" class="lab-slider w-20 sm:w-24"/>
+            <span id="valD" class="font-mono-tech text-[11px] text-cyan-300 w-11">2.0mm</span>
+          </label>
+        </div>
+
+        <!-- Status Progress Bar -->
+        <div class="hidden xl:flex items-center gap-2 min-w-[165px]">
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 w-0 transition-[width] duration-75"></div>
+          </div>
+          <span id="progressPct" class="font-mono-tech text-[10.5px] text-slate-300 w-9 text-right">0%</span>
+        </div>
+      </div>
+
+      <!-- Right: Vector Overlay Toggle & HUD Visibility Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="btnToggleVectors" type="button" aria-pressed="true"
+                class="px-2.5 py-1.5 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/70 border border-cyan-500/45 text-cyan-200 text-xs font-semibold transition cursor-pointer">
+          🧲 Vector &amp; Foucault
+        </button>
+        <button id="btnToggleHud" type="button" aria-pressed="true"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/45 text-amber-200 text-xs font-semibold transition cursor-pointer">
+          🎛️ Hiện thông số
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==================== PHYSICS ENGINE & INTERACTION SCRIPT ==================== -->
+  <script>
+    (() => {
+      // Physical Constants & Geometry (meters)
+      const G = 9.81;
+      const MASS = 0.025;          // 25 g NdFeB magnet
+      const WEIGHT_N = MASS * G;   // ~0.24525 N = 245.25 mN
+      const Y_START = 0.0;         // Magnet center release height (m)
+      const Y_TUBE_TOP = 0.08;     // Tube top entrance (m)
+      const Y_TUBE_BOT = 0.88;     // Tube bottom exit (m) -> 80 cm copper tube
+      const Y_PAD_CENTER = 0.969;  // Magnet center height when bottom hits rubber pad
+
+      // SVG coordinate mapping (y_svg = 65 + y_phys * 312.5)
+      const SVG_Y_START = 65;
+      const PX_PER_M = 312.5;
+      const toSvgY = (yPhys) => SVG_Y_START + yPhys * PX_PER_M;
+
+      // Baseline damping coefficient k0 (N·s/m) at B0=1.0, d=2.0mm -> v_gh = 0.11 m/s
+      const BASE_K = WEIGHT_N / 0.11;
+
+      // Simulation State
+      const state = {
+        mode: 'copper', // 'copper' | 'compare' | 'slotted'
+        running: false,
+        paused: false,
+        finished: false,
+        showVectors: true,
+        showHud: true,
+        B0: 1.0,
+        thickness: 2.0,
+        t: 0,
+        // Primary magnet (Copper / Slotted)
+        cu: { y: Y_START, v: 0, a: 0, F: 0, done: false },
+        // Secondary comparison magnet (PVC)
+        pvc: { y: Y_START, v: 0, done: false, doneTime: 0 },
+        // Chart history
+        historyCu: [{ t: 0, v: 0 }],
+        historyPvc: [{ t: 0, v: 0 }],
+        lastSampleT: -1,
+        rafId: null,
+        lastFrameTs: null
+      };
+
+      // DOM Elements
+      const el = {
+        btnStart: document.getElementById('btnStart'),
+        btnPause: document.getElementById('btnPause'),
+        btnReset: document.getElementById('btnReset'),
+        btnToggleVectors: document.getElementById('btnToggleVectors'),
+        btnToggleHud: document.getElementById('btnToggleHud'),
+        sliderB: document.getElementById('sliderB'),
+        sliderD: document.getElementById('sliderD'),
+        valB: document.getElementById('valB'),
+        valD: document.getElementById('valD'),
+        hudLeft: document.getElementById('hudLeft'),
+        hudRight: document.getElementById('hudRight'),
+        stageContainer: document.getElementById('stageContainer'),
+        progressBar: document.getElementById('progressBar'),
+        progressPct: document.getElementById('progressPct'),
+        phasePill: document.getElementById('phasePill'),
+        readoutVel: document.getElementById('readoutVel'),
+        readoutForce: document.getElementById('readoutForce'),
+        readoutTime: document.getElementById('readoutTime'),
+        subVgh: document.getElementById('subVgh'),
+        subForceRatio: document.getElementById('subForceRatio'),
+        subDepth: document.getElementById('subDepth'),
+        // SVG elements
+        primaryTubeGroup: document.getElementById('primaryTubeGroup'),
+        pvcTubeGroup: document.getElementById('pvcTubeGroup'),
+        topArmBar: document.getElementById('topArmBar'),
+        clampArmTop: document.getElementById('clampArmTop'),
+        clampArmBot: document.getElementById('clampArmBot'),
+        cuWallLeft: document.getElementById('cuWallLeft'),
+        cuWallRight: document.getElementById('cuWallRight'),
+        cuInnerBore: document.getElementById('cuInnerBore'),
+        cuHeatOverlay: document.getElementById('cuHeatOverlay'),
+        slitOverlay: document.getElementById('slitOverlay'),
+        cuTubeTitle: document.getElementById('cuTubeTitle'),
+        cuMagnetGroup: document.getElementById('cuMagnetGroup'),
+        pvcMagnetGroup: document.getElementById('pvcMagnetGroup'),
+        cuFieldLines: document.getElementById('cuFieldLines'),
+        cuEddyGroup: document.getElementById('cuEddyGroup'),
+        cuForceVectors: document.getElementById('cuForceVectors'),
+        cuBrakeVecGroup: document.getElementById('cuBrakeVecGroup'),
+        cuBrakeLine: document.getElementById('cuBrakeLine'),
+        cuBrakeLabel: document.getElementById('cuBrakeLabel'),
+        cuLatchLed: document.getElementById('cuLatchLed'),
+        pvcLatchLed: document.getElementById('pvcLatchLed'),
+        pvcTimeBadge: document.getElementById('pvcTimeBadge'),
+        annotationsLayer: document.getElementById('annotationsLayer'),
+        annoReleasePoly: document.getElementById('annoReleasePoly'),
+        annoReleaseBox: document.getElementById('annoReleaseBox'),
+        annoReleaseText: document.getElementById('annoReleaseText'),
+        annoPad: document.getElementById('annoPad'),
+        annoWall: document.getElementById('annoWall'),
+        annoWallText: document.getElementById('annoWallText'),
+        annoDynamic: document.getElementById('annoDynamic'),
+        annoDynTitle: document.getElementById('annoDynTitle'),
+        annoDynSub: document.getElementById('annoDynSub'),
+        // Chart
+        cuCurve: document.getElementById('cuCurve'),
+        pvcCurve: document.getElementById('pvcCurve'),
+        cuDot: document.getElementById('cuDot'),
+        legendPvc: document.getElementById('legendPvc'),
+        vghRefLine: document.getElementById('vghRefLine'),
+        vghRefText: document.getElementById('vghRefText'),
+        xTick1: document.getElementById('xTick1'),
+        xTick2: document.getElementById('xTick2'),
+        xTickMax: document.getElementById('xTickMax'),
+        modeTabs: document.querySelectorAll('.mode-tab')
+      };
+
+      // Smooth spatial coupling factor s(y) in [0, 1] around tube entrances
+      function smoothstep(edge0, edge1, x) {
+        const u = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return u * u * (3 - 2 * u);
+      }
+
+      function tubeCoupling(y) {
+        const halfTransition = 0.032; // ~3.2 cm fringe field transition at ends
+        const enter = smoothstep(Y_TUBE_TOP - halfTransition, Y_TUBE_TOP + halfTransition, y);
+        const exit = 1 - smoothstep(Y_TUBE_BOT - halfTransition, Y_TUBE_BOT + halfTransition, y);
+        return enter * exit;
+      }
+
+      function getEffectiveKMax() {
+        const modeFactor = state.mode === 'slotted' ? 0.045 : 1.0;
+        const bFactor = state.B0 * state.B0;
+        const dFactor = state.thickness / 2.0;
+        return BASE_K * bFactor * dFactor * modeFactor;
+      }
+
+      function getTerminalVelocity() {
+        const kMax = getEffectiveKMax();
+        return WEIGHT_N / kMax;
+      }
+
+      // Advance physics using fine sub-steps + exact local exponential integration
+      function stepPhysics(dt) {
+        const SUBSTEPS = 10;
+        const h = dt / SUBSTEPS;
+        const kMax = getEffectiveKMax();
+
+        for (let i = 0; i < SUBSTEPS; i++) {
+          state.t += h;
+
+          // 1. Primary magnet (Copper or Slotted Copper)
+          if (!state.cu.done) {
+            const s = tubeCoupling(state.cu.y);
+            const gamma = (kMax * s) / MASS; // s^-1
+
+            if (gamma > 1e-4) {
+              const vInf = G / gamma;
+              const expTerm = Math.exp(-gamma * h);
+              const vNew = vInf + (state.cu.v - vInf) * expTerm;
+              const yNew = state.cu.y + vInf * h + ((state.cu.v - vInf) / gamma) * (1 - expTerm);
+              state.cu.v = vNew;
+              state.cu.y = yNew;
+            } else {
+              state.cu.y += state.cu.v * h + 0.5 * G * h * h;
+              state.cu.v += G * h;
+            }
+
+            if (state.cu.y >= Y_PAD_CENTER) {
+              state.cu.y = Y_PAD_CENTER;
+              state.cu.v = 0;
+              state.cu.F = 0;
+              state.cu.a = 0;
+              state.cu.done = true;
+            } else {
+              const sNow = tubeCoupling(state.cu.y);
+              state.cu.F = kMax * sNow * state.cu.v;
+              state.cu.a = G - state.cu.F / MASS;
+            }
+          }
+
+          // 2. Comparison magnet (PVC free-fall with tiny air drag)
+          if (state.mode === 'compare' && !state.pvc.done) {
+            state.pvc.y += state.pvc.v * h + 0.5 * G * h * h;
+            state.pvc.v += G * h;
+            if (state.pvc.y >= Y_PAD_CENTER) {
+              state.pvc.y = Y_PAD_CENTER;
+              state.pvc.v = 0;
+              state.pvc.done = true;
+              state.pvc.doneTime = state.t;
+            }
+          }
+        }
+
+        // Sample graph points every ~0.04s
+        if (state.t - state.lastSampleT >= 0.04 || state.cu.done) {
+          state.lastSampleT = state.t;
+          state.historyCu.push({ t: state.t, v: state.cu.v });
+          if (state.mode === 'compare') {
+            state.historyPvc.push({ t: state.t, v: state.pvc.v });
+          }
+        }
+
+        const allDone = state.mode === 'compare' ? (state.cu.done && state.pvc.done) : state.cu.done;
+        if (allDone) {
+          state.running = false;
+          state.finished = true;
+          updateButtons();
+        }
+      }
+
+      // Determine current qualitative physics phase
+      function getPhaseLabel() {
+        if (!state.running && !state.paused && !state.finished) return 'Sẵn sàng';
+        if (state.finished) return 'Đã chạm đệm';
+        const y = state.cu.y;
+        if (y < Y_TUBE_TOP - 0.025) return 'Rơi tự do (ngoài ống)';
+        if (y > Y_TUBE_BOT + 0.025) return 'Thoát ống (tăng tốc)';
+        if (state.mode === 'slotted') return 'Hãm rất yếu (rãnh cắt)';
+        if (Math.abs(state.cu.a) < 0.35 && y > Y_TUBE_TOP + 0.04) return 'Rơi đều rất chậm (v_gh)';
+        if (state.cu.a < -0.5) return 'Đang hãm mạnh (F_từ > P)';
+        return 'Đang hãm bởi Foucault';
+      }
+
+      // Render SVG Apparatus, Vectors, Heat, and HUD Metrics
+      function render() {
+        // 1. Update tube geometry based on mode & wall thickness
+        const wallPx = 4 + (state.thickness - 1.0) * 2.3; // 4px .. 10.9px
+        const boreHalf = 30 - wallPx;
+        el.cuWallLeft.setAttribute('width', wallPx.toFixed(1));
+        el.cuWallRight.setAttribute('x', (30 - wallPx).toFixed(1));
+        el.cuWallRight.setAttribute('width', wallPx.toFixed(1));
+        el.cuInnerBore.setAttribute('x', (-boreHalf).toFixed(1));
+        el.cuInnerBore.setAttribute('width', (boreHalf * 2).toFixed(1));
+        el.cuHeatOverlay.setAttribute('x', (-boreHalf).toFixed(1));
+        el.cuHeatOverlay.setAttribute('width', (boreHalf * 2).toFixed(1));
+
+        // 2. Magnet positions
+        const cuSvgY = toSvgY(state.cu.y);
+        el.cuMagnetGroup.setAttribute('transform', `translate(0, ${cuSvgY.toFixed(2)})`);
+
+        if (state.mode === 'compare') {
+          const pvcSvgY = toSvgY(state.pvc.y);
+          el.pvcMagnetGroup.setAttribute('transform', `translate(0, ${pvcSvgY.toFixed(2)})`);
+          const pvcT = state.pvc.done ? state.pvc.doneTime : state.t;
+          el.pvcTimeBadge.textContent = `t_PVC = ${pvcT.toFixed(2)} s`;
+        }
+
+        // 3. Eddy currents & braking force vector visibility/scaling
+        const coupling = tubeCoupling(state.cu.y);
+        const eddyIntensity = state.mode === 'slotted'
+          ? 0.08 * Math.min(1, state.cu.F / WEIGHT_N)
+          : Math.min(1, (state.cu.F / WEIGHT_N) * 0.95);
+
+        const showVec = state.showVectors;
+        el.cuFieldLines.style.opacity = showVec ? '0.72' : '0';
+        el.cuForceVectors.style.opacity = showVec ? '1' : '0';
+
+        if (showVec && !state.cu.done && state.cu.F > 0.004 && coupling > 0.05) {
+          el.cuEddyGroup.style.opacity = Math.max(0.15, Math.min(1, eddyIntensity * 1.15)).toFixed(2);
+          el.cuBrakeVecGroup.style.opacity = '1';
+          // Scale braking vector proportionally to P (34 px = 100% P, clamped at 62 px during entry peak)
+          const vecLen = Math.min(62, Math.max(8, (state.cu.F / WEIGHT_N) * 34));
+          el.cuBrakeLine.setAttribute('y2', (-vecLen).toFixed(1));
+          el.cuBrakeLabel.setAttribute('y', (-vecLen + 8).toFixed(1));
+        } else {
+          el.cuEddyGroup.style.opacity = '0';
+          el.cuBrakeVecGroup.style.opacity = '0';
+        }
+
+        // Subtle thermal shimmer on copper bore proportional to P_heat = F * v
+        const heatPower = state.cu.F * state.cu.v;
+        el.cuHeatOverlay.setAttribute('opacity', Math.min(0.28, heatPower * 0.55).toFixed(3));
+
+        // Dynamic annotation follows magnet vertically (clamped inside view)
+        const annoY = Math.max(115, Math.min(330, cuSvgY));
+        const annoX = state.mode === 'compare' ? 235 : 330;
+        el.annoDynamic.setAttribute('transform', `translate(${annoX}, ${annoY.toFixed(1)})`);
+        if (state.mode === 'slotted') {
+          el.annoDynTitle.textContent = 'Rãnh xẻ cắt mạch dòng xoáy';
+          el.annoDynSub.textContent = 'Dòng Foucault triệt tiêu -> rơi nhanh';
+        } else if (state.cu.F > 0.01 && !state.cu.done) {
+          el.annoDynTitle.textContent = 'Dòng điện xoáy (Foucault)';
+          el.annoDynSub.textContent = `F_từ = ${(state.cu.F * 1000).toFixed(0)} mN (${((state.cu.F / WEIGHT_N) * 100).toFixed(0)}% P)`;
+        } else {
+          el.annoDynTitle.textContent = 'Từ trường nam châm B₀';
+          el.annoDynSub.textContent = state.cu.done ? 'Nam châm đã chạm đệm giảm chấn' : 'Nhấn Bắt đầu để thả nam châm';
+        }
+
+        // Latch LED status
+        const ledColor = state.running ? '#ef4444' : (state.finished ? '#94a3b8' : '#22c55e');
+        el.cuLatchLed.setAttribute('fill', ledColor);
+        el.pvcLatchLed.setAttribute('fill', ledColor);
+
+        // 4. Update Digital Readouts & Progress Bar
+        const vGh = getTerminalVelocity();
+        el.readoutVel.textContent = state.cu.v.toFixed(2);
+        el.readoutForce.textContent = (state.cu.F * 1000).toFixed(0);
+        el.readoutTime.textContent = state.t.toFixed(2);
+
+        el.subVgh.textContent = state.mode === 'slotted'
+          ? 'Rãnh hở (hãm < 5%)'
+          : `v_gh ≈ ${vGh.toFixed(2)} m/s`;
+        const pctP = Math.round((state.cu.F / WEIGHT_N) * 100);
+        el.subForceRatio.textContent = `${pctP}% P (P = ${(WEIGHT_N * 1000).toFixed(0)} mN)`;
+        el.subDepth.textContent = `Quãng đường: ${(state.cu.y * 100).toFixed(1)} cm`;
+        el.phasePill.textContent = getPhaseLabel();
+
+        const pct = Math.min(100, Math.round((state.cu.y / Y_PAD_CENTER) * 100));
+        el.progressBar.style.width = `${pct}%`;
+        el.progressPct.textContent = `${pct}%`;
+
+        // 5. Update Real-time SVG Chart
+        renderChart(vGh);
+      }
+
+      function renderChart(vGh) {
+        const x0 = 34, xMax = 270;
+        const y0 = 132, yTop = 15;
+        const width = xMax - x0;
+        const height = y0 - yTop;
+
+        // Dynamic Y scale (up to 4.5 m/s in compare/slotted, or 2.0 m/s in copper-only for crisp resolution)
+        const maxV = state.mode === 'copper' ? 2.0 : 4.5;
+        document.getElementById('yTickMax').textContent = maxV.toFixed(1);
+        document.getElementById('yTickMid1').textContent = (maxV * 0.75).toFixed(1);
+        document.getElementById('yTickMid2').textContent = (maxV * 0.50).toFixed(1);
+        document.getElementById('yTickLow').textContent = (maxV * 0.25).toFixed(1);
+
+        // Dynamic X time window: starts at min 4s or 8s, expands smoothly if slow fall takes longer
+        const estTotalT = state.mode === 'slotted' ? 2.0 : Math.max(6.0, Math.ceil(0.8 / Math.max(0.03, vGh) + 1.5));
+        const maxT = Math.max(estTotalT, state.t * 1.05);
+        el.xTick1.textContent = `${(maxT * 0.33).toFixed(1)}s`;
+        el.xTick2.textContent = `${(maxT * 0.67).toFixed(1)}s`;
+        el.xTickMax.textContent = `${maxT.toFixed(1)}s`;
+
+        const mapX = (t) => x0 + Math.min(1, t / maxT) * width;
+        const mapY = (v) => y0 - Math.min(1, v / maxV) * height;
+
+        // Terminal velocity reference line
+        if (state.mode === 'slotted' || vGh > maxV) {
+          el.vghRefLine.setAttribute('opacity', '0');
+          el.vghRefText.setAttribute('opacity', '0');
+        } else {
+          const yRef = mapY(vGh);
+          el.vghRefLine.setAttribute('y1', yRef.toFixed(1));
+          el.vghRefLine.setAttribute('y2', yRef.toFixed(1));
+          el.vghRefLine.setAttribute('opacity', '0.75');
+          el.vghRefText.setAttribute('y', (yRef - 4).toFixed(1));
+          el.vghRefText.textContent = `v_gh=${vGh.toFixed(2)}`;
+          el.vghRefText.setAttribute('opacity', '0.9');
+        }
+
+        // Copper curve
+        const cuPts = state.historyCu.map(p => `${mapX(p.t).toFixed(1)},${mapY(p.v).toFixed(1)}`).join(' ');
+        el.cuCurve.setAttribute('points', cuPts);
+        if (state.historyCu.length > 0) {
+          const last = state.historyCu[state.historyCu.length - 1];
+          el.cuDot.setAttribute('cx', mapX(last.t).toFixed(1));
+          el.cuDot.setAttribute('cy', mapY(last.v).toFixed(1));
+          el.cuDot.setAttribute('opacity', '1');
+        } else {
+          el.cuDot.setAttribute('opacity', '0');
+        }
+
+        // PVC comparison curve
+        if (state.mode === 'compare') {
+          const pvcPts = state.historyPvc.map(p => `${mapX(p.t).toFixed(1)},${mapY(p.v).toFixed(1)}`).join(' ');
+          el.pvcCurve.setAttribute('points', pvcPts);
+          el.pvcCurve.setAttribute('opacity', '0.92');
+        } else {
+          el.pvcCurve.setAttribute('opacity', '0');
+        }
+      }
+
+      // Animation Loop
+      function loop(ts) {
+        if (!state.running) return;
+        if (state.lastFrameTs === null) state.lastFrameTs = ts;
+        const dt = Math.min(0.04, (ts - state.lastFrameTs) / 1000);
+        state.lastFrameTs = ts;
+
+        if (dt > 0) {
+          stepPhysics(dt);
+          render();
+        }
+
+        if (state.running) {
+          state.rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function updateButtons() {
+        el.btnStart.disabled = state.running;
+        el.btnStart.classList.toggle('opacity-50', state.running);
+        el.btnPause.disabled = !state.running;
+        el.btnStart.innerHTML = state.paused
+          ? '<span>▶</span> TIẾP TỤC'
+          : '<span>▶</span> BẮT ĐẦU';
+      }
+
+      function startSim() {
+        if (state.finished) {
+          resetSim();
+        }
+        state.running = true;
+        state.paused = false;
+        state.lastFrameTs = null;
+        updateButtons();
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseSim() {
+        if (!state.running) return;
+        state.running = false;
+        state.paused = true;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        updateButtons();
+        render();
+      }
+
+      function resetSim() {
+        state.running = false;
+        state.paused = false;
+        state.finished = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.t = 0;
+        state.lastSampleT = -1;
+        state.cu = { y: Y_START, v: 0, a: 0, F: 0, done: false };
+        state.pvc = { y: Y_START, v: 0, done: false, doneTime: 0 };
+        state.historyCu = [{ t: 0, v: 0 }];
+        state.historyPvc = [{ t: 0, v: 0 }];
+        updateButtons();
+        render();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        el.modeTabs.forEach(btn => {
+          const active = btn.dataset.mode === mode;
+          btn.classList.toggle('bg-amber-500', active);
+          btn.classList.toggle('text-slate-950', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('font-semibold', !active);
+        });
+
+        const isCompare = mode === 'compare';
+        const isSlotted = mode === 'slotted';
+
+        // Adjust SVG layout cleanly between single-tube centered and dual-tube comparison
+        el.primaryTubeGroup.setAttribute('transform', isCompare ? 'translate(215, 0)' : 'translate(300, 0)');
+        el.topArmBar.setAttribute('width', isCompare ? '100' : '182');
+        el.clampArmTop.setAttribute('width', isCompare ? '68' : '136');
+        el.clampArmBot.setAttribute('width', isCompare ? '68' : '136');
+
+        el.pvcTubeGroup.setAttribute('opacity', isCompare ? '1' : '0');
+        el.slitOverlay.setAttribute('opacity', isSlotted ? '1' : '0');
+        el.annoWall.setAttribute('opacity', isCompare ? '0' : '1');
+        el.annoDynamic.setAttribute('opacity', isCompare ? '0' : '1');
+        el.annoPad.setAttribute('opacity', isCompare ? '0' : '1');
+        el.annoReleasePoly.setAttribute('points', isCompare ? '203,48 188,28 177,28' : '288,48 250,28 220,28');
+        el.annoReleaseBox.setAttribute('x', isCompare ? '85' : '128');
+        el.annoReleaseText.setAttribute('x', isCompare ? '131' : '174');
+        el.legendPvc.classList.toggle('hidden', !isCompare);
+        el.legendPvc.classList.toggle('flex', isCompare);
+
+        el.cuTubeTitle.textContent = isSlotted ? 'Ống đồng xẻ rãnh (Cu)' : 'Ống đồng rỗng (Cu)';
+        el.annoWallText.textContent = isSlotted
+          ? 'Rãnh xẻ dọc (hở mạch)'
+          : `Thành ống đồng (d = ${state.thickness.toFixed(1)} mm)`;
+
+        resetSim();
+      }
+
+      // Event Listeners
+      el.btnStart.addEventListener('click', startSim);
+      el.btnPause.addEventListener('click', pauseSim);
+      el.btnReset.addEventListener('click', resetSim);
+
+      el.modeTabs.forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      el.sliderB.addEventListener('input', (e) => {
+        state.B0 = parseFloat(e.target.value);
+        el.valB.textContent = `${state.B0.toFixed(1)}×`;
+        render();
+      });
+
+      el.sliderD.addEventListener('input', (e) => {
+        state.thickness = parseFloat(e.target.value);
+        el.valD.textContent = `${state.thickness.toFixed(1)}mm`;
+        if (state.mode !== 'slotted') {
+          el.annoWallText.textContent = `Thành ống đồng (d = ${state.thickness.toFixed(1)} mm)`;
+        }
+        render();
+      });
+
+      el.btnToggleVectors.addEventListener('click', () => {
+        state.showVectors = !state.showVectors;
+        el.btnToggleVectors.setAttribute('aria-pressed', String(state.showVectors));
+        el.btnToggleVectors.classList.toggle('opacity-55', !state.showVectors);
+        render();
+      });
+
+      el.btnToggleHud.addEventListener('click', () => {
+        state.showHud = !state.showHud;
+        el.btnToggleHud.setAttribute('aria-pressed', String(state.showHud));
+        el.hudLeft.classList.toggle('hidden', !state.showHud);
+        el.hudRight.classList.toggle('hidden', !state.showHud);
+        // Expand center stage when HUD cards are hidden
+        el.stageContainer.classList.toggle('lg:px-[285px]', state.showHud);
+        el.stageContainer.classList.toggle('xl:px-[335px]', state.showHud);
+        el.stageContainer.classList.toggle('lg:px-8', !state.showHud);
+        el.btnToggleHud.innerHTML = state.showHud ? '🎛️ Ẩn thông số' : '🎛️ Hiện thông số';
+      });
+
+      // Initialize default view
+      el.btnToggleHud.innerHTML = '🎛️ Ẩn thông số';
+      setMode('copper');
+    })();
+  </script>
+</body>
+</html>

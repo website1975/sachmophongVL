@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí Nghiệm Vật Lí 12: Thang Nhiệt Độ Celsius & Kelvin</title>
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & Oswald -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+        .font-header {
+            font-family: 'Oswald', 'Inter', sans-serif;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Thanh cuộn tinh gọn cho khung giải thích hiện tượng */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.5);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.45);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.75);
+        }
+        /* Thanh trượt tùy chỉnh */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #34d399 35%, #fbbf24 65%, #ef4444 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #d97706;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Lưới kỹ thuật trên tường phòng thí nghiệm */
+        .lab-grid {
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+        /* Thẻ HUD bán trong suốt */
+        .hud-glass {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+    </style>
+</head>
+<body class="bg-[#162330] text-slate-100 min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col justify-between select-none">
+
+    <!-- =====================================================================
+         1. HEADER CỐ ĐỊNH (~78px, nền tối #162330, chuẩn banner Sách mô phỏng)
+    ====================================================================== -->
+    <header class="relative w-full min-h-[78px] lg:h-[78px] bg-[#162330] border-b border-slate-700/70 shrink-0 z-30 flex flex-col lg:flex-row overflow-hidden shadow-lg">
+        <!-- Góc trên trái: Huy hiệu hình khiên viền vàng chứa biểu tượng nguyên tử -->
+        <div class="hidden sm:flex items-center justify-center pl-3 pr-2 py-1 z-20 shrink-0">
+            <svg width="66" height="72" viewBox="0 0 80 88" class="drop-shadow-md">
+                <!-- Viền khiên vàng ngoài -->
+                <path d="M40 3 L74 16 V44 C74 64 58 78 40 85 C22 78 6 64 6 44 V16 Z" fill="#1b2a38" stroke="#fbbf24" stroke-width="3.2"/>
+                <path d="M40 7 L70 19 V44 C70 61 56 74 40 80 C24 74 10 61 10 44 V19 Z" fill="none" stroke="#d97706" stroke-width="1.2"/>
+                <!-- Chữ vòng cung trên -->
+                <text x="40" y="19" text-anchor="middle" fill="#fde68a" font-size="6.3" font-weight="800" letter-spacing="0.3">NỀN TẢNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử -->
+                <circle cx="40" cy="43" r="4.5" fill="#fbbf24"/>
+                <ellipse cx="40" cy="43" rx="18" ry="6.5" fill="none" stroke="#fde68a" stroke-width="1.5" transform="rotate(30 40 43)"/>
+                <ellipse cx="40" cy="43" rx="18" ry="6.5" fill="none" stroke="#fde68a" stroke-width="1.5" transform="rotate(-30 40 43)"/>
+                <ellipse cx="40" cy="43" rx="18" ry="6.5" fill="none" stroke="#fde68a" stroke-width="1.5" transform="rotate(90 40 43)"/>
+                <!-- Chữ dưới -->
+                <text x="40" y="67" text-anchor="middle" fill="#fde68a" font-size="5.6" font-weight="700">MÔ PHỎNG</text>
+                <text x="40" y="73.5" text-anchor="middle" fill="#fde68a" font-size="5.6" font-weight="700">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+
+        <!-- Khối bên trái (~62% chiều rộng): Dải ruy-băng vàng cam vát chéo & nhãn phụ -->
+        <div class="relative w-full lg:w-[60%] flex flex-col justify-between z-10">
+            <!-- Dải ruy-băng gradient vàng cam (#d97706 -> #fbbf24) vát chéo cạnh phải -->
+            <div class="relative h-[50px] flex items-center pl-4 sm:pl-3 pr-12"
+                 style="background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%); clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);">
+                <h1 class="font-header text-xl sm:text-2xl lg:text-[26px] font-bold tracking-wide text-white uppercase drop-shadow">
+                    CHƯƠNG 1: VẬT LÝ NHIỆT
+                </h1>
+            </div>
+            <!-- Nhãn phụ ngay dưới dải ruy-băng -->
+            <div class="h-[28px] flex items-center pl-4 sm:pl-3 bg-[#1e2f40]/90 border-t border-amber-400/20">
+                <span class="text-xs sm:text-[13px] font-medium text-slate-300 tracking-wide">
+                    Sách mô phỏng thí nghiệm - Vật lí 12
+                </span>
+            </div>
+        </div>
+
+        <!-- Khối bên phải (~40% chiều rộng): Thanh vàng nhạt trên + Tên bài thí nghiệm nổi bật -->
+        <div class="relative w-full lg:w-[40%] flex flex-col justify-between bg-[#162330]">
+            <!-- Thanh ngang màu vàng nhạt (#fde68a) -->
+            <div class="h-[28px] bg-[#fde68a] flex items-center justify-center px-3 shadow-sm">
+                <span class="text-[11px] sm:text-xs font-extrabold tracking-wider text-slate-900 uppercase">
+                    VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </span>
+            </div>
+            <!-- Vùng trống tối bên phải hiển thị nổi bật tên bài thí nghiệm -->
+            <div class="h-[50px] flex items-center justify-center px-3 bg-[#162330]">
+                <h2 class="font-header text-lg sm:text-xl lg:text-[22px] font-bold text-white tracking-wide text-center truncate">
+                    Thang Nhiệt Độ Celsius &amp; Kelvin
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) & 2 THẺ HUD NỔI
+    ====================================================================== -->
+    <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+
+        <!-- Nền Sân khấu thí nghiệm chia 2 mảng: Tường 62% trên & Mặt bàn 38% dưới -->
+        <div class="fixed lg:absolute inset-0 pointer-events-none z-0 flex flex-col">
+            <!-- Tường phòng thí nghiệm xanh đen (#1b2a38 -> #263849) có lưới kỹ thuật mờ (62%) -->
+            <div class="w-full h-[62%] lab-grid border-b-2 border-slate-500/40"
+                 style="background-color: #1f3040; background-image: linear-gradient(180deg, rgba(27,42,56,0.92) 0%, rgba(38,56,73,0.88) 100%), linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px); background-size: 100% 100%, 36px 36px, 36px 36px;">
+            </div>
+            <!-- Mặt bàn thí nghiệm sáng bóng (#94a3b8 -> #64748b) (38%) -->
+            <div class="w-full h-[38%] relative"
+                 style="background: linear-gradient(180deg, #94a3b8 0%, #7c8ea3 28%, #64748b 100%); box-shadow: inset 0 10px 24px rgba(255,255,255,0.22);">
+                <!-- Đường viền mép bàn tạo độ bóng -->
+                <div class="w-full h-[3px] bg-slate-200/50"></div>
+            </div>
+        </div>
+
+        <!-- MÔ HÌNH DỤNG CỤ THÍ NGHIỆM SVG ĐỘNG HỌC CHÍNH GIỮA SÂN KHẤU -->
+        <div class="relative z-10 w-full h-[390px] sm:h-[430px] lg:h-full flex items-center justify-center px-2 lg:px-[295px] py-2">
+            <svg id="lab-svg" viewBox="0 0 820 470" class="w-full h-full max-w-[860px] max-h-[470px] drop-shadow-2xl overflow-visible">
+                <defs>
+                    <!-- Gradient ống thủy tinh -->
+                    <linearGradient id="glassTubeGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+                        <stop offset="30%" stop-color="#cbd5e1" stop-opacity="0.18"/>
+                        <stop offset="75%" stop-color="#94a3b8" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#f8fafc" stop-opacity="0.5"/>
+                    </linearGradient>
+                    <!-- Gradient chất lỏng thủy ngân / rượu -->
+                    <linearGradient id="mercuryGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#f87171"/>
+                        <stop offset="45%" stop-color="#dc2626"/>
+                        <stop offset="100%" stop-color="#991b1b"/>
+                    </linearGradient>
+                    <linearGradient id="coldLiquidGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#7dd3fc"/>
+                        <stop offset="45%" stop-color="#0284c7"/>
+                        <stop offset="100%" stop-color="#0369a1"/>
+                    </linearGradient>
+                    <!-- Gradient nước trong cốc đun -->
+                    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                        <stop offset="100%" stop-color="#0284c7" stop-opacity="0.82"/>
+                    </linearGradient>
+                    <!-- Ngọn lửa đèn cồn / bếp điện -->
+                    <radialGradient id="heaterGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.85"/>
+                        <stop offset="60%" stop-color="#ea580c" stop-opacity="0.35"/>
+                        <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- Bóng đổ dụng cụ trên mặt bàn thí nghiệm -->
+                <ellipse cx="265" cy="422" rx="135" ry="14" fill="rgba(15, 23, 42, 0.36)"/>
+                <ellipse cx="565" cy="422" rx="115" ry="12" fill="rgba(15, 23, 42, 0.32)"/>
+
+                <!-- =========================================================
+                     CỤM 1 (BÊN TRÁI): GIÁ ĐỠ, BẾP GIA NHIỆT, CỐC NƯỚC & NHIỆT KẾ CELSIUS
+                ========================================================== -->
+                <g id="celsius-apparatus">
+                    <!-- Chân đế giá đỡ thí nghiệm -->
+                    <rect x="115" y="406" width="130" height="14" rx="4" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                    <rect x="135" y="55" width="9" height="352" rx="3" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
+                    <!-- Kẹp giữ nhiệt kế -->
+                    <rect x="135" y="112" width="84" height="8" rx="3" fill="#475569"/>
+                    <rect x="206" y="106" width="18" height="20" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+
+                    <!-- Bếp gia nhiệt / Đế đun -->
+                    <rect x="200" y="378" width="126" height="30" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="214" y="372" width="98" height="7" rx="3" fill="#475569"/>
+                    <!-- Thanh điện trở phát nhiệt -->
+                    <rect id="heater-coil" x="220" y="368" width="86" height="5" rx="2.5" fill="#64748b"/>
+                    <!-- Hào quang nhiệt khi bật đun -->
+                    <ellipse id="heater-aura" cx="263" cy="366" rx="54" ry="16" fill="url(#heaterGlow)" opacity="0"/>
+
+                    <!-- Cốc thủy tinh (Beaker) chứa mẫu vật chất -->
+                    <path d="M214 252 L214 364 Q214 371 221 371 L305 371 Q312 371 312 364 L312 252"
+                          fill="rgba(226, 232, 240, 0.16)" stroke="#cbd5e1" stroke-width="2.2"/>
+                    <!-- Miệng cốc loe nhẹ -->
+                    <path d="M210 252 L316 252" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- Khối chất lỏng / Băng trong cốc -->
+                    <rect id="beaker-liquid" x="216" y="282" width="94" height="87" rx="4" fill="url(#waterGrad)"/>
+                    <!-- Lớp đóng băng lan tỏa dần từ bề mặt & thành cốc khi t <= 0°C -->
+                    <g id="freezing-layer" opacity="0">
+                        <!-- Bề mặt băng đọng dần từ trên xuống -->
+                        <rect id="ice-surface-sheet" x="216" y="282" width="94" height="0" rx="3" fill="#e0f2fe" fill-opacity="0.88" stroke="#7dd3fc" stroke-width="1.2"/>
+                        <!-- Viền sương giá kết tinh quanh thành cốc -->
+                        <rect x="217" y="283" width="92" height="85" rx="4" fill="none" stroke="#bae6fd" stroke-width="4" stroke-dasharray="6,4" opacity="0.7"/>
+                        <!-- Các tinh thể băng lục giác hiện dần theo độ sâu đóng băng -->
+                        <g id="frost-crystals" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85">
+                            <path d="M238 302 L238 316 M231 309 L245 309 M233 304 L243 314 M243 304 L233 314"/>
+                            <path d="M286 312 L286 326 M279 319 L293 319 M281 314 L291 324 M291 314 L281 324"/>
+                            <path d="M250 338 L250 352 M243 345 L257 345 M245 340 L255 350 M255 340 L245 350"/>
+                            <path d="M278 344 L278 356 M272 350 L284 350 M274 346 L282 354 M282 346 L274 354"/>
+                        </g>
+                    </g>
+
+                    <!-- Nhóm bọt khí sôi & hơi nước bốc lên (động học JS) -->
+                    <g id="bubbles-layer"></g>
+                    <g id="steam-layer"></g>
+
+                    <!-- Vạch chia trên cốc -->
+                    <line x1="296" y1="285" x2="308" y2="285" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <line x1="300" y1="312" x2="308" y2="312" stroke="#e2e8f0" stroke-width="1.2"/>
+                    <line x1="296" y1="339" x2="308" y2="339" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                    <!-- NHIỆT KẾ THỦY TINH CELSIUS (Cắm thẳng vào cốc) -->
+                    <!-- Thân ống thủy tinh (0°C ở y=315, 100°C ở y=95 -> 2.2px / 1°C) -->
+                    <rect x="253" y="68" width="20" height="268" rx="10" fill="url(#glassTubeGrad)" stroke="#cbd5e1" stroke-width="1.8"/>
+                    <!-- Ống mao quản bên trong -->
+                    <rect x="260" y="80" width="6" height="252" rx="3" fill="rgba(15, 23, 42, 0.45)"/>
+                    <!-- Bầu chứa chất lỏng -->
+                    <circle cx="263" cy="342" r="13" fill="url(#glassTubeGrad)" stroke="#cbd5e1" stroke-width="1.8"/>
+                    <circle id="therm-bulb-fill" cx="263" cy="342" r="9.5" fill="url(#mercuryGrad)"/>
+                    <!-- Cột chất lỏng dâng lên hạ xuống (đáy cố định ở y=332) -->
+                    <rect id="therm-liquid-col" x="260.5" y="260" width="5" height="72" rx="2.5" fill="url(#mercuryGrad)"/>
+
+                    <!-- Vạch chia nhiệt kế Celsius (0°C đến 100°C) -->
+                    <g id="celsius-ticks"></g>
+
+                    <!-- Đường chỉ dẫn chú thích trực tiếp trên hình (Callouts bên trái) -->
+                    <g font-size="11" font-weight="600" fill="#f8fafc">
+                        <!-- 79°C Sôi rượu etylic -->
+                        <polyline points="274,141 305,141 315,134" fill="none" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="3,2"/>
+                        <rect x="315" y="122" width="118" height="22" rx="5" fill="rgba(136, 19, 55, 0.85)" stroke="#fb7185" stroke-width="1"/>
+                        <text x="322" y="137" fill="#fecdd3" font-size="10.5">79°C: Sôi rượu etylic</text>
+
+                        <!-- 37°C Cơ thể người -->
+                        <polyline points="274,233.6 305,233.6 315,227" fill="none" stroke="#34d399" stroke-width="1.3" stroke-dasharray="3,2"/>
+                        <rect x="315" y="215" width="118" height="22" rx="5" fill="rgba(6, 78, 59, 0.85)" stroke="#34d399" stroke-width="1"/>
+                        <text x="322" y="230" fill="#a7f3d0" font-size="10.5">37°C: Cơ thể người</text>
+                    </g>
+
+                    <!-- KÍNH LÚP QUAN SÁT CHUYỂN ĐỘNG PHÂN TỬ VI MÔ (Ở khoảng giữa sân khấu) -->
+                    <g id="molecular-chamber">
+                        <!-- Tia nối phóng đại từ mẫu chất trong cốc ra kính lúp -->
+                        <polygon points="304,312 342,272 342,368" fill="rgba(56, 189, 248, 0.1)" stroke="rgba(125, 211, 252, 0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+                        <!-- Khung buồng phân tử tròn -->
+                        <circle cx="392" cy="320" r="52" fill="rgba(15, 25, 36, 0.88)" stroke="#38bdf8" stroke-width="2.2"/>
+                        <circle cx="392" cy="320" r="47" fill="none" stroke="rgba(148, 163, 184, 0.25)" stroke-width="1"/>
+                        <!-- Lưới liên kết tinh thể mờ (hiện khi đóng băng) -->
+                        <g id="crystal-lattice-lines" stroke="#7dd3fc" stroke-width="1" opacity="0"></g>
+                        <!-- Lớp chứa các hạt phân tử chuyển động -->
+                        <g id="molecules-layer"></g>
+                        <!-- Nhãn chú thích kính lúp -->
+                        <rect x="336" y="376" width="112" height="20" rx="6" fill="rgba(15, 25, 36, 0.9)" stroke="#38bdf8" stroke-width="1"/>
+                        <text id="mol-state-label" x="392" y="389.5" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700">Chuyển động lỏng</text>
+                    </g>
+                </g>
+
+                <!-- =========================================================
+                     CỤM 2 (BÊN PHẢI): TRỤ ĐỐI CHIẾU THANG NHIỆT ĐỘ KELVIN (K)
+                ========================================================== -->
+                <g id="kelvin-scale-apparatus">
+                    <!-- Chân đế trụ Kelvin -->
+                    <rect x="520" y="406" width="90" height="14" rx="4" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                    <!-- Trụ trục thang đo Kelvin phát sáng -->
+                    <line x1="565" y1="68" x2="565" y2="406" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <text x="565" y="56" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">T (K)</text>
+
+                    <!-- Các mốc chuẩn trên trục Kelvin -->
+                    <!-- 0 K (-273,15°C) -->
+                    <line x1="557" y1="388" x2="573" y2="388" stroke="#f8fafc" stroke-width="2"/>
+                    <text x="580" y="392" fill="#e2e8f0" font-size="10.5" font-weight="700">0 K (-273,15°C) • Độ 0 tuyệt đối</text>
+
+                    <!-- 156 K -->
+                    <line x1="559" y1="344" x2="571" y2="344" stroke="#38bdf8" stroke-width="1.6"/>
+                    <text x="580" y="348" fill="#bae6fd" font-size="10" font-weight="600">156 K (-117°C) • Đông đặc rượu</text>
+
+                    <!-- 273,15 K = 0°C -->
+                    <line x1="555" y1="308" x2="575" y2="308" stroke="#34d399" stroke-width="2.2"/>
+                    <text x="580" y="312" fill="#6ee7b7" font-size="10.5" font-weight="700">273,15 K = 0°C • Đông đặc nước</text>
+
+                    <!-- 352 K = 79°C -->
+                    <line x1="558" y1="281" x2="572" y2="281" stroke="#fb7185" stroke-width="1.6"/>
+                    <text x="580" y="285" fill="#fecdd3" font-size="10" font-weight="600">352 K = 79°C • Sôi rượu etylic</text>
+
+                    <!-- 373,15 K = 100°C -->
+                    <line x1="555" y1="268" x2="575" y2="268" stroke="#fbbf24" stroke-width="2.2"/>
+                    <text x="580" y="272" fill="#fde68a" font-size="10.5" font-weight="700">373,15 K = 100°C • Hóa hơi nước</text>
+
+                    <!-- 630 K -->
+                    <line x1="557" y1="228" x2="573" y2="228" stroke="#fb7185" stroke-width="1.8"/>
+                    <text x="580" y="232" fill="#fecdd3" font-size="10" font-weight="600">630 K • Sôi thủy ngân</text>
+
+                    <!-- 5772 K -->
+                    <line x1="557" y1="94" x2="573" y2="94" stroke="#f97316" stroke-width="1.8"/>
+                    <text x="580" y="98" fill="#fdba74" font-size="10" font-weight="600">5772 K • Bề mặt Mặt Trời</text>
+
+                    <!-- Khung giới hạn đo bên trái trục Kelvin -->
+                    <!-- Nhiệt kế thủy ngân (234 K - 630 K) -->
+                    <polyline points="554,320 538,320 538,228 554,228" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                    <text x="533" y="254" text-anchor="end" fill="#cbd5e1" font-size="9.5" font-weight="600">GHĐ NK thủy ngân</text>
+                    <text x="533" y="266" text-anchor="end" fill="#94a3b8" font-size="9">(234 K – 630 K)</text>
+
+                    <!-- Nhiệt kế rượu (156 K - 352 K) -->
+                    <polyline points="554,344 546,344 546,281 554,281" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+                    <text x="541" y="328" text-anchor="end" fill="#7dd3fc" font-size="9.5" font-weight="600">GHĐ NK rượu</text>
+                    <text x="541" y="340" text-anchor="end" fill="#38bdf8" font-size="9">(156 K – 352 K)</text>
+
+                    <!-- Con trỏ chỉ mục động học trượt theo nhiệt độ hiện tại -->
+                    <g id="kelvin-pointer" transform="translate(0, 300)">
+                        <polygon points="562,0 551,-6 551,6" fill="#fbbf24" stroke="#ffffff" stroke-width="1"/>
+                        <rect x="478" y="-10" width="70" height="20" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/>
+                        <text id="pointer-k-text" x="513" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">298,2 K</text>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- =================================================================
+             3. THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG
+        ================================================================== -->
+        <aside id="hud-left" class="hud-glass rounded-2xl p-3.5 w-full lg:w-[272px] lg:fixed lg:top-[92px] lg:left-3.5 lg:bottom-[86px] z-20 flex flex-col justify-between gap-2.5 mx-auto mb-3 lg:mb-0 max-w-xl">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-600/50 pb-2 mb-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                        <span>🧪</span> DỤNG CỤ THÍ NGHIỆM
+                    </h3>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/30">
+                        Sẵn sàng
+                    </span>
+                </div>
+
+                <!-- Danh sách 4 dụng cụ chính kèm dấu tích xanh (✓) -->
+                <ul class="space-y-1.5 text-xs text-slate-200">
+                    <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                        <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                        <span>Nhiệt kế thủy ngân &amp; nhiệt kế rượu chuẩn</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                        <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                        <span>Cốc thủy tinh chịu nhiệt chứa mẫu chất</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                        <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                        <span>Bếp điện gia nhiệt điều chỉnh công suất</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                        <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                        <span>Thước đối chiếu thang nhiệt độ Kelvin (K)</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Mục Giải thích hiện tượng có thanh cuộn dọc độc lập -->
+            <div class="flex-1 min-h-[120px] flex flex-col bg-[#0f1924]/85 rounded-xl p-2.5 border border-slate-700/60">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5 flex items-center gap-1">
+                    <span>📖</span> Giải thích hiện tượng
+                </h4>
+                <div class="custom-scroll overflow-y-auto pr-1.5 text-xs text-slate-300 leading-relaxed space-y-2">
+                    <p>
+                        <strong class="text-amber-300">1. Nguyên lí đo:</strong> Nhiệt kế chất lỏng hoạt động dựa trên sự giãn nở vì nhiệt của thủy ngân hoặc rượu. Khi nhiệt độ tăng, cột chất lỏng dâng cao tuyến tính theo vạch chia.
+                    </p>
+                    <p>
+                        <strong class="text-sky-300">2. Công thức liên hệ:</strong> Mỗi độ chia trong thang Kelvin (<span class="font-mono text-white">1 K</span>) bằng đúng mỗi độ chia trong thang Celsius (<span class="font-mono text-white">1°C</span>):
+                        <br><span class="inline-block mt-1 px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono font-bold">T(K) = t(°C) + 273,15</span>
+                    </p>
+                    <p>
+                        <strong class="text-emerald-300">3. Các mốc chuẩn:</strong>
+                        <br>• Điểm đóng đặc của nước tinh khiết: <span class="text-white font-semibold">0°C = 273,15 K</span>.
+                        <br>• Điểm sôi của nước (áp suất 1 atm): <span class="text-white font-semibold">100°C = 373,15 K</span>.
+                        <br>• Độ không tuyệt đối (<span class="text-white font-semibold">0 K = -273,15°C</span>): nhiệt độ thấp nhất về mặt lí thuyết.
+                    </p>
+                    <p>
+                        <strong class="text-rose-300">4. Giới hạn đo:</strong> Nhiệt kế rượu đo từ <span class="text-white">156 K – 352 K</span> (trên 79°C rượu sôi), nhiệt kế thủy ngân đo từ <span class="text-white">234 K – 630 K</span>.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- =================================================================
+             4. THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ BIẾN THIÊN
+        ================================================================== -->
+        <aside id="hud-right" class="hud-glass rounded-2xl p-3.5 w-full lg:w-[280px] lg:fixed lg:top-[92px] lg:right-3.5 lg:bottom-[86px] z-20 flex flex-col justify-between gap-2.5 mx-auto mb-24 lg:mb-0 max-w-xl">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-600/50 pb-2 mb-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                        <span>📊</span> THÔNG SỐ &amp; ĐỒ THỊ
+                    </h3>
+                    <span id="sim-status-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30">
+                        Đang tạm dừng
+                    </span>
+                </div>
+
+                <!-- 3 ô thông số kỹ thuật số nền tối (#0f1924) cập nhật liên tục -->
+                <div class="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                    <!-- Ô 1: Nhiệt độ Celsius -->
+                    <div class="bg-[#0f1924] rounded-xl px-3 py-2 border border-rose-500/30 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                        <span class="text-[11px] font-medium text-slate-400">Nhiệt độ t (°C)</span>
+                        <span id="readout-celsius" class="text-base lg:text-lg font-extrabold text-rose-400 tabular-nums">25,00 °C</span>
+                    </div>
+
+                    <!-- Ô 2: Nhiệt độ tuyệt đối Kelvin -->
+                    <div class="bg-[#0f1924] rounded-xl px-3 py-2 border border-sky-500/30 flex flex-col lg:flex-row lg:flex-row lg:items-center lg:justify-between">
+                        <span class="text-[11px] font-medium text-slate-400">Nhiệt độ T (K)</span>
+                        <span id="readout-kelvin" class="text-base lg:text-lg font-extrabold text-sky-400 tabular-nums">298,15 K</span>
+                    </div>
+
+                    <!-- Ô 3: Trạng thái & Khả năng đo -->
+                    <div class="bg-[#0f1924] rounded-xl px-3 py-2 border border-emerald-500/30 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                        <span class="text-[11px] font-medium text-slate-400">Trạng thái mẫu</span>
+                        <span id="readout-state" class="text-xs lg:text-sm font-bold text-emerald-300 truncate">Thể lỏng (Ổn định)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biểu đồ SVG biến thiên theo thời gian thực ở nửa dưới thẻ -->
+            <div class="flex-1 min-h-[145px] bg-[#0f1924] rounded-xl p-2.5 border border-slate-700/70 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                    <span class="font-bold text-slate-200">Đồ thị T(K) và t(°C) theo thời gian</span>
+                    <div class="flex items-center gap-2">
+                        <span class="flex items-center gap-1 text-sky-400"><i class="w-2 h-2 rounded-full bg-sky-400 inline-block"></i>K</span>
+                        <span class="flex items-center gap-1 text-rose-400"><i class="w-2 h-2 rounded-full bg-rose-400 inline-block"></i>°C</span>
+                    </div>
+                </div>
+
+                <svg id="realtime-chart" viewBox="0 0 240 120" class="w-full h-full overflow-visible">
+                    <!-- Lưới đồ thị -->
+                    <line x1="28" y1="10" x2="28" y2="102" stroke="#475569" stroke-width="1.2"/>
+                    <line x1="28" y1="102" x2="234" y2="102" stroke="#475569" stroke-width="1.2"/>
+                    <line x1="28" y1="33" x2="234" y2="33" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+                    <line x1="28" y1="67" x2="234" y2="67" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+
+                    <!-- Nhãn trục tung -->
+                    <text x="24" y="14" text-anchor="end" fill="#94a3b8" font-size="8">400</text>
+                    <text x="24" y="58" text-anchor="end" fill="#94a3b8" font-size="8">200</text>
+                    <text x="24" y="102" text-anchor="end" fill="#94a3b8" font-size="8">-273</text>
+                    <text x="232" y="114" text-anchor="end" fill="#94a3b8" font-size="8">Thời gian (t)</text>
+
+                    <!-- Đường biểu diễn T(K) màu xanh dương -->
+                    <polyline id="chart-line-k" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""/>
+                    <!-- Đường biểu diễn t(°C) màu đỏ hồng -->
+                    <polyline id="chart-line-c" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""/>
+
+                    <!-- Điểm đánh dấu giá trị hiện tại -->
+                    <circle id="chart-dot-k" cx="28" cy="50" r="3.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                    <circle id="chart-dot-c" cx="28" cy="80" r="3.2" fill="#fb7185" stroke="#ffffff" stroke-width="1"/>
+                </svg>
+            </div>
+        </aside>
+    </main>
+
+    <!-- =====================================================================
+         5. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY
+    ====================================================================== -->
+    <footer class="fixed lg:relative bottom-0 left-0 right-0 z-30 bg-[#162330]/95 backdrop-blur-md border-t border-slate-700/80 px-3 sm:px-4 py-2 min-h-[70px] flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 shadow-2xl">
+        <!-- Bên trái: 3 nút bấm ▶ BẮT ĐẦU (xanh lá), ⏸ TẠM DỪNG, ↻ THIẾT LẬP LẠI -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="btn-start" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                <span>▶</span>
+                <span>BẮT ĐẦU</span>
+            </button>
+            <button id="btn-pause" class="px-3 py-2 rounded-xl bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                <span>⏸</span>
+                <span>TẠM DỪNG</span>
+            </button>
+            <button id="btn-reset" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 font-bold text-xs border border-slate-500/40 transition flex items-center gap-1.5 cursor-pointer">
+                <span>↻</span>
+                <span>THIẾT LẬP LẠI</span>
+            </button>
+        </div>
+
+        <!-- Ở giữa: Thanh trượt điều chỉnh nhiệt độ & thanh tiến trình trạng thái -->
+        <div class="flex-1 min-w-[220px] max-w-xl flex flex-col gap-1 px-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+                <span class="text-sky-300">Điều chỉnh nhiệt độ: <strong id="slider-val-label" class="text-white tabular-nums">25°C (298,15 K)</strong></span>
+                <span id="milestone-badge" class="text-amber-300 truncate max-w-[180px]">Nhiệt độ phòng mát mẻ</span>
+            </div>
+            <input type="range" id="temp-slider" min="-273.15" max="120" step="0.5" value="25" class="w-full h-5">
+            <!-- Thanh tiến trình trạng thái nhiệt độ -->
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="temp-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-rose-500 transition-all duration-150" style="width: 75%;"></div>
+            </div>
+        </div>
+
+        <!-- Bên phải: Nút chuyển chế độ gia nhiệt & nút 🎛️ Hiện thông số -->
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-mode" class="px-3 py-2 rounded-xl bg-sky-900/80 hover:bg-sky-800 text-sky-200 border border-sky-500/40 font-semibold text-xs transition cursor-pointer">
+                🔥 Chế độ: Đun nóng
+            </button>
+            <button id="btn-toggle-hud" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                <span>🎛️</span>
+                <span>Ẩn thông số</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         SCRIPT ĐỘNG HỌC VẬT LÍ & CẬP NHẬT THỜI GIAN THỰC
+    ====================================================================== -->
+    <script>
+        // 1. Khai báo biến trạng thái mô phỏng
+        let tempC = 25.0;               // Nhiệt độ Celsius hiện tại (°C)
+        let iceFraction = 0.0;          // Tỉ lệ băng rắn (0: lỏng hoàn toàn, 1: băng đặc hoàn toàn)
+        let isRunning = false;          // Trạng thái chạy mô phỏng gia nhiệt/làm lạnh
+        let heatDirection = 1;          // 1: Đun nóng (+), -1: Làm lạnh (-)
+        let hudVisible = true;          // Hiển thị 2 thẻ HUD hai bên
+        let simTime = 0;                // Thời gian mô phỏng (giây)
+        let chartTimer = 0;             // Bộ đếm lấy mẫu đồ thị
+        let historyData = [];           // Dữ liệu vẽ biểu đồ thời gian thực
+
+        // 2. Truy xuất các phần tử DOM & SVG
+        const sliderEl = document.getElementById('temp-slider');
+        const sliderValLabel = document.getElementById('slider-val-label');
+        const progressBar = document.getElementById('temp-progress-bar');
+        const milestoneBadge = document.getElementById('milestone-badge');
+        const readoutCelsius = document.getElementById('readout-celsius');
+        const readoutKelvin = document.getElementById('readout-kelvin');
+        const readoutState = document.getElementById('readout-state');
+        const simStatusPill = document.getElementById('sim-status-pill');
+
+        const thermLiquidCol = document.getElementById('therm-liquid-col');
+        const thermBulbFill = document.getElementById('therm-bulb-fill');
+        const kelvinPointer = document.getElementById('kelvin-pointer');
+        const pointerKText = document.getElementById('pointer-k-text');
+        const heaterCoil = document.getElementById('heater-coil');
+        const heaterAura = document.getElementById('heater-aura');
+
+        const freezingLayer = document.getElementById('freezing-layer');
+        const iceSurfaceSheet = document.getElementById('ice-surface-sheet');
+        const frostCrystals = document.getElementById('frost-crystals');
+        const bubblesLayer = document.getElementById('bubbles-layer');
+        const steamLayer = document.getElementById('steam-layer');
+
+        const moleculesLayer = document.getElementById('molecules-layer');
+        const crystalLatticeLines = document.getElementById('crystal-lattice-lines');
+        const molStateLabel = document.getElementById('mol-state-label');
+
+        const chartLineK = document.getElementById('chart-line-k');
+        const chartLineC = document.getElementById('chart-line-c');
+        const chartDotK = document.getElementById('chart-dot-k');
+        const chartDotC = document.getElementById('chart-dot-c');
+
+        // 3. Khởi tạo vạch chia độ trên nhiệt kế Celsius (0°C -> 100°C)
+        const ticksContainer = document.getElementById('celsius-ticks');
+        if (ticksContainer) {
+            for (let deg = 0; deg <= 100; deg += 2) {
+                const y = 315 - (deg * 2.2);
+                const isMajor = deg % 20 === 0;
+                const isMedium = deg % 10 === 0 && !isMajor;
+
+                const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                tick.setAttribute('x1', isMajor ? '241' : (isMedium ? '245' : '248'));
+                tick.setAttribute('x2', '253');
+                tick.setAttribute('y1', y);
+                tick.setAttribute('y2', y);
+                tick.setAttribute('stroke', isMajor ? '#f8fafc' : '#94a3b8');
+                tick.setAttribute('stroke-width', isMajor ? '1.6' : '1');
+                ticksContainer.appendChild(tick);
+
+                if (isMajor) {
+                    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    label.setAttribute('x', '236');
+                    label.setAttribute('y', y + 3.5);
+                    label.setAttribute('text-anchor', 'end');
+                    label.setAttribute('fill', '#e2e8f0');
+                    label.setAttribute('font-size', '10.5');
+                    label.setAttribute('font-weight', '700');
+                    label.textContent = `${deg}°C`;
+                    ticksContainer.appendChild(label);
+                }
+            }
+        }
+
+        // 4. Khởi tạo hạt bọt khí, hơi nước & phân tử trong kính lúp
+        const bubbles = [];
+        for (let i = 0; i < 16; i++) {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('r', (1.5 + Math.random() * 2.5).toFixed(1));
+            c.setAttribute('fill', '#e0f2fe');
+            c.setAttribute('opacity', '0');
+            if (bubblesLayer) bubblesLayer.appendChild(c);
+            bubbles.push({
+                el: c,
+                x: 222 + Math.random() * 82,
+                y: 365 - Math.random() * 75,
+                speed: 22 + Math.random() * 35
+            });
+        }
+
+        const steams = [];
+        for (let i = 0; i < 8; i++) {
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('fill', 'none');
+            p.setAttribute('stroke', '#f8fafc');
+            p.setAttribute('stroke-width', '2');
+            p.setAttribute('stroke-linecap', 'round');
+            p.setAttribute('opacity', '0');
+            if (steamLayer) steamLayer.appendChild(p);
+            steams.push({
+                el: p,
+                x: 226 + i * 11,
+                y: 275 - Math.random() * 30,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        // Khởi tạo 28 phân tử xếp theo mạng tinh thể lục giác quanh tâm (392, 320)
+        const molecules = [];
+        const rows = [-2, -1, 0, 1, 2];
+        rows.forEach((r) => {
+            const cols = 6 - Math.abs(r);
+            for (let c = 0; c < cols; c++) {
+                const gx = 392 + (c - (cols - 1) / 2) * 14.5;
+                const gy = 320 + r * 13.5;
+                const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                el.setAttribute('cx', gx.toFixed(1));
+                el.setAttribute('cy', gy.toFixed(1));
+                el.setAttribute('r', '3.6');
+                el.setAttribute('fill', '#38bdf8');
+                if (moleculesLayer) moleculesLayer.appendChild(el);
+
+                const angle = Math.random() * Math.PI * 2;
+                molecules.push({
+                    el,
+                    gx,
+                    gy,
+                    x: gx,
+                    y: gy,
+                    vx: Math.cos(angle),
+                    vy: Math.sin(angle),
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        });
+
+        // Vẽ các đường liên kết mạng tinh thể giữa các nút lân cận
+        if (crystalLatticeLines) {
+            for (let i = 0; i < molecules.length; i++) {
+                for (let j = i + 1; j < molecules.length; j++) {
+                    const dx = molecules[i].gx - molecules[j].gx;
+                    const dy = molecules[i].gy - molecules[j].gy;
+                    if (Math.hypot(dx, dy) < 17) {
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', molecules[i].gx.toFixed(1));
+                        line.setAttribute('y1', molecules[i].gy.toFixed(1));
+                        line.setAttribute('x2', molecules[j].gx.toFixed(1));
+                        line.setAttribute('y2', molecules[j].gy.toFixed(1));
+                        crystalLatticeLines.appendChild(line);
+                    }
+                }
+            }
+        }
+
+        // 5. Ánh xạ nhiệt độ Kelvin sang tọa độ Y trên trụ đối chiếu bên phải
+        function kelvinToAxisY(k) {
+            if (k <= 0) return 388;
+            if (k <= 156) return 388 - (k / 156) * (388 - 344);
+            if (k <= 273.15) return 344 - ((k - 156) / (273.15 - 156)) * (344 - 308);
+            if (k <= 373.15) return 308 - ((k - 273.15) / 100) * (308 - 268);
+            if (k <= 630) return 268 - ((k - 373.15) / (630 - 373.15)) * (268 - 228);
+            return Math.max(76, 228 - ((k - 630) / (5772 - 630)) * (228 - 94));
+        }
+
+        // 6. Cập nhật toàn bộ giao diện & mô hình SVG theo tempC
+        function updateVisuals() {
+            const tempK = Math.max(0, tempC + 273.15);
+
+            if (readoutCelsius) readoutCelsius.textContent = `${tempC.toFixed(2).replace('.', ',')} °C`;
+            if (readoutKelvin) readoutKelvin.textContent = `${tempK.toFixed(2).replace('.', ',')} K`;
+            if (sliderValLabel) sliderValLabel.textContent = `${tempC.toFixed(1).replace('.', ',')}°C (${tempK.toFixed(2).replace('.', ',')} K)`;
+            if (sliderEl) sliderEl.value = tempC;
+
+            if (progressBar) {
+                const pct = Math.max(0, Math.min(100, ((tempC + 273.15) / (120 + 273.15)) * 100));
+                progressBar.style.width = `${pct.toFixed(1)}%`;
+            }
+
+            // Nhận diện mốc đặc biệt & trạng thái vật chất
+            if (milestoneBadge && readoutState) {
+                if (tempK <= 0.5) {
+                    milestoneBadge.textContent = 'Độ không tuyệt đối (0 K)';
+                    readoutState.textContent = 'Ngưng tụ (≈ 0 K)';
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-sky-300 truncate';
+                } else if (Math.abs(tempC) <= 0.05 && iceFraction > 0.01 && iceFraction < 0.99) {
+                    const pctIce = Math.round(iceFraction * 100);
+                    milestoneBadge.textContent = heatDirection > 0 ? 'Đang nóng chảy ở 0°C...' : 'Đang đông đặc ở 0°C...';
+                    readoutState.textContent = `Chuyển pha 0°C (${pctIce}% băng)`;
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-cyan-300 truncate';
+                } else if (tempC < 0 || (Math.abs(tempC) <= 0.05 && iceFraction >= 0.99)) {
+                    milestoneBadge.textContent = 'Dưới điểm đóng đặc nước';
+                    readoutState.textContent = 'Thể rắn (Băng đặc 100%)';
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-cyan-300 truncate';
+                } else if (Math.abs(tempC - 37) < 0.8) {
+                    milestoneBadge.textContent = 'Nhiệt độ cơ thể người (37°C)';
+                    readoutState.textContent = 'Thể lỏng (Sinh lí chuẩn)';
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-emerald-300 truncate';
+                } else if (Math.abs(tempC - 79) < 0.8) {
+                    milestoneBadge.textContent = 'Điểm sôi rượu etylic (79°C)';
+                    readoutState.textContent = 'NK rượu đạt giới hạn!';
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-amber-300 truncate';
+                } else if (tempC >= 99.5) {
+                    milestoneBadge.textContent = 'Điểm sôi của nước (100°C)';
+                    readoutState.textContent = 'Sôi & Hóa hơi mạnh';
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-rose-400 truncate';
+                } else {
+                    milestoneBadge.textContent = 'Khoảng đo nhiệt kế thường';
+                    readoutState.textContent = 'Thể lỏng (Ổn định)';
+                    readoutState.className = 'text-xs lg:text-sm font-bold text-emerald-300 truncate';
+                }
+            }
+
+            // Cập nhật cột chất lỏng nhiệt kế Celsius (0°C tại y=315, 100°C tại y=95)
+            const clampedC = Math.max(-6, Math.min(108, tempC));
+            const topY = 315 - (clampedC * 2.2);
+            const colHeight = Math.max(6, 332 - topY);
+            if (thermLiquidCol) {
+                thermLiquidCol.setAttribute('y', 332 - colHeight);
+                thermLiquidCol.setAttribute('height', colHeight);
+            }
+
+            // Đổi màu chất lỏng sang xanh lạnh khi dưới 0°C
+            const fillUrl = tempC < 0 ? 'url(#coldLiquidGrad)' : 'url(#mercuryGrad)';
+            if (thermLiquidCol) thermLiquidCol.setAttribute('fill', fillUrl);
+            if (thermBulbFill) thermBulbFill.setAttribute('fill', fillUrl);
+
+            // Hiệu ứng đóng băng & tan băng dựa theo tỉ lệ iceFraction (0..1)
+            if (iceFraction > 0.005) {
+                if (freezingLayer) freezingLayer.setAttribute('opacity', Math.min(1, iceFraction * 1.15).toFixed(2));
+                if (iceSurfaceSheet) iceSurfaceSheet.setAttribute('height', (iceFraction * 87).toFixed(1));
+                if (frostCrystals) frostCrystals.setAttribute('opacity', Math.max(0, (iceFraction - 0.1) / 0.9).toFixed(2));
+                if (crystalLatticeLines) crystalLatticeLines.setAttribute('opacity', (iceFraction * 0.65).toFixed(2));
+            } else {
+                if (freezingLayer) freezingLayer.setAttribute('opacity', '0');
+                if (iceSurfaceSheet) iceSurfaceSheet.setAttribute('height', '0');
+                if (frostCrystals) frostCrystals.setAttribute('opacity', '0');
+                if (crystalLatticeLines) crystalLatticeLines.setAttribute('opacity', '0');
+            }
+
+            // Cập nhật nhãn buồng phân tử vi mô
+            if (molStateLabel) {
+                if (tempC <= -270) {
+                    molStateLabel.textContent = 'Đứng yên (≈ 0 K)';
+                } else if (iceFraction > 0.05 && iceFraction < 0.95) {
+                    molStateLabel.textContent = `Tan/Đông (${Math.round(iceFraction * 100)}% rắn)`;
+                } else if (iceFraction >= 0.95) {
+                    molStateLabel.textContent = 'Dao động mạng rắn';
+                } else if (tempC < 100) {
+                    molStateLabel.textContent = 'Chuyển động lỏng';
+                } else {
+                    molStateLabel.textContent = 'Bay hỗn loạn (Khí)';
+                }
+            }
+
+            // Cập nhật con trỏ trượt trên trục Kelvin bên phải
+            const pointerY = kelvinToAxisY(tempK);
+            if (kelvinPointer) kelvinPointer.setAttribute('transform', `translate(0, ${pointerY.toFixed(1)})`);
+            if (pointerKText) pointerKText.textContent = `${tempK.toFixed(1).replace('.', ',')} K`;
+
+            // Hiệu ứng bếp gia nhiệt
+            if (heaterCoil && heaterAura) {
+                if (isRunning && heatDirection > 0) {
+                    heaterCoil.setAttribute('fill', '#f97316');
+                    heaterAura.setAttribute('opacity', '0.9');
+                } else {
+                    heaterCoil.setAttribute('fill', '#64748b');
+                    heaterAura.setAttribute('opacity', '0');
+                }
+            }
+        }
+
+        // 7. Vẽ đồ thị SVG biến thiên theo thời gian thực
+        function pushChartPoint() {
+            const tempK = Math.max(0, tempC + 273.15);
+            historyData.push({ k: tempK, c: tempC });
+            if (historyData.length > 48) historyData.shift();
+
+            const minVal = -273.15;
+            const maxVal = 400;
+            const mapY = (v) => 102 - ((Math.max(minVal, Math.min(maxVal, v)) - minVal) / (maxVal - minVal)) * 90;
+
+            const ptsK = [];
+            const ptsC = [];
+            historyData.forEach((pt, idx) => {
+                const x = 28 + (idx / Math.max(1, 47)) * 204;
+                ptsK.push(`${x.toFixed(1)},${mapY(pt.k).toFixed(1)}`);
+                ptsC.push(`${x.toFixed(1)},${mapY(pt.c).toFixed(1)}`);
+            });
+
+            if (chartLineK) chartLineK.setAttribute('points', ptsK.join(' '));
+            if (chartLineC) chartLineC.setAttribute('points', ptsC.join(' '));
+
+            if (historyData.length > 0) {
+                const lastIdx = historyData.length - 1;
+                const lx = 28 + (lastIdx / Math.max(1, 47)) * 204;
+                const lastPt = historyData[lastIdx];
+                if (chartDotK) {
+                    chartDotK.setAttribute('cx', lx.toFixed(1));
+                    chartDotK.setAttribute('cy', mapY(lastPt.k).toFixed(1));
+                }
+                if (chartDotC) {
+                    chartDotC.setAttribute('cx', lx.toFixed(1));
+                    chartDotC.setAttribute('cy', mapY(lastPt.c).toFixed(1));
+                }
+            }
+        }
+
+        // 8. Vòng lặp động học thời gian thực (requestAnimationFrame)
+        let lastFrameTime = performance.now();
+        function animateLab(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            simTime += dt;
+
+            // Xử lý thay đổi nhiệt độ và giai đoạn chuyển pha đẳng nhiệt tại 0°C
+            if (isRunning) {
+                const rateC = 7.5;
+                const phaseRate = 0.22;
+
+                if (heatDirection > 0) {
+                    if (tempC < 0) {
+                        tempC = Math.min(0, tempC + rateC * dt);
+                        iceFraction = 1.0;
+                    } else if (tempC === 0 && iceFraction > 0) {
+                        iceFraction = Math.max(0, iceFraction - phaseRate * dt);
+                    } else {
+                        iceFraction = 0.0;
+                        tempC += rateC * dt;
+                        if (tempC >= 115) {
+                            tempC = 115;
+                            togglePlay(false);
+                        }
+                    }
+                } else {
+                    if (tempC > 0) {
+                        tempC = Math.max(0, tempC - rateC * dt);
+                        iceFraction = 0.0;
+                    } else if (tempC === 0 && iceFraction < 1) {
+                        iceFraction = Math.min(1, iceFraction + phaseRate * dt);
+                    } else {
+                        iceFraction = 1.0;
+                        tempC -= rateC * dt;
+                        if (tempC <= -273.15) {
+                            tempC = -273.15;
+                            togglePlay(false);
+                        }
+                    }
+                }
+                updateVisuals();
+            }
+
+            // Lấy mẫu đồ thị định kỳ
+            chartTimer += dt;
+            if (chartTimer >= 0.25) {
+                chartTimer = 0;
+                pushChartPoint();
+            }
+
+            // Hiệu ứng bọt khí sôi trong cốc (khi t > 55°C)
+            const boilIntensity = tempC > 55 ? Math.min(1, (tempC - 55) / 45) : 0;
+            bubbles.forEach((b) => {
+                if (boilIntensity <= 0.02) {
+                    b.el.setAttribute('opacity', '0');
+                } else {
+                    b.y -= b.speed * (0.4 + boilIntensity) * dt;
+                    if (b.y < 285) {
+                        b.y = 366;
+                        b.x = 222 + Math.random() * 82;
+                    }
+                    b.el.setAttribute('cx', b.x.toFixed(1));
+                    b.el.setAttribute('cy', b.y.toFixed(1));
+                    b.el.setAttribute('opacity', (boilIntensity * 0.75).toFixed(2));
+                }
+            });
+
+            // Hiệu ứng hơi nước bay lên (khi t > 70°C)
+            const steamIntensity = tempC > 70 ? Math.min(1, (tempC - 70) / 30) : 0;
+            steams.forEach((s) => {
+                if (steamIntensity <= 0.02) {
+                    s.el.setAttribute('opacity', '0');
+                } else {
+                    s.y -= 24 * dt;
+                    if (s.y < 215) s.y = 276;
+                    const wave = Math.sin(simTime * 4 + s.phase) * 4;
+                    s.el.setAttribute('d', `M ${s.x} ${s.y} Q ${s.x + wave} ${s.y - 12} ${s.x} ${s.y - 24}`);
+                    s.el.setAttribute('opacity', (steamIntensity * 0.55).toFixed(2));
+                }
+            });
+
+            // Cập nhật chuyển động nhiệt của các phân tử trong buồng kính lúp
+            const tempK = Math.max(0, tempC + 273.15);
+            const thermalRatio = Math.sqrt(tempK / 373.15);
+            const solidCount = Math.round(iceFraction * molecules.length);
+            molecules.forEach((m, idx) => {
+                if (idx < solidCount) {
+                    const amp = Math.max(0.15, thermalRatio * 2.2);
+                    const freq = 6 + thermalRatio * 10;
+                    m.x = m.gx + Math.sin(simTime * freq + m.phase) * amp;
+                    m.y = m.gy + Math.cos(simTime * (freq * 1.1) + idx) * amp;
+                    m.el.setAttribute('fill', '#7dd3fc');
+                } else {
+                    const speed = (tempC < 100 ? 18 + Math.max(0, tempC) * 0.45 : 75 + (tempC - 100) * 1.2);
+                    m.x += m.vx * speed * dt;
+                    m.y += m.vy * speed * dt;
+
+                    const dx = m.x - 392;
+                    const dy = m.y - 320;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 42) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const dot = m.vx * nx + m.vy * ny;
+                        m.vx -= 2 * dot * nx;
+                        m.vy -= 2 * dot * ny;
+                        m.x = 392 + nx * 41.5;
+                        m.y = 320 + ny * 41.5;
+                    }
+                    m.el.setAttribute('fill', tempC >= 100 ? '#fb7185' : '#34d399');
+                }
+                m.el.setAttribute('cx', m.x.toFixed(1));
+                m.el.setAttribute('cy', m.y.toFixed(1));
+            });
+
+            requestAnimationFrame(animateLab);
+        }
+
+        // 9. Điều khiển nút bấm & tương tác
+        function togglePlay(state) {
+            isRunning = state;
+            if (simStatusPill) {
+                simStatusPill.textContent = isRunning ? 'Đang mô phỏng' : 'Đang tạm dừng';
+                simStatusPill.className = isRunning
+                    ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/30'
+                    : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30';
+            }
+            updateVisuals();
+        }
+
+        document.getElementById('btn-start').addEventListener('click', () => togglePlay(true));
+        document.getElementById('btn-pause').addEventListener('click', () => togglePlay(false));
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            togglePlay(false);
+            tempC = 25.0;
+            iceFraction = 0.0;
+            historyData = [];
+            updateVisuals();
+            pushChartPoint();
+        });
+
+        sliderEl.addEventListener('input', (e) => {
+            tempC = parseFloat(e.target.value);
+            iceFraction = tempC < 0 ? 1.0 : (tempC === 0 ? 0.5 : 0.0);
+            updateVisuals();
+            pushChartPoint();
+        });
+
+        const btnMode = document.getElementById('btn-mode');
+        btnMode.addEventListener('click', () => {
+            heatDirection *= -1;
+            btnMode.innerHTML = heatDirection > 0 ? '🔥 Chế độ: Đun nóng' : '❄️ Chế độ: Làm lạnh';
+            updateVisuals();
+        });
+
+        const btnToggleHud = document.getElementById('btn-toggle-hud');
+        const hudLeft = document.getElementById('hud-left');
+        const hudRight = document.getElementById('hud-right');
+        btnToggleHud.addEventListener('click', () => {
+            hudVisible = !hudVisible;
+            hudLeft.classList.toggle('hidden', !hudVisible);
+            hudRight.classList.toggle('hidden', !hudVisible);
+            btnToggleHud.innerHTML = hudVisible
+                ? '<span>🎛️</span><span>Ẩn thông số</span>'
+                : '<span>🎛️</span><span>Hiện thông số</span>';
+        });
+
+        // Khởi chạy ban đầu
+        window.addEventListener('load', () => {
+            updateVisuals();
+            pushChartPoint();
+            requestAnimationFrame(animateLab);
+        });
+    </script>
+</body>
+</html>

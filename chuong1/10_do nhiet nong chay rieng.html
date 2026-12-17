@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đo nhiệt nóng chảy riêng của nước đá - Vật lí 12</title>
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #162330;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    /* Thanh cuộn tinh gọn cho thẻ HUD */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 25, 36, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+
+    /* Dải ruy-băng vàng cam vát chéo cạnh phải chuẩn mẫu Header */
+    .header-ribbon {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%);
+    }
+
+    /* Nền tường phòng thí nghiệm có lưới kỹ thuật mờ */
+    .lab-wall {
+      background-color: #1b2a38;
+      background-image:
+        linear-gradient(to bottom, #1b2a38 0%, #263849 100%),
+        linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-blend-mode: normal, screen, screen;
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Mặt bàn thí nghiệm 2.5D sáng bóng */
+    .lab-desk {
+      background: linear-gradient(180deg, #94a3b8 0%, #78889c 45%, #64748b 100%);
+      border-top: 2px solid #cbd5e1;
+      box-shadow: inset 0 8px 18px rgba(255, 255, 255, 0.22);
+    }
+
+    /* Hiệu ứng kính mờ Glassmorphism cho 2 thẻ HUD */
+    .hud-glass {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Hiệu ứng phát sáng nhẹ cho dây đun điện trở */
+    .coil-glow {
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.9));
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col justify-between bg-[#162330]">
+
+  <!-- =======================================================================
+       1. HEADER CỐ ĐỊNH (~78px, NỀN TỐI #162330, ĐÚNG MẪU BANNER)
+       ======================================================================= -->
+  <header class="w-full min-h-[78px] lg:h-[78px] bg-[#162330] border-b border-slate-700/80 relative flex flex-col lg:flex-row shrink-0 z-30 shadow-lg">
+    <!-- Nửa trái: Dải ruy-băng vàng cam & nhãn phụ -->
+    <div class="w-full lg:w-[63%] flex flex-col relative z-10">
+      <div class="header-ribbon h-[52px] pl-[78px] sm:pl-[86px] pr-12 flex items-center shadow-md">
+        <h1 class="text-white font-black text-base sm:text-xl lg:text-[23px] tracking-wide uppercase drop-shadow">
+          CHƯƠNG 1: VẬT LÝ NHIỆT
+        </h1>
+      </div>
+      <div class="h-[26px] pl-[78px] sm:pl-[86px] flex items-center bg-[#1e2f40]/90 border-t border-amber-400/20">
+        <span class="text-slate-200 text-[11px] sm:text-xs font-medium tracking-wide">
+          Sách mô phỏng thí nghiệm - Vật lí 12
+        </span>
+      </div>
+    </div>
+
+    <!-- Nửa phải: Thanh vàng nhạt trên cùng & Tên bài thí nghiệm căn giữa bên dưới -->
+    <div class="w-full lg:w-[39%] lg:-ml-[2%] flex flex-col bg-[#162330]">
+      <div class="h-[28px] bg-[#fde68a] flex items-center justify-center px-3 shadow-sm">
+        <span class="text-[#162330] font-extrabold text-[11px] sm:text-xs tracking-wider uppercase">
+          VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+        </span>
+      </div>
+      <div class="flex-1 min-h-[44px] lg:min-h-[50px] flex items-center justify-center px-3 py-1">
+        <h2 class="text-white font-extrabold text-sm sm:text-base lg:text-[18px] tracking-tight text-center leading-tight">
+          Đo nhiệt nóng chảy riêng của nước đá
+        </h2>
+      </div>
+    </div>
+
+    <!-- Huy hiệu hình khiên viền vàng góc trên trái -->
+    <div class="absolute top-1.5 left-2.5 sm:left-3.5 z-20 pointer-events-none">
+      <svg width="64" height="72" viewBox="0 0 88 98" class="drop-shadow-xl">
+        <defs>
+          <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="50%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+          <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e3348" />
+            <stop offset="100%" stop-color="#12202e" />
+          </linearGradient>
+        </defs>
+        <!-- Khung khiên -->
+        <path d="M44 3 L82 16 L82 52 C82 74 64 88 44 95 C24 88 6 74 6 52 L6 16 Z" fill="url(#shieldBg)" stroke="url(#shieldGold)" stroke-width="3.5" />
+        <path d="M44 8 L77 20 L77 51 C77 70 61 83 44 89 C27 83 11 70 11 51 L11 20 Z" fill="none" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="1.2" />
+
+        <!-- Chữ vòng cung trên -->
+        <text x="44" y="21" text-anchor="middle" fill="#fde68a" font-size="6.4" font-weight="800" letter-spacing="0.3">NỀN TẢNG VẬT LÍ</text>
+
+        <!-- Biểu tượng nguyên tử -->
+        <g transform="translate(44, 47)">
+          <circle cx="0" cy="0" r="5.5" fill="url(#shieldGold)" />
+          <ellipse cx="0" cy="0" rx="20" ry="7.5" fill="none" stroke="#fcd34d" stroke-width="1.5" transform="rotate(30)" />
+          <ellipse cx="0" cy="0" rx="20" ry="7.5" fill="none" stroke="#fcd34d" stroke-width="1.5" transform="rotate(-30)" />
+          <ellipse cx="0" cy="0" rx="20" ry="7.5" fill="none" stroke="#fcd34d" stroke-width="1.5" transform="rotate(90)" />
+          <circle cx="17" cy="9.8" r="2.2" fill="#fffbeb" />
+          <circle cx="-17" cy="9.8" r="2.2" fill="#fffbeb" />
+          <circle cx="0" cy="-20" r="2.2" fill="#fffbeb" />
+        </g>
+
+        <!-- Chữ phía dưới -->
+        <text x="44" y="75" text-anchor="middle" fill="#fde68a" font-size="6.3" font-weight="800">MÔ PHỎNG</text>
+        <text x="44" y="83" text-anchor="middle" fill="#fde68a" font-size="6.3" font-weight="800">THÍ NGHIỆM</text>
+      </svg>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE 2.5D + HAI THẺ HUD NỔI)
+       ======================================================================= -->
+  <main class="relative flex-1 w-full flex flex-col justify-between overflow-hidden">
+    <!-- Nền 2 mảng: Tường lưới kỹ thuật (62%) + Mặt bàn thí nghiệm (38%) -->
+    <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+      <div class="h-[62%] w-full lab-wall"></div>
+      <div class="h-[38%] w-full lab-desk"></div>
+    </div>
+
+    <!-- BỐ CỤC CHÍNH: HUD TRÁI - SVG 2.5D TRUNG TÂM - HUD PHẢI -->
+    <div class="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-2.5 sm:px-4 py-2 flex flex-col lg:flex-row items-stretch justify-between gap-2.5 overflow-hidden">
+
+      <!-- THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+      <aside id="hudLeft" class="hud-glass w-full lg:w-[275px] xl:w-[295px] rounded-2xl p-3 flex flex-col justify-between shrink-0 transition-all duration-300 max-h-[340px] lg:max-h-full">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+            <h3 class="text-amber-300 font-extrabold text-xs tracking-wider uppercase flex items-center gap-1.5">
+              <span>🧪</span> DỤNG CỤ THÍ NGHIỆM
+            </h3>
+            <span id="stageStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              Sẵn sàng
+            </span>
+          </div>
+
+          <!-- 4 Dụng cụ chính kèm dấu tích xanh -->
+          <ul class="space-y-1.5 text-xs text-slate-100">
+            <li class="flex items-start gap-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+              <span class="text-emerald-400 font-black">✓</span>
+              <span><strong>Biến thế nguồn &amp; Oát kế:</strong> Cấp dòng điện và đo công suất tỏa nhiệt <em class="text-amber-300">P</em> (W).</span>
+            </li>
+            <li class="flex items-start gap-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+              <span class="text-emerald-400 font-black">✓</span>
+              <span><strong>Bình nhiệt lượng kế 2.5D:</strong> Chứa dây điện trở đun và que khuấy cách nhiệt.</span>
+            </li>
+            <li class="flex items-start gap-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+              <span class="text-emerald-400 font-black">✓</span>
+              <span><strong>Nhiệt kế điện tử:</strong> Đo trực tiếp nhiệt độ <em class="text-sky-300">t</em> (°C) của hỗn hợp nước đá.</span>
+            </li>
+            <li class="flex items-start gap-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+              <span class="text-emerald-400 font-black">✓</span>
+              <span><strong>Cân điện tử &amp; cốc nước đá:</strong> Xác định khối lượng nước đá <em class="text-amber-300">m</em> (g).</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Khung giải thích hiện tượng có thanh cuộn dọc độc lập -->
+        <div class="mt-2.5 flex-1 min-h-[95px] flex flex-col overflow-hidden">
+          <div class="text-[11px] font-bold text-amber-300/90 uppercase tracking-wider mb-1">
+            Giải thích hiện tượng &amp; Công thức
+          </div>
+          <div class="flex-1 overflow-y-auto bg-[#0f1924]/85 rounded-xl p-2.5 border border-slate-700/70 text-[11.5px] text-slate-200 leading-relaxed space-y-1.5">
+            <p>
+              <strong class="text-sky-300">1. Giai đoạn nóng chảy (t = 0,0 °C):</strong> Khi cho nước đá vào bình và bật nguồn đun, nhiệt lượng <code class="text-amber-300">Q = P·τ</code> làm phá vỡ liên kết tinh thể nước đá. Nhiệt độ giữ không đổi ở <strong>0,0 °C</strong> cho đến khi đá tan hoàn toàn.
+            </p>
+            <p>
+              <strong class="text-emerald-300">2. Công thức xác định λ:</strong> Tại thời điểm <code class="text-amber-300">τ_tan</code> đá vừa tan hết:
+              <span class="block text-center font-bold text-amber-300 bg-slate-800/90 py-1 rounded my-1">
+                λ = (P · τ_tan) / m ≈ 334 kJ/kg
+              </span>
+            </p>
+            <p>
+              <strong class="text-rose-300">3. Giai đoạn tăng nhiệt (0 → 100 °C):</strong> Sau khi chuyển hoàn toàn sang thể lỏng, nhiệt lượng tiếp tục làm tăng động năng phân tử nước nên nhiệt độ <code class="text-sky-300">t</code> tăng đều đến điểm sôi <strong>100,0 °C</strong>.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- SÂN KHẤU ĐỒ HỌA SVG 2.5D ĐẲNG CỰ SẮC NÉT Ở CHÍNH GIỮA -->
+      <section class="flex-1 min-h-[310px] lg:min-h-0 flex items-center justify-center relative">
+        <svg id="labSvg" viewBox="0 0 920 470" class="w-full h-full max-h-[540px] drop-shadow-2xl overflow-visible">
+          <defs>
+            <!-- Gradients 2.5D tạo khối chiều sâu sắc nét -->
+            <linearGradient id="metalFront" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+            <linearGradient id="metalTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e2e8f0" />
+            </linearGradient>
+            <linearGradient id="metalSide" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#94a3b8" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <linearGradient id="lcdBg" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#94a3b8" />
+            </linearGradient>
+            <linearGradient id="calYellow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ca8a04" />
+              <stop offset="28%" stop-color="#facc15" />
+              <stop offset="70%" stop-color="#fde047" />
+              <stop offset="100%" stop-color="#a16207" />
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.82" />
+            </linearGradient>
+            <linearGradient id="iceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.85" />
+            </linearGradient>
+            <radialGradient id="deskShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0f172a" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Bóng đổ 2.5D trên mặt bàn thí nghiệm -->
+          <ellipse cx="145" cy="388" rx="96" ry="22" fill="url(#deskShadow)" />
+          <ellipse cx="385" cy="365" rx="135" ry="26" fill="url(#deskShadow)" />
+          <ellipse cx="595" cy="355" rx="82" ry="18" fill="url(#deskShadow)" />
+          <ellipse cx="775" cy="378" rx="95" ry="24" fill="url(#deskShadow)" />
+
+          <!-- ===============================================================
+               DỤNG CỤ (5): CÂN ĐIỆN TỬ 2.5D & CỐC NƯỚC ĐÁ
+               =============================================================== -->
+          <g id="scaleUnit" transform="translate(55, 240)">
+            <!-- Mặt trên 2.5D của cân -->
+            <polygon points="22,68 158,68 182,92 4,92" fill="url(#metalTop)" stroke="#64748b" stroke-width="1.5" />
+            <!-- Thân trước của cân -->
+            <rect x="4" y="92" width="178" height="44" rx="6" fill="url(#metalFront)" stroke="#64748b" stroke-width="1.5" />
+            <!-- Mặt vát bảng điều khiển cân -->
+            <polygon points="14,104 172,104 178,132 8,132" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+            <!-- Màn hình LCD cân điện tử -->
+            <rect x="24" y="108" width="96" height="20" rx="3" fill="url(#lcdBg)" stroke="#475569" stroke-width="1.2" />
+            <text id="svgScaleText" x="114" y="122" text-anchor="end" fill="#0f172a" font-family="monospace" font-weight="900" font-size="13">25.00 g</text>
+            <!-- Nút Tare/Zero trên cân -->
+            <rect x="130" y="110" width="16" height="15" rx="2.5" fill="#dc2626" />
+            <rect x="150" y="110" width="16" height="15" rx="2.5" fill="#334155" />
+
+            <!-- Đĩa cân inox 2.5D -->
+            <ellipse cx="93" cy="76" rx="58" ry="13" fill="#94a3b8" stroke="#475569" stroke-width="1.2" />
+            <ellipse cx="93" cy="72" rx="56" ry="11.5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+
+            <!-- CỐC THỦY TINH CHỨA NƯỚC ĐÁ (CÓ THỂ DI CHUYỂN SANG BÌNH NHIỆT LƯỢNG KẾ) -->
+            <g id="beakerGroup" transform="translate(93, 66)">
+              <!-- Đáy cốc -->
+              <ellipse cx="0" cy="0" rx="34" ry="8" fill="#bae6fd" fill-opacity="0.45" stroke="#0284c7" stroke-width="1.3" />
+              <!-- Thân cốc -->
+              <path d="M-34,0 L-37,-64 L37,-64 L34,0 Z" fill="#e0f2fe" fill-opacity="0.32" stroke="#0284c7" stroke-width="1.4" />
+              <!-- Các viên đá 2.5D bên trong cốc -->
+              <g id="beakerIceGroup">
+                <g transform="translate(-14, -18) rotate(-12)">
+                  <rect x="-11" y="-10" width="22" height="20" rx="4" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1" />
+                  <polygon points="-11,-10 -4,-15 17,-15 11,-10" fill="#ffffff" fill-opacity="0.85" />
+                </g>
+                <g transform="translate(13, -16) rotate(14)">
+                  <rect x="-11" y="-10" width="22" height="20" rx="4" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1" />
+                  <polygon points="-11,-10 -4,-15 17,-15 11,-10" fill="#ffffff" fill-opacity="0.85" />
+                </g>
+                <g transform="translate(0, -34) rotate(-6)">
+                  <rect x="-12" y="-10" width="24" height="20" rx="4" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1" />
+                  <polygon points="-12,-10 -5,-15 19,-15 12,-10" fill="#ffffff" fill-opacity="0.85" />
+                </g>
+                <g transform="translate(-12, -46) rotate(18)">
+                  <rect x="-10" y="-9" width="20" height="18" rx="4" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1" />
+                </g>
+                <g transform="translate(12, -45) rotate(-18)">
+                  <rect x="-10" y="-9" width="20" height="18" rx="4" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1" />
+                </g>
+              </g>
+              <!-- Miệng cốc 2.5D -->
+              <ellipse cx="0" cy="-64" rx="37" ry="8.5" fill="none" stroke="#38bdf8" stroke-width="1.6" />
+            </g>
+          </g>
+
+          <!-- ===============================================================
+               DỤNG CỤ (1): BIẾN THẾ NGUỒN AC-DC 2.5D
+               =============================================================== -->
+          <g id="psuUnit" transform="translate(260, 175)">
+            <!-- Tay xách trên nóc -->
+            <path d="M88,16 L88,2 Q88,-5 96,-5 L154,-5 Q162,-5 162,2 L162,16" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" />
+            <!-- Mặt trên 2.5D -->
+            <polygon points="18,14 232,14 248,34 2,34" fill="url(#metalTop)" stroke="#64748b" stroke-width="1.5" />
+            <!-- Mặt hông phải 2.5D -->
+            <polygon points="248,34 248,176 232,160 232,14" fill="url(#metalSide)" stroke="#475569" stroke-width="1.4" />
+            <!-- Mặt trước chính -->
+            <rect x="2" y="34" width="246" height="142" rx="6" fill="url(#metalFront)" stroke="#475569" stroke-width="1.6" />
+
+            <!-- Nhãn thiết bị -->
+            <text x="16" y="54" fill="#1e3a8a" font-weight="800" font-size="9.5">ENGINEERING PHYSICS</text>
+            <text x="236" y="54" text-anchor="end" fill="#0f172a" font-weight="900" font-size="10">AC-DC POWER SUPPLY</text>
+
+            <!-- Cọc cắm DC (+ đỏ, - xanh) & AC -->
+            <text x="22" y="88" fill="#334155" font-weight="800" font-size="10">DC</text>
+            <text x="48" y="72" fill="#dc2626" font-weight="900" font-size="12">+</text>
+            <circle cx="52" cy="85" r="8" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" />
+            <circle cx="52" cy="85" r="3" fill="#1e293b" />
+
+            <text x="82" y="72" fill="#2563eb" font-weight="900" font-size="13">-</text>
+            <circle cx="85" cy="85" r="8" fill="#2563eb" stroke="#1e3a8a" stroke-width="2" />
+            <circle cx="85" cy="85" r="3" fill="#1e293b" />
+
+            <text x="22" y="132" fill="#334155" font-weight="800" font-size="10">AC</text>
+            <circle cx="52" cy="128" r="7.5" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <circle cx="85" cy="128" r="7.5" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+
+            <!-- Công tắc ON / OFF & Đèn báo -->
+            <text x="115" y="88" fill="#0f172a" font-weight="800" font-size="9">ON</text>
+            <circle cx="138" cy="85" r="7" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+            <circle id="psuLed" cx="155" cy="106" r="4.5" fill="#64748b" stroke="#334155" stroke-width="1" />
+            <text x="112" y="131" fill="#0f172a" font-weight="800" font-size="9">OFF</text>
+            <circle cx="138" cy="128" r="7" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5" />
+
+            <!-- Núm xoay điều chỉnh điện áp / công suất -->
+            <text x="200" y="74" text-anchor="middle" fill="#334155" font-weight="800" font-size="8.5">3V  6V  9V  12V</text>
+            <circle cx="200" cy="110" r="24" fill="#1e293b" stroke="#475569" stroke-width="2.5" />
+            <circle cx="200" cy="110" r="18" fill="#334155" />
+            <g id="psuKnob" transform="translate(200, 110)">
+              <line x1="0" y1="0" x2="0" y2="-16" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <text x="200" y="148" text-anchor="middle" fill="#0f172a" font-weight="800" font-size="10">U (V)</text>
+          </g>
+
+          <!-- ===============================================================
+               DỤNG CỤ (2): OÁT KẾ ĐIỆN TỬ 2.5D
+               =============================================================== -->
+          <g id="wattUnit" transform="translate(532, 210)">
+            <!-- Mặt trên 2.5D -->
+            <polygon points="12,10 118,10 130,24 2,24" fill="url(#metalTop)" stroke="#64748b" stroke-width="1.4" />
+            <!-- Mặt hông phải -->
+            <polygon points="130,24 130,132 118,120 118,10" fill="url(#metalSide)" stroke="#475569" stroke-width="1.3" />
+            <!-- Thân trước -->
+            <rect x="2" y="24" width="128" height="108" rx="6" fill="url(#metalFront)" stroke="#475569" stroke-width="1.5" />
+            <text x="66" y="40" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="11">WATT-KẾ</text>
+
+            <!-- Màn hình LCD Oát kế -->
+            <rect x="14" y="46" width="104" height="50" rx="4" fill="url(#lcdBg)" stroke="#475569" stroke-width="1.4" />
+            <text id="svgWattPower" x="21" y="66" fill="#0f172a" font-family="monospace" font-weight="900" font-size="13.5">P: 18.5 W</text>
+            <text id="svgWattTime" x="21" y="86" fill="#0f172a" font-family="monospace" font-weight="900" font-size="13.5">τ: 0 s</text>
+
+            <!-- 4 Cọc cắm dưới Oát kế -->
+            <circle cx="26" cy="114" r="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+            <circle cx="48" cy="114" r="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5" />
+            <circle cx="84" cy="114" r="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+            <circle cx="106" cy="114" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+          </g>
+
+          <!-- ===============================================================
+               DỤNG CỤ (4) & (3): BÌNH NHIỆT LƯỢNG KẾ 2.5D & NHIỆT KẾ ĐIỆN TỬ
+               =============================================================== -->
+          <g id="calorimeterUnit" transform="translate(775, 165)">
+            <!-- Đế bình nhiệt lượng kế -->
+            <ellipse cx="0" cy="192" rx="68" ry="16" fill="#a16207" stroke="#713f12" stroke-width="1.5" />
+
+            <!-- Cốc chứa bên trong bình -->
+            <path d="M-56,36 L-56,184 A56,13 0 0,0 56,184 L56,36 Z" fill="#e0f2fe" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.2" />
+
+            <!-- LỚP NƯỚC BÊN TRONG BÌNH (Mực nước dâng khi đá tan) -->
+            <g id="calWaterGroup" opacity="0">
+              <path id="calWaterBody" d="M-54,125 L-54,182 A54,12 0 0,0 54,182 L54,125 Z" fill="url(#waterGrad)" />
+              <ellipse id="calWaterTop" cx="0" cy="125" rx="54" ry="11.5" fill="#7dd3fc" fill-opacity="0.72" stroke="#38bdf8" stroke-width="1" />
+            </g>
+
+            <!-- DÂY ĐIỆN TRỞ XOẮN LÒ XO ĐUN NÓNG -->
+            <g id="heatingCoil" transform="translate(0, 128)">
+              <path d="M-14,-42 L-14,0 C-14,8 14,8 14,14 C14,20 -14,20 -14,26 C-14,32 14,32 14,38 C14,44 -14,44 -14,50 L14,50 L14,-42"
+                    fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- CÁC VIÊN NƯỚC ĐÁ BÊN TRONG BÌNH (THU NHỎ DẦN KHI TAN) -->
+            <g id="calIceGroup" opacity="0">
+              <g class="cal-ice-cube" transform="translate(-26, 152) rotate(-10)">
+                <rect x="-13" y="-12" width="26" height="24" rx="5" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1.1" />
+                <polygon points="-13,-12 -5,-17 20,-17 13,-12" fill="#ffffff" fill-opacity="0.85" />
+              </g>
+              <g class="cal-ice-cube" transform="translate(24, 155) rotate(12)">
+                <rect x="-13" y="-12" width="26" height="24" rx="5" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1.1" />
+                <polygon points="-13,-12 -5,-17 20,-17 13,-12" fill="#ffffff" fill-opacity="0.85" />
+              </g>
+              <g class="cal-ice-cube" transform="translate(0, 162) rotate(-5)">
+                <rect x="-14" y="-12" width="28" height="24" rx="5" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1.1" />
+              </g>
+              <g class="cal-ice-cube" transform="translate(-22, 124) rotate(16)">
+                <rect x="-12" y="-11" width="24" height="22" rx="4.5" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1.1" />
+              </g>
+              <g class="cal-ice-cube" transform="translate(22, 126) rotate(-15)">
+                <rect x="-12" y="-11" width="24" height="22" rx="4.5" fill="url(#iceGrad)" stroke="#0284c7" stroke-width="1.1" />
+              </g>
+            </g>
+
+            <!-- QUE KHUẤY CƠ HỌC -->
+            <g id="stirrerRod" transform="translate(-22, 0)">
+              <line x1="0" y1="-22" x2="0" y2="165" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+              <ellipse cx="0" cy="165" rx="18" ry="4.5" fill="none" stroke="#cbd5e1" stroke-width="2.8" />
+              <circle cx="0" cy="-24" r="5" fill="#1e293b" />
+            </g>
+
+            <!-- VỎ BÌNH NHIỆT LƯỢNG KẾ 2.5D (CÓ CỬA SỔ QUAN SÁT & CHẾ ĐỘ X-RAY) -->
+            <g id="calShellGroup" transition="opacity 0.25s">
+              <!-- Thân vỏ vàng đặc bên ngoài có khoét cửa sổ quan sát phía trước -->
+              <path d="M-66,28 L-66,188 A66,16 0 0,0 66,188 L66,28 Z" fill="url(#calYellow)" fill-opacity="0.88" stroke="#854d0e" stroke-width="1.6" />
+              <!-- Ô kính quan sát mặt trước -->
+              <rect x="-46" y="48" width="92" height="126" rx="10" fill="#0f172a" fill-opacity="0.18" stroke="#fef08a" stroke-width="1.4" />
+            </g>
+
+            <!-- NẮP BÌNH NHIỆT LƯỢNG KẾ 2.5D -->
+            <g id="calLidGroup">
+              <ellipse cx="0" cy="28" rx="69" ry="16" fill="#eab308" stroke="#854d0e" stroke-width="1.6" />
+              <ellipse cx="0" cy="23" rx="69" ry="16" fill="#fde047" stroke="#ca8a04" stroke-width="1.4" />
+              <!-- 2 Cọc cắm điện trên nắp -->
+              <rect x="-38" y="4" width="8" height="16" rx="2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" />
+              <rect x="-22" y="1" width="8" height="16" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2" />
+            </g>
+
+            <!-- NHIỆT KẾ ĐIỆN TỬ (3) CẮM XUYÊN NẮP BÌNH -->
+            <g id="thermometerUnit" transform="translate(26, 20) rotate(10)">
+              <!-- Que đo kim loại cắm sâu vào hỗn hợp -->
+              <line x1="0" y1="0" x2="0" y2="128" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Đầu hiển thị kỹ thuật số -->
+              <rect x="-15" y="-68" width="30" height="72" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+              <rect x="-10" y="-58" width="20" height="44" rx="3" fill="url(#lcdBg)" stroke="#64748b" stroke-width="1" />
+              <text id="svgThermoText" x="0" y="-36" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="900" font-size="10.5" transform="rotate(-90, 0, -36)">0.0°C</text>
+              <circle cx="0" cy="-7" r="3" fill="#38bdf8" />
+            </g>
+          </g>
+
+          <!-- ===============================================================
+               DÂY DẪN ĐIỆN ĐỎ & XANH UỐN CONG 2.5D MỀM MẠI
+               =============================================================== -->
+          <!-- Biến thế nguồn -> Oát kế -->
+          <path d="M 312 260 C 312 375, 558 395, 558 324" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M 345 260 C 345 390, 580 408, 580 324" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round" />
+
+          <!-- Oát kế -> Bình nhiệt lượng kế -->
+          <path d="M 616 324 C 655 395, 695 145, 741 169" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M 638 324 C 675 405, 710 135, 757 166" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round" />
+
+          <!-- ===============================================================
+               ĐƯỜNG CHỈ DẪN CHÚ THÍCH TRỰC TIẾP TRÊN SÂN KHẤU
+               =============================================================== -->
+          <g font-family="Inter, sans-serif" font-size="12" font-weight="700">
+            <!-- (1) Biến thế nguồn -->
+            <line x1="385" y1="168" x2="385" y2="128" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3,2" />
+            <g transform="translate(318, 102)">
+              <rect x="0" y="0" width="134" height="26" rx="13" fill="#0f1924" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.2" />
+              <circle cx="15" cy="13" r="8.5" fill="#fbbf24" />
+              <text x="15" y="17" text-anchor="middle" fill="#0f1924" font-size="11" font-weight="900">1</text>
+              <text x="30" y="17" fill="#f8fafc">Biến thế nguồn</text>
+            </g>
+
+            <!-- (2) Oát kế -->
+            <line x1="598" y1="218" x2="598" y2="178" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3,2" />
+            <g transform="translate(552, 152)">
+              <rect x="0" y="0" width="92" height="26" rx="13" fill="#0f1924" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.2" />
+              <circle cx="15" cy="13" r="8.5" fill="#fbbf24" />
+              <text x="15" y="17" text-anchor="middle" fill="#0f1924" font-size="11" font-weight="900">2</text>
+              <text x="30" y="17" fill="#f8fafc">Oát kế</text>
+            </g>
+
+            <!-- (3) Nhiệt kế điện tử -->
+            <line x1="795" y1="115" x2="740" y2="105" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3,2" />
+            <g transform="translate(600, 92)">
+              <rect x="0" y="0" width="142" height="26" rx="13" fill="#0f1924" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.2" />
+              <circle cx="15" cy="13" r="8.5" fill="#fbbf24" />
+              <text x="15" y="17" text-anchor="middle" fill="#0f1924" font-size="11" font-weight="900">3</text>
+              <text x="30" y="17" fill="#f8fafc">Nhiệt kế điện tử</text>
+            </g>
+
+            <!-- (4) Bình nhiệt lượng kế -->
+            <line x1="775" y1="365" x2="775" y2="395" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3,2" />
+            <g transform="translate(692, 395)">
+              <rect x="0" y="0" width="166" height="26" rx="13" fill="#0f1924" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.2" />
+              <circle cx="15" cy="13" r="8.5" fill="#fbbf24" />
+              <text x="15" y="17" text-anchor="middle" fill="#0f1924" font-size="11" font-weight="900">4</text>
+              <text x="30" y="17" fill="#f8fafc">Bình nhiệt lượng kế</text>
+            </g>
+
+            <!-- (5) Cân điện tử & Nước đá -->
+            <line x1="65" y1="335" x2="45" y2="315" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3,2" />
+            <g transform="translate(4, 288)">
+              <rect x="0" y="0" width="114" height="26" rx="13" fill="#0f1924" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.2" />
+              <circle cx="15" cy="13" r="8.5" fill="#fbbf24" />
+              <text x="15" y="17" text-anchor="middle" fill="#0f1924" font-size="11" font-weight="900">5</text>
+              <text x="30" y="17" fill="#f8fafc">Cân điện tử</text>
+            </g>
+
+            <g id="iceCalloutTag" transform="translate(106, 200)">
+              <rect x="0" y="0" width="84" height="24" rx="12" fill="#0284c7" fill-opacity="0.92" stroke="#bae6fd" stroke-width="1.2" />
+              <text x="42" y="16" text-anchor="middle" fill="#ffffff" font-size="11.5">🧊 Nước đá</text>
+            </g>
+          </g>
+        </svg>
+      </section>
+
+      <!-- THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ BIẾN THIÊN THỜI GIAN THỰC -->
+      <aside id="hudRight" class="hud-glass w-full lg:w-[295px] xl:w-[315px] rounded-2xl p-3 flex flex-col justify-between shrink-0 transition-all duration-300 max-h-[370px] lg:max-h-full">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+            <h3 class="text-amber-300 font-extrabold text-xs tracking-wider uppercase flex items-center gap-1.5">
+              <span>📊</span> THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+            </h3>
+          </div>
+
+          <!-- 3 Ô thông số kỹ thuật số nền tối (#0f1924) cập nhật liên tục -->
+          <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+            <div class="bg-[#0f1924] rounded-xl p-2 border border-slate-700/80 text-center">
+              <div class="text-[10px] text-slate-400 font-semibold uppercase">Nhiệt độ t</div>
+              <div id="hudTempVal" class="text-sky-400 font-black text-sm sm:text-base font-mono mt-0.5">0,0 °C</div>
+            </div>
+            <div class="bg-[#0f1924] rounded-xl p-2 border border-slate-700/80 text-center">
+              <div class="text-[10px] text-slate-400 font-semibold uppercase">Thời gian τ</div>
+              <div id="hudTimeVal" class="text-amber-300 font-black text-sm sm:text-base font-mono mt-0.5">0 s</div>
+            </div>
+            <div class="bg-[#0f1924] rounded-xl p-2 border border-slate-700/80 text-center">
+              <div class="text-[10px] text-slate-400 font-semibold uppercase">Nhiệt nc riêng λ</div>
+              <div id="hudLambdaVal" class="text-emerald-400 font-black text-xs sm:text-sm font-mono mt-1">P·τ / m</div>
+            </div>
+          </div>
+
+          <!-- Thanh điều khiển nhanh các thao tác thí nghiệm chuyên biệt -->
+          <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+            <button id="btnAddIce" class="py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] shadow transition flex items-center justify-center gap-1">
+              <span>🧊</span>
+              <span id="addIceLabel">Cho đá vào</span>
+            </button>
+            <button id="btnStir" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[11px] transition flex items-center justify-center gap-1">
+              <span>⇄</span>
+              <span>Khuấy đều</span>
+            </button>
+            <button id="btnXRay" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[11px] transition flex items-center justify-center gap-1">
+              <span>🩻</span>
+              <span>X-Ray</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nửa dưới thẻ: Biểu đồ SVG biến thiên nhiệt độ t theo thời gian τ -->
+        <div class="flex-1 min-h-[155px] bg-[#0f1924] rounded-xl p-2 border border-slate-700/80 flex flex-col">
+          <div class="flex items-center justify-between text-[10.5px] text-slate-300 font-semibold mb-1 px-1">
+            <span>Đồ thị nhiệt độ t - τ</span>
+            <span id="graphPhaseText" class="text-amber-300">Chưa cho đá vào bình</span>
+          </div>
+          <svg id="chartSvg" viewBox="0 0 280 140" class="w-full flex-1 overflow-visible">
+            <!-- Lưới tọa độ -->
+            <line x1="36" y1="12" x2="36" y2="116" stroke="#475569" stroke-width="1.3" />
+            <line x1="36" y1="116" x2="268" y2="116" stroke="#475569" stroke-width="1.3" />
+
+            <!-- Các đường gióng ngang -->
+            <line x1="36" y1="90" x2="265" y2="90" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="36" y1="64" x2="265" y2="64" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="36" y1="38" x2="265" y2="38" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="36" y1="14" x2="265" y2="14" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3" />
+
+            <!-- Nhãn trục -->
+            <text x="6" y="16" fill="#94a3b8" font-size="9.5" font-weight="700">t(°C)</text>
+            <text x="31" y="119" text-anchor="end" fill="#94a3b8" font-size="9">0</text>
+            <text x="31" y="67" text-anchor="end" fill="#94a3b8" font-size="9">50</text>
+            <text x="31" y="17" text-anchor="end" fill="#94a3b8" font-size="9">100</text>
+
+            <text x="36" y="130" text-anchor="middle" fill="#94a3b8" font-size="9">0</text>
+            <text x="113" y="130" text-anchor="middle" fill="#94a3b8" font-size="9">200</text>
+            <text x="190" y="130" text-anchor="middle" fill="#94a3b8" font-size="9">400</text>
+            <text x="264" y="130" text-anchor="end" fill="#94a3b8" font-size="9">τ(s)</text>
+
+            <!-- Đường biểu diễn dữ liệu thời gian thực -->
+            <polyline id="chartLine" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="" />
+            <circle id="chartDot" cx="36" cy="116" r="3.8" fill="#fbbf24" stroke="#0f1924" stroke-width="1.2" opacity="0" />
+          </svg>
+        </div>
+      </aside>
+    </div>
+
+    <!-- =====================================================================
+         3. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY
+         ===================================================================== -->
+    <footer class="relative z-20 w-full bg-[#162330]/95 backdrop-blur-md border-t border-slate-700/80 px-3 sm:px-5 py-2.5 shrink-0">
+      <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5">
+
+        <!-- Bên trái: 3 nút bấm BẮT ĐẦU, TẠM DỪNG, THIẾT LẬP LẠI -->
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+          <button id="btnStart" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs tracking-wide shadow-md transition flex items-center gap-1.5">
+            <span>▶</span>
+            <span>BẮT ĐẦU</span>
+          </button>
+          <button id="btnPause" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 font-bold text-xs tracking-wide transition flex items-center gap-1.5">
+            <span>⏸</span>
+            <span>TẠM DỪNG</span>
+          </button>
+          <button id="btnReset" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs tracking-wide transition flex items-center gap-1.5">
+            <span>↻</span>
+            <span>THIẾT LẬP LẠI</span>
+          </button>
+        </div>
+
+        <!-- Ở giữa: Thanh trượt điều chỉnh thông số đầu vào (Công suất P, Khối lượng m) & Tiến trình nóng chảy -->
+        <div class="flex-1 w-full max-w-[680px] grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center bg-[#0f1924]/90 px-3.5 py-1.5 rounded-xl border border-slate-700/80">
+          <div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-300">
+              <span>Công suất P:</span>
+              <span id="powerValLabel" class="text-amber-300 font-mono font-bold">18,5 W</span>
+            </div>
+            <input id="powerSlider" type="range" min="10" max="30" step="0.5" value="18.5" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-400">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-300">
+              <span>Khối lượng m:</span>
+              <span id="massValLabel" class="text-sky-300 font-mono font-bold">25,0 g</span>
+            </div>
+            <input id="massSlider" type="range" min="15" max="50" step="5" value="25" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-400">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-300">
+              <span>Tiến trình tan đá:</span>
+              <span id="meltPercentLabel" class="text-emerald-400 font-mono font-bold">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
+              <div id="meltProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 w-0 transition-all duration-150"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bên phải: Nút chuyển đổi trạng thái X-Ray & Nút ẩn/hiện 2 thẻ HUD -->
+        <div class="flex items-center gap-2">
+          <button id="btnDockXRay" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 font-bold text-xs transition">
+            🩻 Chế độ X-Ray
+          </button>
+          <button id="btnToggleHud" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 font-bold text-xs transition flex items-center gap-1.5">
+            <span>🎛️</span>
+            <span id="toggleHudText">Ẩn thông số</span>
+          </button>
+        </div>
+
+      </div>
+    </footer>
+  </main>
+
+  <!-- =======================================================================
+       4. LOGIC MÔ PHỎNG VẬT LÝ & ĐỒ HỌA SVG 2.5D THỜI GIAN THỰC
+       ======================================================================= -->
+  <script>
+    const state = {
+      massG: 25.0,
+      powerW: 18.5,
+      tau: 0,
+      tempC: 0.0,
+      iceInCalorimeter: false,
+      isTransferring: false,
+      transferProgress: 0,
+      isRunning: false,
+      isStirring: false,
+      isXRay: false,
+      hudVisible: true,
+      meltedFraction: 0.0,
+      meltCompleteTau: null,
+      measuredLambdaKJ: null,
+      stirPhase: 0,
+      lastPointTau: -10,
+      points: []
+    };
+
+    function fmtVN(num, d = 1) {
+      return num.toFixed(d).replace('.', ',');
+    }
+
+    // Tham chiếu các phần tử DOM & SVG
+    const beakerGroup = document.getElementById('beakerGroup');
+    const beakerIceGroup = document.getElementById('beakerIceGroup');
+    const calLidGroup = document.getElementById('calLidGroup');
+    const calWaterGroup = document.getElementById('calWaterGroup');
+    const calWaterBody = document.getElementById('calWaterBody');
+    const calWaterTop = document.getElementById('calWaterTop');
+    const calIceGroup = document.getElementById('calIceGroup');
+    const calIceCubes = document.querySelectorAll('.cal-ice-cube');
+    const calShellGroup = document.getElementById('calShellGroup');
+    const heatingCoil = document.getElementById('heatingCoil');
+    const stirrerRod = document.getElementById('stirrerRod');
+    const psuKnob = document.getElementById('psuKnob');
+    const psuLed = document.getElementById('psuLed');
+    const iceCalloutTag = document.getElementById('iceCalloutTag');
+
+    function updateVisuals() {
+      // 1. Màn hình LCD trên các thiết bị SVG 2.5D
+      const scaleMass = (state.iceInCalorimeter || state.isTransferring) ? 0.0 : state.massG;
+      document.getElementById('svgScaleText').textContent = `${scaleMass.toFixed(2)} g`;
+      document.getElementById('svgWattPower').textContent = `P: ${state.powerW.toFixed(1)} W`;
+      document.getElementById('svgWattTime').textContent = `τ: ${Math.round(state.tau)} s`;
+      document.getElementById('svgThermoText').textContent = `${state.tempC.toFixed(1)}°C`;
+
+      // Góc xoay núm biến thế nguồn & đèn LED báo đun
+      const knobAngle = -110 + ((state.powerW - 10) / 20) * 220;
+      psuKnob.setAttribute('transform', `translate(200, 110) rotate(${knobAngle})`);
+      psuLed.setAttribute('fill', state.isRunning ? '#22c55e' : '#64748b');
+
+      // Hiệu ứng dây đun điện trở phát sáng đỏ khi đang cấp điện
+      const coilPath = heatingCoil.querySelector('path');
+      if (state.isRunning) {
+        coilPath.setAttribute('stroke', '#ef4444');
+        heatingCoil.classList.add('coil-glow');
+      } else {
+        coilPath.setAttribute('stroke', '#94a3b8');
+        heatingCoil.classList.remove('coil-glow');
+      }
+
+      // Chế độ X-Ray vỏ bình nhiệt lượng kế
+      calShellGroup.setAttribute('opacity', state.isXRay ? '0.2' : '1');
+
+      // Mực nước và kích thước các viên đá bên trong bình nhiệt lượng kế
+      if (state.iceInCalorimeter) {
+        calWaterGroup.setAttribute('opacity', '1');
+        calIceGroup.setAttribute('opacity', '1');
+        iceCalloutTag.setAttribute('opacity', '0');
+
+        // Mực nước dâng dần từ y = 148 lên y = 104 khi đá tan thành nước
+        const waterTopY = 148 - state.meltedFraction * 44;
+        calWaterBody.setAttribute('d', `M-54,${waterTopY} L-54,182 A54,12 0 0,0 54,182 L54,${waterTopY} Z`);
+        calWaterTop.setAttribute('cy', waterTopY);
+
+        // Thu nhỏ các viên đá tỉ lệ theo phần chưa tan
+        const iceScale = Math.max(0.01, 1 - state.meltedFraction);
+        calIceCubes.forEach((cube, idx) => {
+          cube.style.display = state.meltedFraction >= 0.995 ? 'none' : 'block';
+          const baseTransforms = [
+            'translate(-26, 152) rotate(-10)',
+            'translate(24, 155) rotate(12)',
+            'translate(0, 162) rotate(-5)',
+            'translate(-22, 124) rotate(16)',
+            'translate(22, 126) rotate(-15)'
+          ];
+          const floatOffset = Math.sin(state.stirPhase + idx) * 2.5;
+          cube.setAttribute('transform', `${baseTransforms[idx]} translate(0, ${floatOffset}) scale(${iceScale})`);
+        });
+      } else {
+        calWaterGroup.setAttribute('opacity', '0');
+        calIceGroup.setAttribute('opacity', '0');
+        iceCalloutTag.setAttribute('opacity', state.isTransferring ? '0' : '1');
+      }
+
+      // 2. Cập nhật số liệu trên thẻ HUD phải & Thanh Dock
+      document.getElementById('hudTempVal').textContent = `${fmtVN(state.tempC, 1)} °C`;
+      document.getElementById('hudTimeVal').textContent = `${Math.round(state.tau)} s`;
+      document.getElementById('hudLambdaVal').textContent = state.measuredLambdaKJ !== null
+        ? `${fmtVN(state.measuredLambdaKJ, 1)} kJ/kg`
+        : 'P·τ / m';
+
+      document.getElementById('powerValLabel').textContent = `${fmtVN(state.powerW, 1)} W`;
+      document.getElementById('massValLabel').textContent = `${fmtVN(state.massG, 1)} g`;
+
+      const meltPct = Math.round(state.meltedFraction * 100);
+      document.getElementById('meltPercentLabel').textContent = `${meltPct}%`;
+      document.getElementById('meltProgressBar').style.width = `${meltPct}%`;
+
+      // Trạng thái giai đoạn
+      const stagePill = document.getElementById('stageStatusPill');
+      const graphPhase = document.getElementById('graphPhaseText');
+      if (!state.iceInCalorimeter) {
+        stagePill.textContent = 'Chờ cho đá vào bình';
+        graphPhase.textContent = 'Chưa cho đá vào bình';
+      } else if (state.meltedFraction < 1) {
+        stagePill.textContent = `Nóng chảy (${meltPct}%)`;
+        graphPhase.textContent = 'Đang nóng chảy ở 0,0 °C';
+      } else if (state.tempC >= 100) {
+        stagePill.textContent = 'Sôi ở 100,0 °C';
+        graphPhase.textContent = 'Nước đang sôi ở 100,0 °C';
+      } else {
+        stagePill.textContent = 'Nước tăng nhiệt';
+        graphPhase.textContent = 'Đã tan hết • Nhiệt độ tăng';
+      }
+
+      // Trạng thái các nút bấm
+      const btnAddIce = document.getElementById('btnAddIce');
+      const addIceLabel = document.getElementById('addIceLabel');
+      if (state.iceInCalorimeter) {
+        addIceLabel.textContent = 'Đã cho đá';
+        btnAddIce.className = 'py-1.5 px-2 rounded-lg bg-slate-700 text-slate-400 font-bold text-[11px] cursor-default flex items-center justify-center gap-1';
+      } else {
+        addIceLabel.textContent = state.isTransferring ? 'Đang rót...' : 'Cho đá vào';
+        btnAddIce.className = 'py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] shadow transition flex items-center justify-center gap-1';
+      }
+
+      const btnStir = document.getElementById('btnStir');
+      btnStir.className = state.isStirring
+        ? 'py-1.5 px-2 rounded-lg bg-blue-600 text-white border border-blue-400 font-bold text-[11px] shadow transition flex items-center justify-center gap-1'
+        : 'py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[11px] transition flex items-center justify-center gap-1';
+
+      const btnXRay = document.getElementById('btnXRay');
+      btnXRay.className = state.isXRay
+        ? 'py-1.5 px-2 rounded-lg bg-indigo-600 text-white border border-indigo-400 font-bold text-[11px] shadow transition flex items-center justify-center gap-1'
+        : 'py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[11px] transition flex items-center justify-center gap-1';
+
+      // 3. Vẽ đồ thị SVG biến thiên nhiệt độ t - τ
+      renderChart();
+    }
+
+    function renderChart() {
+      const chartLine = document.getElementById('chartLine');
+      const chartDot = document.getElementById('chartDot');
+
+      if (!state.iceInCalorimeter || state.points.length === 0) {
+        chartLine.setAttribute('points', '');
+        chartDot.setAttribute('opacity', '0');
+        return;
+      }
+
+      const maxTau = Math.max(400, Math.ceil((state.tau + 40) / 100) * 100);
+      const mapX = (t) => 36 + (t / maxTau) * 230;
+      const mapY = (temp) => 116 - (temp / 100) * 102;
+
+      const allPts = [...state.points, { tau: state.tau, temp: state.tempC }];
+      const polyStr = allPts.map(p => `${mapX(p.tau).toFixed(1)},${mapY(p.temp).toFixed(1)}`).join(' ');
+      chartLine.setAttribute('points', polyStr);
+
+      const last = allPts[allPts.length - 1];
+      chartDot.setAttribute('cx', mapX(last.tau).toFixed(1));
+      chartDot.setAttribute('cy', mapY(last.temp).toFixed(1));
+      chartDot.setAttribute('opacity', '1');
+    }
+
+    // Hoạt ảnh chuyển cốc nước đá 2.5D vào bình nhiệt lượng kế
+    function triggerAddIce() {
+      if (state.iceInCalorimeter || state.isTransferring) return;
+      state.isTransferring = true;
+      state.transferProgress = 0;
+      document.getElementById('massSlider').disabled = true;
+    }
+
+    // =========================================================================
+    // 5. GẮN SỰ KIỆN ĐIỀU KHIỂN GIAO DIỆN
+    // =========================================================================
+    document.getElementById('btnAddIce').addEventListener('click', triggerAddIce);
+
+    document.getElementById('btnStart').addEventListener('click', () => {
+      if (!state.iceInCalorimeter && !state.isTransferring) {
+        triggerAddIce();
+      }
+      state.isRunning = true;
+      updateVisuals();
+    });
+
+    document.getElementById('btnPause').addEventListener('click', () => {
+      state.isRunning = false;
+      updateVisuals();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.massG = 25.0;
+      state.powerW = 18.5;
+      state.tau = 0;
+      state.tempC = 0.0;
+      state.iceInCalorimeter = false;
+      state.isTransferring = false;
+      state.transferProgress = 0;
+      state.isRunning = false;
+      state.isStirring = false;
+      state.isXRay = false;
+      state.meltedFraction = 0.0;
+      state.meltCompleteTau = null;
+      state.measuredLambdaKJ = null;
+      state.lastPointTau = -10;
+      state.points = [];
+
+      beakerGroup.setAttribute('transform', 'translate(93, 66)');
+      beakerIceGroup.setAttribute('opacity', '1');
+      calLidGroup.setAttribute('transform', 'translate(0, 0)');
+      stirrerRod.setAttribute('transform', 'translate(-22, 0)');
+      document.getElementById('massSlider').disabled = false;
+      document.getElementById('massSlider').value = '25';
+      document.getElementById('powerSlider').value = '18.5';
+      updateVisuals();
+    });
+
+    document.getElementById('btnStir').addEventListener('click', () => {
+      state.isStirring = !state.isStirring;
+      updateVisuals();
+    });
+
+    const toggleXRay = () => {
+      state.isXRay = !state.isXRay;
+      updateVisuals();
+    };
+    document.getElementById('btnXRay').addEventListener('click', toggleXRay);
+    document.getElementById('btnDockXRay').addEventListener('click', toggleXRay);
+
+    document.getElementById('powerSlider').addEventListener('input', (e) => {
+      state.powerW = parseFloat(e.target.value);
+      updateVisuals();
+    });
+
+    document.getElementById('massSlider').addEventListener('input', (e) => {
+      if (state.iceInCalorimeter || state.isTransferring) return;
+      state.massG = parseFloat(e.target.value);
+      const scale = 0.82 + ((state.massG - 15) / 35) * 0.35;
+      beakerIceGroup.setAttribute('transform', `scale(${scale})`);
+      updateVisuals();
+    });
+
+    document.getElementById('btnToggleHud').addEventListener('click', () => {
+      state.hudVisible = !state.hudVisible;
+      const hudLeft = document.getElementById('hudLeft');
+      const hudRight = document.getElementById('hudRight');
+      const label = document.getElementById('toggleHudText');
+      if (state.hudVisible) {
+        hudLeft.classList.remove('hidden');
+        hudRight.classList.remove('hidden');
+        label.textContent = 'Ẩn thông số';
+      } else {
+        hudLeft.classList.add('hidden');
+        hudRight.classList.add('hidden');
+        label.textContent = 'Hiện thông số';
+      }
+    });
+
+    // =========================================================================
+    // 6. VÒNG LẶP ĐỘNG HỌC THỜI GIAN THỰC (REQUESTANIMATIONFRAME)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Hoạt ảnh chuyển cốc nước đá từ cân điện tử sang bình nhiệt lượng kế
+      if (state.isTransferring) {
+        state.transferProgress = Math.min(1, state.transferProgress + dt * 1.1);
+        const p = state.transferProgress;
+
+        // Mở nắp bình nhiệt lượng kế
+        const lidLift = p < 0.75 ? Math.min(1, p / 0.25) : Math.max(0, (1 - p) / 0.25);
+        calLidGroup.setAttribute('transform', `translate(${-24 * lidLift}, ${-28 * lidLift}) rotate(${-14 * lidLift})`);
+
+        if (p < 0.55) {
+          const k = p / 0.55;
+          const bx = 93 + k * 575;
+          const by = 66 - Math.sin(k * Math.PI) * 145 - k * 145;
+          const rot = k * 55;
+          beakerGroup.setAttribute('transform', `translate(${bx}, ${by}) rotate(${rot})`);
+        } else if (p < 0.75) {
+          beakerGroup.setAttribute('transform', `translate(668, -79) rotate(68)`);
+          beakerIceGroup.setAttribute('opacity', '0');
+          state.iceInCalorimeter = true;
+        } else {
+          const k = (p - 0.75) / 0.25;
+          const bx = 93 + (1 - k) * 575;
+          const by = 66 - (1 - k) * 145;
+          const rot = (1 - k) * 68;
+          beakerGroup.setAttribute('transform', `translate(${bx}, ${by}) rotate(${rot})`);
+        }
+
+        if (p >= 1) {
+          state.isTransferring = false;
+          state.iceInCalorimeter = true;
+          state.tau = 0;
+          state.tempC = 0.0;
+          state.points = [{ tau: 0, temp: 0.0 }];
+          state.lastPointTau = 0;
+          beakerGroup.setAttribute('transform', 'translate(93, 66)');
+          calLidGroup.setAttribute('transform', 'translate(0, 0)');
+        }
+        updateVisuals();
+      }
+
+      // Hoạt ảnh que khuấy cơ học
+      if (state.isStirring) {
+        state.stirPhase += dt * 9;
+        const dy = Math.sin(state.stirPhase) * 14;
+        stirrerRod.setAttribute('transform', `translate(-22, ${dy})`);
+      }
+
+      // Tính toán nhiệt động lực học khi đang đun
+      if (state.isRunning && state.iceInCalorimeter && !state.isTransferring) {
+        const simDt = dt * 22; // Tốc độ quan sát thí nghiệm trực quan
+        const prevTau = state.tau;
+        state.tau += simDt;
+
+        const mKg = state.massG / 1000;
+        const stirEff = state.isStirring ? 1.0 : 0.93;
+        const dQ = state.powerW * simDt * stirEff;
+        const totalLatentHeat = mKg * 3.34e5; // λ = 334 kJ/kg
+
+        if (state.meltedFraction < 1) {
+          const remQ = (1 - state.meltedFraction) * totalLatentHeat;
+          if (dQ >= remQ) {
+            const frac = remQ / dQ;
+            state.meltCompleteTau = prevTau + simDt * frac;
+            state.meltedFraction = 1;
+            state.measuredLambdaKJ = (state.powerW * state.meltCompleteTau) / mKg / 1000;
+
+            const excessQ = dQ - remQ;
+            state.tempC = Math.min(100, excessQ / (mKg * 4180));
+          } else {
+            state.meltedFraction += dQ / totalLatentHeat;
+            state.tempC = 0.0;
+          }
+        } else {
+          // Nước tăng nhiệt độ đều sau khi nóng chảy hoàn toàn đến điểm sôi 100,0 °C
+          const dT = dQ / (mKg * 4180);
+          state.tempC = Math.min(100, state.tempC + dT);
+        }
+
+        if (state.tau - state.lastPointTau >= 15) {
+          state.lastPointTau = state.tau;
+          state.points.push({ tau: state.tau, temp: state.tempC });
+        }
+        updateVisuals();
+      }
+    }
+
+    updateVisuals();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

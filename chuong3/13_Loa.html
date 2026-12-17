@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nguyên Lý Hoạt Động Của Loa - Mô Phỏng 2D & 3D</title>
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <script src="../assets/vendor/three/three.min.js"></script>
+    <script src="../assets/vendor/three/OrbitControls.js"></script>
+    <style>
+        html, body {
+            overflow-x: hidden;
+            background-color: #162330;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Sân khấu tường phòng thí nghiệm có lưới kỹ thuật mờ */
+        .lab-wall {
+            background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+        }
+        /* Mặt bàn thí nghiệm sáng bóng phía dưới */
+        .lab-bench {
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25);
+        }
+        /* Thẻ HUD bán trong suốt */
+        .hud-card {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .metric-box {
+            background-color: #0f1924;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.45);
+            border-radius: 9999px;
+        }
+        input[type=range] {
+            accent-color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between select-none">
+
+    <!-- 1. HEADER CỐ ĐỊNH CHUẨN MẪU (Cấu trúc 3 lớp xếp chồng chính xác như ảnh mẫu) -->
+    <header class="relative w-full h-[84px] bg-[#182736] shrink-0 z-30 overflow-visible border-b border-slate-700/80">
+        
+        <!-- LỚP 1 (Nền tầng dưới bên trái): Thanh phụ đề "Sách mô phỏng thí nghiệm - Vật lí 12" chạy dưới dải vàng cam -->
+        <div class="absolute bottom-0 left-0 w-full lg:w-[44%] h-[28px] bg-[#243647] border-t border-r border-slate-500/40 rounded-br-xl flex items-center pl-[84px] sm:pl-[96px] pr-4 z-10 shadow-inner">
+            <span class="text-[11px] sm:text-xs text-slate-200 font-medium tracking-wide truncate">
+                Sách mô phỏng thí nghiệm - Vật lí 12
+            </span>
+        </div>
+
+        <!-- LỚP 2 (Bên phải - Dải màu 2): Thanh vàng nhạt trên cùng + Vùng tên thí nghiệm bên dưới -->
+        <div class="hidden lg:flex flex-col absolute top-0 right-0 w-[42%] h-full z-10">
+            <!-- Thanh ngang vàng nhạt (#fde68a) - cạnh trái bị dải vàng cam ở Lớp 3 chồng đè lên -->
+            <div class="h-[34px] w-full bg-[#fde68a] flex items-center justify-end pr-6 pl-16 shadow-sm">
+                <span class="text-[#162330] font-extrabold text-xs xl:text-[13px] tracking-wider uppercase truncate">
+                    VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </span>
+            </div>
+            <!-- Vùng trống tối ngay dưới thanh vàng nhạt hiển thị nổi bật Tên thí nghiệm -->
+            <div class="flex-1 bg-[#182736] flex items-center justify-center pl-10 pr-4">
+                <h1 class="text-white font-serif font-extrabold text-lg xl:text-[22px] tracking-wide text-center truncate drop-shadow">
+                    Nguyên lý hoạt động của loa
+                </h1>
+            </div>
+        </div>
+
+        <!-- LỚP 3 (Dải ruy-băng vàng cam vát nghiêng \ bo góc dưới, chồng đè lên dải màu 2 bên phải) -->
+        <div class="relative w-full lg:w-[68%] h-[56px] z-20 pointer-events-none">
+            <svg viewBox="0 0 1000 62" preserveAspectRatio="none" class="w-full h-full drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)]">
+                <defs>
+                    <linearGradient id="goldRibbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#e66c1a"/>
+                        <stop offset="45%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#fbbf24"/>
+                    </linearGradient>
+                </defs>
+                <!-- Dải ruy-băng có cạnh phải vát chéo từ trên xuống (1000 -> 962) và bo góc tròn phía dưới -->
+                <path d="M 0,0 L 1000,0 L 966,48 Q 958,60 942,60 L 0,60 Z" fill="url(#goldRibbonGrad)"/>
+                <!-- Đường viền sáng mảnh ở đáy ruy-băng tạo hiệu ứng nổi 3D -->
+                <path d="M 0,58.5 L 942,58.5 Q 957,58.5 965,47 L 998,0" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            </svg>
+            <!-- Chữ tiêu đề Chương nằm trên dải vàng cam -->
+            <div class="absolute inset-0 flex items-center pl-[84px] sm:pl-[98px] pr-10">
+                <span class="text-white font-serif font-extrabold text-base sm:text-xl md:text-2xl xl:text-[26px] tracking-wide truncate drop-shadow-[0_2px_3px_rgba(0,0,0,0.3)]">
+                    Chương 2: VẬT LÝ TỪ TRƯỜNG
+                </span>
+            </div>
+        </div>
+
+        <!-- LỚP 4 (Huy hiệu hình khiên viền vàng nằm đè lên cả tầng trên và tầng dưới ở góc trái) -->
+        <div class="absolute top-1.5 left-2 sm:left-3 w-[68px] sm:w-[74px] h-[78px] sm:h-[84px] z-30 drop-shadow-[0_4px_8px_rgba(0,0,0,0.55)]">
+            <svg viewBox="0 0 84 96" class="w-full h-full">
+                <!-- Viền ngoài khiên vàng -->
+                <path d="M42 2 L79 14 L75 54 C73 74 58 87 42 94 C26 87 11 74 9 54 L5 14 Z"
+                      fill="#182838" stroke="#f6c453" stroke-width="3.2"/>
+                <!-- Viền mảnh bên trong -->
+                <path d="M42 6.5 L74 17 L70.5 53 C68.5 70.5 55.5 82 42 88.5 C28.5 82 15.5 70.5 13.5 53 L10 17 Z"
+                      fill="none" stroke="#f6c453" stroke-width="1" stroke-opacity="0.65"/>
+                <!-- Chữ vòng cung trên -->
+                <text x="42" y="21.5" text-anchor="middle" fill="#fde68a" font-size="6.8" font-weight="800" letter-spacing="0.3">NỀN TẢNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử -->
+                <g transform="translate(42, 45)">
+                    <ellipse cx="0" cy="0" rx="16.5" ry="6" fill="none" stroke="#f6c453" stroke-width="1.5" transform="rotate(30)"/>
+                    <ellipse cx="0" cy="0" rx="16.5" ry="6" fill="none" stroke="#f6c453" stroke-width="1.5" transform="rotate(-30)"/>
+                    <ellipse cx="0" cy="0" rx="16.5" ry="6" fill="none" stroke="#f6c453" stroke-width="1.5" transform="rotate(90)"/>
+                    <circle cx="0" cy="0" r="3.6" fill="#f6c453"/>
+                    <circle cx="14" cy="7" r="1.5" fill="#fde68a"/>
+                    <circle cx="-14" cy="-7" r="1.5" fill="#fde68a"/>
+                    <circle cx="0" cy="-16" r="1.5" fill="#fde68a"/>
+                </g>
+                <!-- Chữ dưới khiên -->
+                <text x="42" y="69.5" text-anchor="middle" fill="#ffffff" font-size="6.8" font-weight="800">MÔ PHỎNG</text>
+                <text x="42" y="78" text-anchor="middle" fill="#fde68a" font-size="6.6" font-weight="800">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+    </header>
+
+    <!-- 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) -->
+    <main class="relative flex-1 w-full flex flex-col min-h-[440px] lg:min-h-0">
+        <!-- Tường phòng thí nghiệm (62% chiều cao) -->
+        <div class="h-[62%] w-full lab-wall relative">
+            <!-- Mobile title banner -->
+            <div class="lg:hidden bg-[#fde68a]/95 text-[#162330] text-center py-1 px-2 text-xs font-extrabold uppercase pl-20">
+                VẬT LÍ 12 • NGUYÊN LÝ HOẠT ĐỘNG CỦA LOA
+            </div>
+        </div>
+        <!-- Bàn thí nghiệm sáng bóng (38% chiều cao) -->
+        <div class="h-[38%] w-full lab-bench border-t border-slate-300/40"></div>
+
+        <!-- Khung mô phỏng trung tâm (2D SVG / 3D WebGL) -->
+        <div class="absolute inset-0 z-10 flex items-center justify-center px-2 py-2 lg:px-[275px] lg:py-3 pointer-events-none">
+            <div class="w-full h-full max-w-4xl rounded-xl overflow-hidden relative pointer-events-auto border border-slate-400/30 bg-white/95 shadow-2xl">
+                
+                <!-- MÔ PHỎNG 2D (SVG ĐỘNG HỌC) -->
+                <svg id="stage2D" viewBox="0 0 820 440" class="w-full h-full block">
+                    <defs>
+                        <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+                        </marker>
+                        <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                        </marker>
+                        <marker id="arrowDarkBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Lớp phân tử không khí nén / dãn -->
+                    <g id="airMoleculesLayer"></g>
+
+                    <!-- Các vòng sóng âm lan truyền bên phải -->
+                    <g id="soundArcsLayer" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"></g>
+
+                    <!-- 1. NAM CHÂM VĨNH CỬU (Cố định: S - N - S) -->
+                    <g id="magnetGroup">
+                        <!-- Nắp lưng bo tròn -->
+                        <path d="M 88 122 L 116 122 L 116 318 L 88 318 C 72 318 66 302 66 280 L 66 160 C 66 138 72 122 88 122 Z"
+                              fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                        <!-- Lõi nam châm hình chữ E -->
+                        <path d="M 116 122 L 222 122 L 222 174 L 152 174 L 152 199 L 210 199 L 210 241 L 152 241 L 152 266 L 222 266 L 222 318 L 116 318 Z"
+                              fill="#bae6fd" stroke="#0369a1" stroke-width="2.2"/>
+                        <text x="182" y="154" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="800">S</text>
+                        <text x="182" y="226" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="800">N</text>
+                        <text x="182" y="298" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="800">S</text>
+                    </g>
+
+                    <!-- Đường sức từ B trong khe từ (N -> S) -->
+                    <g id="fieldBLayer" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrowBlue)">
+                        <line x1="166" y1="199" x2="166" y2="177"/>
+                        <line x1="196" y1="199" x2="196" y2="177"/>
+                        <line x1="166" y1="241" x2="166" y2="263"/>
+                        <line x1="196" y1="241" x2="196" y2="263"/>
+                    </g>
+
+                    <!-- 2. KHUNG LOA CỐ ĐỊNH (Chassis) -->
+                    <g id="chassisGroup" fill="#94a396" stroke="#334155" stroke-width="1.8">
+                        <polygon points="222,134 405,62 414,62 414,74 405,74 222,162"/>
+                        <polygon points="222,306 405,378 414,378 414,366 405,366 222,278"/>
+                    </g>
+
+                    <!-- 3. GÂN NHÚN ĐÀN HỒI (Cone suspension - nối cố định với khung loa và co giãn theo vành màng loa) -->
+                    <polyline id="suspensionTop" points="408,74 404,79 412,84 404,89 412,94 406,99" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                    <polyline id="suspensionBottom" points="408,366 404,361 412,356 404,351 412,346 406,341" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+
+                    <!-- 4. DÂY DẪN ĐIỆN MỀM (Electrical leads - Đầu trên hàn chặt vào cuộn dây di động, đầu dưới neo cố định vào trạm cấp điện!) -->
+                    <g id="flexibleLeadsGroup">
+                        <path id="leadWire1" d="M 178 260 C 192 296 220 320 245 332" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
+                        <path id="leadWire2" d="M 226 260 C 234 292 244 314 253 332" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- 5. CỤM CHUYỂN ĐỘNG: ỐNG CUỘN DÂY + CUỘN DÂY ĐỘNG + CỔ MÀNG LOA + MÀNG LOA + LỰC TỪ F -->
+                    <g id="movingSpeakerGroup">
+                        <!-- Ống lõi cuộn dây (Voice coil former) gắn liền trực tiếp vào cổ màng loa tại x = 236 -->
+                        <rect x="170" y="185" width="66" height="70" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+                        
+                        <!-- Màng loa hình nón (Cone) & Nón chắn bụi (Dust cap) gắn chặt vào ống lõi cuộn dây -->
+                        <polygon points="236,184 406,99 406,341 236,256" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                        <path d="M 236 184 C 254 184 254 256 236 256 Z" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+                        <!-- Khớp gia cố cổ màng loa với ống cuộn dây (Spider/Neck joint) -->
+                        <line x1="236" y1="182" x2="236" y2="258" stroke="#334155" stroke-width="2.6"/>
+
+                        <!-- Các vòng dây đồng quấn quanh ống lõi (Moving voice coil) -->
+                        <g id="coilWindingsLayer"></g>
+
+                        <!-- Điểm hàn tiếp xúc dây dẫn trên thân ống cuộn dây (di chuyển cùng cuộn dây) -->
+                        <circle id="solderPoint1" cx="178" cy="260" r="3.2" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+                        <circle id="solderPoint2" cx="226" cy="260" r="3.2" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+
+                        <!-- Vectơ Lực từ F tác dụng lên cuộn dây -->
+                        <g id="forceVectorGroup">
+                            <line id="forceLine" x1="252" y1="220" x2="305" y2="220" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arrowRed)"/>
+                            <text id="forceLabel" x="280" y="205" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="800">Lực từ F</text>
+                        </g>
+                    </g>
+
+                    <!-- 6. TRẠM CẤP ĐIỆN CỐ ĐỊNH TRÊN KHUNG LOA & TÍN HIỆU VÀO -->
+                    <g id="inputSignalGroup">
+                        <!-- Khối cực đấu dây cố định -->
+                        <rect x="240" y="330" width="18" height="11" fill="#1e293b" stroke="#64748b" stroke-width="1" rx="2"/>
+                        <!-- Hai chốt tiếp xúc cố định nơi đầu dây mềm nối vào -->
+                        <circle cx="245" cy="332" r="2.6" fill="#fbbf24"/>
+                        <circle cx="253" cy="332" r="2.6" fill="#fbbf24"/>
+
+                        <!-- Dây nguồn từ trạm cấp điện ra nguồn xoay chiều -->
+                        <polyline points="245,341 245,366 205,366" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrowBlue)"/>
+                        <polyline points="253,341 253,380 205,380" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrowBlue)"/>
+                        
+                        <!-- Biểu tượng sóng sin nguồn điện xoay chiều -->
+                        <path id="acSineIcon" d="M 164 373 C 169 361 174 361 178 373 C 182 385 187 385 192 373"
+                              fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Mũi tên hai chiều dao động không khí -->
+                    <g id="airMovementGroup">
+                        <line x1="382" y1="220" x2="432" y2="220" stroke="#3b82f6" stroke-width="4.5" marker-end="url(#arrowDarkBlue)" marker-start="url(#arrowDarkBlue)"/>
+                        <line x1="650" y1="220" x2="705" y2="220" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrowDarkBlue)"/>
+                    </g>
+
+                    <!-- Nhãn chú thích chi tiết (Song ngữ Anh - Việt chuẩn sơ đồ) -->
+                    <g id="calloutLabelsLayer" font-size="12.5" fill="#0f172a" font-weight="700">
+                        <line x1="145" y1="122" x2="145" y2="66" stroke="#64748b" stroke-width="1"/>
+                        <text x="145" y="48" text-anchor="middle">Permanent magnet</text>
+                        <text x="145" y="62" text-anchor="middle" fill="#0369a1" font-size="11">(Nam châm vĩnh cửu)</text>
+
+                        <line x1="285" y1="108" x2="285" y2="66" stroke="#64748b" stroke-width="1"/>
+                        <text x="285" y="48" text-anchor="middle">Chassis</text>
+                        <text x="285" y="62" text-anchor="middle" fill="#475569" font-size="11">(Khung loa)</text>
+
+                        <line x1="408" y1="74" x2="462" y2="42" stroke="#64748b" stroke-width="1"/>
+                        <text x="515" y="34" text-anchor="middle">Cone suspension</text>
+                        <text x="515" y="48" text-anchor="middle" fill="#475569" font-size="11">(Gân nhún)</text>
+
+                        <text x="342" y="168" text-anchor="middle">Cone</text>
+                        <text x="342" y="182" text-anchor="middle" fill="#475569" font-size="11">(Màng loa)</text>
+
+                        <line x1="224" y1="224" x2="262" y2="256" stroke="#64748b" stroke-width="1"/>
+                        <text x="308" y="256" text-anchor="middle">Moving voice coil</text>
+                        <text x="308" y="270" text-anchor="middle" fill="#b45309" font-size="11">(Cuộn dây động)</text>
+
+                        <text x="415" y="252" text-anchor="middle">Air movement</text>
+                        <text x="415" y="266" text-anchor="middle" fill="#2563eb" font-size="11">(Dao động khí)</text>
+
+                        <text x="742" y="210" text-anchor="middle">Sound</text>
+                        <text x="742" y="224" text-anchor="middle">wave</text>
+                        <text x="742" y="238" text-anchor="middle" fill="#2563eb" font-size="11">(Sóng âm)</text>
+
+                        <line x1="242" y1="312" x2="282" y2="395" stroke="#64748b" stroke-width="1"/>
+                        <text x="328" y="395" text-anchor="middle">Electrical leads</text>
+                        <text x="328" y="409" text-anchor="middle" fill="#475569" font-size="11">(Dây dẫn điện mềm)</text>
+
+                        <text x="115" y="368" text-anchor="middle">Input voltage</text>
+                        <text x="115" y="382" text-anchor="middle">signal</text>
+                        <text x="115" y="396" text-anchor="middle" fill="#0369a1" font-size="11">(Tín hiệu điện)</text>
+                    </g>
+                </svg>
+
+                <!-- MÔ PHỎNG 3D (THREE.JS) -->
+                <div id="stage3D" class="w-full h-full hidden relative">
+                    <div class="absolute top-3 left-3 z-10 bg-slate-900/80 text-amber-200 text-xs px-3 py-1.5 rounded-full border border-amber-400/30">
+                        🖱️ Kéo chuột trái để xoay 360° • Cuộn để thu phóng • Chuột phải để dịch chuyển
+                    </div>
+                    <div class="absolute bottom-3 right-3 z-10 bg-slate-900/80 text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-600/50 flex items-center gap-3">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Cực N</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>Cực S</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Cuộn dây &amp; Mạch AC</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. HAI THẺ HUD NỔI BÁN TRONG SUỐT HAI BÊN -->
+        <!-- Thẻ HUD trái -->
+        <aside id="leftHud" class="hud-card w-[calc(100%-1rem)] lg:w-[258px] rounded-xl p-3.5 shadow-xl z-20 mx-2 my-2 lg:my-0 lg:mx-0 lg:absolute lg:top-3 lg:left-3 lg:bottom-3 flex flex-col justify-between transition-all duration-200">
+            <div>
+                <h2 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase border-b border-slate-600/70 pb-2 mb-2.5">
+                    DỤNG CỤ THÍ NGHIỆM
+                </h2>
+                <ul class="space-y-1.5 text-xs text-slate-100">
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Nam châm vĩnh cửu (cực N giữa, cực S bao quanh)</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Cuộn dây âm thanh di động gắn liền cổ màng loa</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Màng loa hình nón (Cone) &amp; gân nhún đàn hồi</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Dây dẫn mềm nối từ cuộn dây tới trạm cấp điện</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Nguồn điện xoay chiều biến thiên theo âm tần</span></li>
+                </ul>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-600/70 flex-1 flex flex-col min-h-[120px]">
+                <h3 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase mb-1.5">
+                    Giải thích hiện tượng
+                </h3>
+                <div class="custom-scroll overflow-y-auto pr-1 text-xs leading-relaxed text-slate-200 space-y-2 max-h-36 lg:max-h-none flex-1">
+                    <p>
+                        Khi tín hiệu điện xoay chiều <span class="text-sky-300 font-semibold">u(t) = U₀cos(ωt)</span> qua hai dây dẫn mềm vào cuộn dây đặt trong từ trường <span class="text-sky-300 font-semibold">B</span>, cuộn dây chịu tác dụng lực từ:
+                    </p>
+                    <p class="bg-slate-900/70 px-2 py-1 rounded border border-slate-700 font-mono text-[11px] text-amber-200">
+                        F = N · B · i(t) · l
+                    </p>
+                    <p>
+                        Vì cuộn dây gắn chặt vào cổ màng loa, lực từ đổi chiều làm cả cuộn dây và màng loa dao động, ép và dãn lớp không khí phía trước tạo thành <span class="text-emerald-300 font-semibold">sóng âm</span>.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Thẻ HUD phải -->
+        <aside id="rightHud" class="hud-card w-[calc(100%-1rem)] lg:w-[258px] rounded-xl p-3.5 shadow-xl z-20 mx-2 my-2 lg:my-0 lg:mx-0 lg:absolute lg:top-3 lg:right-3 lg:bottom-3 flex flex-col justify-between transition-all duration-200">
+            <div>
+                <h2 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase border-b border-slate-600/70 pb-2 mb-2.5">
+                    THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+                </h2>
+
+                <!-- 3 ô thông số kỹ thuật số -->
+                <div class="grid grid-cols-3 gap-1.5 mb-3">
+                    <div class="metric-box rounded-lg p-2 text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">Li độ x</div>
+                        <div id="metricDisp" class="text-xs font-mono font-bold text-emerald-300 mt-0.5">+0.0 mm</div>
+                    </div>
+                    <div class="metric-box rounded-lg p-2 text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">Lực từ F</div>
+                        <div id="metricForce" class="text-xs font-mono font-bold text-rose-300 mt-0.5">0.00 N</div>
+                    </div>
+                    <div class="metric-box rounded-lg p-2 text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">Tần số f</div>
+                        <div id="metricFreq" class="text-xs font-mono font-bold text-amber-300 mt-0.5">1.2 Hz</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biểu đồ SVG thời gian thực -->
+            <div class="flex-1 flex flex-col min-h-[145px]">
+                <div class="flex items-center justify-between text-[11px] text-slate-300 mb-1">
+                    <span class="font-semibold">Đồ thị i(t) &amp; x(t) theo t</span>
+                    <span id="phaseStatus" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">Cân bằng</span>
+                </div>
+                <div class="metric-box rounded-lg flex-1 p-1.5 flex items-center justify-center">
+                    <svg id="liveGraphSvg" viewBox="0 0 220 135" class="w-full h-full">
+                        <line x1="0" y1="67.5" x2="220" y2="67.5" stroke="rgba(148,163,184,0.25)" stroke-dasharray="3 3"/>
+                        <line x1="110" y1="4" x2="110" y2="131" stroke="rgba(148,163,184,0.18)"/>
+                        <path id="graphCurve" d="" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle id="graphDot" cx="210" cy="67.5" r="4" fill="#fbbf24"/>
+                    </svg>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 5. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY -->
+    <footer class="w-full bg-[#162330] border-t border-slate-700/80 px-3 py-2 z-30 shrink-0">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+            <!-- Bên trái: 3 nút bấm -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btnStart" onclick="startSim()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1">
+                    <span>▶ BẮT ĐẦU</span>
+                </button>
+                <button id="btnPause" onclick="pauseSim()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold shadow transition flex items-center gap-1">
+                    <span>⏸ TẠM DỪNG</span>
+                </button>
+                <button id="btnReset" onclick="resetSim()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold shadow transition flex items-center gap-1">
+                    <span>↻ THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Ở giữa: Tab 2D/3D + Thanh trượt tần số + Tiến trình trạng thái -->
+            <div class="flex-1 min-w-[260px] flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 px-1">
+                <div class="flex bg-slate-900 p-0.5 rounded-lg border border-slate-700 shrink-0">
+                    <button id="tab2D" onclick="setViewMode('2d')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-400 text-slate-950 transition">
+                        Mô phỏng 2D
+                    </button>
+                    <button id="tab3D" onclick="setViewMode('3d')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition">
+                        Mô phỏng 3D
+                    </button>
+                </div>
+
+                <div class="flex-1 w-full max-w-md flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <label for="freqSlider" class="text-slate-300 font-semibold">Tần số dao động (f):</label>
+                        <span id="freqSliderLabel" class="font-mono font-bold text-amber-300">1.2 Hz</span>
+                    </div>
+                    <input id="freqSlider" type="range" min="0.4" max="3.5" step="0.1" value="1.2" oninput="onFreqChange()" class="w-full h-1.5 cursor-pointer">
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="cycleProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 w-0 transition-none"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bên phải: Âm thanh + Hiện thông số -->
+            <div class="flex items-center gap-2">
+                <button id="btnSound" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-200 text-xs font-bold transition">
+                    🔇 Âm thanh
+                </button>
+                <button id="btnToggleHud" onclick="toggleHud()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
+                    🎛️ Hiện thông số
+                </button>
+            </div>
+        </div>
+    </footer>
+
+<script>
+    // ==================== TRẠNG THÁI MÔ PHỎNG ====================
+    let isRunning = true;
+    let viewMode = '2d';
+    let freq = 1.2;
+    let phase = 0;
+    let lastTs = performance.now();
+    let hudVisible = true;
+    let isSoundOn = false;
+    let audioCtx = null, osc = null, gain = null;
+    const graphSamples = new Array(55).fill(0);
+
+    // Khởi tạo các phần tử động 2D (hạt không khí & vòng dây đồng)
+    const airLayer = document.getElementById('airMoleculesLayer');
+    const coilLayer = document.getElementById('coilWindingsLayer');
+    const airDots = [];
+
+    function init2DElements() {
+        airLayer.innerHTML = '';
+        airDots.length = 0;
+        const cols = 15, rows = 9;
+        for (let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) {
+                const bx = 455 + (c / (cols - 1)) * 180;
+                const by = 115 + (r / (rows - 1)) * 210 + ((c % 2) * 3 - 1.5);
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', bx);
+                circle.setAttribute('cy', by);
+                circle.setAttribute('r', '2.5');
+                circle.setAttribute('fill', '#64748b');
+                airLayer.appendChild(circle);
+                airDots.push({ el: circle, bx, by, normX: c / (cols - 1) });
+            }
+        }
+
+        // Vẽ các vòng dây đồng quấn quanh ống lõi (từ x=176 đến x=228, ngay sát cổ màng loa x=236)
+        coilLayer.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+            const x = 176 + i * 8.5;
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x); line.setAttribute('y1', 182);
+            line.setAttribute('x2', x); line.setAttribute('y2', 258);
+            line.setAttribute('stroke', '#d97706');
+            line.setAttribute('stroke-width', '2.4');
+            coilLayer.appendChild(line);
+
+            const topDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            topDot.setAttribute('cx', x); topDot.setAttribute('cy', 182);
+            topDot.setAttribute('r', '3.5'); topDot.setAttribute('fill', '#d97706');
+            coilLayer.appendChild(topDot);
+
+            const botDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            botDot.setAttribute('cx', x); botDot.setAttribute('cy', 258);
+            botDot.setAttribute('r', '3.5'); botDot.setAttribute('fill', '#d97706');
+            coilLayer.appendChild(botDot);
+        }
+    }
+    init2DElements();
+
+    // ==================== ĐIỀU KHIỂN ====================
+    function startSim() {
+        isRunning = true;
+        lastTs = performance.now();
+        updateGain();
+    }
+
+    function pauseSim() {
+        isRunning = false;
+        updateGain();
+    }
+
+    function resetSim() {
+        phase = 0;
+        isRunning = true;
+        lastTs = performance.now();
+        graphSamples.fill(0);
+        updateGain();
+    }
+
+    function onFreqChange() {
+        const sliderEl = document.getElementById('freqSlider');
+        const labelEl = document.getElementById('freqSliderLabel');
+        const metricFreqEl = document.getElementById('metricFreq');
+        if (!sliderEl) return;
+
+        freq = parseFloat(sliderEl.value);
+        if (labelEl) labelEl.textContent = freq.toFixed(1) + ' Hz';
+        if (metricFreqEl) metricFreqEl.textContent = freq.toFixed(1) + ' Hz';
+        if (isSoundOn && osc && audioCtx) {
+            osc.frequency.setTargetAtTime(140 + (freq - 0.4) * 140, audioCtx.currentTime, 0.04);
+        }
+    }
+
+    function toggleHud() {
+        hudVisible = !hudVisible;
+        const left = document.getElementById('leftHud');
+        const right = document.getElementById('rightHud');
+        const btn = document.getElementById('btnToggleHud');
+        left.classList.toggle('opacity-0', !hudVisible);
+        left.classList.toggle('pointer-events-none', !hudVisible);
+        right.classList.toggle('opacity-0', !hudVisible);
+        right.classList.toggle('pointer-events-none', !hudVisible);
+        btn.textContent = hudVisible ? '🎛️ Ẩn thông số' : '🎛️ Hiện thông số';
+    }
+
+    function toggleSound() {
+        const btn = document.getElementById('btnSound');
+        if (!isSoundOn) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                osc = audioCtx.createOscillator();
+                gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            isSoundOn = true;
+            btn.textContent = '🔊 Đang phát';
+            btn.className = 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold transition';
+            onFreqChange();
+            updateGain();
+        } else {
+            isSoundOn = false;
+            btn.textContent = '🔇 Âm thanh';
+            btn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-200 text-xs font-bold transition';
+            updateGain();
+        }
+    }
+
+    function updateGain() {
+        if (!gain || !audioCtx) return;
+        const target = (isSoundOn && isRunning) ? 0.14 : 0;
+        gain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.03);
+    }
+
+    // ==================== MÔ PHỎNG 3D (THREE.JS) ====================
+    let scene3D, camera3D, renderer3D, controls3D, moving3D, coil3D, arrow3D, rings3D = [], init3DDone = false;
+    let lead3D_1 = null, lead3D_2 = null, bArrows3D = [], acWaveLine3D = null;
+
+    function createTextSprite3D(text, bgColor, textColor) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const c = canvas.getContext('2d');
+        c.fillStyle = bgColor;
+        c.beginPath();
+        c.arc(64, 64, 48, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 6;
+        c.strokeStyle = '#ffffff';
+        c.stroke();
+        c.fillStyle = textColor;
+        c.font = 'bold 58px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(text, 64, 68);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(0.65, 0.65, 1);
+        return sprite;
+    }
+
+    function update3DFlexibleLeads(dx) {
+        if (!lead3D_1 || !lead3D_2) return;
+        const coilAttachX = -1.55 + dx;
+
+        const curve1 = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(coilAttachX, -0.84, 0.35),
+            new THREE.Vector3(coilAttachX + 0.35, -1.65, 0.55),
+            new THREE.Vector3(0.15, -2.15, 0.45),
+            new THREE.Vector3(0.45, -2.35, 0.35)
+        ]);
+        lead3D_1.geometry.dispose();
+        lead3D_1.geometry = new THREE.TubeGeometry(curve1, 20, 0.032, 8, false);
+
+        const curve2 = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(coilAttachX - 0.15, -0.84, -0.35),
+            new THREE.Vector3(coilAttachX + 0.25, -1.70, -0.55),
+            new THREE.Vector3(0.15, -2.15, -0.45),
+            new THREE.Vector3(0.45, -2.35, -0.35)
+        ]);
+        lead3D_2.geometry.dispose();
+        lead3D_2.geometry = new THREE.TubeGeometry(curve2, 20, 0.032, 8, false);
+    }
+
+    function setup3D() {
+        const container = document.getElementById('stage3D');
+        const w = container.clientWidth || 720;
+        const h = container.clientHeight || 420;
+
+        scene3D = new THREE.Scene();
+        scene3D.background = new THREE.Color(0xf8fafc);
+
+        camera3D = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+        camera3D.position.set(4.8, 3.8, 8.8);
+
+        renderer3D = new THREE.WebGLRenderer({ antialias: true });
+        renderer3D.setSize(w, h);
+        renderer3D.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer3D.domElement);
+
+        controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
+        controls3D.enableDamping = true;
+        controls3D.target.set(0.5, -0.3, 0);
+
+        scene3D.add(new THREE.AmbientLight(0xffffff, 0.72));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        keyLight.position.set(6, 10, 8);
+        scene3D.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.45);
+        rimLight.position.set(-6, -4, -6);
+        scene3D.add(rimLight);
+
+        // Nền bệ thí nghiệm 3D
+        const baseBench = new THREE.Mesh(
+            new THREE.BoxGeometry(11.5, 0.25, 6.5),
+            new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.25, roughness: 0.65 })
+        );
+        baseBench.position.set(0.4, -2.75, 0);
+        scene3D.add(baseBench);
+
+        const cutStart = Math.PI * 0.35;
+        const cutLen = Math.PI * 1.3;
+
+        // 1. CỤM NAM CHÂM VĨNH CỬU CHI TIẾT (Cực S xanh + Đĩa lưng thép + Trụ cực N đỏ)
+        const magOuter = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.72, 1.72, 1.35, 44, 1, false, cutStart, cutLen),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.35, roughness: 0.35, side: THREE.DoubleSide })
+        );
+        magOuter.rotation.z = -Math.PI / 2;
+        magOuter.position.x = -2.15;
+        scene3D.add(magOuter);
+
+        // Mặt cắt đầu cực S để nhìn rõ cấu trúc khối
+        const sCapGeo = new THREE.RingGeometry(1.12, 1.72, 44, 1, cutStart, cutLen);
+        const sCapMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
+        const sCapFront = new THREE.Mesh(sCapGeo, sCapMat);
+        sCapFront.rotation.y = Math.PI / 2;
+        sCapFront.position.x = -1.475;
+        scene3D.add(sCapFront);
+
+        // Tấm lưng nam châm (Yoke)
+        const yokeBack = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.82, 1.82, 0.45, 44),
+            new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.55, roughness: 0.35 })
+        );
+        yokeBack.rotation.z = -Math.PI / 2;
+        yokeBack.position.x = -3.05;
+        scene3D.add(yokeBack);
+
+        // Giá đỡ nam châm xuống bệ
+        const magStand = new THREE.Mesh(
+            new THREE.BoxGeometry(1.2, 1.2, 1.4),
+            new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.5 })
+        );
+        magStand.position.set(-2.25, -2.05, 0);
+        scene3D.add(magStand);
+
+        // Trụ cực N ở trung tâm
+        const poleN = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.64, 0.64, 1.65, 36),
+            new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.35, roughness: 0.35 })
+        );
+        poleN.rotation.z = -Math.PI / 2;
+        poleN.position.x = -1.95;
+        scene3D.add(poleN);
+
+        // Nhãn cực N và cực S nổi trong không gian 3D
+        const labelN = createTextSprite3D('N', '#dc2626', '#ffffff');
+        labelN.position.set(-1.05, 0.25, 0.25);
+        scene3D.add(labelN);
+
+        const labelS = createTextSprite3D('S', '#0284c7', '#ffffff');
+        labelS.position.set(-1.45, 1.48, 0.65);
+        scene3D.add(labelS);
+
+        // Các mũi tên cảm ứng từ B hướng tâm trong khe từ
+        bArrows3D = [];
+        const bAngles = [0.65, 1.57, 2.45];
+        bAngles.forEach(ang => {
+            const dir = new THREE.Vector3(0, Math.cos(ang), Math.sin(ang)).normalize();
+            const origin = new THREE.Vector3(-1.72, Math.cos(ang) * 0.72, Math.sin(ang) * 0.72);
+            const bArrow = new THREE.ArrowHelper(dir, origin, 0.72, 0x0ea5e9, 0.2, 0.14);
+            scene3D.add(bArrow);
+            bArrows3D.push(bArrow);
+        });
+
+        // 2. KHUNG LOA & GÂN NHÚN 3D
+        const basketMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.45, roughness: 0.45 });
+        const frontRim = new THREE.Mesh(
+            new THREE.TorusGeometry(2.55, 0.11, 14, 44, cutLen),
+            basketMat
+        );
+        frontRim.rotation.y = Math.PI / 2;
+        frontRim.rotation.x = cutStart;
+        frontRim.position.x = 0.65;
+        scene3D.add(frontRim);
+
+        // 3. CỤM CHUYỂN ĐỘNG 3D (Ống cuộn dây + Vòng dây đồng + Màng loa + Nón chắn bụi)
+        moving3D = new THREE.Group();
+
+        const former3D = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.78, 0.78, 1.1, 32, 1, true),
+            new THREE.MeshStandardMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide })
+        );
+        former3D.rotation.z = -Math.PI / 2;
+        former3D.position.x = -1.35;
+        moving3D.add(former3D);
+
+        // Vòng dây đồng quấn thành nhiều rãnh rõ nét
+        const coilGroup3D = new THREE.Group();
+        coil3D = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.84, 0.84, 0.82, 36, 1, true),
+            new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.25, side: THREE.DoubleSide })
+        );
+        coil3D.rotation.z = -Math.PI / 2;
+        coil3D.position.x = -1.55;
+        coilGroup3D.add(coil3D);
+
+        for (let r = -3; r <= 3; r++) {
+            const ringTurn = new THREE.Mesh(
+                new THREE.TorusGeometry(0.85, 0.022, 10, 36),
+                new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.7, roughness: 0.2 })
+            );
+            ringTurn.rotation.y = Math.PI / 2;
+            ringTurn.position.x = -1.55 + r * 0.1;
+            coilGroup3D.add(ringTurn);
+        }
+        moving3D.add(coilGroup3D);
+
+        const cone3D = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.45, 0.80, 1.45, 44, 1, true, cutStart, cutLen),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, side: THREE.DoubleSide })
+        );
+        cone3D.rotation.z = -Math.PI / 2;
+        cone3D.position.x = -0.08;
+        moving3D.add(cone3D);
+
+        const dustCap3D = new THREE.Mesh(
+            new THREE.SphereGeometry(0.78, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+        );
+        dustCap3D.rotation.z = -Math.PI / 2;
+        dustCap3D.position.x = -0.82;
+        moving3D.add(dustCap3D);
+
+        scene3D.add(moving3D);
+
+        // 4. MẠCH ĐIỆN & NGUỒN TÍN HIỆU XOAY CHIỀU (AC) TRÊN BỆ 3D
+        const pcbBoard = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 0.14, 1.8),
+            new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.5 })
+        );
+        pcbBoard.position.set(1.5, -2.55, 0);
+        scene3D.add(pcbBoard);
+
+        // Hai cọc đấu dây đồng trên mạch
+        const postMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.2 });
+        const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.35, 16), postMat);
+        post1.position.set(0.45, -2.35, 0.35);
+        scene3D.add(post1);
+
+        const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.35, 16), postMat);
+        post2.position.set(0.45, -2.35, -0.35);
+        scene3D.add(post2);
+
+        // Khối phát tín hiệu AC + đường sóng sin hiển thị trên mạch
+        const acBox = new THREE.Mesh(
+            new THREE.BoxGeometry(0.95, 0.55, 1.1),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.3, roughness: 0.5 })
+        );
+        acBox.position.set(1.95, -2.2, 0);
+        scene3D.add(acBox);
+
+        // Dây nối từ cọc đấu tới khối AC
+        const busCurve1 = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.45, -2.35, 0.35),
+            new THREE.Vector3(1.0, -2.45, 0.35),
+            new THREE.Vector3(1.5, -2.25, 0.35)
+        ]);
+        scene3D.add(new THREE.Mesh(
+            new THREE.TubeGeometry(busCurve1, 12, 0.025, 8, false),
+            new THREE.MeshStandardMaterial({ color: 0xef4444 })
+        ));
+
+        const busCurve2 = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.45, -2.35, -0.35),
+            new THREE.Vector3(1.0, -2.45, -0.35),
+            new THREE.Vector3(1.5, -2.25, -0.35)
+        ]);
+        scene3D.add(new THREE.Mesh(
+            new THREE.TubeGeometry(busCurve2, 12, 0.025, 8, false),
+            new THREE.MeshStandardMaterial({ color: 0x3b82f6 })
+        ));
+
+        // Đường sóng sin AC nổi trên khối tín hiệu
+        const wavePts = [];
+        for (let i = 0; i <= 24; i++) {
+            const t = i / 24;
+            wavePts.push(new THREE.Vector3(1.95, -2.2 + Math.sin(t * Math.PI * 2) * 0.16, -0.42 + t * 0.84));
+        }
+        acWaveLine3D = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(wavePts),
+            new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+        );
+        scene3D.add(acWaveLine3D);
+
+        // Hai dây dẫn mềm động nối từ cuộn dây di động tới 2 cọc trên mạch
+        lead3D_1 = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        lead3D_2 = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+        scene3D.add(lead3D_1);
+        scene3D.add(lead3D_2);
+        update3DFlexibleLeads(0);
+
+        // 5. VECTƠ LỰC TỪ 3D & CÁC VÒNG SÓNG ÂM LAN TRUYỀN
+        arrow3D = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0.2, 0, 0), 1.4, 0xdc2626, 0.32, 0.2);
+        scene3D.add(arrow3D);
+
+        for (let i = 0; i < 5; i++) {
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(1.3, 0.03, 10, 40),
+                new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.5 })
+            );
+            ring.rotation.y = Math.PI / 2;
+            scene3D.add(ring);
+            rings3D.push(ring);
+        }
+        init3DDone = true;
+    }
+
+    function setViewMode(mode) {
+        viewMode = mode;
+        const s2 = document.getElementById('stage2D');
+        const s3 = document.getElementById('stage3D');
+        const t2 = document.getElementById('tab2D');
+        const t3 = document.getElementById('tab3D');
+        if (mode === '2d') {
+            s2.classList.remove('hidden');
+            s3.classList.add('hidden');
+            t2.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-amber-400 text-slate-950 transition';
+            t3.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+        } else {
+            s2.classList.add('hidden');
+            s3.classList.remove('hidden');
+            t3.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-amber-400 text-slate-950 transition';
+            t2.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+            if (!init3DDone) setup3D();
+            const container = document.getElementById('stage3D');
+            if (container.clientWidth && container.clientHeight) {
+                camera3D.aspect = container.clientWidth / container.clientHeight;
+                camera3D.updateProjectionMatrix();
+                renderer3D.setSize(container.clientWidth, container.clientHeight);
+            }
+        }
+    }
+
+    // ==================== VÒNG LẶP CẬP NHẬT CHUYỂN ĐỘNG ====================
+    function render2D(s) {
+        // Độ dịch chuyển ngang của cụm cuộn dây + màng loa
+        const dx = s * 17;
+        document.getElementById('movingSpeakerGroup').setAttribute('transform', `translate(${dx}, 0)`);
+
+        const color = s > 0.08 ? '#dc2626' : (s < -0.08 ? '#2563eb' : '#d97706');
+        coilLayer.querySelectorAll('line').forEach(el => el.setAttribute('stroke', color));
+        coilLayer.querySelectorAll('circle').forEach(el => el.setAttribute('fill', color));
+        document.getElementById('solderPoint1').setAttribute('fill', color);
+        document.getElementById('solderPoint2').setAttribute('fill', color);
+
+        // CẬP NHẬT DÂY DẪN ĐIỆN MỀM (Electrical leads):
+        // Đầu trên hàn chặt vào cuộn dây di động tại (178 + dx, 260) và (226 + dx, 260)
+        // Đầu dưới luôn neo cố định tại 2 chốt trạm cấp điện (245, 332) và (253, 332)
+        const start1X = 178 + dx;
+        const start2X = 226 + dx;
+        const wire1 = document.getElementById('leadWire1');
+        const wire2 = document.getElementById('leadWire2');
+
+        wire1.setAttribute('d', `M ${start1X.toFixed(1)} 260 C ${(start1X + 14).toFixed(1)} 296, 220 320, 245 332`);
+        wire2.setAttribute('d', `M ${start2X.toFixed(1)} 260 C ${(start2X + 8).toFixed(1)} 292, 244 314, 253 332`);
+        wire1.setAttribute('stroke', color);
+        wire2.setAttribute('stroke', color);
+
+        // CẬP NHẬT GÂN NHÚN ĐÀN HỒI (Cone suspension):
+        // Đầu ngoài neo cố định tại vành khung loa (408, 74) và (408, 366)
+        // Đầu trong bám theo vành màng loa di động tại (406 + dx, 99) và (406 + dx, 341)
+        const rimX = 406 + dx;
+        const midX1 = 404 + dx * 0.35;
+        const midX2 = 412 + dx * 0.65;
+        document.getElementById('suspensionTop').setAttribute(
+            'points',
+            `408,74 ${midX1.toFixed(1)},79 ${midX2.toFixed(1)},84 ${midX1.toFixed(1)},89 ${midX2.toFixed(1)},94 ${rimX.toFixed(1)},99`
+        );
+        document.getElementById('suspensionBottom').setAttribute(
+            'points',
+            `408,366 ${midX1.toFixed(1)},361 ${midX2.toFixed(1)},356 ${midX1.toFixed(1)},351 ${midX2.toFixed(1)},346 ${rimX.toFixed(1)},341`
+        );
+
+        // Vectơ lực từ F
+        const forceGroup = document.getElementById('forceVectorGroup');
+        const forceLine = document.getElementById('forceLine');
+        const forceLabel = document.getElementById('forceLabel');
+        if (Math.abs(s) > 0.08) {
+            forceGroup.setAttribute('opacity', '1');
+            const x2 = 252 + s * 46;
+            forceLine.setAttribute('x2', x2);
+            forceLabel.setAttribute('x', (252 + x2) / 2);
+            forceLabel.setAttribute('fill', s > 0 ? '#dc2626' : '#2563eb');
+            forceLine.setAttribute('stroke', s > 0 ? '#dc2626' : '#2563eb');
+        } else {
+            forceGroup.setAttribute('opacity', '0');
+        }
+
+        // Dao động dọc của các phân tử không khí (vùng nén - vùng dãn)
+        airDots.forEach(dot => {
+            const p = phase - dot.normX * Math.PI * 3.2;
+            const shiftX = Math.sin(p) * 11;
+            const comp = Math.cos(p);
+            dot.el.setAttribute('cx', dot.bx + shiftX);
+            dot.el.setAttribute('r', (2.3 + Math.max(0, comp) * 1.1).toFixed(2));
+            dot.el.setAttribute('fill', comp > 0.25 ? '#0284c7' : '#64748b');
+        });
+
+        // Các vòng sóng âm lan tỏa
+        const arcsLayer = document.getElementById('soundArcsLayer');
+        arcsLayer.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+            const prog = ((phase / (Math.PI * 2)) + i * 0.25) % 1;
+            const r = 45 + prog * 125;
+            const x0 = 420 + dx;
+            const y0 = 220;
+            const ang = 0.48;
+            const x1 = x0 + r * Math.cos(-ang), y1 = y0 + r * Math.sin(-ang);
+            const x2 = x0 + r * Math.cos(ang), y2 = y0 + r * Math.sin(ang);
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+            path.setAttribute('stroke-opacity', ((1 - prog) * 0.85).toFixed(2));
+            arcsLayer.appendChild(path);
+        }
+    }
+
+    function render3D(s) {
+        if (!init3DDone) return;
+        const dx = s * 0.38;
+        moving3D.position.x = dx;
+        update3DFlexibleLeads(dx);
+
+        coil3D.material.color.setHex(s > 0.08 ? 0xef4444 : (s < -0.08 ? 0x3b82f6 : 0xd97706));
+        lead3D_1.material.color.setHex(s >= 0 ? 0xef4444 : 0x3b82f6);
+        lead3D_2.material.color.setHex(s >= 0 ? 0xf97316 : 0x60a5fa);
+
+        if (acWaveLine3D) {
+            const posAttr = acWaveLine3D.geometry.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                const t = i / (posAttr.count - 1);
+                posAttr.setY(i, -2.2 + Math.sin(t * Math.PI * 2 - phase) * 0.16);
+            }
+            posAttr.needsUpdate = true;
+        }
+
+        arrow3D.visible = Math.abs(s) > 0.08;
+        if (arrow3D.visible) {
+            arrow3D.position.x = 0.2 + dx;
+            arrow3D.setDirection(new THREE.Vector3(s > 0 ? 1 : -1, 0, 0));
+            arrow3D.setLength(Math.abs(s) * 1.4 + 0.35, 0.3, 0.18);
+        }
+        rings3D.forEach((ring, idx) => {
+            const prog = ((phase / (Math.PI * 2)) + idx / rings3D.length) % 1;
+            ring.position.x = 0.8 + prog * 4.2;
+            const sc = 0.85 + prog * 1.1;
+            ring.scale.set(sc, sc, 1);
+            ring.material.opacity = (1 - prog) * 0.65;
+        });
+        controls3D.update();
+        renderer3D.render(scene3D, camera3D);
+    }
+
+    function updateHudAndGraph(s) {
+        const dispMm = (s * 4.5).toFixed(1);
+        const forceN = (s * 1.8).toFixed(2);
+        const metricDispEl = document.getElementById('metricDisp');
+        const metricForceEl = document.getElementById('metricForce');
+        if (metricDispEl) metricDispEl.textContent = `${s >= 0 ? '+' : ''}${dispMm} mm`;
+        if (metricForceEl) metricForceEl.textContent = `${s >= 0 ? '+' : ''}${forceN} N`;
+
+        const statusEl = document.getElementById('phaseStatus');
+        if (s > 0.15) {
+            statusEl.textContent = 'Đẩy ra (Nén khí)';
+            statusEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300';
+        } else if (s < -0.15) {
+            statusEl.textContent = 'Kéo vào (Dãn khí)';
+            statusEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-300';
+        } else {
+            statusEl.textContent = 'Cân bằng';
+            statusEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300';
+        }
+
+        graphSamples.push(s);
+        if (graphSamples.length > 55) graphSamples.shift();
+
+        let d = '';
+        for (let i = 0; i < graphSamples.length; i++) {
+            const x = (i / (graphSamples.length - 1)) * 212 + 4;
+            const y = 67.5 - graphSamples[i] * 52;
+            d += (i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`);
+        }
+        document.getElementById('graphCurve').setAttribute('d', d);
+        const lastY = 67.5 - graphSamples[graphSamples.length - 1] * 52;
+        document.getElementById('graphDot').setAttribute('cy', lastY.toFixed(1));
+
+        const cyclePct = (((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * 100;
+        document.getElementById('cycleProgressBar').style.width = `${cyclePct.toFixed(1)}%`;
+    }
+
+    function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        if (isRunning) {
+            phase += Math.PI * 2 * freq * dt;
+        }
+        const s = Math.sin(phase);
+        if (viewMode === '2d') render2D(s);
+        else render3D(s);
+        updateHudAndGraph(s);
+        requestAnimationFrame(loop);
+    }
+
+    onFreqChange();
+    requestAnimationFrame(loop);
+</script>
+</body>
+</html>

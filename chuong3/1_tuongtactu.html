@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Tương Tác Từ - Vật Lí 12</title>
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Header Ribbon & Shield Styling */
+        .header-ribbon {
+            background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+            clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Lab Stage Background */
+        .lab-wall {
+            background: radial-gradient(circle at 50% 45%, #263849 0%, #1b2a38 100%);
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                radial-gradient(circle at 50% 45%, #263849 0%, #1b2a38 100%);
+            background-size: 32px 32px, 32px 32px, 100% 100%;
+        }
+        .lab-bench {
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 35%, #475569 100%);
+            border-top: 3px solid #cbd5e1;
+            box-shadow: inset 0 8px 20px rgba(255, 255, 255, 0.25);
+        }
+
+        /* Glassmorphism HUD Cards */
+        .hud-card {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Custom Scrollbar for Explanation Box */
+        .hud-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .hud-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.5);
+            border-radius: 999px;
+        }
+        .hud-scroll::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.45);
+            border-radius: 999px;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 5px;
+            background: #334155;
+            border-radius: 999px;
+            border: 1px solid #475569;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #0f1924;
+            margin-top: -6px;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Current flow dash animation */
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -24; }
+        }
+        .current-flow-anim {
+            stroke-dasharray: 6, 6;
+            animation: dashFlow 0.65s linear infinite;
+        }
+        .current-flow-reverse {
+            stroke-dasharray: 6, 6;
+            animation: dashFlow 0.65s linear infinite reverse;
+        }
+        .paused-anim {
+            animation-play-state: paused !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col select-none">
+
+    <!-- ================= 1. HEADER CỐ ĐỊNH (~78px) ================= -->
+    <header class="relative w-full h-auto lg:h-[78px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 flex flex-col lg:flex-row">
+        
+        <!-- Left Section (~62% width): Shield + Ribbon + Subtitle -->
+        <div class="relative w-full lg:w-[62%] flex flex-col justify-between">
+            <!-- Dải ruy-băng vàng cam vát chéo -->
+            <div class="header-ribbon h-[48px] pl-24 sm:pl-28 pr-10 flex items-center">
+                <h1 class="text-white font-extrabold text-base sm:text-xl md:text-2xl tracking-wide uppercase drop-shadow-sm truncate">
+                    CHƯƠNG 3: VẬT LÝ TỪ TRƯỜNG
+                </h1>
+            </div>
+            <!-- Nhãn phụ ngay dưới ruy-băng -->
+            <div class="h-[30px] pl-24 sm:pl-28 pr-4 flex items-center bg-[#1b2a38]/90 border-t border-amber-500/20">
+                <span class="text-xs sm:text-sm text-slate-300 font-medium tracking-wide">
+                    Sách mô phỏng thí nghiệm - Vật lí 12
+                </span>
+            </div>
+        </div>
+
+        <!-- Right Section (~38-40% width): Top light yellow bar + Dark Experiment Title area -->
+        <div class="w-full lg:w-[38%] flex flex-col justify-between lg:-ml-4 z-10">
+            <!-- Thanh ngang vàng nhạt góc trên phải -->
+            <div class="h-[30px] bg-[#fde68a] px-4 flex items-center justify-center lg:justify-end shadow-xs">
+                <span class="text-[#162330] font-extrabold text-[11px] sm:text-xs tracking-wider uppercase">
+                    VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </span>
+            </div>
+            <!-- Vùng tối bên phải dưới thanh vàng nhạt hiển thị tên bài thí nghiệm -->
+            <div class="h-[48px] bg-[#162330] px-4 flex items-center justify-center border-t border-slate-700/60">
+                <h2 id="header-exp-title" class="text-white font-bold text-sm sm:text-lg tracking-wide text-center truncate">
+                    Tương tác từ &amp; Lực từ
+                </h2>
+            </div>
+        </div>
+
+        <!-- Huy hiệu hình khiên viền vàng góc trên trái -->
+        <div class="absolute top-1 left-2 sm:left-3 z-30 pointer-events-none">
+            <svg width="76" height="82" viewBox="0 0 84 90" class="drop-shadow-lg">
+                <!-- Shield Outer Gold Border -->
+                <path d="M42,3 L78,16 L78,48 C78,68 62,80 42,87 C22,80 6,68 6,48 L6,16 Z" fill="#162330" stroke="#fbbf24" stroke-width="3"/>
+                <path d="M42,7 L74,19 L74,47 C74,64 60,75 42,82 C24,75 10,64 10,47 L10,19 Z" fill="none" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.6"/>
+                
+                <!-- Top Shield Text -->
+                <text x="42" y="21" font-size="6.3" font-weight="800" fill="#fde68a" text-anchor="middle" letter-spacing="0.3">NỀN TẢNG VẬT LÍ</text>
+                
+                <!-- Atom Icon -->
+                <g transform="translate(42, 44)">
+                    <circle cx="0" cy="0" r="4" fill="#fbbf24"/>
+                    <ellipse cx="0" cy="0" rx="17" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.3" transform="rotate(30)"/>
+                    <ellipse cx="0" cy="0" rx="17" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.3" transform="rotate(-30)"/>
+                    <ellipse cx="0" cy="0" rx="17" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.3" transform="rotate(90)"/>
+                    <circle cx="14" cy="4" r="1.8" fill="#fef08a"/>
+                    <circle cx="-13" cy="-5" r="1.8" fill="#fef08a"/>
+                    <circle cx="0" cy="-16" r="1.8" fill="#fef08a"/>
+                </g>
+
+                <!-- Bottom Shield Text -->
+                <text x="42" y="68" font-size="6" font-weight="700" fill="#f8fafc" text-anchor="middle">MÔ PHỎNG</text>
+                <text x="42" y="75.5" font-size="6" font-weight="700" fill="#f8fafc" text-anchor="middle">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+    </header>
+
+    <!-- ================= 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM & 2 THẺ HUD ================= -->
+    <main class="relative flex-1 w-full flex flex-col justify-between overflow-hidden">
+        
+        <!-- Background Split: Tường phòng thí nghiệm (62%) + Mặt bàn thí nghiệm (38%) -->
+        <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+            <div class="h-[62%] w-full lab-wall"></div>
+            <div class="h-[38%] w-full lab-bench"></div>
+        </div>
+
+        <!-- Stage Content Wrapper -->
+        <div class="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row items-stretch justify-between gap-3 overflow-y-auto lg:overflow-hidden">
+            
+            <!-- THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH -->
+            <aside id="hud-left" class="hud-card w-full lg:w-[290px] xl:w-[310px] rounded-xl p-3.5 flex flex-col justify-between shrink-0 transition-all duration-300">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <span>🧰</span> DỤNG CỤ THÍ NGHIỆM
+                        </h3>
+                        <span id="hud-exp-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">TN 14.1</span>
+                    </div>
+                    
+                    <!-- Danh sách dụng cụ kèm dấu tích xanh -->
+                    <ul id="equipment-list" class="space-y-1.5 text-xs sm:text-[13px] text-slate-200 mb-3">
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Kim nam châm có trục quay thẳng đứng</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Thanh nam châm thẳng (cực N - S)</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Giá đỡ kim nam châm &amp; đế cách từ</span></li>
+                    </ul>
+                </div>
+
+                <!-- Khung giải thích hiện tượng có thanh cuộn dọc độc lập -->
+                <div class="flex-1 flex flex-col min-h-[120px] lg:min-h-0 border-t border-slate-600/70 pt-2.5">
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">
+                        📖 Giải thích hiện tượng &amp; Công thức
+                    </h4>
+                    <div id="phenomenon-text" class="hud-scroll flex-1 overflow-y-auto pr-1.5 text-xs text-slate-300 leading-relaxed space-y-2">
+                        <!-- Nội dung cập nhật động theo tab -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- KHU VỰC MÔ HÌNH SVG TRUNG TÂM -->
+            <section class="flex-1 flex flex-col items-center justify-center min-h-[310px] relative">
+                
+                <!-- Sub-mode selector bar floating at top center of stage -->
+                <div id="stage-mode-bar" class="mb-2 bg-[#0f1924]/85 backdrop-blur-md border border-slate-600/70 rounded-full p-1 flex flex-wrap items-center justify-center gap-1 shadow-lg z-20">
+                    <!-- Populated dynamically per tab -->
+                </div>
+
+                <!-- SVG Stage Container -->
+                <div class="w-full max-w-[680px] flex-1 flex items-center justify-center">
+                    
+                    <!-- SVG TAB 1: THÍ NGHIỆM 14.1 (NAM CHÂM & KIM NAM CHÂM) -->
+                    <svg id="stage-svg-1" viewBox="0 0 600 340" class="w-full h-full max-h-[360px] overflow-visible">
+                        <defs>
+                            <linearGradient id="metalStand" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#64748b"/>
+                                <stop offset="45%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </linearGradient>
+                            <marker id="vecRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+                            </marker>
+                            <marker id="vecBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                            </marker>
+                            <marker id="guideArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Trục định hướng Bắc - Nam địa lý -->
+                        <line x1="150" y1="75" x2="490" y2="265" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6,6"/>
+                        <text x="112" y="68" font-size="16" font-weight="800" fill="#fde68a">BẮC</text>
+                        <text x="498" y="278" font-size="16" font-weight="800" fill="#fde68a">NAM</text>
+
+                        <!-- Bóng mờ vị trí cân bằng ban đầu -->
+                        <g transform="rotate(29.2 320 170)" opacity="0.22">
+                            <polygon points="215,170 320,154 320,186" fill="#ef4444"/>
+                            <polygon points="425,170 320,154 320,186" fill="#3b82f6"/>
+                        </g>
+
+                        <!-- Chân đế đặt trên mặt bàn thí nghiệm -->
+                        <g transform="translate(320, 278)">
+                            <ellipse cx="0" cy="12" rx="54" ry="16" fill="#1e293b" opacity="0.45"/>
+                            <ellipse cx="0" cy="0" rx="46" ry="14" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                            <path d="M-46,0 L-46,10 A46,14 0 0,0 46,10 L46,0 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                            <rect x="-7" y="-95" width="14" height="96" rx="2" fill="url(#metalStand)" stroke="#334155" stroke-width="1.3"/>
+                            <line x1="0" y1="-108" x2="0" y2="-95" stroke="#f8fafc" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- Thanh nam châm 3D đưa lại gần từ bên trái (Ẩn khi ở chế độ tự do) -->
+                        <g id="exp1-bar-magnet" transform="translate(0, 0)">
+                            <!-- Nửa trái thanh nam châm -->
+                            <polygon id="mag1-left-top" points="65,248 135,208 158,221 88,261" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5"/>
+                            <polygon id="mag1-left-front" points="88,261 158,221 158,244 88,284" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+                            <polygon id="mag1-left-side" points="65,248 88,261 88,284 65,271" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                            <text id="mag1-left-label" x="108" y="246" font-size="17" font-weight="800" fill="#ffffff" transform="rotate(-30 108 246)">S</text>
+
+                            <!-- Nửa phải thanh nam châm (đầu tương tác) -->
+                            <polygon id="mag1-right-top" points="135,208 205,168 228,181 158,221" fill="#f87171" stroke="#7f1d1d" stroke-width="1.5"/>
+                            <polygon id="mag1-right-front" points="158,221 228,181 228,204 158,244" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+                            <polygon id="mag1-right-side" points="205,168 228,181 228,204 205,191" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                            <text id="mag1-right-label" x="178" y="206" font-size="17" font-weight="800" fill="#ffffff" transform="rotate(-30 178 206)">N</text>
+                        </g>
+
+                        <!-- Kim nam châm xoay động -->
+                        <g id="exp1-needle" transform="rotate(29.2 320 170)">
+                            <polygon points="215,170 320,154 320,186" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+                            <polygon points="425,170 320,154 320,186" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+                            <circle cx="320" cy="170" r="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                            <text x="225" y="148" font-size="16" font-weight="800" fill="#fca5a5">N</text>
+                            <text x="405" y="148" font-size="16" font-weight="800" fill="#93c5fd">S</text>
+                        </g>
+
+                        <!-- Vector lực từ F trên Tab 1 -->
+                        <g id="exp1-vectors">
+                            <line id="exp1-vec-1" x1="232" y1="175" x2="265" y2="156" stroke="#ef4444" stroke-width="3" marker-end="url(#vecRed)"/>
+                            <text id="exp1-vec-label" x="235" y="145" font-size="14" font-weight="800" fill="#fca5a5">F⃗ đẩy</text>
+                        </g>
+
+                        <!-- Đường chỉ dẫn chú thích trực tiếp trên hình -->
+                        <g id="exp1-callout">
+                            <path d="M405,65 L365,118" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#guideArrow)"/>
+                            <rect x="370" y="34" width="185" height="32" rx="6" fill="#0f1924" fill-opacity="0.85" stroke="#fbbf24" stroke-width="1"/>
+                            <text id="exp1-callout-text" x="462" y="54" font-size="12" font-weight="600" fill="#fde68a" text-anchor="middle">Kim tự do chỉ hướng Bắc - Nam</text>
+                        </g>
+                    </svg>
+
+                    <!-- SVG TAB 2: THÍ NGHIỆM 14.2 (OERSTED) -->
+                    <svg id="stage-svg-2" viewBox="0 0 600 340" class="w-full h-full max-h-[360px] overflow-visible hidden">
+                        <!-- Trục Bắc - Nam -->
+                        <line x1="130" y1="80" x2="470" y2="265" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6,6"/>
+                        <text x="92" y="75" font-size="16" font-weight="800" fill="#fde68a">BẮC</text>
+                        <text x="478" y="278" font-size="16" font-weight="800" fill="#fde68a">NAM</text>
+
+                        <!-- Bóng mờ kim ban đầu -->
+                        <g transform="rotate(28.5 300 175)" opacity="0.22">
+                            <polygon points="195,175 300,159 300,191" fill="#ef4444"/>
+                            <polygon points="405,175 300,159 300,191" fill="#3b82f6"/>
+                        </g>
+
+                        <!-- Chân đế kim nam châm 3D đặt trên mặt bàn -->
+                        <g transform="translate(300, 268)">
+                            <polygon points="-42,0 32,0 46,14 -28,14" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                            <polygon points="-42,0 -28,14 -28,30 -42,16" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                            <polygon points="-28,14 46,14 46,30 -28,30" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+                            <rect x="-7" y="-82" width="14" height="88" rx="2" fill="url(#metalStand)" stroke="#334155" stroke-width="1.4"/>
+                            <line x1="0" y1="-93" x2="0" y2="-82" stroke="#f8fafc" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- Kim nam châm Oersted -->
+                        <g id="exp2-needle" transform="rotate(4 300 175)">
+                            <polygon points="195,175 300,159 300,191" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+                            <polygon points="405,175 300,159 300,191" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+                            <circle cx="300" cy="175" r="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                            <text x="205" y="153" font-size="16" font-weight="800" fill="#fca5a5">N</text>
+                            <text x="385" y="153" font-size="16" font-weight="800" fill="#93c5fd">S</text>
+                        </g>
+
+                        <!-- Vector lực từ F tác dụng lên hai cực kim -->
+                        <g id="exp2-vectors">
+                            <line id="exp2-vec-n" x1="205" y1="165" x2="188" y2="195" stroke="#ef4444" stroke-width="3" marker-end="url(#vecRed)"/>
+                            <text id="exp2-vec-n-txt" x="155" y="198" font-size="14" font-weight="800" fill="#fca5a5">F⃗₁</text>
+                            <line id="exp2-vec-s" x1="395" y1="185" x2="412" y2="155" stroke="#38bdf8" stroke-width="3" marker-end="url(#vecBlue)"/>
+                            <text id="exp2-vec-s-txt" x="420" y="160" font-size="14" font-weight="800" fill="#7dd3fc">F⃗₂</text>
+                        </g>
+
+                        <!-- Dây dẫn mang dòng điện I đặt phía trên -->
+                        <g id="exp2-wire-group" transform="translate(0, 0)">
+                            <line x1="150" y1="38" x2="475" y2="212" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+                            <line id="exp2-curr-anim" x1="150" y1="38" x2="475" y2="212" stroke="#fef08a" stroke-width="2.5" class="current-flow-anim"/>
+                            <g id="exp2-arrow" transform="translate(312, 125) rotate(28.1)">
+                                <polygon points="-11,0 7,-8 7,8" fill="#fef08a" stroke="#b91c1c" stroke-width="1"/>
+                            </g>
+                            <rect x="305" y="76" width="36" height="24" rx="5" fill="#0f1924" stroke="#fbbf24" stroke-width="1.2"/>
+                            <text x="323" y="93" font-size="14" font-weight="800" fill="#fbbf24" text-anchor="middle">I</text>
+                        </g>
+
+                        <!-- Đường chỉ dẫn chú thích -->
+                        <path d="M165,115 L212,155" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#guideArrow)"/>
+                        <rect x="40" y="92" width="145" height="28" rx="6" fill="#0f1924" fill-opacity="0.85" stroke="#fbbf24" stroke-width="1"/>
+                        <text x="112" y="110" font-size="11.5" font-weight="600" fill="#fde68a" text-anchor="middle">Kim lệch góc α khỏi B-N</text>
+                    </svg>
+
+                    <!-- SVG TAB 3: THÍ NGHIỆM 14.3 (HAI DÒNG ĐIỆN SONG SONG) -->
+                    <svg id="stage-svg-3" viewBox="0 0 600 350" class="w-full h-full max-h-[360px] overflow-visible hidden">
+                        <!-- Giá đỡ thí nghiệm kim loại bên phải đặt trên mặt bàn -->
+                        <g transform="translate(395, 0)">
+                            <polygon points="15,225 85,195 175,245 105,278" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>
+                            <polygon points="15,225 105,278 105,294 15,240" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>
+                            <polygon points="105,278 175,245 175,260 105,294" fill="#64748b" stroke="#334155" stroke-width="1.8"/>
+                            <rect x="42" y="0" width="13" height="232" fill="url(#metalStand)" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Thanh ngang treo hai lá nhôm -->
+                            <rect x="-175" y="4" width="230" height="9" rx="3" fill="url(#metalStand)" stroke="#334155" stroke-width="1.4"/>
+                        </g>
+
+                        <!-- LÁ NHÔM TRÁI -->
+                        <g id="exp3-foil-left-group" transform="translate(0, 0)">
+                            <path id="exp3-foil-left" d="M250,12 L286,12 Q280,115 286,215 L250,232 Q244,122 250,12 Z" fill="#bae6fd" fill-opacity="0.9" stroke="#0284c7" stroke-width="1.6"/>
+                            <line x1="268" y1="185" x2="268" y2="115" stroke="#ef4444" stroke-width="3.2"/>
+                            <polygon id="exp3-arrow-left" points="268,104 261,119 275,119" fill="#ef4444"/>
+                            <text x="234" y="55" font-size="14" font-weight="800" fill="#fde68a">I₁</text>
+                        </g>
+
+                        <!-- LÁ NHÔM PHẢI -->
+                        <g id="exp3-foil-right-group" transform="translate(0, 0)">
+                            <path id="exp3-foil-right" d="M314,12 L350,12 Q356,120 350,228 L314,245 Q320,128 314,12 Z" fill="#bae6fd" fill-opacity="0.9" stroke="#0284c7" stroke-width="1.6"/>
+                            <line x1="332" y1="115" x2="332" y2="185" stroke="#ef4444" stroke-width="3.2"/>
+                            <polygon id="exp3-arrow-right" points="332,196 325,181 339,181" fill="#ef4444"/>
+                            <text x="358" y="55" font-size="14" font-weight="800" fill="#fde68a">I₂</text>
+                        </g>
+
+                        <!-- VECTOR LỰC TƯƠNG TÁC F -->
+                        <g id="exp3-vectors">
+                            <!-- Lực F tác dụng lên lá trái -->
+                            <g id="exp3-vec-left-group" transform="translate(0, 0)">
+                                <line id="exp3-vec-left-line" x1="266" y1="100" x2="195" y2="75" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#vecBlue)"/>
+                                <text id="exp3-vec-left-lbl" x="172" y="96" font-size="16" font-weight="800" fill="#7dd3fc">F⃗₁₂</text>
+                            </g>
+                            <!-- Lực F tác dụng lên lá phải -->
+                            <g id="exp3-vec-right-group" transform="translate(0, 0)">
+                                <line id="exp3-vec-right-line" x1="334" y1="112" x2="405" y2="137" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#vecBlue)"/>
+                                <text id="exp3-vec-right-lbl" x="412" y="155" font-size="16" font-weight="800" fill="#7dd3fc">F⃗₂₁</text>
+                            </g>
+                        </g>
+
+                        <!-- DÂY DẪN NGUỒN & KẸP CÁ SẤU (ĐỒNG BỘ DI CHUYỂN THEO KHOẢNG CÁCH HAI LÁ NHÔM) -->
+                        <path id="exp3-wire1-base" d="M25,255 C115,255 190,308 258,274 L265,254" fill="none" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round"/>
+                        <path id="exp3-wire1-anim" d="M25,255 C115,255 190,308 258,274 L265,254" fill="none" stroke="#fbbf24" stroke-width="2" class="current-flow-anim"/>
+                        <text x="65" y="242" font-size="13" font-weight="700" fill="#fde68a">Nguồn điện</text>
+
+                        <path id="exp3-wire2-base" d="M25,302 C135,302 240,348 320,290 L328,270" fill="none" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round"/>
+                        <path id="exp3-wire2-anim" d="M25,302 C135,302 240,348 320,290 L328,270" fill="none" stroke="#fbbf24" stroke-width="2" class="current-flow-reverse"/>
+
+                        <!-- Kẹp cá sấu trái -->
+                        <g id="exp3-clip-left" transform="translate(256, 214)">
+                            <rect x="2" y="34" width="12" height="14" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+                            <polygon points="4,34 15,2 21,5 12,35" fill="#f1f5f9" stroke="#334155" stroke-width="1.3"/>
+                            <polygon points="10,35 21,5 25,18 15,36" fill="#94a3b8" stroke="#334155" stroke-width="1.3"/>
+                        </g>
+
+                        <!-- Kẹp cá sấu phải -->
+                        <g id="exp3-clip-right" transform="translate(318, 227)">
+                            <rect x="2" y="34" width="12" height="14" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+                            <polygon points="4,34 15,2 21,5 12,35" fill="#f1f5f9" stroke="#334155" stroke-width="1.3"/>
+                            <polygon points="10,35 21,5 25,18 15,36" fill="#94a3b8" stroke="#334155" stroke-width="1.3"/>
+                        </g>
+                    </svg>
+
+                </div>
+            </section>
+
+            <!-- THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ THỜI GIAN THỰC -->
+            <aside id="hud-right" class="hud-card w-full lg:w-[300px] xl:w-[320px] rounded-xl p-3.5 flex flex-col justify-between shrink-0 transition-all duration-300">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <span>📊</span> THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+                        </h3>
+                        <span class="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> LIVE
+                        </span>
+                    </div>
+
+                    <!-- 3 Ô thông số kỹ thuật số nền tối (#0f1924) -->
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 text-center">
+                            <div id="metric-1-label" class="text-[10px] text-slate-400 font-medium truncate">Khoảng cách</div>
+                            <div id="metric-1-val" class="font-mono-tech text-sm font-bold text-amber-400 mt-0.5">12.0 cm</div>
+                        </div>
+                        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 text-center">
+                            <div id="metric-2-label" class="text-[10px] text-slate-400 font-medium truncate">Góc lệch Δα</div>
+                            <div id="metric-2-val" class="font-mono-tech text-sm font-bold text-sky-400 mt-0.5">0.0°</div>
+                        </div>
+                        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 text-center">
+                            <div id="metric-3-label" class="text-[10px] text-slate-400 font-medium truncate">Lực từ F</div>
+                            <div id="metric-3-val" class="font-mono-tech text-sm font-bold text-emerald-400 mt-0.5">0.00 mN</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ SVG biến thiên theo thời gian thực ở nửa dưới thẻ -->
+                <div class="flex-1 flex flex-col min-h-[145px] bg-[#0f1924] border border-slate-700/80 rounded-lg p-2.5">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                        <span id="chart-title" class="font-semibold text-slate-300">Biến thiên góc lệch Δα(t)</span>
+                        <span class="font-mono-tech text-amber-400/90">t (s)</span>
+                    </div>
+                    <svg id="realtime-chart" viewBox="0 0 260 115" class="w-full h-full flex-1 overflow-visible">
+                        <!-- Grid lines -->
+                        <line x1="25" y1="15" x2="255" y2="15" stroke="#1e293b" stroke-width="1"/>
+                        <line x1="25" y1="55" x2="255" y2="55" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="25" y1="95" x2="255" y2="95" stroke="#1e293b" stroke-width="1"/>
+                        <!-- Axes -->
+                        <line x1="25" y1="10" x2="25" y2="100" stroke="#64748b" stroke-width="1.2"/>
+                        <line x1="25" y1="100" x2="255" y2="100" stroke="#64748b" stroke-width="1.2"/>
+                        <!-- Y labels -->
+                        <text id="chart-y-max" x="21" y="18" font-size="8" fill="#94a3b8" text-anchor="end">+45</text>
+                        <text x="21" y="58" font-size="8" fill="#94a3b8" text-anchor="end">0</text>
+                        <text id="chart-y-min" x="21" y="98" font-size="8" fill="#94a3b8" text-anchor="end">-45</text>
+                        <!-- Live Waveform Polyline -->
+                        <polyline id="chart-polyline" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" points=""/>
+                        <circle id="chart-dot" cx="255" cy="55" r="3.5" fill="#fbbf24"/>
+                    </svg>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- ================= 3. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY ================= -->
+    <footer class="w-full bg-[#0f1924] border-t border-slate-700/90 px-3 sm:px-5 py-2.5 shrink-0 z-30 shadow-2xl">
+        <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
+            
+            <!-- Bên trái: 3 nút bấm ▶ BẮT ĐẦU, ⏸ TẠM DỪNG, ↻ THIẾT LẬP LẠI -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="startSim()" id="btn-start" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                    <span>▶</span> BẮT ĐẦU
+                </button>
+                <button onclick="pauseSim()" id="btn-pause" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs flex items-center gap-1.5 border border-slate-600 transition cursor-pointer">
+                    <span>⏸</span> TẠM DỪNG
+                </button>
+                <button onclick="resetSim()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs flex items-center gap-1.5 border border-slate-600 transition cursor-pointer">
+                    <span>↻</span> THIẾT LẬP LẠI
+                </button>
+            </div>
+
+            <!-- Ở giữa: 3 Tab thí nghiệm + Thanh trượt điều chỉnh thông số đầu vào -->
+            <div class="flex-1 w-full flex flex-col sm:flex-row items-center justify-center gap-3">
+                <!-- 3 Tabs chuyển bài thí nghiệm -->
+                <div class="flex items-center bg-[#162330] p-1 rounded-lg border border-slate-700 shrink-0">
+                    <button onclick="switchTab(1)" id="dock-tab-1" class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-[#0f1924] transition cursor-pointer">
+                        14.1 Nam châm
+                    </button>
+                    <button onclick="switchTab(2)" id="dock-tab-2" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                        14.2 Oersted
+                    </button>
+                    <button onclick="switchTab(3)" id="dock-tab-3" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                        14.3 Hai dòng điện
+                    </button>
+                </div>
+
+                <!-- Sliders điều chỉnh thông số đầu vào -->
+                <div class="flex items-center gap-4 w-full sm:w-auto max-w-md bg-[#162330] px-3 py-1.5 rounded-lg border border-slate-700/80">
+                    <div class="flex-1 min-w-[125px]">
+                        <div class="flex justify-between text-[11px] mb-0.5">
+                            <span id="slider1-label" class="text-slate-300 font-medium">Khoảng cách r:</span>
+                            <span id="slider1-val" class="font-mono-tech font-bold text-amber-400">12 cm</span>
+                        </div>
+                        <input type="range" id="dock-slider-1" min="5" max="22" step="1" value="12" oninput="onSliderChange()" class="w-full">
+                    </div>
+
+                    <div class="flex-1 min-w-[125px]">
+                        <div class="flex justify-between text-[11px] mb-0.5">
+                            <span id="slider2-label" class="text-slate-300 font-medium">Cảm ứng từ B:</span>
+                            <span id="slider2-val" class="font-mono-tech font-bold text-sky-400">Mạnh</span>
+                        </div>
+                        <input type="range" id="dock-slider-2" min="1" max="5" step="0.5" value="4" oninput="onSliderChange()" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bên phải: Nút bật/tắt Vector lực từ & Nút 🎛️ Hiện thông số -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleVectors()" id="btn-vectors" class="px-3 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600/40 text-sky-300 font-bold text-xs border border-sky-500/50 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>⇄</span> Vector lực từ
+                </button>
+                <button onclick="toggleHUD()" id="btn-hud" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>🎛️</span> <span id="btn-hud-text">Ẩn thông số</span>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        // ================= STATE & PHYSICS MODEL =================
+        const state = {
+            tab: 1,
+            isPlaying: true,
+            showVectors: true,
+            showHUD: true,
+            time: 0,
+            currentAngle: 29.2,
+            targetAngle: 29.2,
+            history: new Array(60).fill(0),
+            exp1: { mode: 'a', dist: 12, strength: 4 },
+            exp2: { mode: 'forward', dist: 4, current: 2.5 },
+            exp3: { mode: 'opposite', dist: 5, current: 3.0 }
+        };
+
+        // ================= TAB & SUB-MODE CONFIGURATION =================
+        const tabMeta = {
+            1: {
+                title: "Tương tác giữa nam châm và kim nam châm",
+                badge: "TN 14.1",
+                equipment: [
+                    "Kim nam châm có trục quay thẳng đứng",
+                    "Thanh nam châm thẳng sơn hai cực N - S",
+                    "Giá đỡ bằng vật liệu không nhiễm từ"
+                ],
+                explanation: `
+                    <p><strong class="text-amber-300">1. Kim nam châm tự do:</strong> Khi không có nam châm khác ở gần, kim luôn định hướng theo phương Bắc - Nam địa lý (cực N chỉ hướng Bắc, cực S chỉ hướng Nam).</p>
+                    <p><strong class="text-amber-300">2. Tương tác giữa hai cực:</strong> Các cực cùng tên (N-N hoặc S-S) đẩy nhau; các cực khác tên (N-S) hút nhau.</p>
+                    <p class="font-mono-tech text-[11px] bg-[#0f1924] p-1.5 rounded border border-slate-700 text-sky-300">F_từ ~ (m₁ · m₂) / r²</p>
+                `,
+                modes: [
+                    { id: 'a', label: 'a) Kim nam châm tự do' },
+                    { id: 'b', label: 'b) Cùng cực N - N (Đẩy)' },
+                    { id: 'c', label: 'c) Khác cực S - N (Hút)' }
+                ],
+                s1: { label: 'Khoảng cách r:', min: 6, max: 20, step: 1, val: 12, unit: ' cm' },
+                s2: { label: 'Từ trường B:', min: 1, max: 5, step: 0.5, val: 4, unit: ' mT' },
+                chartTitle: 'Biến thiên góc lệch Δα(t)',
+                yMax: '+45°', yMin: '-45°'
+            },
+            2: {
+                title: "Thí nghiệm Oersted: Dòng điện & Kim nam châm",
+                badge: "TN 14.2",
+                equipment: [
+                    "Dây dẫn thẳng nối với nguồn điện một chiều",
+                    "Kim nam châm đặt song song dưới dây dẫn",
+                    "Khóa K và biến trở điều chỉnh cường độ I"
+                ],
+                explanation: `
+                    <p><strong class="text-amber-300">1. Hiện tượng Oersted:</strong> Khi có dòng điện chạy qua dây dẫn đặt song song với kim nam châm, kim bị lệch khỏi phương Bắc - Nam ban đầu.</p>
+                    <p><strong class="text-amber-300">2. Đổi chiều dòng điện:</strong> Kim nam châm quay lệch theo chiều ngược lại, chứng tỏ xung quanh dòng điện tồn tại từ trường.</p>
+                    <p class="font-mono-tech text-[11px] bg-[#0f1924] p-1.5 rounded border border-slate-700 text-sky-300">B = 2·10⁻⁷ · (I / r) (T)</p>
+                `,
+                modes: [
+                    { id: 'off', label: 'Ngắt dòng điện (I = 0)' },
+                    { id: 'forward', label: 'Dòng điện Nam → Bắc (I ↑)' },
+                    { id: 'reverse', label: 'Đổi chiều Bắc → Nam (I ↓)' }
+                ],
+                s1: { label: 'Khoảng cách r:', min: 2, max: 10, step: 1, val: 4, unit: ' cm' },
+                s2: { label: 'Cường độ I:', min: 0.5, max: 5, step: 0.5, val: 2.5, unit: ' A' },
+                chartTitle: 'Góc lệch kim Oersted Δα(t)',
+                yMax: '+45°', yMin: '-45°'
+            },
+            3: {
+                title: "Tương tác từ giữa hai dòng điện song song",
+                badge: "TN 14.3",
+                equipment: [
+                    "Hai lá nhôm mỏng nhẹ treo thẳng đứng song song",
+                    "Nguồn điện một chiều & dây dẫn mềm",
+                    "Kẹp cá sấu tiếp điểm di động & giá đỡ"
+                ],
+                explanation: `
+                    <p><strong class="text-amber-300">1. Hai dòng điện ngược chiều:</strong> Hai lá nhôm đẩy nhau ra xa, võng ra phía ngoài.</p>
+                    <p><strong class="text-amber-300">2. Hai dòng điện cùng chiều:</strong> Hai lá nhôm hút nhau lại gần.</p>
+                    <p class="font-mono-tech text-[11px] bg-[#0f1924] p-1.5 rounded border border-slate-700 text-sky-300">F = 2·10⁻⁷ · (I₁·I₂ / r) · ℓ (N)</p>
+                `,
+                modes: [
+                    { id: 'opposite', label: 'Ngược chiều (↑ ↓ Đẩy nhau)' },
+                    { id: 'same', label: 'Cùng chiều (↑ ↑ Hút nhau)' },
+                    { id: 'off', label: 'Ngắt nguồn (I = 0)' }
+                ],
+                s1: { label: 'Khoảng cách d:', min: 3, max: 10, step: 1, val: 5, unit: ' cm' },
+                s2: { label: 'Cường độ I:', min: 1, max: 6, step: 0.5, val: 3.0, unit: ' A' },
+                chartTitle: 'Lực tương tác từ F(t)',
+                yMax: '+100', yMin: '-100'
+            }
+        };
+
+        // ================= UI SWITCHING =================
+        function switchTab(t) {
+            state.tab = t;
+            const meta = tabMeta[t];
+
+            // Update Header & HUD Left
+            document.getElementById('header-exp-title').textContent = meta.title;
+            document.getElementById('hud-exp-badge').textContent = meta.badge;
+            document.getElementById('equipment-list').innerHTML = meta.equipment
+                .map(item => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>${item}</span></li>`)
+                .join('');
+            document.getElementById('phenomenon-text').innerHTML = meta.explanation;
+
+            // Update Chart labels
+            document.getElementById('chart-title').textContent = meta.chartTitle;
+            document.getElementById('chart-y-max').textContent = meta.yMax;
+            document.getElementById('chart-y-min').textContent = meta.yMin;
+
+            // Toggle Stage SVGs
+            [1, 2, 3].forEach(idx => {
+                document.getElementById(`stage-svg-${idx}`).classList.toggle('hidden', idx !== t);
+                const dTab = document.getElementById(`dock-tab-${idx}`);
+                if (idx === t) {
+                    dTab.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-[#0f1924] transition cursor-pointer";
+                } else {
+                    dTab.className = "px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer";
+                }
+            });
+
+            // Configure Sliders
+            const s1 = document.getElementById('dock-slider-1');
+            const s2 = document.getElementById('dock-slider-2');
+            document.getElementById('slider1-label').textContent = meta.s1.label;
+            s1.min = meta.s1.min; s1.max = meta.s1.max; s1.step = meta.s1.step;
+            document.getElementById('slider2-label').textContent = meta.s2.label;
+            s2.min = meta.s2.min; s2.max = meta.s2.max; s2.step = meta.s2.step;
+
+            if (t === 1) { s1.value = state.exp1.dist; s2.value = state.exp1.strength; }
+            if (t === 2) { s1.value = state.exp2.dist; s2.value = state.exp2.current; }
+            if (t === 3) { s1.value = state.exp3.dist; s2.value = state.exp3.current; }
+
+            buildModeBar();
+            onSliderChange();
+        }
+
+        function buildModeBar() {
+            const meta = tabMeta[state.tab];
+            const currentMode = state.tab === 1 ? state.exp1.mode : (state.tab === 2 ? state.exp2.mode : state.exp3.mode);
+            const bar = document.getElementById('stage-mode-bar');
+            bar.innerHTML = meta.modes.map(m => {
+                const active = m.id === currentMode;
+                return `<button onclick="setSubMode('${m.id}')" class="px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                    active ? 'bg-amber-400 text-[#0f1924] shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                }">${m.label}</button>`;
+            }).join('');
+        }
+
+        function setSubMode(modeId) {
+            if (state.tab === 1) state.exp1.mode = modeId;
+            if (state.tab === 2) state.exp2.mode = modeId;
+            if (state.tab === 3) state.exp3.mode = modeId;
+            buildModeBar();
+            updatePhysicsVisuals();
+        }
+
+        function onSliderChange() {
+            const meta = tabMeta[state.tab];
+            const v1 = parseFloat(document.getElementById('dock-slider-1').value);
+            const v2 = parseFloat(document.getElementById('dock-slider-2').value);
+
+            document.getElementById('slider1-val').textContent = v1 + meta.s1.unit;
+            document.getElementById('slider2-val').textContent = v2 + meta.s2.unit;
+
+            if (state.tab === 1) { state.exp1.dist = v1; state.exp1.strength = v2; }
+            if (state.tab === 2) { state.exp2.dist = v1; state.exp2.current = v2; }
+            if (state.tab === 3) { state.exp3.dist = v1; state.exp3.current = v2; }
+
+            updatePhysicsVisuals();
+        }
+
+        // ================= DOCK CONTROLS =================
+        function startSim() {
+            state.isPlaying = true;
+            document.getElementById('btn-start').classList.replace('bg-slate-700', 'bg-emerald-600');
+            document.getElementById('btn-pause').classList.replace('bg-amber-600', 'bg-slate-700');
+            document.querySelectorAll('.current-flow-anim, .current-flow-reverse').forEach(el => el.classList.remove('paused-anim'));
+            updatePhysicsVisuals();
+        }
+
+        function pauseSim() {
+            state.isPlaying = false;
+            document.getElementById('btn-pause').classList.replace('bg-slate-700', 'bg-amber-600');
+            document.querySelectorAll('.current-flow-anim, .current-flow-reverse').forEach(el => el.classList.add('paused-anim'));
+        }
+
+        function resetSim() {
+            state.history = new Array(60).fill(0);
+            if (state.tab === 1) state.exp1 = { mode: 'a', dist: 12, strength: 4 };
+            if (state.tab === 2) state.exp2 = { mode: 'forward', dist: 4, current: 2.5 };
+            if (state.tab === 3) state.exp3 = { mode: 'opposite', dist: 5, current: 3.0 };
+            startSim();
+            switchTab(state.tab);
+        }
+
+        function toggleVectors() {
+            state.showVectors = !state.showVectors;
+            const btn = document.getElementById('btn-vectors');
+            btn.classList.toggle('bg-sky-600/30', state.showVectors);
+            btn.classList.toggle('text-sky-300', state.showVectors);
+            btn.classList.toggle('bg-slate-800', !state.showVectors);
+            btn.classList.toggle('text-slate-400', !state.showVectors);
+            updatePhysicsVisuals();
+        }
+
+        function toggleHUD() {
+            state.showHUD = !state.showHUD;
+            document.getElementById('hud-left').classList.toggle('hidden', !state.showHUD);
+            document.getElementById('hud-right').classList.toggle('hidden', !state.showHUD);
+            document.getElementById('btn-hud-text').textContent = state.showHUD ? 'Ẩn thông số' : 'Hiện thông số';
+        }
+
+        // ================= PHYSICS & SVG UPDATES =================
+        function updatePhysicsVisuals() {
+            const eqAngle = 29.2;
+
+            if (state.tab === 1) {
+                const { mode, dist, strength } = state.exp1;
+                const barMag = document.getElementById('exp1-bar-magnet');
+                const vecGroup = document.getElementById('exp1-vectors');
+                const callout = document.getElementById('exp1-callout-text');
+
+                // Move bar magnet according to distance slider
+                const offset = (dist - 12) * -4.2;
+                const dx = offset * Math.cos(Math.PI / 6);
+                const dy = -offset * Math.sin(Math.PI / 6);
+                barMag.setAttribute('transform', `translate(${dx}, ${dy})`);
+
+                let delta = 0;
+                let forceVal = 0;
+
+                if (mode === 'a') {
+                    barMag.classList.add('hidden');
+                    vecGroup.classList.add('hidden');
+                    callout.textContent = 'Kim tự do chỉ hướng Bắc - Nam';
+                    state.targetAngle = eqAngle;
+                } else {
+                    barMag.classList.remove('hidden');
+                    vecGroup.classList.toggle('hidden', !state.showVectors);
+                    forceVal = (strength * 18) / (dist * dist * 0.05);
+                    const magDeflect = Math.min(44, Math.max(10, forceVal * 1.4));
+
+                    if (mode === 'b') {
+                        // Same poles N-N repel
+                        document.getElementById('mag1-left-top').setAttribute('fill', '#60a5fa');
+                        document.getElementById('mag1-left-front').setAttribute('fill', '#2563eb');
+                        document.getElementById('mag1-left-label').textContent = 'S';
+                        document.getElementById('mag1-right-top').setAttribute('fill', '#f87171');
+                        document.getElementById('mag1-right-front').setAttribute('fill', '#ef4444');
+                        document.getElementById('mag1-right-label').textContent = 'N';
+
+                        document.getElementById('exp1-vec-1').setAttribute('x1', 228 + dx);
+                        document.getElementById('exp1-vec-1').setAttribute('y1', 175 + dy);
+                        document.getElementById('exp1-vec-1').setAttribute('x2', 265 + dx);
+                        document.getElementById('exp1-vec-1').setAttribute('y2', 153 + dy);
+                        document.getElementById('exp1-vec-label').textContent = 'F⃗ đẩy';
+                        callout.textContent = 'Hai cực N - N đẩy nhau';
+                        delta = magDeflect;
+                    } else {
+                        // Opposite poles S-N attract
+                        document.getElementById('mag1-left-top').setAttribute('fill', '#f87171');
+                        document.getElementById('mag1-left-front').setAttribute('fill', '#ef4444');
+                        document.getElementById('mag1-left-label').textContent = 'N';
+                        document.getElementById('mag1-right-top').setAttribute('fill', '#60a5fa');
+                        document.getElementById('mag1-right-front').setAttribute('fill', '#2563eb');
+                        document.getElementById('mag1-right-label').textContent = 'S';
+
+                        document.getElementById('exp1-vec-1').setAttribute('x1', 265 + dx);
+                        document.getElementById('exp1-vec-1').setAttribute('y1', 153 + dy);
+                        document.getElementById('exp1-vec-1').setAttribute('x2', 228 + dx);
+                        document.getElementById('exp1-vec-1').setAttribute('y2', 175 + dy);
+                        document.getElementById('exp1-vec-label').textContent = 'F⃗ hút';
+                        callout.textContent = 'Hai cực S - N hút nhau';
+                        delta = -magDeflect * 0.85;
+                    }
+                    state.targetAngle = eqAngle + delta;
+                }
+
+                // Update HUD metrics
+                document.getElementById('metric-1-label').textContent = 'Khoảng cách r';
+                document.getElementById('metric-1-val').textContent = `${dist.toFixed(1)} cm`;
+                document.getElementById('metric-2-label').textContent = 'Góc lệch Δα';
+                document.getElementById('metric-2-val').textContent = `${delta.toFixed(1)}°`;
+                document.getElementById('metric-3-label').textContent = 'Lực từ F';
+                document.getElementById('metric-3-val').textContent = `${forceVal.toFixed(2)} mN`;
+            }
+
+            if (state.tab === 2) {
+                const { mode, dist, current } = state.exp2;
+                const wireGroup = document.getElementById('exp2-wire-group');
+                const currAnim = document.getElementById('exp2-curr-anim');
+                const arrow = document.getElementById('exp2-arrow');
+                const vecGroup = document.getElementById('exp2-vectors');
+
+                const wireY = -(dist - 4) * 4.5;
+                wireGroup.setAttribute('transform', `translate(0, ${wireY})`);
+
+                const B_microT = mode === 'off' ? 0 : (20 * current) / dist;
+                let delta = 0;
+
+                if (mode === 'off') {
+                    currAnim.classList.add('hidden');
+                    arrow.classList.add('hidden');
+                    vecGroup.classList.add('hidden');
+                    state.targetAngle = 28.5;
+                } else {
+                    currAnim.classList.remove('hidden');
+                    arrow.classList.remove('hidden');
+                    vecGroup.classList.toggle('hidden', !state.showVectors);
+
+                    const deflect = Math.min(44, Math.max(8, B_microT * 1.6));
+                    if (mode === 'forward') {
+                        delta = -deflect;
+                        arrow.setAttribute('transform', 'translate(312, 125) rotate(28.1)');
+                        currAnim.classList.add('current-flow-anim');
+                        currAnim.classList.remove('current-flow-reverse');
+                    } else {
+                        delta = deflect;
+                        arrow.setAttribute('transform', 'translate(312, 125) rotate(208.1)');
+                        currAnim.classList.remove('current-flow-anim');
+                        currAnim.classList.add('current-flow-reverse');
+                    }
+                    state.targetAngle = 28.5 + delta;
+                }
+
+                document.getElementById('metric-1-label').textContent = 'Cảm ứng từ B';
+                document.getElementById('metric-1-val').textContent = `${B_microT.toFixed(1)} μT`;
+                document.getElementById('metric-2-label').textContent = 'Góc lệch Δα';
+                document.getElementById('metric-2-val').textContent = `${delta.toFixed(1)}°`;
+                document.getElementById('metric-3-label').textContent = 'Cường độ I';
+                document.getElementById('metric-3-val').textContent = `${mode === 'off' ? '0.0' : current.toFixed(1)} A`;
+            }
+
+            if (state.tab === 3) {
+                const { mode, dist, current } = state.exp3;
+                const gap = (dist - 5) * 4.5;
+
+                // Di chuyển hai lá nhôm & tiếp điểm kẹp cá sấu đồng bộ
+                document.getElementById('exp3-foil-left-group').setAttribute('transform', `translate(${-gap}, 0)`);
+                document.getElementById('exp3-foil-right-group').setAttribute('transform', `translate(${gap}, 0)`);
+
+                document.getElementById('exp3-clip-left').setAttribute('transform', `translate(${256 - gap}, 214)`);
+                document.getElementById('exp3-clip-right').setAttribute('transform', `translate(${318 + gap}, 227)`);
+
+                // Cập nhật dây dẫn nối liền kẹp cá sấu
+                const d1 = `M25,255 C115,255 ${190 - gap * 0.5},308 ${258 - gap},274 L${264 - gap},256`;
+                const d2 = `M25,302 C135,302 ${240 + gap * 0.5},348 ${320 + gap},290 L${327 + gap},272`;
+                document.getElementById('exp3-wire1-base').setAttribute('d', d1);
+                document.getElementById('exp3-wire1-anim').setAttribute('d', d1);
+                document.getElementById('exp3-wire2-base').setAttribute('d', d2);
+                document.getElementById('exp3-wire2-anim').setAttribute('d', d2);
+
+                document.getElementById('exp3-vec-left-group').setAttribute('transform', `translate(${-gap}, 0)`);
+                document.getElementById('exp3-vec-right-group').setAttribute('transform', `translate(${gap}, 0)`);
+
+                const foilL = document.getElementById('exp3-foil-left');
+                const foilR = document.getElementById('exp3-foil-right');
+                const vecGroup = document.getElementById('exp3-vectors');
+                const w1Anim = document.getElementById('exp3-wire1-anim');
+                const w2Anim = document.getElementById('exp3-wire2-anim');
+
+                let forceMicroN = mode === 'off' ? 0 : (20 * current * current) / dist;
+
+                if (mode === 'off') {
+                    foilL.setAttribute('d', 'M250,12 L286,12 L286,215 L250,232 Z');
+                    foilR.setAttribute('d', 'M314,12 L350,12 L350,228 L314,245 Z');
+                    vecGroup.classList.add('hidden');
+                    w1Anim.classList.add('hidden');
+                    w2Anim.classList.add('hidden');
+                } else {
+                    w1Anim.classList.remove('hidden');
+                    w2Anim.classList.remove('hidden');
+                    vecGroup.classList.toggle('hidden', !state.showVectors);
+
+                    const bend = Math.min(25, Math.max(6, forceMicroN * 0.35));
+                    if (mode === 'opposite') {
+                        // Đẩy ra ngoài
+                        foilL.setAttribute('d', `M250,12 L286,12 Q${286 - bend},115 286,215 L250,232 Q${250 - bend},122 250,12 Z`);
+                        foilR.setAttribute('d', `M314,12 L350,12 Q${350 + bend},120 350,228 L314,245 Q${314 + bend},128 314,12 Z`);
+                        document.getElementById('exp3-arrow-left').setAttribute('points', '268,104 261,119 275,119');
+                        document.getElementById('exp3-arrow-right').setAttribute('points', '332,196 325,181 339,181');
+                        w2Anim.classList.add('current-flow-reverse');
+                        w2Anim.classList.remove('current-flow-anim');
+
+                        document.getElementById('exp3-vec-left-line').setAttribute('x1', '266');
+                        document.getElementById('exp3-vec-left-line').setAttribute('x2', '195');
+                        document.getElementById('exp3-vec-right-line').setAttribute('x1', '334');
+                        document.getElementById('exp3-vec-right-line').setAttribute('x2', '405');
+                    } else {
+                        // Hút vào trong
+                        const inBend = bend * 0.7;
+                        foilL.setAttribute('d', `M250,12 L286,12 Q${286 + inBend},115 286,215 L250,232 Q${250 + inBend},122 250,12 Z`);
+                        foilR.setAttribute('d', `M314,12 L350,12 Q${350 - inBend},120 350,228 L314,245 Q${314 - inBend},128 314,12 Z`);
+                        document.getElementById('exp3-arrow-left').setAttribute('points', '268,104 261,119 275,119');
+                        document.getElementById('exp3-arrow-right').setAttribute('points', '332,104 325,119 339,119');
+                        w2Anim.classList.remove('current-flow-reverse');
+                        w2Anim.classList.add('current-flow-anim');
+
+                        document.getElementById('exp3-vec-left-line').setAttribute('x1', '220');
+                        document.getElementById('exp3-vec-left-line').setAttribute('x2', '275');
+                        document.getElementById('exp3-vec-right-line').setAttribute('x1', '380');
+                        document.getElementById('exp3-vec-right-line').setAttribute('x2', '325');
+                        forceMicroN = -forceMicroN; // Hiển thị dấu âm cho lực hút
+                    }
+                }
+
+                document.getElementById('metric-1-label').textContent = 'Khoảng cách d';
+                document.getElementById('metric-1-val').textContent = `${dist.toFixed(1)} cm`;
+                document.getElementById('metric-2-label').textContent = 'Dòng điện I₁,₂';
+                document.getElementById('metric-2-val').textContent = `${mode === 'off' ? '0.0' : current.toFixed(1)} A`;
+                document.getElementById('metric-3-label').textContent = 'Lực từ F';
+                document.getElementById('metric-3-val').textContent = `${forceMicroN.toFixed(1)} μN`;
+            }
+        }
+
+        // ================= REAL-TIME ANIMATION LOOP (requestAnimationFrame) =================
+        function animateLoop() {
+            if (state.isPlaying) {
+                state.time += 0.05;
+
+                // Smooth spring damping + subtle magnetic micro-oscillation
+                const microOsc = Math.sin(state.time * 4) * 0.6;
+                state.currentAngle += (state.targetAngle - state.currentAngle) * 0.12;
+                const renderAngle = state.currentAngle + microOsc;
+
+                if (state.tab === 1) {
+                    document.getElementById('exp1-needle').setAttribute('transform', `rotate(${renderAngle} 320 170)`);
+                    state.history.push(renderAngle - 29.2);
+                } else if (state.tab === 2) {
+                    document.getElementById('exp2-needle').setAttribute('transform', `rotate(${renderAngle} 300 175)`);
+                    state.history.push(renderAngle - 28.5);
+                } else if (state.tab === 3) {
+                    const { mode, dist, current } = state.exp3;
+                    const fVal = mode === 'off' ? 0 : ((mode === 'opposite' ? 1 : -1) * (20 * current * current) / dist) + Math.sin(state.time * 5) * 1.2;
+                    state.history.push(fVal * 0.45);
+                }
+
+                if (state.history.length > 60) state.history.shift();
+                drawRealtimeChart();
+            }
+            requestAnimationFrame(animateLoop);
+        }
+
+        function drawRealtimeChart() {
+            const poly = document.getElementById('chart-polyline');
+            const dot = document.getElementById('chart-dot');
+            const startX = 25;
+            const width = 230;
+            const midY = 55;
+
+            const pts = state.history.map((val, idx) => {
+                const x = startX + (idx / 59) * width;
+                const clamped = Math.max(-42, Math.min(42, val));
+                const y = midY - clamped;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+
+            poly.setAttribute('points', pts.join(' '));
+            const lastPt = pts[pts.length - 1].split(',');
+            dot.setAttribute('cx', lastPt[0]);
+            dot.setAttribute('cy', lastPt[1]);
+        }
+
+        // ================= INIT =================
+        window.onload = function() {
+            switchTab(1);
+            animateLoop();
+        };
+    </script>
+</body>
+</html>

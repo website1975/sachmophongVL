@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vật Lí 12 - Sự Chuyển Thể Của Nước & Chất Kết Tinh</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Three.js & OrbitControls (r128) cho mô hình 3D phân tử sắc nét -->
+    <script src="../assets/vendor/three/three.min.js"></script>
+    <script src="../assets/vendor/three/OrbitControls.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+            user-select: none;
+        }
+
+        /* Thanh cuộn tinh tế cho khung giải thích */
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 25, 36, 0.55); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.75); }
+
+        /* Thanh trượt tùy chỉnh trên Dock */
+        input[type=range].lab-slider {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+            border: 2px solid #d97706;
+            transition: transform 0.12s ease;
+        }
+        input[type=range].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type=range].lab-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #34d399 42%, #fbbf24 72%, #ef4444 100%);
+        }
+
+        /* Hiệu ứng phát sáng bọt khí & ngọn lửa bếp */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 1; }
+        }
+        .heater-glow {
+            animation: pulseGlow 1.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col bg-[#162330]">
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER CỐ ĐỊNH (CAO ~78PX, NỀN TỐI #162330, THIẾT KẾ CHUẨN SÁCH)    -->
+    <!-- ===================================================================== -->
+    <header class="relative w-full min-h-[78px] lg:h-[78px] bg-[#162330] border-b border-slate-700/80 flex-shrink-0 z-30 shadow-xl overflow-hidden">
+        
+        <!-- Nền góc phải: Thanh ngang vàng nhạt (#fde68a) phía trên & tên bài thí nghiệm phía dưới -->
+        <div class="w-full h-full flex flex-col lg:flex-row">
+            <!-- Khoảng trống bên trái dành cho dải ruy-băng vàng cam -->
+            <div class="hidden lg:block lg:w-[60%] h-full"></div>
+
+            <!-- Khối bên phải (~40% chiều rộng trên desktop, full trên mobile) -->
+            <div class="w-full lg:w-[40%] flex flex-col justify-between h-full pl-[84px] lg:pl-8 pr-4">
+                <!-- Thanh ngang vàng nhạt -->
+                <div class="bg-[#fde68a] text-[#162330] text-[10px] sm:text-[11px] font-extrabold tracking-wider uppercase py-1 px-3 lg:-ml-10 lg:pl-14 text-center lg:text-right shadow-sm whitespace-nowrap truncate">
+                    VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </div>
+                <!-- Vùng tối hiển thị nổi bật tên bài thí nghiệm -->
+                <div class="flex-1 flex items-center justify-center py-1.5 lg:py-0">
+                    <h2 class="text-sm sm:text-base xl:text-[17px] font-extrabold text-white tracking-tight text-center whitespace-nowrap truncate">
+                        Sự chuyển thể của nước &amp; chất kết tinh
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dải ruy-băng gradient vàng cam (#d97706 -> #fbbf24) vát chéo cạnh phải bên trái -->
+        <div class="lg:absolute lg:top-0 lg:left-0 lg:w-[62%] lg:h-[54px] bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] shadow-lg flex items-center pl-[82px] sm:pl-[90px] pr-8 py-2 lg:py-0"
+             style="clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0% 100%);">
+            <h1 class="text-sm sm:text-lg xl:text-[21px] font-extrabold text-white uppercase tracking-wide drop-shadow whitespace-nowrap truncate">
+                CHƯƠNG 1: VẬT LÝ NHIỆT
+            </h1>
+        </div>
+
+        <!-- Nhãn phụ ngay dưới dải ruy-băng -->
+        <div class="hidden lg:flex items-center pl-[90px] h-[24px] text-[11.5px] font-medium text-slate-300/90 tracking-wide whitespace-nowrap">
+            Sách mô phỏng thí nghiệm - Vật lí 12
+        </div>
+
+        <!-- Huy hiệu hình khiên viền vàng góc trên trái -->
+        <div class="absolute top-1 left-2.5 sm:left-3.5 w-[66px] h-[70px] z-40 drop-shadow-lg pointer-events-none">
+            <svg viewBox="0 0 100 108" class="w-full h-full">
+                <!-- Viền ngoài hình khiên vàng -->
+                <path d="M50 3 L93 17 L93 56 C93 82 73 97 50 105 C27 97 7 82 7 56 L7 17 Z"
+                      fill="#1b2a38" stroke="#fbbf24" stroke-width="4.5"/>
+                <path d="M50 8 L88 21 L88 55 C88 78 70 92 50 99 C30 92 12 78 12 55 L12 21 Z"
+                      fill="none" stroke="#d97706" stroke-width="1.5"/>
+                <!-- Chữ cong phía trên -->
+                <text x="50" y="24" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử -->
+                <g transform="translate(50, 52)" stroke="#fbbf24" fill="none" stroke-width="2">
+                    <ellipse rx="23" ry="8.5" transform="rotate(0)"/>
+                    <ellipse rx="23" ry="8.5" transform="rotate(60)"/>
+                    <ellipse rx="23" ry="8.5" transform="rotate(120)"/>
+                    <circle r="4.2" fill="#fbbf24" stroke="none"/>
+                </g>
+                <!-- Chữ dưới biểu tượng -->
+                <text x="50" y="80" text-anchor="middle" fill="#f8fafc" font-size="7.6" font-weight="700">MÔ PHỎNG</text>
+                <text x="50" y="89" text-anchor="middle" fill="#f8fafc" font-size="7.6" font-weight="700">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) + 2 THẺ HUD NỔI         -->
+    <!-- ===================================================================== -->
+    <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+
+        <!-- Nền Lab Stage chia 2 mảng: Tường lưới kỹ thuật (62%) & Mặt bàn sáng bóng (38%) -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col">
+            <!-- Tường phòng thí nghiệm xanh đen (#1b2a38 -> #263849) có lưới kỹ thuật mờ -->
+            <div class="h-[62%] w-full relative" style="background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);">
+                <svg class="w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="tech-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+                            <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#94a3b8" stroke-width="0.7"/>
+                            <path d="M 180 0 L 0 0 0 180" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#tech-grid)"/>
+                </svg>
+            </div>
+            <!-- Đường chân tường -->
+            <div class="h-[3px] w-full bg-slate-900/80 shadow"></div>
+            <!-- Mặt bàn thí nghiệm sáng bóng (#94a3b8 -> #64748b) -->
+            <div class="flex-1 w-full relative" style="background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);">
+                <div class="w-full h-3 bg-white/15"></div>
+            </div>
+        </div>
+
+        <!-- KHU VỰC DỤNG CỤ THÍ NGHIỆM TRUNG TÂM (SVG ĐỘNG HỌC + CẤU TRÚC 3D PHÂN TỬ) -->
+        <section class="relative z-10 w-full lg:h-full flex flex-col items-center justify-center px-3 py-4 lg:py-2">
+            
+            <!-- Thẻ tiêu đề trạng thái trên sân khấu -->
+            <div class="mb-2 px-3.5 py-1 rounded-full bg-[#0f1924]/85 border border-amber-400/40 backdrop-blur-md flex items-center gap-2 shadow-md">
+                <span id="stage-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                <span id="stage-status-text" class="text-xs font-bold text-amber-300 tracking-wide whitespace-nowrap">
+                    NƯỚC (H₂O) — THỂ RẮN (MẠNG TINH THỂ LỤC GIÁC)
+                </span>
+            </div>
+
+            <!-- Khung sân khấu chính: Bình thí nghiệm SVG + Buồng quan sát 3D phân tử -->
+            <div class="w-full max-w-[660px] h-[340px] sm:h-[390px] lg:h-[76%] max-h-[500px] grid grid-cols-12 gap-2 items-center">
+                
+                <!-- Cột 1 (7/12): Mô hình dụng cụ thí nghiệm SVG sắc nét -->
+                <div class="col-span-7 h-full flex items-center justify-center">
+                    <svg id="lab-apparatus-svg" viewBox="0 0 380 420" class="w-full h-full max-h-[450px] drop-shadow-2xl">
+                        <defs>
+                            <!-- Gradient thủy tinh cốc đong -->
+                            <linearGradient id="glass-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                                <stop offset="20%" stop-color="#e2e8f0" stop-opacity="0.08"/>
+                                <stop offset="80%" stop-color="#e2e8f0" stop-opacity="0.06"/>
+                                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.24"/>
+                            </linearGradient>
+                            <!-- Gradient chất bên trong cốc -->
+                            <linearGradient id="substance-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop id="sub-stop-top" offset="0%" stop-color="#7dd3fc" stop-opacity="0.82"/>
+                                <stop id="sub-stop-bot" offset="100%" stop-color="#0284c7" stop-opacity="0.92"/>
+                            </linearGradient>
+                            <!-- Bóng đổ trên mặt bàn -->
+                            <radialGradient id="table-shadow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#0f172a" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Bóng đổ của bộ thí nghiệm trên mặt bàn -->
+                        <ellipse cx="175" cy="392" rx="135" ry="16" fill="url(#table-shadow)"/>
+
+                        <!-- Đế bếp điện gia nhiệt / làm lạnh -->
+                        <g id="heater-unit">
+                            <rect x="75" y="346" width="200" height="40" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                            <rect x="85" y="353" width="180" height="10" rx="3" fill="#0f172a"/>
+                            <!-- Đèn LED trạng thái bếp -->
+                            <circle id="heater-led" cx="102" cy="374" r="4.5" fill="#64748b"/>
+                            <text id="heater-label" x="115" y="378" fill="#cbd5e1" font-size="10" font-weight="700">CHẾ ĐỘ: GIỮ NHIỆT</text>
+                            <!-- Mâm nhiệt phát sáng -->
+                            <rect id="heater-plate" x="92" y="340" width="166" height="7" rx="3" fill="#475569"/>
+                        </g>
+
+                        <!-- Giá đỡ & kẹp nhiệt kế -->
+                        <rect x="44" y="42" width="8" height="344" rx="3" fill="#334155" stroke="#64748b" stroke-width="1"/>
+                        <rect x="28" y="382" width="44" height="8" rx="3" fill="#1e293b"/>
+                        <rect x="48" y="76" width="76" height="7" rx="2" fill="#475569"/>
+                        <rect x="112" y="70" width="14" height="19" rx="3" fill="#64748b"/>
+
+                        <!-- Cốc thủy tinh chịu nhiệt chứa mẫu vật -->
+                        <g id="beaker-group">
+                            <!-- Khối thể tích chất (thay đổi chiều cao theo V/V0) -->
+                            <!-- Đáy cốc tại y = 336. Chiều cao V0 = 150px (từ y=186 đến y=336) -->
+                            <rect id="svg-substance-rect" x="98" y="186" width="154" height="150" rx="4" fill="url(#substance-grad)"/>
+                            
+                            <!-- Bề mặt thoáng elip -->
+                            <ellipse id="svg-surface-ellipse" cx="175" cy="186" rx="77" ry="8" fill="#bae6fd" fill-opacity="0.65"/>
+
+                            <!-- Nhóm hạt bọt khí khi sôi & hơi bay lên -->
+                            <g id="svg-bubbles-group"></g>
+                            <g id="svg-steam-group"></g>
+
+                            <!-- Vạch chuẩn V0 = 100% (y = 186) -->
+                            <line x1="88" y1="186" x2="262" y2="186" stroke="#10b981" stroke-width="2.2" stroke-dasharray="6,4"/>
+                            <rect x="255" y="175" width="42" height="18" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+                            <text x="276" y="187" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="800">100% V₀</text>
+
+                            <!-- Vạch chia độ trên thành cốc -->
+                            <g stroke="#cbd5e1" stroke-width="1.2" opacity="0.65">
+                                <line x1="102" y1="146" x2="114" y2="146"/>
+                                <line x1="102" y1="186" x2="118" y2="186"/>
+                                <line x1="102" y1="226" x2="114" y2="226"/>
+                                <line x1="102" y1="266" x2="118" y2="266"/>
+                                <line x1="102" y1="306" x2="114" y2="306"/>
+                            </g>
+
+                            <!-- Thân cốc thủy tinh -->
+                            <path d="M 92 115 L 96 332 C 96 337 100 340 105 340 L 245 340 C 250 340 254 337 254 332 L 258 115"
+                                  fill="url(#glass-grad)" stroke="#e2e8f0" stroke-width="2.5"/>
+                            <!-- Miệng cốc -->
+                            <ellipse cx="175" cy="115" rx="83" ry="9" fill="none" stroke="#f8fafc" stroke-width="2.2"/>
+                        </g>
+
+                        <!-- Nhiệt kế thủy ngân nhúng trong mẫu chất -->
+                        <g id="thermometer-group">
+                            <!-- Thân ống thủy tinh -->
+                            <rect x="114" y="34" width="10" height="236" rx="5" fill="#f8fafc" fill-opacity="0.88" stroke="#94a3b8" stroke-width="1.5"/>
+                            <!-- Cột thủy ngân đỏ động -->
+                            <rect id="thermo-mercury" x="117" y="160" width="4" height="110" rx="2" fill="#ef4444"/>
+                            <!-- Bầu nhiệt kế -->
+                            <circle cx="119" cy="274" r="9" fill="#ef4444" stroke="#f8fafc" stroke-width="1.5"/>
+                        </g>
+
+                        <!-- Đường chỉ dẫn chú thích trực tiếp trên hình SVG -->
+                        <g font-size="10.5" font-weight="600" fill="#f8fafc">
+                            <!-- Chú thích nhiệt kế -->
+                            <polyline points="124,52 155,36 235,36" fill="none" stroke="#fbbf24" stroke-width="1.3"/>
+                            <circle cx="124" cy="52" r="2.8" fill="#fbbf24"/>
+                            <text x="160" y="32" fill="#fde68a">Nhiệt kế đo T (°C)</text>
+
+                            <!-- Chú thích mực chất lỏng / rắn hiện tại -->
+                            <polyline id="svg-level-pointer" points="235,186 268,148 368,148" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
+                            <circle id="svg-level-dot" cx="235" cy="186" r="3" fill="#38bdf8"/>
+                            <text id="svg-level-label" x="270" y="143" fill="#7dd3fc">V = 100.0% V₀</text>
+
+                            <!-- Chú thích nguồn nhiệt -->
+                            <polyline points="245,366 278,325 368,325" fill="none" stroke="#fb923c" stroke-width="1.3"/>
+                            <circle cx="245" cy="366" r="2.8" fill="#fb923c"/>
+                            <text x="280" y="320" fill="#fdba74">Nguồn cấp nhiệt</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Cột 2 (5/12): Kính hiển vi 3D phân tử (Three.js OrbitControls) -->
+                <div class="col-span-5 h-[88%] flex flex-col bg-[#0f1924]/90 border border-amber-400/40 rounded-xl overflow-hidden shadow-2xl relative">
+                    <div class="px-2.5 py-1.5 bg-[#162330] border-b border-slate-700/80 flex items-center justify-between">
+                        <span class="text-[10.5px] font-bold text-amber-300 uppercase tracking-wider whitespace-nowrap">🔬 Cấu trúc phân tử 3D</span>
+                        <span class="text-[9.5px] text-slate-400 whitespace-nowrap">Kéo xoay 360°</span>
+                    </div>
+                    <div id="canvas-3d-container" class="relative flex-1 w-full cursor-grab active:cursor-grabbing"></div>
+                    <div id="legend-3d" class="px-2.5 py-1 bg-[#162330]/95 border-t border-slate-800 text-[10px] text-slate-300 flex items-center justify-around whitespace-nowrap">
+                        <span>🔴 Oxy</span>
+                        <span>⚪ Hydro</span>
+                        <span>┄ Liên kết H</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. HAI THẺ HUD NỔI BÁN TRONG SUỐT HAI BÊN (GLASSMORPHISM)             -->
+        <!-- ===================================================================== -->
+        <div id="hud-panels-wrapper" class="relative lg:static z-20 px-3 pb-4 lg:p-0 grid grid-cols-1 md:grid-cols-2 lg:block gap-3 transition-opacity duration-200">
+            
+            <!-- THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+            <aside class="lg:absolute lg:top-3 lg:left-3 lg:w-[275px] xl:w-[295px] lg:max-h-[calc(100%-24px)] rounded-xl border border-slate-600/50 shadow-2xl p-3 flex flex-col backdrop-blur-md"
+                   style="background: rgba(24, 38, 53, 0.86);">
+                
+                <div class="flex items-center justify-between border-b border-slate-600/50 pb-1.5 mb-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 whitespace-nowrap">
+                        DỤNG CỤ THÍ NGHIỆM
+                    </h3>
+                    <span id="hud-lattice-tag" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700/60 whitespace-nowrap">
+                        Mạng lục giác
+                    </span>
+                </div>
+
+                <!-- Danh sách 4 dụng cụ chính kèm dấu tích xanh (✓) -->
+                <ul class="space-y-1.5 text-[11.5px] text-slate-100 mb-2.5">
+                    <li class="flex items-center gap-2 whitespace-nowrap truncate">
+                        <span class="text-emerald-400 font-extrabold">✓</span>
+                        <span>Cốc thủy tinh chia độ (vạch <i>V</i><sub>0</sub>)</span>
+                    </li>
+                    <li class="flex items-center gap-2 whitespace-nowrap truncate">
+                        <span class="text-emerald-400 font-extrabold">✓</span>
+                        <span>Nhiệt kế điện tử &amp; thủy ngân</span>
+                    </li>
+                    <li class="flex items-center gap-2 whitespace-nowrap truncate">
+                        <span class="text-emerald-400 font-extrabold">✓</span>
+                        <span>Bếp gia nhiệt &amp; bộ làm lạnh</span>
+                    </li>
+                    <li class="flex items-center gap-2 whitespace-nowrap truncate">
+                        <span class="text-emerald-400 font-extrabold">✓</span>
+                        <span id="tool-sample-name">Mẫu Nước tinh khiết (H<sub>2</sub>O)</span>
+                    </li>
+                </ul>
+
+                <!-- Mục Giải thích hiện tượng với thanh cuộn dọc độc lập -->
+                <div class="flex-1 min-h-[115px] lg:min-h-[140px] flex flex-col">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1 whitespace-nowrap">
+                        Giải thích hiện tượng
+                    </div>
+                    <div id="physics-explanation" class="custom-scroll flex-1 overflow-y-auto bg-[#0f1924]/85 border border-slate-700/70 rounded-lg p-2.5 text-[11.5px] text-slate-200 leading-relaxed space-y-1.5">
+                        <p><b>• Thể rắn (Nước đá):</b> Các phân tử H<sub>2</sub>O liên kết với nhau bằng liên kết Hydro tạo thành mạng tinh thể lục giác rỗng (<i>D</i> = 0,917 g/cm³), chiếm thể tích 100% <i>V</i><sub>0</sub>.</p>
+                        <p><b>• Tính dị thường khi nóng chảy (0°C):</b> Mạng lục giác sập xuống khiến các phân tử xếp xít nhau hơn, thể tích giảm còn 91,7% <i>V</i><sub>0</sub> và khối lượng riêng tăng lên 1,000 g/cm³.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+            <aside class="lg:absolute lg:top-3 lg:right-3 lg:w-[285px] xl:w-[305px] lg:max-h-[calc(100%-24px)] rounded-xl border border-slate-600/50 shadow-2xl p-3 flex flex-col backdrop-blur-md"
+                   style="background: rgba(24, 38, 53, 0.86);">
+                
+                <div class="flex items-center justify-between border-b border-slate-600/50 pb-1.5 mb-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 whitespace-nowrap">
+                        THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+                    </h3>
+                </div>
+
+                <!-- 3 Ô thông số kỹ thuật số nền tối (#0f1924) -->
+                <div class="space-y-1.5 mb-2.5">
+                    <!-- Ô 1: Nhiệt độ & Trạng thái -->
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block whitespace-nowrap">Nhiệt độ mẫu (<i>T</i>)</span>
+                            <span id="hud-phase-short" class="text-[11px] font-semibold text-sky-400 block whitespace-nowrap truncate">Thể Rắn</span>
+                        </div>
+                        <span id="hud-temp-val" class="text-base font-extrabold text-amber-300 tabular-nums whitespace-nowrap">-15.0 °C</span>
+                    </div>
+
+                    <!-- Ô 2: Khối lượng riêng & Thể tích tỉ đối -->
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block whitespace-nowrap">KLR (<i>D</i>) &amp; Thể tích</span>
+                            <span id="hud-vol-val" class="text-[11px] font-semibold text-emerald-400 block whitespace-nowrap">V = 100.0% V₀</span>
+                        </div>
+                        <span id="hud-den-val" class="text-sm font-extrabold text-white tabular-nums whitespace-nowrap">0.917 g/cm³</span>
+                    </div>
+
+                    <!-- Ô 3: Tốc độ trung bình phân tử -->
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block whitespace-nowrap">Tốc độ trung bình (<i>v̄</i>)</span>
+                            <span class="text-[10.5px] text-slate-400 block whitespace-nowrap">Chuyển động nhiệt</span>
+                        </div>
+                        <span id="hud-spd-val" class="text-sm font-extrabold text-sky-300 tabular-nums whitespace-nowrap">551 m/s</span>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ SVG biến thiên theo thời gian thực ở nửa dưới thẻ -->
+                <div class="flex-1 flex flex-col min-h-[145px]">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10.5px] font-bold text-slate-300 whitespace-nowrap">Đồ thị <i>D</i>(<i>T</i>): Nước vs Chất kết tinh</span>
+                        <span id="chart-points-tag" class="text-[10px] text-amber-300 font-semibold whitespace-nowrap">0°C / 100°C</span>
+                    </div>
+                    <div class="flex-1 bg-[#0f1924] border border-slate-700/80 rounded-lg p-1.5 flex items-center justify-center">
+                        <svg id="realtime-svg-chart" viewBox="0 0 260 120" class="w-full h-full">
+                            <!-- Lưới trục tọa độ -->
+                            <line x1="26" y1="12" x2="26" y2="100" stroke="#475569" stroke-width="1.2"/>
+                            <line x1="26" y1="100" x2="250" y2="100" stroke="#475569" stroke-width="1.2"/>
+                            <!-- Vùng nóng chảy -->
+                            <rect x="78" y="14" width="46" height="85" fill="#14b8a6" fill-opacity="0.12"/>
+                            <line x1="78" y1="14" x2="78" y2="100" stroke="#14b8a6" stroke-width="1" stroke-dasharray="3,3"/>
+                            <line x1="124" y1="14" x2="124" y2="100" stroke="#14b8a6" stroke-width="1" stroke-dasharray="3,3"/>
+
+                            <!-- Đường cong KLR của Nước (tăng vọt khi nóng chảy) -->
+                            <path id="chart-path-water" d="" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+                            <!-- Đường cong KLR của chất kết tinh đối chiếu (giảm khi nóng chảy) -->
+                            <path id="chart-path-other" d="" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,2"/>
+
+                            <!-- Điểm trạng thái hiện tại -->
+                            <circle id="chart-active-dot" cx="40" cy="60" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+
+                            <!-- Nhãn trục & chú thích -->
+                            <text x="14" y="18" fill="#94a3b8" font-size="8.5" font-weight="700">D</text>
+                            <text x="242" y="112" fill="#94a3b8" font-size="8.5" font-weight="700">Q</text>
+                            <text x="101" y="112" text-anchor="middle" fill="#5eead4" font-size="8" font-weight="600">Nóng chảy</text>
+                            <text x="34" y="23" fill="#38bdf8" font-size="8" font-weight="700">Nước (D tăng)</text>
+                            <text id="chart-other-legend" x="34" y="93" fill="#fbbf24" font-size="8" font-weight="700">Đồng (D giảm)</text>
+                        </svg>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 4. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY                            -->
+    <!-- ===================================================================== -->
+    <footer class="w-full bg-[#111c27] border-t border-slate-700/80 px-3 py-2 flex-shrink-0 z-30 shadow-2xl">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+            
+            <!-- BÊN TRÁI: 3 Nút bấm BẮT ĐẦU (xanh lá), TẠM DỪNG, THIẾT LẬP LẠI -->
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button id="btn-start" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow flex items-center gap-1 whitespace-nowrap transition">
+                    <span>▶</span><span>BẮT ĐẦU</span>
+                </button>
+                <button id="btn-pause" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold border border-slate-600 flex items-center gap-1 whitespace-nowrap transition">
+                    <span>⏸</span><span>TẠM DỪNG</span>
+                </button>
+                <button id="btn-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 flex items-center gap-1 whitespace-nowrap transition">
+                    <span>↻</span><span>THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Ở GIỮA: Thanh trượt nhiệt năng & Thanh tiến trình trạng thái -->
+            <div class="flex-1 min-w-[230px] max-w-[480px] flex flex-col justify-center px-1">
+                <div class="flex items-center justify-between text-[10.5px] font-semibold text-slate-300 mb-0.5 whitespace-nowrap">
+                    <span>Nhiệt năng cung cấp (<i>Q</i>)</span>
+                    <div class="flex items-center gap-1.5">
+                        <button data-preset="solid" class="preset-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-sky-900 text-sky-300 border border-slate-700 text-[10px]">Rắn</button>
+                        <button data-preset="melting" class="preset-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-teal-900 text-teal-300 border border-slate-700 text-[10px]">N.Chảy</button>
+                        <button data-preset="liquid" class="preset-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-blue-900 text-blue-300 border border-slate-700 text-[10px]">Lỏng</button>
+                        <button data-preset="boiling" class="preset-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-amber-900 text-amber-300 border border-slate-700 text-[10px]">Sôi</button>
+                        <button data-preset="gas" class="preset-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-rose-900 text-rose-300 border border-slate-700 text-[10px]">Khí</button>
+                    </div>
+                </div>
+                <input type="range" id="dock-slider" min="0" max="100" step="0.2" value="8" class="lab-slider w-full">
+                <!-- Thanh tiến trình trạng thái -->
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="dock-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 transition-all duration-75" style="width: 8%;"></div>
+                </div>
+            </div>
+
+            <!-- BÊN PHẢI: Tab chuyển đổi chất thí nghiệm & Nút Ẩn/Hiện thông số -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <!-- Chuyển đổi chất -->
+                <div class="inline-flex rounded-lg bg-[#0f1924] p-1 border border-slate-700">
+                    <button data-sub="water" class="sub-switch-btn px-2.5 py-1 rounded-md bg-sky-600 text-white text-xs font-bold whitespace-nowrap transition">
+                        💧 Nước (H₂O)
+                    </button>
+                    <button data-sub="copper" class="sub-switch-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white text-xs font-bold whitespace-nowrap transition">
+                        🔶 Đồng (Cu)
+                    </button>
+                    <button data-sub="wax" class="sub-switch-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white text-xs font-bold whitespace-nowrap transition">
+                        🕯️ Sáp
+                    </button>
+                </div>
+
+                <!-- Nút Ẩn / Hiện 2 thẻ HUD hai bên -->
+                <button id="btn-toggle-hud" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 text-xs font-bold flex items-center gap-1 whitespace-nowrap transition">
+                    <span>🎛️</span><span id="toggle-hud-label">Ẩn thông số</span>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * MÔ PHỎNG VẬT LÍ 12 - CHƯƠNG 1: VẬT LÝ NHIỆT
+         * Sự chuyển thể của Nước (H2O) & Đối chiếu chất kết tinh (Đồng, Sáp Parafin)
+         */
+
+        // =========================================================================
+        // 1. DỮ LIỆU VẬT LÝ CÁC CHẤT KHẢO SÁT
+        // =========================================================================
+        const SUBSTANCES = {
+            water: {
+                id: 'water',
+                name: 'Nước (H₂O)',
+                sampleFullName: 'Mẫu Nước tinh khiết (H₂O)',
+                stageTitle: 'NƯỚC (H₂O) — TÍNH DỊ THƯỜNG KHI CHUYỂN THỂ',
+                latticeTag: 'Mạng lục giác',
+                legend3D: '<span>🔴 Oxy (O)</span><span>⚪ Hydro (H)</span><span>┄ Liên kết H</span>',
+                tMin: -30,
+                tMelt: 0,
+                tBoil: 100,
+                tMax: 130,
+                molarMass: 0.018015,
+                dSolid: 0.917,
+                dLiquidMelt: 0.9998,
+                dLiquidMax: 1.0000,
+                dLiquidBoil: 0.958,
+                dGas: 0.0006,
+                solidH: 150,          // Chiều cao SVG chuẩn V0 = 150px
+                liquidHMelt: 137.5,   // Nước đá tan chảy -> co lại còn 91.7% V0
+                liquidHBoil: 143.5,
+                colorTop: '#7dd3fc',
+                colorBot: '#0284c7',
+                bondHex: 0x38bdf8,
+                latticeType: 'hexagonal'
+            },
+            copper: {
+                id: 'copper',
+                name: 'Đồng (Cu)',
+                sampleFullName: 'Mẫu Kim loại Đồng (Cu)',
+                stageTitle: 'ĐỒNG (Cu) — CHẤT KẾT TINH KIM LOẠI',
+                latticeTag: 'Lập phương tâm diện',
+                legend3D: '<span>🟠 Nguyên tử Cu</span><span>┄ Liên kết kim loại</span>',
+                tMin: 700,
+                tMelt: 1085,
+                tBoil: 2562,
+                tMax: 2800,
+                molarMass: 0.063546,
+                dSolid: 8.96,
+                dLiquidMelt: 8.02,
+                dLiquidMax: 8.02,
+                dLiquidBoil: 7.45,
+                dGas: 0.0021,
+                solidH: 150,
+                liquidHMelt: 167.5,   // Đồng nóng chảy -> giãn nở vượt vạch V0 (~111.7%)
+                liquidHBoil: 180.0,
+                colorTop: '#fbbf24',
+                colorBot: '#b45309',
+                bondHex: 0xf59e0b,
+                latticeType: 'fcc'
+            },
+            wax: {
+                id: 'wax',
+                name: 'Sáp Parafin',
+                sampleFullName: 'Mẫu Sáp Parafin (CₙH₂ₙ₊₂)',
+                stageTitle: 'SÁP PARAFIN — CHẤT KẾT TINH PHÂN TỬ',
+                latticeTag: 'Tinh thể phân tử',
+                legend3D: '<span>🟣 Phân tử Sáp</span><span>┄ Lực Van der Waals</span>',
+                tMin: 20,
+                tMelt: 58,
+                tBoil: 370,
+                tMax: 430,
+                molarMass: 0.352,
+                dSolid: 0.900,
+                dLiquidMelt: 0.790,
+                dLiquidMax: 0.790,
+                dLiquidBoil: 0.720,
+                dGas: 0.0045,
+                solidH: 150,
+                liquidHMelt: 171.0,   // Sáp nóng chảy -> giãn nở mạnh vượt vạch V0 (~114%)
+                liquidHBoil: 186.0,
+                colorTop: '#e9d5ff',
+                colorBot: '#7e22ce',
+                bondHex: 0xc084fc,
+                latticeType: 'fcc'
+            }
+        };
+
+        // =========================================================================
+        // 2. TRẠNG THÁI ĐIỀU KHIỂN MÔ PHỎNG
+        // =========================================================================
+        const state = {
+            subKey: 'water',
+            progress: 8.0,      // 0 -> 100
+            isRunning: false,   // Tự động gia nhiệt khi bấm BẮT ĐẦU
+            hudVisible: true,
+            simTime: 0
+        };
+
+        function getPhysicsState(subKey, progress) {
+            const sub = SUBSTANCES[subKey];
+            let tempC = 0;
+            let phase = 'solid';
+            let meltFrac = 0;
+            let boilFrac = 0;
+            let density = sub.dSolid;
+            let svgHeight = sub.solidH;
+
+            if (progress < 20) {
+                const r = progress / 20;
+                tempC = sub.tMin + r * (sub.tMelt - sub.tMin);
+                phase = 'solid';
+                svgHeight = sub.solidH * (0.985 + 0.015 * r);
+                density = sub.dSolid * (sub.solidH / svgHeight);
+            } else if (progress <= 40) {
+                const r = (progress - 20) / 20;
+                tempC = sub.tMelt;
+                phase = 'melting';
+                meltFrac = r;
+                svgHeight = sub.solidH + r * (sub.liquidHMelt - sub.solidH);
+                density = sub.dSolid + r * (sub.dLiquidMelt - sub.dSolid);
+            } else if (progress < 65) {
+                const r = (progress - 40) / 25;
+                tempC = sub.tMelt + r * (sub.tBoil - sub.tMelt);
+                phase = 'liquid';
+                meltFrac = 1;
+
+                if (subKey === 'water') {
+                    if (tempC <= 4) {
+                        const r4 = tempC / 4;
+                        density = sub.dLiquidMelt + r4 * (sub.dLiquidMax - sub.dLiquidMelt);
+                        svgHeight = sub.liquidHMelt - r4 * 0.4;
+                    } else {
+                        const rB = (tempC - 4) / (100 - 4);
+                        density = sub.dLiquidMax + rB * (sub.dLiquidBoil - sub.dLiquidMax);
+                        svgHeight = (sub.liquidHMelt - 0.4) + rB * (sub.liquidHBoil - (sub.liquidHMelt - 0.4));
+                    }
+                } else {
+                    density = sub.dLiquidMelt + r * (sub.dLiquidBoil - sub.dLiquidMelt);
+                    svgHeight = sub.liquidHMelt + r * (sub.liquidHBoil - sub.liquidHMelt);
+                }
+            } else if (progress <= 85) {
+                const r = (progress - 65) / 20;
+                tempC = sub.tBoil;
+                phase = 'boiling';
+                meltFrac = 1;
+                boilFrac = r;
+                svgHeight = sub.liquidHBoil * (1 - r);
+                density = sub.dLiquidBoil * (1 - r) + sub.dGas * r;
+            } else {
+                const r = (progress - 85) / 15;
+                tempC = sub.tBoil + r * (sub.tMax - sub.tBoil);
+                phase = 'gas';
+                meltFrac = 1;
+                boilFrac = 1;
+                svgHeight = 0;
+                density = sub.dGas;
+            }
+
+            const tempK = tempC + 273.15;
+            // Tốc độ trung bình chuyển động nhiệt phân tử: v_tb = sqrt(8RT / pi*M)
+            const avgSpeed = Math.round(Math.sqrt((8 * 8.314 * Math.max(1, tempK)) / (Math.PI * sub.molarMass)));
+            const relVolume = phase === 'gas' ? 1200 : ((sub.dSolid / density) * 100);
+
+            return { sub, tempC, phase, meltFrac, boilFrac, density, svgHeight, relVolume, avgSpeed };
+        }
+
+        // =========================================================================
+        // 3. MÔ HÌNH PHÂN TỬ 3D (THREE.JS TRONG KHUNG KÍNH HIỂN VI)
+        // =========================================================================
+        const container3D = document.getElementById('canvas-3d-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#0b1320');
+
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+        camera.position.set(8.5, 5.8, 11.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container3D.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.enablePan = false;
+        controls.minDistance = 6;
+        controls.maxDistance = 22;
+
+        scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+        keyLight.position.set(8, 14, 10);
+        scene.add(keyLight);
+
+        const BOX3D = { w: 6.2, h: 7.4, d: 6.2 };
+        const N_PARTICLES = 27; // 3x3x3 phân tử sắc nét
+
+        const boxWire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(BOX3D.w, BOX3D.h, BOX3D.d)),
+            new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+        );
+        scene.add(boxWire);
+
+        // Vạch chuẩn V0 trong buồng 3D
+        const ruler3D = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(BOX3D.w + 0.06, 0.04, BOX3D.d + 0.06)),
+            new THREE.LineBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.9 })
+        );
+        scene.add(ruler3D);
+
+        const matO = new THREE.MeshPhysicalMaterial({ color: 0xef4444, roughness: 0.2, clearcoat: 0.8 });
+        const matH = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.25 });
+        const matBond = new THREE.MeshStandardMaterial({ color: 0xcbd5e1 });
+        const matCu = new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, roughness: 0.2, metalness: 0.85 });
+        const matWax = new THREE.MeshPhysicalMaterial({ color: 0xc084fc, roughness: 0.35 });
+
+        const geoO = new THREE.SphereGeometry(0.35, 18, 18);
+        const geoH = new THREE.SphereGeometry(0.21, 14, 14);
+        const geoB = new THREE.CylinderGeometry(0.06, 0.06, 0.46, 8);
+        const geoCu = new THREE.SphereGeometry(0.45, 20, 20);
+        const geoWaxCyl = new THREE.CylinderGeometry(0.24, 0.24, 0.58, 12);
+        const geoWaxCap = new THREE.SphereGeometry(0.24, 12, 12);
+
+        function buildMolecule(subKey) {
+            const g = new THREE.Group();
+            if (subKey === 'water') {
+                g.add(new THREE.Mesh(geoO, matO));
+                const half = (104.5 / 2) * (Math.PI / 180);
+                const d = 0.46;
+                [-1, 1].forEach(sign => {
+                    const pos = new THREE.Vector3(sign * Math.sin(half) * d, Math.cos(half) * d, 0);
+                    const h = new THREE.Mesh(geoH, matH);
+                    h.position.copy(pos);
+                    const b = new THREE.Mesh(geoB, matBond);
+                    b.position.copy(pos).multiplyScalar(0.5);
+                    b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
+                    g.add(h, b);
+                });
+            } else if (subKey === 'copper') {
+                g.add(new THREE.Mesh(geoCu, matCu));
+            } else {
+                const body = new THREE.Mesh(geoWaxCyl, matWax);
+                body.rotation.z = Math.PI / 4;
+                const c1 = new THREE.Mesh(geoWaxCap, matWax);
+                c1.position.set(-0.2, 0.2, 0);
+                const c2 = new THREE.Mesh(geoWaxCap, matWax);
+                c2.position.set(0.2, -0.2, 0);
+                g.add(body, c1, c2);
+            }
+            return g;
+        }
+
+        const particleGroup = new THREE.Group();
+        scene.add(particleGroup);
+
+        const bondPositions = new Float32Array(N_PARTICLES * 4 * 6);
+        const bondGeo = new THREE.BufferGeometry();
+        bondGeo.setAttribute('position', new THREE.BufferAttribute(bondPositions, 3));
+        const bondMat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.7 });
+        const bondLines = new THREE.LineSegments(bondGeo, bondMat);
+        bondLines.frustumCulled = false;
+        scene.add(bondLines);
+
+        let particles3D = [];
+
+        function initParticles3D(subKey) {
+            const sub = SUBSTANCES[subKey];
+            boxWire.material.color.setHex(sub.bondHex);
+            bondMat.color.setHex(sub.bondHex);
+
+            while (particleGroup.children.length > 0) {
+                particleGroup.remove(particleGroup.children[0]);
+            }
+            particles3D = [];
+
+            const bottomY = -BOX3D.h / 2;
+            const solidH3D = 3.7;
+            ruler3D.position.y = bottomY + solidH3D;
+
+            const n = 3;
+            const spX = 1.65, spZ = 1.65;
+            const spY = (solidH3D - 0.9) / (n - 1);
+
+            for (let y = 0; y < n; y++) {
+                for (let z = 0; z < n; z++) {
+                    for (let x = 0; x < n; x++) {
+                        let ox = 0, oy = 0, oz = 0;
+                        if (sub.latticeType === 'hexagonal') {
+                            ox = (z % 2 === 1 ? 0.42 : -0.25);
+                            oz = (x % 2 === 1 ? 0.28 : -0.28);
+                            oy = ((x + z) % 2 === 0 ? 0.2 : -0.2);
+                        } else {
+                            ox = (y % 2 === 1 ? 0.38 : -0.38);
+                            oz = (y % 2 === 1 ? 0.38 : -0.38);
+                        }
+                        const home = new THREE.Vector3(
+                            (x - 1) * spX + ox,
+                            bottomY + 0.55 + y * spY + oy,
+                            (z - 1) * spZ + oz
+                        );
+                        const mesh = buildMolecule(subKey);
+                        mesh.position.copy(home);
+                        particleGroup.add(mesh);
+
+                        particles3D.push({
+                            mesh,
+                            home,
+                            pos: home.clone(),
+                            vel: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
+                            phaseOff: Math.random() * Math.PI * 2,
+                            meltOrd: (y / n) * 0.45 + Math.random() * 0.55,
+                            boilOrd: (y / n) * 0.5 + Math.random() * 0.5,
+                            state: 'solid'
+                        });
+                    }
+                }
+            }
+        }
+
+        function updateParticles3D(dt, phys) {
+            const bottomY = -BOX3D.h / 2;
+            const halfX = BOX3D.w / 2 - 0.5;
+            const halfY = BOX3D.h / 2 - 0.5;
+            const halfZ = BOX3D.d / 2 - 0.5;
+            const hRatio = phys.svgHeight / 150;
+            const liquidTopY = bottomY + Math.max(0.4, 3.7 * hRatio) - 0.3;
+
+            for (let i = 0; i < particles3D.length; i++) {
+                const p = particles3D[i];
+                if (phys.phase === 'solid' || (phys.phase === 'melting' && p.meltOrd >= phys.meltFrac)) p.state = 'solid';
+                else if (phys.phase === 'gas' || (phys.phase === 'boiling' && p.boilOrd < phys.boilFrac)) p.state = 'gas';
+                else p.state = 'liquid';
+
+                if (p.state === 'solid') {
+                    const amp = 0.03 + Math.min(1, state.progress / 20) * 0.1;
+                    const t = state.simTime * 12 + p.phaseOff;
+                    p.pos.lerp(new THREE.Vector3(
+                        p.home.x + Math.sin(t) * amp,
+                        p.home.y + Math.cos(t * 1.2) * amp,
+                        p.home.z + Math.sin(t * 0.8) * amp
+                    ), Math.min(1, dt * 8));
+                } else if (p.state === 'liquid') {
+                    const spd = 1.8 + Math.max(0, (state.progress - 40) / 25) * 2.8;
+                    p.vel.x += (Math.random() - 0.5) * 12 * dt;
+                    p.vel.y += (Math.random() - 0.5) * 12 * dt - 3.5 * dt;
+                    p.vel.z += (Math.random() - 0.5) * 12 * dt;
+                    if (p.vel.lengthSq() > 0.001) p.vel.normalize().multiplyScalar(spd);
+                    p.pos.addScaledVector(p.vel, dt);
+
+                    if (p.pos.x < -halfX) { p.pos.x = -halfX; p.vel.x *= -1; }
+                    if (p.pos.x > halfX)  { p.pos.x = halfX;  p.vel.x *= -1; }
+                    if (p.pos.z < -halfZ) { p.pos.z = -halfZ; p.vel.z *= -1; }
+                    if (p.pos.z > halfZ)  { p.pos.z = halfZ;  p.vel.z *= -1; }
+                    if (p.pos.y < bottomY + 0.45) { p.pos.y = bottomY + 0.45; p.vel.y = Math.abs(p.vel.y); }
+                    if (p.pos.y > liquidTopY) { p.pos.y = liquidTopY; p.vel.y = -Math.abs(p.vel.y) * 0.7; }
+                    p.mesh.rotation.y += dt * 1.8;
+                } else {
+                    const spd = 7.5 + Math.max(0, (state.progress - 85) / 15) * 4.0;
+                    p.vel.normalize().multiplyScalar(spd);
+                    p.pos.addScaledVector(p.vel, dt);
+                    if (p.pos.x < -halfX) { p.pos.x = -halfX; p.vel.x = Math.abs(p.vel.x); }
+                    if (p.pos.x > halfX)  { p.pos.x = halfX;  p.vel.x = -Math.abs(p.vel.x); }
+                    if (p.pos.y < -halfY) { p.pos.y = -halfY; p.vel.y = Math.abs(p.vel.y); }
+                    if (p.pos.y > halfY)  { p.pos.y = halfY;  p.vel.y = -Math.abs(p.vel.y); }
+                    if (p.pos.z < -halfZ) { p.pos.z = -halfZ; p.vel.z = Math.abs(p.vel.z); }
+                    if (p.pos.z > halfZ)  { p.pos.z = halfZ;  p.vel.z = -Math.abs(p.vel.z); }
+                    p.mesh.rotation.x += dt * 4;
+                    p.mesh.rotation.y += dt * 4;
+                }
+                p.mesh.position.copy(p.pos);
+            }
+
+            // Vẽ liên kết tinh thể
+            if (phys.phase === 'gas') {
+                bondLines.visible = false;
+            } else {
+                bondLines.visible = true;
+                let idx = 0;
+                const maxD2 = phys.phase === 'solid' ? 5.2 : 3.6;
+                for (let i = 0; i < particles3D.length; i++) {
+                    if (particles3D[i].state === 'gas') continue;
+                    for (let j = i + 1; j < particles3D.length; j++) {
+                        if (particles3D[j].state === 'gas') continue;
+                        const d2 = particles3D[i].pos.distanceToSquared(particles3D[j].pos);
+                        if (d2 < maxD2 && d2 > 0.5) {
+                            bondPositions[idx++] = particles3D[i].pos.x;
+                            bondPositions[idx++] = particles3D[i].pos.y;
+                            bondPositions[idx++] = particles3D[i].pos.z;
+                            bondPositions[idx++] = particles3D[j].pos.x;
+                            bondPositions[idx++] = particles3D[j].pos.y;
+                            bondPositions[idx++] = particles3D[j].pos.z;
+                            if (idx >= bondPositions.length - 6) break;
+                        }
+                    }
+                    if (idx >= bondPositions.length - 6) break;
+                }
+                for (let k = idx; k < bondPositions.length; k++) bondPositions[k] = 0;
+                bondGeo.attributes.position.needsUpdate = true;
+                bondLines.computeLineDistances();
+                bondMat.opacity = phys.phase === 'solid' ? 0.72 : 0.25;
+            }
+        }
+
+        function resizeRenderer3D() {
+            if (!container3D) return;
+            const w = container3D.clientWidth;
+            const h = container3D.clientHeight;
+            if (w > 0 && h > 0) {
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        }
+
+        // =========================================================================
+        // 4. CẬP NHẬT SÂN KHẤU SVG & HAI THẺ HUD & ĐỒ THỊ THỜI GIAN THỰC
+        // =========================================================================
+        function updateSVGStage(phys) {
+            const sub = phys.sub;
+            const bottomY = 336;
+            const h = Math.max(0, phys.svgHeight);
+            const topY = bottomY - h;
+
+            const rectEl = document.getElementById('svg-substance-rect');
+            const surfEl = document.getElementById('svg-surface-ellipse');
+            document.getElementById('sub-stop-top').setAttribute('stop-color', sub.colorTop);
+            document.getElementById('sub-stop-bot').setAttribute('stop-color', sub.colorBot);
+
+            if (h > 1) {
+                rectEl.setAttribute('y', topY.toFixed(1));
+                rectEl.setAttribute('height', h.toFixed(1));
+                rectEl.setAttribute('opacity', '1');
+                surfEl.setAttribute('cy', topY.toFixed(1));
+                surfEl.setAttribute('fill', sub.colorTop);
+                surfEl.setAttribute('opacity', '0.75');
+            } else {
+                rectEl.setAttribute('opacity', '0');
+                surfEl.setAttribute('opacity', '0');
+            }
+
+            // Cập nhật cột thủy ngân nhiệt kế (từ y=266 lên y=46)
+            const mercTop = 266 - (state.progress / 100) * 215;
+            const mercEl = document.getElementById('thermo-mercury');
+            mercEl.setAttribute('y', mercTop.toFixed(1));
+            mercEl.setAttribute('height', (272 - mercTop).toFixed(1));
+
+            // Cập nhật đường chỉ dẫn mức chất lỏng/rắn
+            const pointerY = h > 5 ? topY : 240;
+            const labelY = Math.max(70, Math.min(270, pointerY - 25));
+            document.getElementById('svg-level-dot').setAttribute('cx', '235');
+            document.getElementById('svg-level-dot').setAttribute('cy', pointerY.toFixed(1));
+            document.getElementById('svg-level-pointer').setAttribute('points', `235,${pointerY.toFixed(1)} 268,${labelY.toFixed(1)} 368,${labelY.toFixed(1)}`);
+            const lvlText = document.getElementById('svg-level-label');
+            lvlText.setAttribute('y', (labelY - 5).toFixed(1));
+            lvlText.textContent = phys.phase === 'gas' ? 'Thể khí (Đầy bình)' : `V = ${phys.relVolume.toFixed(1)}% V₀`;
+
+            // Hiệu ứng bếp đun
+            const heaterPlate = document.getElementById('heater-plate');
+            const heaterLed = document.getElementById('heater-led');
+            const heaterLbl = document.getElementById('heater-label');
+            if (state.isRunning) {
+                heaterPlate.setAttribute('fill', '#ef4444');
+                heaterPlate.classList.add('heater-glow');
+                heaterLed.setAttribute('fill', '#ef4444');
+                heaterLbl.textContent = 'CHẾ ĐỘ: ĐANG GIA NHIỆT';
+            } else {
+                heaterPlate.setAttribute('fill', '#475569');
+                heaterPlate.classList.remove('heater-glow');
+                heaterLed.setAttribute('fill', '#10b981');
+                heaterLbl.textContent = 'CHẾ ĐỘ: GIỮ NHIỆT';
+            }
+
+            // Hiệu ứng bọt khí khi sôi & hơi bốc lên
+            const bubblesG = document.getElementById('svg-bubbles-group');
+            const steamG = document.getElementById('svg-steam-group');
+            bubblesG.innerHTML = '';
+            steamG.innerHTML = '';
+
+            if ((phys.phase === 'boiling' || (phys.phase === 'liquid' && state.progress > 56)) && h > 18) {
+                for (let i = 0; i < 10; i++) {
+                    const bx = 112 + ((i * 29 + Math.floor(state.simTime * 15)) % 126);
+                    const cycle = (state.simTime * (1.5 + (i % 3) * 0.4) + i * 0.37) % 1;
+                    const by = bottomY - 6 - cycle * (h - 10);
+                    const r = 2 + (i % 3) * 1.3;
+                    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    c.setAttribute('cx', bx);
+                    c.setAttribute('cy', by.toFixed(1));
+                    c.setAttribute('r', r);
+                    c.setAttribute('fill', '#ffffff');
+                    c.setAttribute('fill-opacity', '0.55');
+                    bubblesG.appendChild(c);
+                }
+            }
+
+            if (phys.phase === 'boiling' || phys.phase === 'gas') {
+                const count = phys.phase === 'gas' ? 14 : 7;
+                for (let i = 0; i < count; i++) {
+                    const sx = 115 + ((i * 37) % 120) + Math.sin(state.simTime * 3 + i) * 8;
+                    const cycle = (state.simTime * 0.8 + i * 0.23) % 1;
+                    const sy = (phys.phase === 'gas' ? 310 : topY) - cycle * 130;
+                    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    c.setAttribute('cx', sx.toFixed(1));
+                    c.setAttribute('cy', sy.toFixed(1));
+                    c.setAttribute('r', (4 + cycle * 6).toFixed(1));
+                    c.setAttribute('fill', '#e2e8f0');
+                    c.setAttribute('fill-opacity', ((1 - cycle) * 0.35).toFixed(2));
+                    steamG.appendChild(c);
+                }
+            }
+        }
+
+        function updateRealtimeChart() {
+            const buildPath = (subKey) => {
+                const sub = SUBSTANCES[subKey];
+                let d = '';
+                for (let step = 0; step <= 85; step += 2) {
+                    const p = getPhysicsState(subKey, step);
+                    const x = 26 + (step / 85) * 222;
+                    const normD = 0.55 + ((p.density - sub.dSolid) / sub.dSolid) * 2.7;
+                    const clamped = Math.max(0.08, Math.min(0.92, normD));
+                    const y = 98 - clamped * 82;
+                    d += (step === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`);
+                }
+                return d;
+            };
+
+            const compareKey = state.subKey === 'water' ? 'copper' : state.subKey;
+            document.getElementById('chart-path-water').setAttribute('d', buildPath('water'));
+            document.getElementById('chart-path-other').setAttribute('d', buildPath(compareKey));
+            document.getElementById('chart-other-legend').textContent = compareKey === 'copper' ? 'Đồng (D giảm)' : 'Sáp (D giảm)';
+
+            // Chấm tròn biểu diễn trạng thái hiện tại của chất đang chọn
+            const activeSub = SUBSTANCES[state.subKey];
+            const curProg = Math.min(85, state.progress);
+            const curP = getPhysicsState(state.subKey, curProg);
+            const cx = 26 + (curProg / 85) * 222;
+            const normD = 0.55 + ((curP.density - activeSub.dSolid) / activeSub.dSolid) * 2.7;
+            const cy = 98 - Math.max(0.08, Math.min(0.92, normD)) * 82;
+
+            const dot = document.getElementById('chart-active-dot');
+            dot.setAttribute('cx', cx.toFixed(1));
+            dot.setAttribute('cy', cy.toFixed(1));
+            dot.setAttribute('fill', state.subKey === 'water' ? '#38bdf8' : '#f59e0b');
+        }
+
+        function updateAllUI() {
+            const phys = getPhysicsState(state.subKey, state.progress);
+            const sub = phys.sub;
+
+            document.getElementById('dock-slider').value = state.progress;
+            document.getElementById('dock-progress-bar').style.width = `${state.progress}%`;
+
+            const phaseLabels = {
+                solid: 'Thể Rắn (Mạng tinh thể)',
+                melting: `Đang Nóng Chảy (${Math.round(phys.meltFrac * 100)}%)`,
+                liquid: 'Thể Lỏng (Linh động)',
+                boiling: `Đang Sôi / Hóa Hơi (${Math.round(phys.boilFrac * 100)}%)`,
+                gas: 'Thể Khí (Chuyển động tự do)'
+            };
+
+            document.getElementById('stage-status-text').textContent = `${sub.name.toUpperCase()} — ${phaseLabels[phys.phase].toUpperCase()}`;
+            document.getElementById('hud-phase-short').textContent = phaseLabels[phys.phase];
+            document.getElementById('hud-temp-val').textContent = `${phys.tempC.toFixed(1)} °C`;
+            document.getElementById('hud-vol-val').textContent = phys.phase === 'gas' ? 'V = Đầy bình' : `V = ${phys.relVolume.toFixed(1)}% V₀`;
+            document.getElementById('hud-den-val').textContent = `${phys.density.toFixed(3)} g/cm³`;
+            document.getElementById('hud-spd-val').textContent = `${phys.avgSpeed} m/s`;
+            document.getElementById('chart-points-tag').textContent = `${sub.tMelt}°C / ${sub.tBoil}°C`;
+
+            // Cập nhật lời giải thích hiện tượng
+            const expEl = document.getElementById('physics-explanation');
+            if (state.subKey === 'water') {
+                expEl.innerHTML = `
+                    <p><b>• Thể rắn (Nước đá):</b> Liên kết Hydro giữ các phân tử H<sub>2</sub>O trong mạng lục giác rỗng (<i>D</i> = 0,917 g/cm³), chiếm thể tích 100% <i>V</i><sub>0</sub>.</p>
+                    <p><b>• Tính dị thường khi nóng chảy (0°C):</b> Mạng lục giác sập xuống làm mực nước <b>hạ thấp</b> dưới vạch <i>V</i><sub>0</sub> (<i>V</i> giảm còn 91,7%, <i>D</i> tăng lên 1,000 g/cm³ → nước đá nổi).</p>
+                    <p><b>• Cực đại ở 4°C &amp; Sôi ở 100°C:</b> Nước đạt khối lượng riêng lớn nhất tại 4°C. Tại 100°C, nhiệt độ dừng lại để bẻ gãy hoàn toàn liên kết Hydro.</p>
+                `;
+            } else {
+                expEl.innerHTML = `
+                    <p><b>• Thể rắn (${sub.name}):</b> Các hạt sắp xếp chặt chẽ trong mạng tinh thể (<i>D</i> = ${sub.dSolid} g/cm³), thể tích ban đầu 100% <i>V</i><sub>0</sub>.</p>
+                    <p><b>• Nóng chảy thông thường (${sub.tMelt}°C):</b> Khác với nước, khi tan chảy các hạt tách xa nhau làm mực chất lỏng <b>dâng cao</b> vượt vạch <i>V</i><sub>0</sub> (<i>D</i> giảm còn ${sub.dLiquidMelt} g/cm³ → khối rắn chìm).</p>
+                    <p><b>• Hóa hơi (${sub.tBoil}°C):</b> Nhiệt độ giữ không đổi trong suốt quá trình sôi cho tới khi toàn bộ chuyển thành thể khí.</p>
+                `;
+            }
+
+            updateSVGStage(phys);
+            updateRealtimeChart();
+        }
+
+        // =========================================================================
+        // 5. GẮN SỰ KIỆN NÚT ĐIỀU KHIỂN TRÊN THANH DOCK
+        // =========================================================================
+        function selectSubstance(subKey) {
+            state.subKey = subKey;
+            const sub = SUBSTANCES[subKey];
+
+            document.getElementById('hud-lattice-tag').textContent = sub.latticeTag;
+            document.getElementById('tool-sample-name').innerHTML = sub.sampleFullName;
+            document.getElementById('legend-3d').innerHTML = sub.legend3D;
+
+            document.querySelectorAll('.sub-switch-btn').forEach(btn => {
+                const active = btn.getAttribute('data-sub') === subKey;
+                btn.className = active
+                    ? 'sub-switch-btn px-2.5 py-1 rounded-md bg-sky-600 text-white text-xs font-bold whitespace-nowrap transition shadow'
+                    : 'sub-switch-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white text-xs font-bold whitespace-nowrap transition';
+            });
+
+            initParticles3D(subKey);
+            updateAllUI();
+        }
+
+        document.querySelectorAll('.sub-switch-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectSubstance(btn.getAttribute('data-sub')));
+        });
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+            if (state.progress >= 100) state.progress = 0;
+            state.isRunning = true;
+        });
+
+        document.getElementById('btn-pause').addEventListener('click', () => {
+            state.isRunning = false;
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            state.isRunning = false;
+            state.progress = 8.0;
+            selectSubstance('water');
+        });
+
+        document.getElementById('dock-slider').addEventListener('input', (e) => {
+            state.isRunning = false;
+            state.progress = parseFloat(e.target.value);
+            updateAllUI();
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.isRunning = false;
+                const p = btn.getAttribute('data-preset');
+                if (p === 'solid') state.progress = 8;
+                else if (p === 'melting') state.progress = 30;
+                else if (p === 'liquid') state.progress = 46;
+                else if (p === 'boiling') state.progress = 75;
+                else if (p === 'gas') state.progress = 93;
+                updateAllUI();
+            });
+        });
+
+        document.getElementById('btn-toggle-hud').addEventListener('click', () => {
+            state.hudVisible = !state.hudVisible;
+            const wrapper = document.getElementById('hud-panels-wrapper');
+            const label = document.getElementById('toggle-hud-label');
+            if (state.hudVisible) {
+                wrapper.classList.remove('hidden');
+                label.textContent = 'Ẩn thông số';
+            } else {
+                wrapper.classList.add('hidden');
+                label.textContent = 'Hiện thông số';
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            resizeRenderer3D();
+        });
+
+        // =========================================================================
+        // 6. VÒNG LẶP ANIMATION THỜI GIAN THỰC (requestAnimationFrame)
+        // =========================================================================
+        let lastFrameTime = performance.now();
+
+        function animateLoop(now) {
+            requestAnimationFrame(animateLoop);
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            state.simTime += dt;
+
+            if (state.isRunning) {
+                state.progress = Math.min(100, state.progress + 5.2 * dt);
+                if (state.progress >= 100) state.isRunning = false;
+            }
+
+            const phys = getPhysicsState(state.subKey, state.progress);
+            updateParticles3D(dt, phys);
+            updateAllUI();
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            resizeRenderer3D();
+            selectSubstance('water');
+            animateLoop(performance.now());
+        };
+    </script>
+</body>
+</html>

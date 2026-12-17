@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vật Lí 12 - Mô Phỏng Định Luật Boyle-Mariotte</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Tải Google Fonts: Inter & JetBrains Mono cho thông số kỹ thuật số -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Tải Tone.js để tạo hiệu ứng âm thanh bơm/hút khí -->
+    <script src="../assets/vendor/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+            user-select: none;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Lưới kỹ thuật mờ trên tường phòng thí nghiệm */
+        .lab-wall-grid {
+            background-color: #1b2a38;
+            background-image: 
+                linear-gradient(180deg, rgba(27, 42, 56, 0.92) 0%, rgba(38, 56, 73, 0.88) 100%),
+                linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+        }
+
+        /* Mặt bàn thí nghiệm sáng bóng phía dưới */
+        .lab-table-surface {
+            background: linear-gradient(180deg, #94a3b8 0%, #78889c 22%, #64748b 100%);
+            box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.35), inset 0 -8px 20px rgba(15, 23, 42, 0.45);
+        }
+
+        /* Thẻ HUD Glassmorphism nổi hai bên */
+        .hud-glass {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Thanh cuộn tùy chỉnh cho khung giải thích hiện tượng */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.6);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.85);
+        }
+
+        /* Tùy chỉnh thanh trượt (Range Slider) trên Dock */
+        input[type=range].dock-slider {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range].dock-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            transition: transform 0.12s ease;
+        }
+        input[type=range].dock-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type=range].dock-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+
+        /* Chuyển động vật lý SVG */
+        #balloon-group {
+            transform-origin: 310px 332px;
+        }
+        #gauge-needle {
+            transform-origin: 488px 285px;
+        }
+        #valve-handle {
+            transition: transform 0.3s ease;
+            transform-origin: 572px 322px;
+        }
+
+        @keyframes flowOut {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 24; }
+        }
+        @keyframes flowIn {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .air-flow-out {
+            stroke-dasharray: 6 6;
+            animation: flowOut 0.55s linear infinite;
+        }
+        .air-flow-in {
+            stroke-dasharray: 6 6;
+            animation: flowIn 0.55s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col justify-between bg-[#162330]">
+
+    <!-- =====================================================================
+         1. HEADER CỐ ĐỊNH (~82px, NỀN TỐI #162330)
+         ===================================================================== -->
+    <header class="w-full min-h-[82px] lg:h-[82px] bg-[#162330] border-b border-slate-700/80 relative flex flex-col lg:block shrink-0 z-30 shadow-xl overflow-visible">
+        
+        <!-- LỚP NỀN BÊN PHẢI (Nằm dưới dải vàng cam để bị vát nghiêng chồng che cạnh trái) -->
+        <div class="w-full lg:w-[44%] lg:absolute lg:top-0 lg:right-0 lg:h-full flex flex-col justify-between z-10">
+            <!-- Thanh ngang màu vàng nhạt (#fde68a) kéo dài từ giữa sang sát mép phải -->
+            <div class="w-full bg-[#fde68a] text-[#162330] text-[10px] sm:text-xs font-extrabold tracking-wider uppercase py-1.5 px-4 lg:pl-14 lg:pr-5 text-center lg:text-right shadow-sm">
+                VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </div>
+
+            <!-- Vùng trống tối bên phải ngay dưới thanh vàng nhạt hiển thị nổi bật tên bài thí nghiệm -->
+            <div class="w-full flex-grow flex items-center justify-center px-3 py-1.5 lg:py-0 lg:pl-8 bg-[#182736] border-b border-slate-600/60">
+                <h1 class="text-sm sm:text-base xl:text-[17px] font-extrabold text-white text-center tracking-wide leading-tight drop-shadow">
+                    SỰ THAY ĐỔI THỂ TÍCH BÓNG (ĐỊNH LUẬT BOYLE)
+                </h1>
+            </div>
+        </div>
+
+        <!-- DẢI NHÃN PHỤ MÀU XÁM XANH BÊN DƯỚI RUY-BĂNG -->
+        <div class="hidden lg:flex items-center w-[42%] h-[25px] bg-[#2a3b4c]/95 border-b border-r border-slate-500/40 rounded-br-xl pl-[104px] pr-6 absolute bottom-0 left-0 z-10 shadow-inner">
+            <span class="text-[11px] font-medium text-slate-200 tracking-wide">
+                Sách mô phỏng thí nghiệm - Vật lí 12
+            </span>
+        </div>
+
+        <!-- LỚP DẢI RUY-BĂNG GRADIENT VÀNG CAM VÁT NGHIÊNG CHỒNG LÊN BÊN PHẢI (z-20) -->
+        <div class="relative lg:absolute lg:top-0 lg:left-0 w-full lg:w-[63.5%] h-auto lg:h-[58px] z-20 flex items-center pl-[88px] sm:pl-[102px] pr-10 py-2 lg:py-0 shadow-lg"
+             style="background: linear-gradient(90deg, #e07a16 0%, #f59e0b 52%, #fbbf24 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0% 100%); filter: drop-shadow(4px 3px 6px rgba(0,0,0,0.45));">
+            <!-- Đường viền sáng mảnh phía dưới dải ruy-băng -->
+            <div class="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-200/40 via-yellow-100/80 to-white/90"></div>
+            <h2 class="text-sm sm:text-lg xl:text-[22px] font-black text-white uppercase tracking-wide drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)] truncate">
+                CHƯƠNG 2: KHÍ LÍ TƯỞNG
+            </h2>
+        </div>
+
+        <!-- Nhãn phụ hiển thị trên màn hình nhỏ (Mobile/Tablet) -->
+        <div class="lg:hidden bg-[#243444] px-4 py-1 pl-[88px] text-[11px] font-medium text-amber-200/90 border-t border-slate-700/60">
+            Sách mô phỏng thí nghiệm - Vật lí 12
+        </div>
+
+        <!-- HUY HIỆU HÌNH KHIÊN VIỀN VÀNG 3D NỔI GÓC TRÊN TRÁI (z-30) -->
+        <div class="absolute top-1 left-2 sm:left-3 z-30 pointer-events-none select-none drop-shadow-[0_5px_10px_rgba(0,0,0,0.65)]">
+            <svg viewBox="0 0 110 124" class="w-[72px] h-[81px] sm:w-[82px] sm:h-[92px]">
+                <defs>
+                    <!-- Gradient viền vàng kim loại -->
+                    <linearGradient id="shieldGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a" />
+                        <stop offset="35%" stop-color="#f59e0b" />
+                        <stop offset="70%" stop-color="#d97706" />
+                        <stop offset="100%" stop-color="#fde047" />
+                    </linearGradient>
+                    <!-- Gradient nền xanh đậm trong khiên -->
+                    <radialGradient id="shieldBgGrad" cx="50%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#263c52" />
+                        <stop offset="100%" stop-color="#111d2b" />
+                    </radialGradient>
+                    <!-- Đường cong cho chữ "NỀN TẢNG VẬT LÍ" uốn theo đỉnh khiên -->
+                    <path id="topShieldArc" d="M 18,30 Q 55,14 92,30" fill="none" />
+                </defs>
+
+                <!-- Thân hình khiên ngoài (Viền vàng dày) -->
+                <path d="M 55,6 C 35,6 16,13 10,18 L 10,68 C 10,94 32,110 55,119 C 78,110 100,94 100,68 L 100,18 C 94,13 75,6 55,6 Z"
+                      fill="url(#shieldBgGrad)" stroke="url(#shieldGoldGrad)" stroke-width="4.5" />
+
+                <!-- Đường chỉ viền vàng mảnh bên trong -->
+                <path d="M 55,11 C 37,11 20,17 15,21 L 15,67 C 15,90 34,104 55,113 C 76,104 95,90 95,67 L 95,21 C 90,17 73,11 55,11 Z"
+                      fill="none" stroke="#fde68a" stroke-width="1" opacity="0.75" />
+
+                <!-- Chữ uốn cong phía trên: NỀN TẢNG VẬT LÍ -->
+                <text font-size="7.4" font-weight="800" fill="#fde68a" letter-spacing="0.4">
+                    <textPath href="#topShieldArc" startOffset="50%" text-anchor="middle">
+                        NỀN TẢNG VẬT LÍ
+                    </textPath>
+                </text>
+
+                <!-- Biểu tượng nguyên tử ở trung tâm khiên -->
+                <g transform="translate(55, 58)" stroke="url(#shieldGoldGrad)" fill="none">
+                    <!-- 3 Quỹ đạo elip -->
+                    <ellipse cx="0" cy="0" rx="22" ry="8.5" stroke-width="1.6" transform="rotate(30)" />
+                    <ellipse cx="0" cy="0" rx="22" ry="8.5" stroke-width="1.6" transform="rotate(-30)" />
+                    <ellipse cx="0" cy="0" rx="22" ry="8.5" stroke-width="1.6" transform="rotate(90)" />
+                    <!-- Hạt nhân ở giữa -->
+                    <circle cx="0" cy="0" r="4.5" fill="url(#shieldGoldGrad)" stroke="none" />
+                    <!-- Các electron nhỏ trên quỹ đạo -->
+                    <circle cx="19" cy="-4" r="2" fill="#fef08a" stroke="none" />
+                    <circle cx="-16" cy="9" r="2" fill="#fef08a" stroke="none" />
+                    <circle cx="0" cy="-21" r="2" fill="#fef08a" stroke="none" />
+                </g>
+
+                <!-- Chữ phía dưới nguyên tử: MÔ PHỎNG THÍ NGHIỆM -->
+                <text x="55" y="92" font-size="7.2" font-weight="800" fill="#f8fafc" text-anchor="middle" letter-spacing="0.3">
+                    MÔ PHỎNG
+                </text>
+                <text x="55" y="101" font-size="7.2" font-weight="800" fill="#fde68a" text-anchor="middle" letter-spacing="0.3">
+                    THÍ NGHIỆM
+                </text>
+            </svg>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) & 2 THẺ HUD NỔI
+         ===================================================================== -->
+    <main class="relative flex-grow w-full flex flex-col lg:block overflow-hidden">
+        
+        <!-- NỀN SÂN KHẤU CHIA 2 MẢNG: Tường phòng thí nghiệm (62%) + Mặt bàn thí nghiệm (38%) -->
+        <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+            <!-- Tường phòng thí nghiệm xanh đen có lưới kỹ thuật mờ (62% chiều cao) -->
+            <div class="h-[62%] w-full lab-wall-grid border-b-2 border-slate-500/50"></div>
+            <!-- Mặt bàn thí nghiệm sáng bóng phía dưới (38% chiều cao) -->
+            <div class="h-[38%] w-full lab-table-surface relative">
+                <!-- Đường viền mép bàn tạo chiều sâu 3D -->
+                <div class="w-full h-2 bg-gradient-to-b from-white/40 to-transparent"></div>
+            </div>
+        </div>
+
+        <!-- MÔ HÌNH DỤNG CỤ THÍ NGHIỆM TRUNG TÂM (SVG ĐỘNG HỌC) -->
+        <div class="relative lg:absolute lg:inset-0 flex items-center justify-center z-10 px-2 py-3 lg:py-0">
+            
+            <!-- Badge trạng thái / cảnh báo nổi phía trên trung tâm -->
+            <div class="absolute top-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+                <span id="stage-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-[#0f1924]/85 border border-amber-400/50 text-amber-300 shadow-md backdrop-blur-sm">
+                    ● Trạng thái: Cân bằng áp suất khí quyển (1.00 atm)
+                </span>
+            </div>
+
+            <!-- SVG Hệ thống thí nghiệm trung tâm -->
+            <svg id="experiment-svg" viewBox="0 0 680 420" class="w-full max-w-[660px] h-[330px] sm:h-[390px] lg:h-[86%] max-h-[520px] drop-shadow-2xl">
+                <defs>
+                    <!-- Gradient quả bóng cao su đỏ -->
+                    <radialGradient id="balloonGrad" cx="35%" cy="30%" r="65%">
+                        <stop offset="0%" stop-color="#ff9999" />
+                        <stop offset="35%" stop-color="#ef4444" />
+                        <stop offset="85%" stop-color="#b91c1c" />
+                        <stop offset="100%" stop-color="#7f1d1d" />
+                    </radialGradient>
+
+                    <!-- Gradient chuông thủy tinh -->
+                    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="rgba(255,255,255,0.42)" />
+                        <stop offset="18%" stop-color="rgba(186,230,253,0.14)" />
+                        <stop offset="50%" stop-color="rgba(255,255,255,0.04)" />
+                        <stop offset="82%" stop-color="rgba(186,230,253,0.18)" />
+                        <stop offset="100%" stop-color="rgba(255,255,255,0.38)" />
+                    </linearGradient>
+
+                    <!-- Gradient kim loại chân đế & ống dẫn -->
+                    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#475569" />
+                        <stop offset="30%" stop-color="#cbd5e1" />
+                        <stop offset="70%" stop-color="#94a3b8" />
+                        <stop offset="100%" stop-color="#334155" />
+                    </linearGradient>
+
+                    <!-- Clip path bên trong chuông thủy tinh -->
+                    <clipPath id="bellJarClip">
+                        <path d="M 215,345 L 215,165 A 95,95 0 0,1 405,165 L 405,345 Z" />
+                    </clipPath>
+                </defs>
+
+                <!-- Đổ bóng chân đế trên mặt bàn thí nghiệm -->
+                <ellipse cx="335" cy="384" rx="185" ry="14" fill="rgba(15, 23, 42, 0.35)" />
+
+                <!-- ỐNG DẪN KHÍ BÊN TRÁI (Nối tới bơm chân không / bơm nén) -->
+                <path d="M 205,365 L 135,365 C 102,365 102,320 142,320 L 208,320" fill="none" stroke="#64748b" stroke-width="11" stroke-linecap="round" />
+                <path d="M 205,365 L 135,365 C 102,365 102,320 142,320 L 208,320" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
+                <path id="left-tube-flow" d="M 205,365 L 135,365 C 102,365 102,320 142,320 L 208,320" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" opacity="0" />
+
+                <!-- ỐNG DẪN KHÍ BÊN PHẢI NỐI VỚI ÁP KẾ & VAN XẢ -->
+                <rect x="415" y="352" width="215" height="14" fill="url(#metalGrad)" stroke="#334155" stroke-width="1.5" />
+                <line id="right-tube-flow" x1="418" y1="359" x2="625" y2="359" stroke="#38bdf8" stroke-width="3.5" opacity="0" />
+
+                <!-- Khớp nối ống -->
+                <rect x="442" y="348" width="14" height="22" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                <rect x="520" y="348" width="14" height="22" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+
+                <!-- ĐỒNG HỒ ÁP KẾ (PRESSURE GAUGE) -->
+                <g id="pressure-gauge">
+                    <rect x="482" y="322" width="12" height="28" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                    <circle cx="488" cy="285" r="38" fill="url(#metalGrad)" stroke="#1e293b" stroke-width="2" />
+                    <circle cx="488" cy="285" r="31" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+                    <!-- Vạch chia áp suất -->
+                    <path d="M 466,303 A 26,26 0 1,1 510,303" fill="none" stroke="#cbd5e1" stroke-width="4" />
+                    <path d="M 503,268 A 26,26 0 0,1 510,303" fill="none" stroke="#ef4444" stroke-width="4" />
+                    <g stroke="#1e293b" stroke-width="1.5">
+                        <line x1="466" y1="303" x2="471" y2="299" />
+                        <line x1="462" y1="285" x2="468" y2="285" />
+                        <line x1="470" y1="267" x2="474" y2="271" />
+                        <line x1="488" y1="259" x2="488" y2="265" />
+                        <line x1="506" y1="267" x2="502" y2="271" />
+                        <line x1="514" y1="285" x2="508" y2="285" />
+                        <line x1="510" y1="303" x2="505" y2="299" />
+                    </g>
+                    <text x="488" y="307" font-size="7.5" font-weight="bold" fill="#334155" text-anchor="middle">atm</text>
+                    <!-- Kim áp kế xoay động -->
+                    <g id="gauge-needle">
+                        <polygon points="486,285 490,285 488,261" fill="#dc2626" />
+                        <circle cx="488" cy="285" r="4" fill="#0f172a" />
+                    </g>
+                </g>
+
+                <!-- VAN KHÓA KHÍ BÊN PHẢI -->
+                <g id="valve-assembly">
+                    <rect x="560" y="344" width="24" height="30" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                    <rect x="568" y="325" width="8" height="20" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5" />
+                    <g id="valve-handle">
+                        <rect x="549" y="318" width="46" height="8" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="1.5" />
+                        <circle cx="572" cy="322" r="5" fill="#d97706" stroke="#78350f" stroke-width="1.5" />
+                    </g>
+                </g>
+
+                <!-- MŨI TÊN CHỈ LỰC ÁP SUẤT TÁC ĐỘNG LÊN MÀNG BÓNG -->
+                <g id="pressure-arrows" opacity="0" class="transition-opacity duration-300">
+                    <path id="arrow-left" d="M 225,245 L 255,245" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+                    <polygon id="arrow-left-head" points="258,245 250,239 250,251" fill="#38bdf8" />
+                    <path id="arrow-right" d="M 395,245 L 365,245" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+                    <polygon id="arrow-right-head" points="362,245 370,239 370,251" fill="#38bdf8" />
+                </g>
+
+                <!-- GIÁ ĐỠ VÀ QUẢ BÓNG BÊN TRONG CHUÔNG -->
+                <rect x="306" y="332" width="8" height="15" fill="#475569" />
+                <ellipse cx="310" cy="347" rx="16" ry="4" fill="#1e293b" />
+
+                <g id="balloon-group">
+                    <!-- Cổ thắt quả bóng -->
+                    <path d="M 304,332 L 316,332 L 313,323 L 307,323 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1" />
+                    <rect x="305" y="328" width="10" height="3" rx="1.5" fill="#fca5a5" />
+                    <!-- Thân quả bóng -->
+                    <path d="M 310,324 C 275,320 258,280 262,240 C 266,202 286,182 310,182 C 334,182 354,202 358,240 C 362,280 345,320 310,324 Z" 
+                          fill="url(#balloonGrad)" stroke="#991b1b" stroke-width="1.5" />
+                    <!-- Phản quang trên quả bóng -->
+                    <path d="M 282,208 C 274,222 272,242 275,260" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="5" stroke-linecap="round" />
+                    <circle cx="288" cy="197" r="3.5" fill="rgba(255,255,255,0.6)" />
+                </g>
+
+                <!-- LỚP PHÂN TỬ KHÍ MÔ PHỎNG TRONG CHUÔNG -->
+                <g id="gas-particles-layer" clip-path="url(#bellJarClip)" opacity="0.9"></g>
+
+                <!-- CHUÔNG THỦY TINH -->
+                <circle cx="310" cy="56" r="16" fill="url(#glassGrad)" stroke="#cbd5e1" stroke-width="2" />
+                <path d="M 302,70 L 318,70 L 322,80 L 298,80 Z" fill="url(#glassGrad)" stroke="#cbd5e1" stroke-width="1.5" />
+                <path d="M 210,348 L 210,165 A 100,100 0 0,1 410,165 L 410,348 Z" 
+                      fill="url(#glassGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+                <!-- Viền sáng thành thủy tinh -->
+                <path d="M 224,340 L 224,165 A 86,86 0 0,1 275,88" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4" stroke-linecap="round" />
+                <path d="M 398,340 L 398,165" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" />
+
+                <!-- CHÂN ĐẾ KIM LOẠI & CHỐT KẸP -->
+                <rect x="202" y="344" width="216" height="8" rx="3" fill="#334155" />
+                <rect x="198" y="352" width="224" height="24" rx="5" fill="url(#metalGrad)" stroke="#1e293b" stroke-width="2" />
+                
+                <!-- 4 Chốt kẹp tai hồng -->
+                <g transform="translate(212, 342)">
+                    <rect x="-6" y="0" width="12" height="28" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                    <path d="M -12,-6 L 0,0 L 12,-6 L 10,-11 L 0,-4 L -10,-11 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2" />
+                </g>
+                <g transform="translate(275, 348)">
+                    <rect x="-5" y="0" width="10" height="26" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                    <path d="M -10,-5 L 0,0 L 10,-5 L 8,-9 L 0,-3 L -8,-9 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2" />
+                </g>
+                <g transform="translate(345, 348)">
+                    <rect x="-5" y="0" width="10" height="26" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                    <path d="M -10,-5 L 0,0 L 10,-5 L 8,-9 L 0,-3 L -8,-9 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2" />
+                </g>
+                <g transform="translate(408, 342)">
+                    <rect x="-6" y="0" width="12" height="28" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                    <path d="M -12,-6 L 0,0 L 12,-6 L 10,-11 L 0,-4 L -10,-11 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2" />
+                </g>
+
+                <!-- ĐƯỜNG CHỈ DẪN CHÚ THÍCH TRỰC TIẾP TRÊN HÌNH -->
+                <!-- 1. Chú thích Chuông thủy tinh -->
+                <g class="pointer-events-none">
+                    <polyline points="222,125 168,95 62,95" fill="none" stroke="#fbbf24" stroke-width="1.5" />
+                    <circle cx="222" cy="125" r="3.5" fill="#fbbf24" />
+                    <rect x="56" y="75" width="114" height="20" rx="4" fill="rgba(15,25,36,0.85)" stroke="#fbbf24" stroke-width="1" />
+                    <text x="113" y="88" font-size="10.5" font-weight="700" fill="#fde68a" text-anchor="middle">Chuông thủy tinh</text>
+                </g>
+
+                <!-- 2. Chú thích Quả bóng đàn hồi -->
+                <g class="pointer-events-none">
+                    <polyline points="275,220 175,205 62,205" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+                    <circle cx="275" cy="220" r="3.5" fill="#38bdf8" />
+                    <rect x="56" y="185" width="120" height="20" rx="4" fill="rgba(15,25,36,0.85)" stroke="#38bdf8" stroke-width="1" />
+                    <text x="116" y="198" font-size="10.5" font-weight="700" fill="#bae6fd" text-anchor="middle">Quả bóng chứa khí</text>
+                </g>
+
+                <!-- 3. Chú thích Đồng hồ áp kế -->
+                <g class="pointer-events-none">
+                    <polyline points="512,258 548,225 636,225" fill="none" stroke="#fbbf24" stroke-width="1.5" />
+                    <circle cx="512" cy="258" r="3.5" fill="#fbbf24" />
+                    <rect x="542" y="205" width="98" height="20" rx="4" fill="rgba(15,25,36,0.85)" stroke="#fbbf24" stroke-width="1" />
+                    <text x="591" y="218" font-size="10.5" font-weight="700" fill="#fde68a" text-anchor="middle">Đồng hồ áp kế</text>
+                </g>
+
+                <!-- 4. Chú thích Van điều áp -->
+                <g class="pointer-events-none">
+                    <polyline points="585,316 615,288 665,288" fill="none" stroke="#34d399" stroke-width="1.5" />
+                    <circle cx="585" cy="316" r="3.5" fill="#34d399" />
+                    <rect x="595" y="268" width="76" height="20" rx="4" fill="rgba(15,25,36,0.85)" stroke="#34d399" stroke-width="1" />
+                    <text x="633" y="281" font-size="10.5" font-weight="700" fill="#a7f3d0" text-anchor="middle">Van xả khí</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- =================================================================
+             3. HAI THẺ HUD NỔI BÁN TRONG SUỐT HAI BÊN (GLASSMORPHISM)
+             ================================================================= -->
+        <div id="hud-container" class="relative lg:static px-3 pb-3 lg:p-0 grid grid-cols-1 md:grid-cols-2 lg:block gap-3 z-20 transition-opacity duration-300">
+            
+            <!-- THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+            <aside class="lg:absolute lg:top-4 lg:left-4 lg:w-[275px] xl:w-[295px] lg:max-h-[calc(100%-32px)] hud-glass rounded-xl p-3.5 flex flex-col justify-between">
+                <div>
+                    <!-- Tiêu đề thẻ -->
+                    <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 mb-2.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-400 tracking-wider uppercase flex items-center gap-1.5">
+                            <span>🔬</span> DỤNG CỤ THÍ NGHIỆM
+                        </h3>
+                        <button id="toggle-particles-btn" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition" title="Bật/tắt hạt phân tử khí">
+                            <span id="particle-status-dot">●</span> Hạt khí
+                        </button>
+                    </div>
+
+                    <!-- Danh sách 4 dụng cụ chính kèm dấu tích xanh (✓) -->
+                    <ul class="space-y-1.5 text-xs text-slate-200 mb-3">
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                            <span>Chuông thủy tinh kín chịu áp suất</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                            <span>Quả bóng cao su buộc kín lượng khí</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                            <span>Bơm hút chân không & bơm nén khí</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+                            <span>Áp kế đo áp suất khí trong chuông</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Mục Giải thích hiện tượng có thanh cuộn dọc độc lập -->
+                <div class="flex flex-col flex-grow min-h-0">
+                    <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wide mb-1.5 flex items-center gap-1">
+                        <span>📖</span> Giải thích hiện tượng
+                    </div>
+                    <div class="bg-[#0f1924]/90 border border-slate-700/80 rounded-lg p-2.5 text-[11.5px] leading-relaxed text-slate-300 max-h-[155px] lg:max-h-[185px] overflow-y-auto custom-scrollbar space-y-2">
+                        <p>
+                            <strong class="text-white">1. Định luật Boyle:</strong> Ở nhiệt độ không đổi (<span class="text-amber-300 font-semibold">T = const</span>), áp suất của một lượng khí xác định tỉ lệ nghịch với thể tích của nó:
+                        </p>
+                        <div class="bg-slate-800/80 border border-amber-400/30 rounded px-2 py-1 text-center font-mono-tech text-amber-300 font-bold text-xs">
+                            P × V = hằng số  ⇔  P₁V₁ = P₂V₂
+                        </div>
+                        <p>
+                            <strong class="text-sky-300">2. Khi hút khí ra (P<sub>ngoài</sub> giảm):</strong> Mật độ phân tử khí trong chuông giảm, áp suất bên ngoài nhỏ hơn áp suất bên trong bóng (<span class="text-sky-300">P<sub>ngoài</sub> &lt; P<sub>trong</sub></span>) → Khí trong bóng giãn nở làm bóng <strong class="text-white">PHÌNH TO</strong>.
+                        </p>
+                        <p>
+                            <strong class="text-amber-300">3. Khi bơm thêm khí (P<sub>ngoài</sub> tăng):</strong> Mật độ phân tử khí trong chuông tăng, áp suất bên ngoài lớn hơn bên trong (<span class="text-amber-300">P<sub>ngoài</sub> &gt; P<sub>trong</sub></span>) → Ép màng bóng co lại làm bóng <strong class="text-white">XẸP NHỎ</strong>.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+            <aside class="lg:absolute lg:top-4 lg:right-4 lg:w-[275px] xl:w-[295px] lg:max-h-[calc(100%-32px)] hud-glass rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                <div>
+                    <!-- Tiêu đề thẻ -->
+                    <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 mb-2.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-400 tracking-wider uppercase flex items-center gap-1.5">
+                            <span>📊</span> THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ
+                        </h3>
+                        <button id="toggle-sound-btn" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition" title="Bật/tắt âm thanh">
+                            🔇
+                        </button>
+                    </div>
+
+                    <!-- 3 Ô thông số kỹ thuật số nền tối (#0f1924) -->
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <!-- Ô 1: Áp suất P -->
+                        <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg p-2 text-center">
+                            <div class="text-[10px] text-slate-400 font-semibold">Áp suất (P)</div>
+                            <div id="hud-pressure-val" class="font-mono-tech text-sm sm:text-base font-extrabold text-sky-400 mt-0.5">1.00</div>
+                            <div class="text-[9px] text-slate-400">atm</div>
+                        </div>
+
+                        <!-- Ô 2: Thể tích bóng V -->
+                        <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg p-2 text-center">
+                            <div class="text-[10px] text-slate-400 font-semibold">Thể tích (V)</div>
+                            <div id="hud-volume-val" class="font-mono-tech text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">1.00</div>
+                            <div class="text-[9px] text-slate-400">Lít</div>
+                        </div>
+
+                        <!-- Ô 3: Tích số P.V -->
+                        <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg p-2 text-center">
+                            <div class="text-[10px] text-slate-400 font-semibold">Tích P × V</div>
+                            <div id="hud-pv-val" class="font-mono-tech text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">1.00</div>
+                            <div class="text-[9px] text-slate-400">atm·L</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nửa dưới thẻ: Biểu đồ SVG đường đẳng nhiệt P - V biến thiên theo thời gian thực -->
+                <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg p-2.5 flex flex-col flex-grow justify-between">
+                    <div class="flex items-center justify-between text-[10px] mb-1">
+                        <span class="font-bold text-slate-200">Đường đẳng nhiệt (T = 25°C)</span>
+                        <span id="hud-trend-badge" class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Cân bằng</span>
+                    </div>
+
+                    <svg id="pv-graph-svg" viewBox="0 0 220 135" class="w-full h-[125px] lg:h-[140px] overflow-visible">
+                        <!-- Lưới tọa độ mờ -->
+                        <g stroke="rgba(148, 163, 184, 0.12)" stroke-width="1">
+                            <line x1="30" y1="20" x2="205" y2="20" />
+                            <line x1="30" y1="45" x2="205" y2="45" />
+                            <line x1="30" y1="70" x2="205" y2="70" />
+                            <line x1="30" y1="95" x2="205" y2="95" />
+                            <line x1="65" y1="12" x2="65" y2="115" />
+                            <line x1="100" y1="12" x2="100" y2="115" />
+                            <line x1="135" y1="12" x2="135" y2="115" />
+                            <line x1="170" y1="12" x2="170" y2="115" />
+                        </g>
+
+                        <!-- Trục tung P (atm) -->
+                        <line x1="30" y1="115" x2="30" y2="10" stroke="#94a3b8" stroke-width="1.5" />
+                        <polygon points="30,6 27,12 33,12" fill="#94a3b8" />
+                        <text x="14" y="14" font-size="9" font-weight="bold" fill="#38bdf8">P(atm)</text>
+                        <text x="26" y="23" font-size="8" fill="#64748b" text-anchor="end">2.5</text>
+                        <text x="26" y="73" font-size="8" fill="#64748b" text-anchor="end">1.0</text>
+                        <text x="26" y="114" font-size="8" fill="#64748b" text-anchor="end">0.2</text>
+
+                        <!-- Trục hoành V (L) -->
+                        <line x1="30" y1="115" x2="210" y2="115" stroke="#94a3b8" stroke-width="1.5" />
+                        <polygon points="214,115 208,112 208,118" fill="#94a3b8" />
+                        <text x="204" y="128" font-size="9" font-weight="bold" fill="#fbbf24" text-anchor="end">V(L)</text>
+                        <text x="65" y="126" font-size="8" fill="#64748b" text-anchor="middle">1.0</text>
+                        <text x="135" y="126" font-size="8" fill="#64748b" text-anchor="middle">2.5</text>
+                        <text x="195" y="126" font-size="8" fill="#64748b" text-anchor="middle">4.0</text>
+
+                        <!-- Đường cong Hyperbol P*V = const -->
+                        <path id="boyle-curve" d="" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+
+                        <!-- Đường gióng đứt nét động -->
+                        <line id="graph-dash-x" x1="30" y1="70" x2="65" y2="70" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 2" opacity="0.7" />
+                        <line id="graph-dash-y" x1="65" y1="70" x2="65" y2="115" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 2" opacity="0.7" />
+
+                        <!-- Điểm trạng thái hiện tại -->
+                        <circle id="graph-point-halo" cx="65" cy="70" r="8" fill="rgba(251, 191, 36, 0.28)" />
+                        <circle id="graph-point" cx="65" cy="70" r="4.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" />
+                    </svg>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         4. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY
+         ===================================================================== -->
+    <footer class="w-full bg-[#0f1924] border-t border-slate-700/90 px-3 sm:px-5 py-2.5 z-30 shrink-0 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
+            
+            <!-- BÊN TRÁI: 3 Nút bấm "▶ BẮT ĐẦU", "⏸ TẠM DỪNG", "↻ THIẾT LẬP LẠI" -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-start">
+                <button id="btn-start" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-xs tracking-wide shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                    <span>▶</span> BẮT ĐẦU
+                </button>
+                <button id="btn-pause" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 font-bold text-xs tracking-wide border border-slate-500/50 shadow transition flex items-center gap-1.5 cursor-pointer">
+                    <span>⏸</span> TẠM DỪNG
+                </button>
+                <button id="btn-reset" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold text-xs tracking-wide border border-amber-400/40 shadow transition flex items-center gap-1.5 cursor-pointer">
+                    <span>↻</span> THIẾT LẬP LẠI
+                </button>
+            </div>
+
+            <!-- Ở GIỮA: Thanh trượt điều chỉnh áp suất đầu vào & thanh tiến trình trạng thái -->
+            <div class="flex-grow w-full lg:max-w-xl flex flex-col gap-1 px-1">
+                <div class="flex items-center justify-between text-[11px] font-semibold">
+                    <span class="text-sky-300">← Hút khí (0.25 atm)</span>
+                    <span class="text-white">Áp suất bình: <strong id="dock-p-label" class="font-mono-tech text-amber-400">1.00 atm</strong></span>
+                    <span class="text-amber-300">Bơm khí (2.50 atm) →</span>
+                </div>
+                
+                <!-- Thanh trượt điều khiển chính -->
+                <div class="relative flex items-center">
+                    <input id="pressure-slider" type="range" min="0.25" max="2.50" step="0.01" value="1.00" class="w-full dock-slider z-10">
+                </div>
+
+                <!-- Thanh tiến trình trạng thái thể tích bóng -->
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex items-center">
+                    <div id="volume-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-emerald-400 to-sky-400 transition-all duration-150" style="width: 35%;"></div>
+                </div>
+            </div>
+
+            <!-- BÊN PHẢI: Nút chuyển đổi trạng thái thí nghiệm & nút "🎛️ Hiện thông số" -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-end">
+                <button id="btn-mode-toggle" class="px-3 py-2 rounded-lg bg-[#1e3348] hover:bg-[#27425d] text-sky-300 border border-sky-400/40 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer" title="Chuyển nhanh giữa chế độ Hút khí và Bơm khí">
+                    <span id="mode-icon">🔄</span>
+                    <span id="mode-text">Chế độ: Hút khí</span>
+                </button>
+
+                <button id="btn-toggle-hud" class="px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                    <span>🎛️</span>
+                    <span id="hud-btn-text">Ẩn thông số</span>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * MÔ PHỎNG VẬT LÍ 12: ĐỊNH LUẬT BOYLE-MARIOTTE
+         * Thiết kế chuẩn Design System Sách Mô Phỏng Thí Nghiệm - Vật Lí 12
+         */
+
+        // --- 1. TRẠNG THÁI HỆ THỐNG ---
+        const state = {
+            pressure: 1.00,       // Áp suất hiện tại trong chuông (0.25 -> 2.50 atm)
+            targetPressure: 1.00, // Áp suất mục tiêu khi chạy tự động
+            initialP: 1.00,       // Áp suất chuẩn ban đầu (1.00 atm)
+            initialV: 1.00,       // Thể tích chuẩn ban đầu của bóng (1.00 L)
+            isRunning: false,     // Trạng thái chạy mô phỏng tự động
+            mode: 'vacuum',       // 'vacuum' (Hút khí -> P giảm) | 'pump' (Bơm khí -> P tăng)
+            showHud: true,        // Hiển thị 2 thẻ HUD hai bên
+            showParticles: true,  // Hiển thị các phân tử khí trong chuông
+            soundEnabled: false,  // Âm thanh mô phỏng
+            flowTimeout: null
+        };
+
+        // --- 2. THAM CHIẾU PHẦN TỬ DOM ---
+        const pressureSlider = document.getElementById('pressure-slider');
+        const dockPLabel = document.getElementById('dock-p-label');
+        const volumeProgressBar = document.getElementById('volume-progress-bar');
+        const stageStatusPill = document.getElementById('stage-status-pill');
+
+        const hudPressureVal = document.getElementById('hud-pressure-val');
+        const hudVolumeVal = document.getElementById('hud-volume-val');
+        const hudPvVal = document.getElementById('hud-pv-val');
+        const hudTrendBadge = document.getElementById('hud-trend-badge');
+
+        const balloonGroup = document.getElementById('balloon-group');
+        const gaugeNeedle = document.getElementById('gauge-needle');
+        const valveHandle = document.getElementById('valve-handle');
+
+        const pressureArrows = document.getElementById('pressure-arrows');
+        const arrowLeft = document.getElementById('arrow-left');
+        const arrowLeftHead = document.getElementById('arrow-left-head');
+        const arrowRight = document.getElementById('arrow-right');
+        const arrowRightHead = document.getElementById('arrow-right-head');
+
+        const leftTubeFlow = document.getElementById('left-tube-flow');
+        const rightTubeFlow = document.getElementById('right-tube-flow');
+
+        const boyleCurve = document.getElementById('boyle-curve');
+        const graphPoint = document.getElementById('graph-point');
+        const graphPointHalo = document.getElementById('graph-point-halo');
+        const graphDashX = document.getElementById('graph-dash-x');
+        const graphDashY = document.getElementById('graph-dash-y');
+
+        const btnStart = document.getElementById('btn-start');
+        const btnPause = document.getElementById('btn-pause');
+        const btnReset = document.getElementById('btn-reset');
+        const btnModeToggle = document.getElementById('btn-mode-toggle');
+        const modeText = document.getElementById('mode-text');
+        const btnToggleHud = document.getElementById('btn-toggle-hud');
+        const hudBtnText = document.getElementById('hud-btn-text');
+        const hudContainer = document.getElementById('hud-container');
+
+        const gasParticlesLayer = document.getElementById('gas-particles-layer');
+        const toggleParticlesBtn = document.getElementById('toggle-particles-btn');
+        const particleStatusDot = document.getElementById('particle-status-dot');
+        const toggleSoundBtn = document.getElementById('toggle-sound-btn');
+
+        // --- 3. ÂM THANH VẬT LÍ (TONE.JS) ---
+        let noiseSynth = null;
+        let audioReady = false;
+
+        function initAudio() {
+            if (audioReady) return;
+            try {
+                Tone.start();
+                noiseSynth = new Tone.NoiseSynth({
+                    noise: { type: 'pink' },
+                    envelope: { attack: 0.04, decay: 0.12, sustain: 0.05, release: 0.15 }
+                }).toDestination();
+                noiseSynth.volume.value = -20;
+                audioReady = true;
+            } catch (e) {}
+        }
+
+        function playAirSound(dir) {
+            if (!state.soundEnabled || !audioReady || !noiseSynth) return;
+            try {
+                noiseSynth.noise.type = dir === 'vacuum' ? 'white' : 'brown';
+                noiseSynth.triggerAttackRelease('32n');
+            } catch (e) {}
+        }
+
+        toggleSoundBtn.addEventListener('click', () => {
+            initAudio();
+            state.soundEnabled = !state.soundEnabled;
+            toggleSoundBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+        });
+
+        // --- 4. MÔ PHỎNG CHUYỂN ĐỘNG NHIỆT CỦA PHÂN TỬ KHÍ ---
+        const MAX_PARTICLES = 90;
+        const particles = [];
+
+        function initParticles() {
+            gasParticlesLayer.innerHTML = '';
+            for (let i = 0; i < MAX_PARTICLES; i++) {
+                const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                c.setAttribute('r', '2.3');
+                c.setAttribute('fill', '#38bdf8');
+                c.setAttribute('opacity', '0.75');
+                gasParticlesLayer.appendChild(c);
+
+                particles.push({
+                    el: c,
+                    x: 225 + Math.random() * 170,
+                    y: 95 + Math.random() * 240,
+                    vx: (Math.random() - 0.5) * 2.5,
+                    vy: (Math.random() - 0.5) * 2.5
+                });
+            }
+        }
+
+        toggleParticlesBtn.addEventListener('click', () => {
+            state.showParticles = !state.showParticles;
+            particleStatusDot.className = state.showParticles ? 'text-emerald-400' : 'text-slate-500';
+        });
+
+        // --- 5. VẼ ĐƯỜNG ĐẲNG NHIỆT P-V TRÊN THẺ HUD PHẢI ---
+        function drawBoyleCurve() {
+            // Vùng đồ thị: x từ [35..200], y từ [18..112]
+            // P từ 0.25 đến 2.50 atm; V = 1.00 / P (0.40 đến 4.00 L)
+            let d = '';
+            const steps = 45;
+            for (let i = 0; i <= steps; i++) {
+                const p = 0.25 + (i / steps) * 2.25;
+                const v = 1.00 / p;
+                const x = 35 + ((v - 0.3) / 3.8) * 165;
+                const y = 112 - ((p - 0.2) / 2.4) * 94;
+                d += (i === 0 ? 'M ' : 'L ') + `${x.toFixed(1)},${y.toFixed(1)} `;
+            }
+            boyleCurve.setAttribute('d', d);
+        }
+
+        // --- 6. CẬP NHẬT TRẠNG THÁI VẬT LÍ & GIAO DIỆN ---
+        function updateSimulation(newP, flowDir = null) {
+            state.pressure = Math.max(0.25, Math.min(2.50, Number(newP)));
+            const P = state.pressure;
+            const V = (state.initialP * state.initialV) / P; // Định luật Boyle: V = P0*V0 / P
+            const PV = P * V;
+
+            // Tỷ lệ phóng đại bán kính quả bóng r ~ V^(1/3)
+            const radiusRatio = Math.pow(V, 0.33);
+            const visualScale = Math.max(0.58, Math.min(1.56, radiusRatio));
+            balloonGroup.style.transform = `scale(${visualScale.toFixed(3)})`;
+
+            // Xoay kim đồng hồ áp kế (-105 độ tại 0.25 atm -> 0 độ tại 1.00 atm -> +115 độ tại 2.50 atm)
+            let angle = 0;
+            if (P <= 1.0) {
+                angle = ((P - 1.0) / 0.75) * 105;
+            } else {
+                angle = ((P - 1.0) / 1.50) * 115;
+            }
+            gaugeNeedle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+
+            // Cập nhật thông số HUD & Dock
+            hudPressureVal.textContent = P.toFixed(2);
+            hudVolumeVal.textContent = V.toFixed(2);
+            hudPvVal.textContent = PV.toFixed(2);
+            dockPLabel.textContent = `${P.toFixed(2)} atm`;
+            pressureSlider.value = P.toFixed(2);
+
+            // Thanh tiến trình thể tích trên Dock (V từ 0.40L -> 4.00L)
+            const progressPct = Math.min(100, Math.max(8, ((V - 0.35) / 3.65) * 100));
+            volumeProgressBar.style.width = `${progressPct.toFixed(1)}%`;
+
+            // Cập nhật nhãn trạng thái & mũi tên lực áp suất
+            if (P < 0.98) {
+                hudTrendBadge.textContent = 'P giảm → V tăng';
+                hudTrendBadge.className = 'px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold';
+                stageStatusPill.textContent = `● Hút khí ra: P = ${P.toFixed(2)} atm < P_trong → Bóng phình to (V = ${V.toFixed(2)} L)`;
+                stageStatusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#0f1924]/90 border border-sky-400/60 text-sky-300 shadow-md backdrop-blur-sm';
+
+                pressureArrows.setAttribute('opacity', '1');
+                arrowLeft.setAttribute('d', 'M 255,245 L 225,245');
+                arrowLeftHead.setAttribute('points', '222,245 230,239 230,251');
+                arrowRight.setAttribute('d', 'M 365,245 L 395,245');
+                arrowRightHead.setAttribute('points', '398,245 390,239 390,251');
+            } else if (P > 1.02) {
+                hudTrendBadge.textContent = 'P tăng → V giảm';
+                hudTrendBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold';
+                stageStatusPill.textContent = `● Bơm khí vào: P = ${P.toFixed(2)} atm > P_trong → Bóng xẹp nhỏ (V = ${V.toFixed(2)} L)`;
+                stageStatusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#0f1924]/90 border border-amber-400/60 text-amber-300 shadow-md backdrop-blur-sm';
+
+                pressureArrows.setAttribute('opacity', '1');
+                arrowLeft.setAttribute('d', 'M 225,245 L 255,245');
+                arrowLeftHead.setAttribute('points', '258,245 250,239 250,251');
+                arrowRight.setAttribute('d', 'M 395,245 L 365,245');
+                arrowRightHead.setAttribute('points', '362,245 370,239 370,251');
+            } else {
+                hudTrendBadge.textContent = 'Cân bằng';
+                hudTrendBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+                stageStatusPill.textContent = '● Trạng thái: Cân bằng áp suất khí quyển (1.00 atm • V = 1.00 L)';
+                stageStatusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#0f1924]/90 border border-emerald-400/50 text-emerald-300 shadow-md backdrop-blur-sm';
+                pressureArrows.setAttribute('opacity', '0');
+            }
+
+            // Cập nhật điểm tọa độ trên đồ thị P - V
+            const gx = 35 + ((V - 0.3) / 3.8) * 165;
+            const gy = 112 - ((P - 0.2) / 2.4) * 94;
+
+            graphPoint.setAttribute('cx', gx.toFixed(1));
+            graphPoint.setAttribute('cy', gy.toFixed(1));
+            graphPointHalo.setAttribute('cx', gx.toFixed(1));
+            graphPointHalo.setAttribute('cy', gy.toFixed(1));
+
+            graphDashX.setAttribute('x2', gx.toFixed(1));
+            graphDashX.setAttribute('y1', gy.toFixed(1));
+            graphDashX.setAttribute('y2', gy.toFixed(1));
+
+            graphDashY.setAttribute('x1', gx.toFixed(1));
+            graphDashY.setAttribute('x2', gx.toFixed(1));
+            graphDashY.setAttribute('y1', gy.toFixed(1));
+
+            if (flowDir) {
+                triggerPipeFlow(flowDir);
+                playAirSound(flowDir);
+            }
+        }
+
+        function triggerPipeFlow(dir) {
+            clearTimeout(state.flowTimeout);
+            leftTubeFlow.setAttribute('opacity', '1');
+            rightTubeFlow.setAttribute('opacity', '1');
+
+            if (dir === 'vacuum') {
+                leftTubeFlow.setAttribute('stroke', '#38bdf8');
+                rightTubeFlow.setAttribute('stroke', '#38bdf8');
+                leftTubeFlow.className.baseVal = 'air-flow-out';
+                rightTubeFlow.className.baseVal = 'air-flow-out';
+                valveHandle.style.transform = 'rotate(0deg)';
+            } else if (dir === 'pump') {
+                leftTubeFlow.setAttribute('stroke', '#fbbf24');
+                rightTubeFlow.setAttribute('stroke', '#fbbf24');
+                leftTubeFlow.className.baseVal = 'air-flow-in';
+                rightTubeFlow.className.baseVal = 'air-flow-in';
+                valveHandle.style.transform = 'rotate(0deg)';
+            } else if (dir === 'release') {
+                valveHandle.style.transform = 'rotate(45deg)';
+                leftTubeFlow.setAttribute('stroke', '#34d399');
+                rightTubeFlow.setAttribute('stroke', '#34d399');
+            }
+
+            state.flowTimeout = setTimeout(() => {
+                leftTubeFlow.setAttribute('opacity', '0');
+                rightTubeFlow.setAttribute('opacity', '0');
+                valveHandle.style.transform = 'rotate(0deg)';
+            }, 450);
+        }
+
+        // --- 7. VÒNG LẶP CHUYỂN ĐỘNG THỜI GIAN THỰC (REQUESTANIMATIONFRAME) ---
+        function mainLoop() {
+            // 1. Nếu đang chạy mô phỏng tự động (BẮT ĐẦU)
+            if (state.isRunning) {
+                if (state.mode === 'vacuum') {
+                    if (state.pressure > 0.30) {
+                        updateSimulation(state.pressure - 0.006, 'vacuum');
+                    } else {
+                        state.isRunning = false;
+                        updatePlayButtonsUI();
+                    }
+                } else if (state.mode === 'pump') {
+                    if (state.pressure < 2.40) {
+                        updateSimulation(state.pressure + 0.008, 'pump');
+                    } else {
+                        state.isRunning = false;
+                        updatePlayButtonsUI();
+                    }
+                }
+            }
+
+            // 2. Cập nhật chuyển động phân tử khí trong chuông thủy tinh
+            const visibleCount = Math.max(8, Math.min(MAX_PARTICLES, Math.round((state.pressure / 2.50) * MAX_PARTICLES)));
+            for (let i = 0; i < MAX_PARTICLES; i++) {
+                const p = particles[i];
+                if (!state.showParticles || i >= visibleCount) {
+                    p.el.setAttribute('visibility', 'hidden');
+                    continue;
+                }
+                p.el.setAttribute('visibility', 'visible');
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 222) { p.x = 222; p.vx *= -1; }
+                if (p.x > 398) { p.x = 398; p.vx *= -1; }
+                if (p.y < 85)  { p.y = 85;  p.vy *= -1; }
+                if (p.y > 338) { p.y = 338; p.vy *= -1; }
+
+                const dx = p.x - 310;
+                const dy = p.y - 165;
+                if (dy < 0 && (dx * dx + dy * dy > 88 * 88)) {
+                    p.vx *= -1;
+                    p.vy = Math.abs(p.vy);
+                }
+
+                p.el.setAttribute('cx', p.x.toFixed(1));
+                p.el.setAttribute('cy', p.y.toFixed(1));
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        function updatePlayButtonsUI() {
+            if (state.isRunning) {
+                btnStart.classList.add('ring-2', 'ring-emerald-300');
+                btnPause.classList.remove('ring-2', 'ring-amber-300');
+            } else {
+                btnStart.classList.remove('ring-2', 'ring-emerald-300');
+            }
+        }
+
+        // --- 8. SỰ KIỆN TƯƠNG TÁC TRÊN THANH DOCK ---
+
+        // Kéo thanh trượt trực tiếp
+        pressureSlider.addEventListener('input', (e) => {
+            initAudio();
+            state.isRunning = false;
+            updatePlayButtonsUI();
+            const val = parseFloat(e.target.value);
+            const dir = val < state.pressure ? 'vacuum' : 'pump';
+            updateSimulation(val, dir);
+        });
+
+        // Nút ▶ BẮT ĐẦU
+        btnStart.addEventListener('click', () => {
+            initAudio();
+            // Nếu đã chạm giới hạn của chế độ hiện tại thì reset về 1.00 atm trước khi chạy
+            if (state.mode === 'vacuum' && state.pressure <= 0.32) {
+                updateSimulation(1.00, 'release');
+            } else if (state.mode === 'pump' && state.pressure >= 2.38) {
+                updateSimulation(1.00, 'release');
+            }
+            state.isRunning = true;
+            updatePlayButtonsUI();
+        });
+
+        // Nút ⏸ TẠM DỪNG
+        btnPause.addEventListener('click', () => {
+            state.isRunning = false;
+            updatePlayButtonsUI();
+            btnPause.classList.add('ring-2', 'ring-amber-300');
+        });
+
+        // Nút ↻ THIẾT LẬP LẠI
+        btnReset.addEventListener('click', () => {
+            initAudio();
+            state.isRunning = false;
+            updatePlayButtonsUI();
+            btnPause.classList.remove('ring-2', 'ring-amber-300');
+            updateSimulation(1.00, 'release');
+        });
+
+        // Nút chuyển đổi trạng thái thí nghiệm (Hút khí <-> Bơm khí)
+        btnModeToggle.addEventListener('click', () => {
+            state.mode = state.mode === 'vacuum' ? 'pump' : 'vacuum';
+            if (state.mode === 'vacuum') {
+                modeText.textContent = 'Chế độ: Hút khí';
+                btnModeToggle.className = 'px-3 py-2 rounded-lg bg-[#1e3348] hover:bg-[#27425d] text-sky-300 border border-sky-400/40 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer';
+            } else {
+                modeText.textContent = 'Chế độ: Bơm khí';
+                btnModeToggle.className = 'px-3 py-2 rounded-lg bg-[#3b2d18] hover:bg-[#4f3c20] text-amber-300 border border-amber-400/40 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer';
+            }
+        });
+
+        // Nút "🎛️ Hiện thông số" (Ẩn/hiện 2 thẻ HUD hai bên)
+        btnToggleHud.addEventListener('click', () => {
+            state.showHud = !state.showHud;
+            if (state.showHud) {
+                hudContainer.classList.remove('hidden');
+                hudBtnText.textContent = 'Ẩn thông số';
+            } else {
+                hudContainer.classList.add('hidden');
+                hudBtnText.textContent = 'Hiện thông số';
+            }
+        });
+
+        // --- 9. KHỞI TẠO ---
+        window.onload = function () {
+            drawBoyleCurve();
+            initParticles();
+            updateSimulation(1.00, null);
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm quan sát chuyển động Brown - Vật lí 12</title>
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+        }
+        /* Custom Scrollbar for Explanation Box */
+        .hud-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .hud-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.5);
+            border-radius: 999px;
+        }
+        .hud-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.45);
+            border-radius: 999px;
+        }
+        .hud-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.7);
+        }
+
+        /* Custom Range Slider */
+        input[type=range].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range].lab-slider::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 50%, #ef4444 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        input[type=range].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #f59e0b;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+            transition: transform 0.15s ease;
+        }
+        input[type=range].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        /* Glassmorphism HUD */
+        .glass-hud {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Digital Readout Glow */
+        .digital-box {
+            background-color: #0f1924;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Technical Grid Background */
+        .lab-wall-grid {
+            background-color: #1b2a38;
+            background-image: 
+                linear-gradient(180deg, #1b2a38 0%, #263849 100%),
+                linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+            background-blend-mode: normal, overlay, overlay;
+        }
+
+        /* Shiny Lab Table Surface */
+        .lab-table-surface {
+            background: linear-gradient(180deg, #94a3b8 0%, #78889c 22%, #64748b 100%);
+            border-top: 3px solid #cbd5e1;
+            box-shadow: inset 0 12px 24px rgba(255, 255, 255, 0.18), 0 -4px 16px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col select-none">
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER CỐ ĐỊNH (CAO ~78PX, KHỚP MẪU BANNER "NỀN TẢNG VẬT LÍ")       -->
+    <!-- ===================================================================== -->
+    <header class="relative w-full h-auto lg:h-[78px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 shadow-lg overflow-visible">
+        
+        <!-- SVG Background Ribbon & Right Top Bar matching reference image -->
+        <div class="hidden lg:block absolute inset-0 pointer-events-none overflow-hidden">
+            <svg class="w-full h-full" viewBox="0 0 1440 78" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="headerOrangeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#d97706"/>
+                        <stop offset="45%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#fbbf24"/>
+                    </linearGradient>
+                    <linearGradient id="ribbonShine" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                        <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+                    </linearGradient>
+                    <filter id="ribbonShadow" x="-5%" y="-10%" width="110%" height="130%">
+                        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.45"/>
+                    </filter>
+                </defs>
+
+                <!-- Top-Right Pale Yellow Bar (~40% width) -->
+                <rect x="860" y="0" width="580" height="27" fill="#fde68a"/>
+                <line x1="860" y1="27" x2="1440" y2="27" stroke="#f59e0b" stroke-width="1.5"/>
+
+                <!-- Sub-ribbon dark blue bar under left orange ribbon -->
+                <path d="M 0 54 L 545 54 L 528 74 L 0 74 Z" fill="#23374b" stroke="#475569" stroke-width="0.8"/>
+
+                <!-- Left Orange-Gold Diagonal Ribbon (~62% width = ~895px) -->
+                <path d="M 0 0 L 905 0 L 866 56 L 0 56 Z" fill="url(#headerOrangeGrad)" filter="url(#ribbonShadow)"/>
+                <path d="M 0 0 L 905 0 L 866 56 L 0 56 Z" fill="url(#ribbonShine)"/>
+                <!-- Bright bottom edge highlight on diagonal ribbon -->
+                <path d="M 0 55.5 L 866 55.5 L 904.5 0.5" fill="none" stroke="#fef3c7" stroke-width="1.5" opacity="0.85"/>
+            </svg>
+        </div>
+
+        <!-- Header Content Layer -->
+        <div class="relative z-10 w-full h-full flex flex-col lg:flex-row items-center justify-between px-3 lg:px-5 py-2 lg:py-0">
+            
+            <!-- Left Section: Shield Badge + Chapter Title + Subtitle -->
+            <div class="w-full lg:w-[62%] flex items-center gap-3.5">
+                <!-- Shield Emblem (Huy hiệu hình khiên viền vàng) -->
+                <div class="shrink-0 lg:mt-3 drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]">
+                    <svg width="64" height="74" viewBox="0 0 84 96" class="w-[54px] h-[64px] lg:w-[64px] lg:h-[74px]">
+                        <defs>
+                            <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde68a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                            <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#1e3348"/>
+                                <stop offset="100%" stop-color="#0f1c29"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Outer Gold Shield -->
+                        <path d="M 42 3 L 78 15 L 78 52 C 78 72 60 85 42 93 C 24 85 6 72 6 52 L 6 15 Z" fill="url(#shieldGold)"/>
+                        <!-- Inner Dark Blue Shield -->
+                        <path d="M 42 7 L 74 18 L 74 51 C 74 69 58 81 42 88 C 26 81 10 69 10 51 L 10 18 Z" fill="url(#shieldBg)"/>
+                        <!-- Thin Gold Inner Border -->
+                        <path d="M 42 10 L 71 20 L 71 50 C 71 66 56 77 42 84 C 28 77 13 66 13 50 L 13 20 Z" fill="none" stroke="#fbbf24" stroke-width="0.9" opacity="0.75"/>
+                        
+                        <!-- Top Curved Text -->
+                        <text x="42" y="21" text-anchor="middle" fill="#fef3c7" font-size="6.3" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+                        
+                        <!-- Atom Symbol in Center -->
+                        <g transform="translate(42, 45)">
+                            <circle cx="0" cy="0" r="4.5" fill="url(#shieldGold)"/>
+                            <ellipse cx="0" cy="0" rx="18" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.3" transform="rotate(30)"/>
+                            <ellipse cx="0" cy="0" rx="18" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.3" transform="rotate(-30)"/>
+                            <ellipse cx="0" cy="0" rx="18" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.3" transform="rotate(90)"/>
+                            <circle cx="15" cy="8.5" r="1.8" fill="#fde68a"/>
+                            <circle cx="-15" cy="8.5" r="1.8" fill="#fde68a"/>
+                            <circle cx="0" cy="-18" r="1.8" fill="#fde68a"/>
+                        </g>
+
+                        <!-- Bottom Text inside Shield -->
+                        <text x="42" y="69" text-anchor="middle" fill="#fde68a" font-size="6.5" font-weight="800" letter-spacing="0.3">MÔ PHỎNG</text>
+                        <text x="42" y="77" text-anchor="middle" fill="#fde68a" font-size="6.5" font-weight="800" letter-spacing="0.3">THÍ NGHIỆM</text>
+                    </svg>
+                </div>
+
+                <!-- Chapter Title & Subtitle -->
+                <div class="flex flex-col justify-center">
+                    <div class="bg-gradient-to-r from-[#d97706] to-[#fbbf24] lg:bg-none px-3 py-1 lg:p-0 rounded-lg">
+                        <h2 class="text-base sm:text-xl lg:text-[23px] font-black uppercase tracking-wide text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] leading-tight">
+                            CHƯƠNG 2: VẬT LÝ CHẤT KHÍ
+                        </h2>
+                    </div>
+                    <p class="text-[11px] sm:text-xs font-semibold text-slate-200 tracking-wide mt-1 lg:mt-1.5 pl-0.5">
+                        Sách mô phỏng thí nghiệm - Vật lí 12
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Section: Pale Yellow Top Tag + Experiment Name -->
+            <div class="w-full lg:w-[38%] flex flex-col justify-between h-full mt-2 lg:mt-0">
+                <!-- Top Bar Text -->
+                <div class="w-full bg-[#fde68a] lg:bg-transparent rounded-md lg:rounded-none py-1 lg:py-0.5 px-2 text-center lg:text-right">
+                    <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#162330]">
+                        VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                    </span>
+                </div>
+                <!-- Main Experiment Title -->
+                <div class="flex-1 flex items-center justify-center py-1 lg:pb-1">
+                    <h1 class="text-sm sm:text-base lg:text-[18px] font-extrabold text-white text-center tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+                        Thí nghiệm quan sát chuyển động Brown
+                    </h1>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) & 2 THẺ HUD NỔI HAI BÊN   -->
+    <!-- ===================================================================== -->
+    <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+        
+        <!-- 2-Tone Lab Background (62% Technical Wall + 38% Shiny Lab Table) -->
+        <div class="hidden lg:flex flex-col absolute inset-0 pointer-events-none z-0">
+            <div class="w-full h-[62%] lab-wall-grid"></div>
+            <div class="w-full h-[38%] lab-table-surface relative">
+                <!-- Subtle table reflection highlight -->
+                <div class="w-full h-6 bg-gradient-to-b from-white/25 to-transparent"></div>
+            </div>
+        </div>
+
+        <!-- Mobile/Tablet Background -->
+        <div class="lg:hidden absolute inset-0 lab-wall-grid pointer-events-none z-0"></div>
+
+        <!-- CENTER INTERACTIVE SVG LAB STAGE -->
+        <div class="relative z-10 w-full h-[460px] sm:h-[520px] lg:h-full flex items-center justify-center px-2 lg:px-[285px] xl:px-[315px] py-2">
+            <svg id="lab-svg" viewBox="0 0 920 560" class="w-full h-full max-w-[1040px] max-h-full overflow-visible drop-shadow-2xl">
+                <defs>
+                    <!-- Metallic Microscope Gradient -->
+                    <linearGradient id="metalCylinder" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#334155"/>
+                        <stop offset="25%" stop-color="#94a3b8"/>
+                        <stop offset="48%" stop-color="#f1f5f9"/>
+                        <stop offset="72%" stop-color="#64748b"/>
+                        <stop offset="100%" stop-color="#1e293b"/>
+                    </linearGradient>
+
+                    <!-- Dark Stand Metal -->
+                    <linearGradient id="darkStand" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0f172a"/>
+                        <stop offset="40%" stop-color="#334155"/>
+                        <stop offset="100%" stop-color="#090d16"/>
+                    </linearGradient>
+
+                    <!-- Glass Cylinder Gradient -->
+                    <linearGradient id="glassTube" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+                        <stop offset="20%" stop-color="#ffffff" stop-opacity="0.12"/>
+                        <stop offset="80%" stop-color="#bae6fd" stop-opacity="0.15"/>
+                        <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.42"/>
+                    </linearGradient>
+
+                    <!-- Tyndall Yellow Light Beam Gradient -->
+                    <linearGradient id="lightBeamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.92"/>
+                        <stop offset="45%" stop-color="#facc15" stop-opacity="0.48"/>
+                        <stop offset="85%" stop-color="#eab308" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#eab308" stop-opacity="0.02"/>
+                    </linearGradient>
+
+                    <!-- Microscope Field Background -->
+                    <radialGradient id="microFieldBg" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#162638"/>
+                        <stop offset="75%" stop-color="#0c1520"/>
+                        <stop offset="100%" stop-color="#060b12"/>
+                    </radialGradient>
+
+                    <!-- Tracked Smoke Particle Glow -->
+                    <radialGradient id="smokeParticleGlow" cx="35%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#fef9c3"/>
+                        <stop offset="45%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#b45309"/>
+                    </radialGradient>
+
+                    <!-- Gas Molecule Sphere -->
+                    <radialGradient id="gasSphereGrad" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#e0f2fe"/>
+                        <stop offset="55%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#0369a1"/>
+                    </radialGradient>
+
+                    <!-- Glow Filter -->
+                    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+
+                    <!-- Clip Path for Microscope Viewport -->
+                    <clipPath id="viewportClip">
+                        <circle cx="685" cy="275" r="168"/>
+                    </clipPath>
+
+                    <!-- Clip Path for Glass Smoke Tube -->
+                    <clipPath id="smokeTubeClip">
+                        <rect x="242" y="272" width="96" height="146" rx="4"/>
+                    </clipPath>
+                </defs>
+
+                <!-- ========================================================= -->
+                <!-- LEFT APPARATUS: BỘ DỤNG CỤ THÍ NGHIỆM TRÊN MẶT BÀN        -->
+                <!-- ========================================================= -->
+                <g id="apparatus-group">
+                    <!-- Table Contact Shadows -->
+                    <ellipse cx="105" cy="434" rx="52" ry="8" fill="#0f172a" opacity="0.45"/>
+                    <ellipse cx="290" cy="436" rx="76" ry="10" fill="#0f172a" opacity="0.5"/>
+
+                    <!-- 1. LIGHT SOURCE (ĐÈN CHIẾU NGUỒN SÁNG VÀNG) -->
+                    <g id="light-source" transform="translate(55, 318)">
+                        <!-- Stand Base & Pillar -->
+                        <rect x="22" y="106" width="56" height="9" rx="3" fill="url(#darkStand)"/>
+                        <rect x="45" y="48" width="10" height="60" fill="url(#metalCylinder)"/>
+                        <!-- Lamp Barrel -->
+                        <rect x="14" y="10" width="66" height="40" rx="6" fill="url(#darkStand)" stroke="#475569" stroke-width="1.5"/>
+                        <!-- Cooling Fins -->
+                        <line x1="26" y1="13" x2="26" y2="47" stroke="#475569" stroke-width="2"/>
+                        <line x1="34" y1="13" x2="34" y2="47" stroke="#475569" stroke-width="2"/>
+                        <line x1="42" y1="13" x2="42" y2="47" stroke="#475569" stroke-width="2"/>
+                        <!-- Condenser Lens Front -->
+                        <rect x="78" y="14" width="10" height="32" rx="2" fill="url(#metalCylinder)"/>
+                        <ellipse cx="88" cy="30" rx="4" ry="14" fill="#fef08a" filter="url(#softGlow)"/>
+                    </g>
+
+                    <!-- TYNDALL LIGHT BEAM CONE (CHÙM SÁNG CHIẾU NGANG) -->
+                    <polygon id="tyndall-beam" points="143,334 395,305 395,392 143,362" fill="url(#lightBeamGrad)"/>
+
+                    <!-- 2. GLASS SMOKE CHAMBER & STAND (ỐNG THỦY TINH ĐỰNG KHÓI) -->
+                    <g id="smoke-chamber">
+                        <!-- Heavy Lab Base Stand -->
+                        <path d="M 222 434 L 358 434 L 350 418 L 230 418 Z" fill="url(#darkStand)" stroke="#475569" stroke-width="1.2"/>
+                        <rect x="234" y="414" width="112" height="5" rx="2" fill="#334155"/>
+
+                        <!-- Glass Cylinder Body -->
+                        <rect x="242" y="272" width="96" height="142" fill="url(#glassTube)" stroke="#bae6fd" stroke-width="2"/>
+                        <!-- Vertical Glass Specular Reflections -->
+                        <line x1="252" y1="276" x2="252" y2="410" stroke="#ffffff" stroke-width="2.5" opacity="0.35" stroke-linecap="round"/>
+                        <line x1="328" y1="276" x2="328" y2="410" stroke="#7dd3fc" stroke-width="1.5" opacity="0.3" stroke-linecap="round"/>
+
+                        <!-- Animated Smoke Particles inside Cylinder (Populated by JS) -->
+                        <g id="chamber-smoke-particles" clip-path="url(#smokeTubeClip)"></g>
+
+                        <!-- Glass Cover Slip (Nắp đậy thủy tinh) -->
+                        <polygon points="222,272 358,272 368,264 232,264" fill="#e0f2fe" fill-opacity="0.55" stroke="#7dd3fc" stroke-width="1.5"/>
+                        <rect x="222" y="270" width="136" height="3" fill="#bae6fd" opacity="0.8"/>
+                    </g>
+
+                    <!-- 3. OPTICAL MICROSCOPE OBJECTIVE (ỐNG KÍNH CỦA KÍNH HIỂN VI) -->
+                    <g id="microscope-objective">
+                        <!-- Support Arm from Left Stand -->
+                        <path d="M 205 120 L 265 120 L 265 148 L 205 148 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+                        <rect x="196" y="102" width="16" height="316" rx="4" fill="url(#darkStand)" stroke="#334155" stroke-width="1.2"/>
+                        <rect x="184" y="416" width="42" height="18" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+                        <!-- Focus Knob -->
+                        <circle cx="204" cy="185" r="14" fill="url(#metalCylinder)" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="204" cy="185" r="7" fill="#334155"/>
+
+                        <!-- Main Optical Tube -->
+                        <rect x="262" y="68" width="56" height="122" rx="4" fill="url(#metalCylinder)" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Decorative Metallic Rings -->
+                        <rect x="259" y="84" width="62" height="7" rx="2" fill="#1e293b"/>
+                        <rect x="259" y="182" width="62" height="8" rx="2" fill="#334155"/>
+                        <!-- Objective Lens Turret & Tapered Nose -->
+                        <rect x="268" y="190" width="44" height="32" fill="url(#metalCylinder)" stroke="#334155" stroke-width="1.2"/>
+                        <path d="M 268 222 L 312 222 L 302 246 L 278 246 Z" fill="url(#metalCylinder)" stroke="#334155" stroke-width="1.2"/>
+                        <!-- Objective Bottom Glass Lens -->
+                        <ellipse cx="290" cy="247" rx="11" ry="3" fill="#38bdf8" opacity="0.85"/>
+                        
+                        <!-- Observation Light Cone between Cover Slip and Objective -->
+                        <polygon points="280,248 300,248 314,270 266,270" fill="#38bdf8" opacity="0.22"/>
+                    </g>
+
+                    <!-- CALLOUT LABELS FOR APPARATUS (ĐƯỜNG CHỈ DẪN CHÚ THÍCH TRỰC TIẾP) -->
+                    <g id="apparatus-callouts" font-size="13" font-weight="600" fill="#f1f5f9">
+                        <!-- 1. Ống kính của kính hiển vi -->
+                        <polyline points="318,145 362,145 375,135" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                        <circle cx="318" cy="145" r="3" fill="#fbbf24"/>
+                        <text x="380" y="139" fill="#f8fafc">Ống kính của kính hiển vi</text>
+
+                        <!-- 2. Nắp đậy thủy tinh -->
+                        <polyline points="362,268 395,252 415,252" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                        <circle cx="362" cy="268" r="3" fill="#38bdf8"/>
+                        <text x="420" y="256" fill="#bae6fd">Nắp đậy thủy tinh</text>
+
+                        <!-- 3. Ống thủy tinh đựng khói -->
+                        <polyline points="338,315 385,315 415,315" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                        <circle cx="338" cy="315" r="3" fill="#fbbf24"/>
+                        <text x="420" y="319" fill="#f8fafc">Ống thủy tinh đựng khói</text>
+
+                        <!-- 4. Khói (hạt khói tán xạ) -->
+                        <polyline points="295,358 375,375 415,375" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                        <circle cx="295" cy="358" r="3" fill="#f59e0b"/>
+                        <text x="420" y="379" fill="#fde68a">Hạt khói tán xạ sáng</text>
+
+                        <!-- 5. Ánh sáng -->
+                        <line x1="175" y1="352" x2="175" y2="395" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3,2"/>
+                        <text x="175" y="410" text-anchor="middle" fill="#fde047" font-weight="700">Chùm ánh sáng</text>
+                    </g>
+                </g>
+
+                <!-- Optical Zoom Connector Rays from Microscope Lens to Magnified Viewport -->
+                <polygon points="302,244 685,105 685,445 302,252" fill="#38bdf8" opacity="0.06" pointer-events="none"/>
+                <line x1="302" y1="244" x2="625" y2="118" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5,5" opacity="0.45"/>
+                <line x1="302" y1="252" x2="625" y2="432" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5,5" opacity="0.45"/>
+
+                <!-- ========================================================= -->
+                <!-- RIGHT VIEWPORT: THỊ TRƯỜNG KÍNH HIỂN VI PHÓNG ĐẠI (SVG)   -->
+                <!-- ========================================================= -->
+                <g id="microscope-viewport">
+                    <!-- Outer Metallic Bezel -->
+                    <circle cx="685" cy="275" r="178" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+                    <circle cx="685" cy="275" r="172" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.65"/>
+
+                    <!-- Clipped Interior of Microscope Field -->
+                    <g clip-path="url(#viewportClip)">
+                        <!-- Dark Field Background -->
+                        <rect x="510" y="100" width="350" height="350" fill="url(#microFieldBg)"/>
+
+                        <!-- Micrometer Reticle Grid (Thước trắc vi thị kính) -->
+                        <g stroke="#38bdf8" stroke-width="0.7" opacity="0.16">
+                            <line x1="515" y1="275" x2="855" y2="275"/>
+                            <line x1="685" y1="105" x2="685" y2="445"/>
+                            <line x1="565" y1="105" x2="565" y2="445"/>
+                            <line x1="625" y1="105" x2="625" y2="445"/>
+                            <line x1="745" y1="105" x2="745" y2="445"/>
+                            <line x1="805" y1="105" x2="805" y2="445"/>
+                            <line x1="515" y1="155" x2="855" y2="155"/>
+                            <line x1="515" y1="215" x2="855" y2="215"/>
+                            <line x1="515" y1="335" x2="855" y2="335"/>
+                            <line x1="515" y1="395" x2="855" y2="395"/>
+                            <circle cx="685" cy="275" r="60" fill="none"/>
+                            <circle cx="685" cy="275" r="120" fill="none"/>
+                        </g>
+
+                        <!-- Layer 1: Invisible/Toggleable Air Gas Molecules (Phân tử khí va chạm) -->
+                        <g id="viewport-gas-layer"></g>
+
+                        <!-- Layer 2: Collision Flash Ripples -->
+                        <g id="viewport-collision-layer"></g>
+
+                        <!-- Layer 3: Zigzag Brownian Trajectory (Quỹ đạo gấp khúc màu xanh sáng) -->
+                        <polyline id="brownian-trail" points="685,275" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#softGlow)"/>
+
+                        <!-- Starting Position Marker (Điểm xuất phát O) -->
+                        <g id="start-marker" transform="translate(685, 275)">
+                            <circle cx="0" cy="0" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+                            <text x="8" y="-6" fill="#fca5a5" font-size="11" font-weight="700">O (t = 0)</text>
+                        </g>
+
+                        <!-- Layer 4: Tracked Smoke Particle (Hạt khói đang quan sát) -->
+                        <g id="tracked-smoke-node" transform="translate(685, 275)">
+                            <!-- Scattered Light Halo -->
+                            <circle cx="0" cy="0" r="22" fill="#f59e0b" opacity="0.22"/>
+                            <!-- Main Smoke Sphere -->
+                            <circle cx="0" cy="0" r="12" fill="url(#smokeParticleGlow)" stroke="#fef08a" stroke-width="1.5"/>
+                            <!-- Net Force / Velocity Arrow -->
+                            <line id="smoke-force-arrow" x1="0" y1="0" x2="0" y2="0" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"/>
+                        </g>
+                    </g>
+
+                    <!-- Viewport Title & Legend Badge -->
+                    <g transform="translate(685, 78)">
+                        <rect x="-135" y="-16" width="270" height="26" rx="13" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+                        <text x="0" y="2" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">
+                            THỊ TRƯỜNG KÍNH HIỂN VI (×1000)
+                        </text>
+                    </g>
+
+                    <!-- Bottom Callout on Viewport -->
+                    <g transform="translate(685, 474)">
+                        <rect x="-152" y="-14" width="304" height="24" rx="12" fill="rgba(15, 23, 42, 0.88)" stroke="#475569" stroke-width="1"/>
+                        <circle cx="-132" cy="-2" r="4.5" fill="#f59e0b"/>
+                        <text x="-122" y="2" fill="#fde68a" font-size="11" font-weight="600">Hạt khói</text>
+                        <line x1="-65" y1="-2" x2="-45" y2="-2" stroke="#38bdf8" stroke-width="2.2"/>
+                        <text x="-40" y="2" fill="#7dd3fc" font-size="11" font-weight="600">Quỹ đạo zigzag</text>
+                        <circle cx="58" cy="-2" r="3.5" fill="#38bdf8"/>
+                        <text x="66" y="2" fill="#cbd5e1" font-size="11" font-weight="600">Phân tử khí</text>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- 3. HAI THẺ HUD NỔI BÁN TRONG SUỐT HAI BÊN (GLASSMORPHISM)         -->
+        <!-- ================================================================= -->
+        
+        <!-- LEFT HUD CARD: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+        <aside id="hud-left" class="glass-hud relative lg:absolute lg:left-3.5 lg:top-3.5 lg:bottom-3.5 w-[94%] mx-auto lg:mx-0 lg:w-[272px] xl:w-[295px] rounded-2xl p-3.5 flex flex-col justify-between z-20 mb-3 lg:mb-0 transition-all duration-300">
+            <div class="flex flex-col h-full overflow-hidden gap-3">
+                <!-- Card Title -->
+                <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Dụng cụ thí nghiệm</h3>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">H.8.1 & 8.2</span>
+                </div>
+
+                <!-- 4 Key Instruments with Green Checkmarks -->
+                <ul class="space-y-2 text-xs text-slate-100 shrink-0">
+                    <li class="flex items-start gap-2 bg-slate-900/50 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-black text-sm leading-none mt-0.5">✓</span>
+                        <span><b>Kính hiển vi quang học</b> có độ phóng đại lớn đặt thẳng đứng.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-900/50 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-black text-sm leading-none mt-0.5">✓</span>
+                        <span><b>Ống thủy tinh đựng khói</b> có nắp đậy thủy tinh trong suốt.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-900/50 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-black text-sm leading-none mt-0.5">✓</span>
+                        <span><b>Nguồn sáng chiếu ngang</b> tạo hiện tượng tán xạ Tyndall.</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-900/50 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-black text-sm leading-none mt-0.5">✓</span>
+                        <span><b>Nhiệt kế & bộ gia nhiệt</b> điều chỉnh nhiệt độ buồng khí.</span>
+                    </li>
+                </ul>
+
+                <!-- Scrollable Physics Explanation Box -->
+                <div class="flex-1 flex flex-col min-h-[130px] bg-[#0f1924]/85 rounded-xl border border-slate-700/80 p-2.5 overflow-hidden">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5 flex items-center gap-1.5 shrink-0">
+                        <span>📘 Giải thích hiện tượng</span>
+                    </div>
+                    <div class="hud-scroll flex-1 overflow-y-auto pr-1.5 text-[11.5px] text-slate-300 leading-relaxed space-y-2">
+                        <p>
+                            • <strong class="text-white">Bản chất chuyển động Brown:</strong> Các phân tử không khí chuyển động nhiệt hỗn loạn không ngừng (<span class="text-amber-300 font-semibold">v ~ √T</span>) và va chạm vào hạt khói từ nhiều phía một cách <span class="text-rose-400 font-semibold">không cân bằng</span> do kích thước hạt khói rất nhỏ.
+                        </p>
+                        <p>
+                            • Hợp lực tác dụng lên hạt khói thay đổi ngẫu nhiên cả về độ lớn lẫn hướng làm hạt khói giật cục theo <span class="text-sky-300 font-semibold">quỹ đạo gấp khúc (zigzag)</span> không ngừng.
+                        </p>
+                        <p>
+                            • <strong class="text-white">Ảnh hưởng của nhiệt độ:</strong> Khi nhiệt độ <span class="text-amber-300 font-semibold">T</span> tăng, động năng tịnh tiến trung bình của phân tử khí tăng (<span class="text-emerald-300 font-mono">Eđ = 3/2 kT</span>), va chạm mạnh và dày đặc hơn khiến hạt khói chuyển động hỗn loạn nhanh hơn.
+                        </p>
+                        <p class="text-amber-200/90 italic border-t border-slate-700 pt-1.5">
+                            * Lưu ý: Phân tử khí quá nhỏ nên không nhìn thấy được; các chấm sáng lấp lánh quan sát được chính là các hạt khói tán xạ ánh sáng.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT HUD CARD: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ THỜI GIAN THỰC -->
+        <aside id="hud-right" class="glass-hud relative lg:absolute lg:right-3.5 lg:top-3.5 lg:bottom-3.5 w-[94%] mx-auto lg:mx-0 lg:w-[278px] xl:w-[300px] rounded-2xl p-3.5 flex flex-col justify-between z-20 mb-4 lg:mb-0 transition-all duration-300">
+            <div class="flex flex-col h-full gap-2.5 overflow-hidden">
+                <!-- Card Title -->
+                <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Thông số đo lường & Đồ thị</h3>
+                    </div>
+                    <span id="live-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">LIVE</span>
+                </div>
+
+                <!-- 3 Digital Readout Boxes (#0f1924) -->
+                <div class="space-y-2 shrink-0">
+                    <!-- Readout 1: Temperature T -->
+                    <div class="digital-box rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10.5px] font-semibold text-slate-400">Nhiệt độ buồng khí (T)</div>
+                            <div id="readout-celsius" class="text-[11px] text-amber-300/90 font-medium">27 °C</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="readout-temp" class="text-lg font-black font-mono text-amber-400 tracking-tight">300</span>
+                            <span class="text-xs font-bold text-slate-400 ml-0.5">K</span>
+                        </div>
+                    </div>
+
+                    <!-- Readout 2: RMS Molecular Speed v_rms -->
+                    <div class="digital-box rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10.5px] font-semibold text-slate-400">Tốc độ căn quân phương khí</div>
+                            <div class="text-[10px] text-sky-400/90 font-mono">v_rms = √(3RT/M)</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="readout-vrms" class="text-lg font-black font-mono text-sky-400 tracking-tight">509</span>
+                            <span class="text-xs font-bold text-slate-400 ml-0.5">m/s</span>
+                        </div>
+                    </div>
+
+                    <!-- Readout 3: Mean Squared Displacement <r^2> & Collision Rate -->
+                    <div class="digital-box rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10.5px] font-semibold text-slate-400">Độ dời bình phương ⟨r²⟩</div>
+                            <div id="readout-collisions" class="text-[10.5px] text-rose-400 font-medium">Va chạm: 0 lần/s</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="readout-r2" class="text-lg font-black font-mono text-emerald-400 tracking-tight">0.0</span>
+                            <span class="text-xs font-bold text-slate-400 ml-0.5">µm²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time SVG Chart: r^2(t) vs Time t -->
+                <div class="flex-1 min-h-[155px] digital-box rounded-xl p-2.5 flex flex-col justify-between overflow-hidden">
+                    <div class="flex items-center justify-between text-[10.5px] mb-1 shrink-0">
+                        <span class="font-bold text-slate-200">Đồ thị độ dời r²(t) theo thời gian</span>
+                        <span id="readout-time" class="font-mono text-sky-400 font-semibold">t = 0.0 s</span>
+                    </div>
+                    
+                    <div class="flex-1 w-full relative">
+                        <svg id="realtime-chart" viewBox="0 0 250 130" class="w-full h-full overflow-visible">
+                            <!-- Grid Lines -->
+                            <g stroke="#1e293b" stroke-width="1">
+                                <line x1="30" y1="15" x2="242" y2="15"/>
+                                <line x1="30" y1="45" x2="242" y2="45"/>
+                                <line x1="30" y1="75" x2="242" y2="75"/>
+                                <line x1="30" y1="105" x2="242" y2="105"/>
+                                <line x1="83" y1="15" x2="83" y2="105"/>
+                                <line x1="136" y1="15" x2="136" y2="105"/>
+                                <line x1="189" y1="15" x2="189" y2="105"/>
+                                <line x1="242" y1="15" x2="242" y2="105"/>
+                            </g>
+
+                            <!-- Axes -->
+                            <line x1="30" y1="10" x2="30" y2="105" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="30" y1="105" x2="245" y2="105" stroke="#64748b" stroke-width="1.5"/>
+
+                            <!-- Axis Labels -->
+                            <text x="26" y="18" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace" id="chart-ymax">100</text>
+                            <text x="26" y="63" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace" id="chart-ymid">50</text>
+                            <text x="26" y="108" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace">0</text>
+                            <text x="14" y="58" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700" transform="rotate(-90, 14, 58)">r² (µm²)</text>
+                            <text x="238" y="120" text-anchor="end" fill="#94a3b8" font-size="9" font-weight="600">t (s)</text>
+
+                            <!-- Theoretical Einstein Diffusion Trendline: <r^2> = 4Dt -->
+                            <line id="chart-trendline" x1="30" y1="105" x2="242" y2="45" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7"/>
+
+                            <!-- Area under Curve -->
+                            <polygon id="chart-area" points="30,105 30,105" fill="#10b981" opacity="0.16"/>
+
+                            <!-- Live Curve Polyline -->
+                            <polyline id="chart-line" points="30,105" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- Current Data Point Dot -->
+                            <circle id="chart-dot" cx="30" cy="105" r="3.5" fill="#34d399" stroke="#ffffff" stroke-width="1"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-center justify-between text-[9.5px] text-slate-400 pt-0.5 shrink-0">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> Thực nghiệm r²(t)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-400 inline-block border-b border-dashed"></span> Lý thuyết ⟨r²⟩ ∝ T·t</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 4. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY                             -->
+    <!-- ===================================================================== -->
+    <footer class="w-full bg-[#111c27] border-t border-slate-700/90 px-3 lg:px-5 py-2.5 shrink-0 z-30 shadow-[0_-6px_20px_rgba(0,0,0,0.45)]">
+        <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5 lg:gap-4">
+            
+            <!-- Left: 3 Playback Control Buttons -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-start">
+                <button id="btn-start" onclick="startSim()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-md shadow-emerald-950/50 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>▶</span>
+                    <span>BẮT ĐẦU</span>
+                </button>
+                <button id="btn-pause" onclick="pauseSim()" class="px-3.5 py-2 rounded-xl bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition cursor-pointer">
+                    <span>⏸</span>
+                    <span>TẠM DỪNG</span>
+                </button>
+                <button id="btn-reset" onclick="resetSim()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 font-bold text-xs border border-slate-600 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>↻</span>
+                    <span>THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Center: Temperature Slider (250K - 500K) & Observation Progress Bar -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:flex-1 max-w-2xl bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-slate-700/80">
+                <!-- Temperature Slider -->
+                <div class="flex items-center gap-2.5 w-full sm:w-[62%]">
+                    <label for="temp-slider" class="text-xs font-bold text-amber-300 whitespace-nowrap flex items-center gap-1">
+                        <span>🌡️ Nhiệt độ T:</span>
+                    </label>
+                    <input id="temp-slider" type="range" min="250" max="500" step="5" value="300" class="lab-slider flex-1">
+                    <span id="slider-temp-badge" class="text-xs font-mono font-extrabold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-600 min-w-[54px] text-center">
+                        300 K
+                    </span>
+                </div>
+
+                <!-- Observation Trajectory Progress / Buffer Status -->
+                <div class="flex items-center gap-2 w-full sm:w-[38%] border-t sm:border-t-0 sm:border-l border-slate-700 pt-1.5 sm:pt-0 sm:pl-3">
+                    <span class="text-[11px] font-semibold text-slate-400 whitespace-nowrap">Quỹ đạo:</span>
+                    <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="trail-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-150" style="width: 5%;"></div>
+                    </div>
+                    <span id="trail-count-text" class="text-[10.5px] font-mono text-sky-300 min-w-[36px] text-right">0 pt</span>
+                </div>
+            </div>
+
+            <!-- Right: Toggle Air Molecules & Toggle HUD Cards -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-end">
+                <button id="btn-toggle-gas" onclick="toggleGasMolecules()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition cursor-pointer">
+                    <span>👁️</span>
+                    <span id="text-toggle-gas">Hiện phân tử khí: BẬT</span>
+                </button>
+                <button id="btn-toggle-hud" onclick="toggleHudPanels()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600 flex items-center gap-1.5 transition cursor-pointer">
+                    <span>🎛️</span>
+                    <span id="text-toggle-hud">Ẩn thông số</span>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 5. JAVASCRIPT PHYSICS ENGINE & REAL-TIME SVG ANIMATION                -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * MÔ PHỎNG VẬT LÍ CHUYỂN ĐỘNG BROWN - VẬT LÍ 12
+         * - Tích hợp động học phân tử 2D (va chạm đàn hồi không cân bằng từ phân tử không khí N2/O2)
+         * - Cập nhật trực tiếp các phần tử SVG trên sân khấu thí nghiệm và đồ thị r^2(t)
+         */
+
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        // --- SIMULATION STATE ---
+        const sim = {
+            running: true,
+            temperature: 300,       // Kelvin [250..500]
+            showGas: true,          // Toggle air molecules visibility
+            showHud: true,          // Toggle left/right HUD cards
+            elapsedTime: 0,         // Seconds
+            lastFrameTime: null,
+            collisionsThisSec: 0,
+            collisionTimer: 0,
+            displayedCollisionRate: 0
+        };
+
+        // --- VIEWPORT CONSTANTS (SVG Coordinates) ---
+        const VP_CX = 685;
+        const VP_CY = 275;
+        const VP_RADIUS = 166;
+        const SMOKE_RADIUS = 12;
+        const GAS_RADIUS = 3.2;
+        const NUM_GAS_MOLECULES = 68;
+        const MAX_TRAIL_POINTS = 320;
+
+        // --- ENTITIES ---
+        const smokeParticle = {
+            x: VP_CX,
+            y: VP_CY,
+            vx: 0,
+            vy: 0,
+            trail: [{ x: VP_CX, y: VP_CY }],
+            r2MicroMeters: 0
+        };
+
+        let gasMolecules = [];
+        let collisionRipples = [];
+        let chamberSpecks = [];
+        let chartHistory = [{ t: 0, r2: 0 }];
+
+        // --- DOM CACHE ---
+        const dom = {
+            chamberSmokeGroup: document.getElementById('chamber-smoke-particles'),
+            viewportGasLayer: document.getElementById('viewport-gas-layer'),
+            viewportCollisionLayer: document.getElementById('viewport-collision-layer'),
+            brownianTrail: document.getElementById('brownian-trail'),
+            trackedSmokeNode: document.getElementById('tracked-smoke-node'),
+            smokeForceArrow: document.getElementById('smoke-force-arrow'),
+            
+            // Readouts
+            readoutTemp: document.getElementById('readout-temp'),
+            readoutCelsius: document.getElementById('readout-celsius'),
+            readoutVrms: document.getElementById('readout-vrms'),
+            readoutR2: document.getElementById('readout-r2'),
+            readoutCollisions: document.getElementById('readout-collisions'),
+            readoutTime: document.getElementById('readout-time'),
+            liveBadge: document.getElementById('live-badge'),
+
+            // Chart
+            chartLine: document.getElementById('chart-line'),
+            chartArea: document.getElementById('chart-area'),
+            chartDot: document.getElementById('chart-dot'),
+            chartTrendline: document.getElementById('chart-trendline'),
+            chartYmax: document.getElementById('chart-ymax'),
+            chartYmid: document.getElementById('chart-ymid'),
+
+            // Controls
+            tempSlider: document.getElementById('temp-slider'),
+            sliderTempBadge: document.getElementById('slider-temp-badge'),
+            trailProgressBar: document.getElementById('trail-progress-bar'),
+            trailCountText: document.getElementById('trail-count-text'),
+            btnStart: document.getElementById('btn-start'),
+            btnPause: document.getElementById('btn-pause'),
+            btnToggleGas: document.getElementById('btn-toggle-gas'),
+            textToggleGas: document.getElementById('text-toggle-gas'),
+            textToggleHud: document.getElementById('text-toggle-hud'),
+            hudLeft: document.getElementById('hud-left'),
+            hudRight: document.getElementById('hud-right')
+        };
+
+        // --- INITIALIZATION ---
+        function initChamberSmoke() {
+            dom.chamberSmokeGroup.innerHTML = '';
+            chamberSpecks = [];
+            // Create 45 tiny twinkling smoke specks inside the glass cylinder (x: 246..334, y: 278..410)
+            for (let i = 0; i < 45; i++) {
+                const cx = 248 + Math.random() * 84;
+                const cy = 280 + Math.random() * 128;
+                const r = 1.1 + Math.random() * 1.4;
+                const circle = document.createElementNS(SVG_NS, 'circle');
+                circle.setAttribute('cx', cx.toFixed(1));
+                circle.setAttribute('cy', cy.toFixed(1));
+                circle.setAttribute('r', r.toFixed(1));
+                
+                // Highlight specks inside the yellow Tyndall beam (y between 315 and 385)
+                const inBeam = cy > 312 && cy < 388;
+                circle.setAttribute('fill', inBeam ? '#fef08a' : '#94a3b8');
+                circle.setAttribute('opacity', inBeam ? '0.85' : '0.35');
+                dom.chamberSmokeGroup.appendChild(circle);
+
+                chamberSpecks.push({
+                    el: circle,
+                    x: cx,
+                    y: cy,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function initMicroscopeEntities() {
+            dom.viewportGasLayer.innerHTML = '';
+            dom.viewportCollisionLayer.innerHTML = '';
+            gasMolecules = [];
+            collisionRipples = [];
+
+            // Reset smoke particle at center O(685, 275)
+            smokeParticle.x = VP_CX;
+            smokeParticle.y = VP_CY;
+            smokeParticle.vx = 0;
+            smokeParticle.vy = 0;
+            smokeParticle.trail = [{ x: VP_CX, y: VP_CY }];
+            smokeParticle.r2MicroMeters = 0;
+            dom.brownianTrail.setAttribute('points', `${VP_CX},${VP_CY}`);
+            dom.trackedSmokeNode.setAttribute('transform', `translate(${VP_CX}, ${VP_CY})`);
+
+            // Spawn air molecules inside circular viewport
+            for (let i = 0; i < NUM_GAS_MOLECULES; i++) {
+                let x, y, distFromCenter, distFromSmoke;
+                do {
+                    const angle = Math.random() * Math.PI * 2;
+                    const rad = Math.sqrt(Math.random()) * (VP_RADIUS - 10);
+                    x = VP_CX + Math.cos(angle) * rad;
+                    y = VP_CY + Math.sin(angle) * rad;
+                    distFromSmoke = Math.hypot(x - smokeParticle.x, y - smokeParticle.y);
+                } while (distFromSmoke < SMOKE_RADIUS + 10);
+
+                const moveAngle = Math.random() * Math.PI * 2;
+                const speedMult = 0.7 + Math.random() * 0.65;
+
+                // Create SVG group for each gas molecule (sphere + velocity vector)
+                const g = document.createElementNS(SVG_NS, 'g');
+                const line = document.createElementNS(SVG_NS, 'line');
+                line.setAttribute('stroke', '#38bdf8');
+                line.setAttribute('stroke-width', '1.1');
+                line.setAttribute('opacity', '0.65');
+
+                const circle = document.createElementNS(SVG_NS, 'circle');
+                circle.setAttribute('r', GAS_RADIUS);
+                circle.setAttribute('fill', 'url(#gasSphereGrad)');
+
+                g.appendChild(line);
+                g.appendChild(circle);
+                dom.viewportGasLayer.appendChild(g);
+
+                gasMolecules.push({
+                    x,
+                    y,
+                    dirX: Math.cos(moveAngle),
+                    dirY: Math.sin(moveAngle),
+                    speedMult,
+                    groupEl: g,
+                    lineEl: line,
+                    circleEl: circle
+                });
+            }
+
+            dom.viewportGasLayer.style.display = sim.showGas ? 'inline' : 'none';
+        }
+
+        // --- PHYSICS & ANIMATION STEP ---
+        function stepPhysics(dt) {
+            // Limit dt to avoid huge jumps on tab switch
+            const safeDt = Math.min(dt, 0.05);
+            sim.elapsedTime += safeDt;
+            sim.collisionTimer += safeDt;
+
+            if (sim.collisionTimer >= 1.0) {
+                sim.displayedCollisionRate = Math.round(sim.collisionsThisSec / sim.collisionTimer);
+                sim.collisionsThisSec = 0;
+                sim.collisionTimer = 0;
+            }
+
+            // Thermal speed scales with sqrt(T / 300)
+            const tempRatio = sim.temperature / 300;
+            const baseGasSpeed = 165 * Math.sqrt(tempRatio); // pixels/sec
+            const smokeMass = 16.0;
+            const gasMass = 1.0;
+
+            // 1. Update Gas Molecules & Elastic Collisions with Smoke Particle
+            for (let i = 0; i < gasMolecules.length; i++) {
+                const m = gasMolecules[i];
+                const speed = baseGasSpeed * m.speedMult;
+                const vx = m.dirX * speed;
+                const vy = m.dirY * speed;
+
+                m.x += vx * safeDt;
+                m.y += vy * safeDt;
+
+                // Circular boundary reflection for gas molecules
+                const dxCenter = m.x - VP_CX;
+                const dyCenter = m.y - VP_CY;
+                const distCenter = Math.hypot(dxCenter, dyCenter);
+                const maxR = VP_RADIUS - GAS_RADIUS - 2;
+
+                if (distCenter > maxR) {
+                    const nx = dxCenter / distCenter;
+                    const ny = dyCenter / distCenter;
+                    m.x = VP_CX + nx * maxR;
+                    m.y = VP_CY + ny * maxR;
+
+                    // Reflect velocity vector
+                    const dot = m.dirX * nx + m.dirY * ny;
+                    m.dirX -= 2 * dot * nx;
+                    m.dirY -= 2 * dot * ny;
+                }
+
+                // Elastic collision check with Tracked Smoke Particle
+                const dx = m.x - smokeParticle.x;
+                const dy = m.y - smokeParticle.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = SMOKE_RADIUS + GAS_RADIUS;
+
+                if (dist < minDist && dist > 0.001) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+
+                    // Resolve overlap
+                    const overlap = minDist - dist;
+                    m.x += nx * overlap;
+                    m.y += ny * overlap;
+
+                    // Relative velocity along collision normal
+                    const rvx = vx - smokeParticle.vx;
+                    const rvy = vy - smokeParticle.vy;
+                    const velAlongNormal = rvx * nx + rvy * ny;
+
+                    if (velAlongNormal < 0) {
+                        const j = -(2 * velAlongNormal) / (1 / gasMass + 1 / smokeMass);
+                        const impulseX = j * nx;
+                        const impulseY = j * ny;
+
+                        // Update gas molecule direction
+                        const newVx = vx + impulseX / gasMass;
+                        const newVy = vy + impulseY / gasMass;
+                        const newSpd = Math.hypot(newVx, newVy) || 1;
+                        m.dirX = newVx / newSpd;
+                        m.dirY = newVy / newSpd;
+
+                        // Apply Brownian impulse kick to smoke particle
+                        smokeParticle.vx -= (impulseX / smokeMass) * 2.1;
+                        smokeParticle.vy -= (impulseY / smokeMass) * 2.1;
+
+                        sim.collisionsThisSec++;
+                        spawnCollisionRipple(
+                            smokeParticle.x + nx * SMOKE_RADIUS,
+                            smokeParticle.y + ny * SMOKE_RADIUS
+                        );
+                    }
+                }
+
+                // Update SVG DOM for gas molecule if visible
+                if (sim.showGas) {
+                    const arrowLen = 7 + tempRatio * 6;
+                    m.circleEl.setAttribute('cx', m.x.toFixed(1));
+                    m.circleEl.setAttribute('cy', m.y.toFixed(1));
+                    m.lineEl.setAttribute('x1', m.x.toFixed(1));
+                    m.lineEl.setAttribute('y1', m.y.toFixed(1));
+                    m.lineEl.setAttribute('x2', (m.x + m.dirX * arrowLen).toFixed(1));
+                    m.lineEl.setAttribute('y2', (m.y + m.dirY * arrowLen).toFixed(1));
+                }
+            }
+
+            // 2. Viscous air damping on smoke particle (creates realistic random-walk zigzag steps)
+            const damping = Math.pow(0.06, safeDt);
+            smokeParticle.vx *= damping;
+            smokeParticle.vy *= damping;
+
+            smokeParticle.x += smokeParticle.vx * safeDt;
+            smokeParticle.y += smokeParticle.vy * safeDt;
+
+            // Keep smoke particle inside viewport circle
+            const sdx = smokeParticle.x - VP_CX;
+            const sdy = smokeParticle.y - VP_CY;
+            const sDist = Math.hypot(sdx, sdy);
+            const maxSmokeR = VP_RADIUS - SMOKE_RADIUS - 12;
+            if (sDist > maxSmokeR) {
+                const nx = sdx / sDist;
+                const ny = sdy / sDist;
+                smokeParticle.x = VP_CX + nx * maxSmokeR;
+                smokeParticle.y = VP_CY + ny * maxSmokeR;
+                smokeParticle.vx *= -0.5;
+                smokeParticle.vy *= -0.5;
+            }
+
+            // 3. Record Zigzag Trail Point when displaced noticeably
+            const lastPt = smokeParticle.trail[smokeParticle.trail.length - 1];
+            const stepDist = Math.hypot(smokeParticle.x - lastPt.x, smokeParticle.y - lastPt.y);
+            if (stepDist >= 2.2) {
+                smokeParticle.trail.push({ x: smokeParticle.x, y: smokeParticle.y });
+                if (smokeParticle.trail.length > MAX_TRAIL_POINTS) {
+                    smokeParticle.trail.shift();
+                }
+                const ptsStr = smokeParticle.trail
+                    .map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+                    .join(' ');
+                dom.brownianTrail.setAttribute('points', ptsStr);
+            }
+
+            // Update Smoke Particle SVG position & instantaneous resultant force vector
+            dom.trackedSmokeNode.setAttribute('transform', `translate(${smokeParticle.x.toFixed(1)}, ${smokeParticle.y.toFixed(1)})`);
+            const vMag = Math.hypot(smokeParticle.vx, smokeParticle.vy);
+            if (vMag > 4) {
+                const arrowScale = Math.min(28, vMag * 0.35);
+                const ax = (smokeParticle.vx / vMag) * arrowScale;
+                const ay = (smokeParticle.vy / vMag) * arrowScale;
+                dom.smokeForceArrow.setAttribute('x2', ax.toFixed(1));
+                dom.smokeForceArrow.setAttribute('y2', ay.toFixed(1));
+            } else {
+                dom.smokeForceArrow.setAttribute('x2', '0');
+                dom.smokeForceArrow.setAttribute('y2', '0');
+            }
+
+            // 4. Update Collision Ripples
+            for (let i = collisionRipples.length - 1; i >= 0; i--) {
+                const rp = collisionRipples[i];
+                rp.r += 28 * safeDt;
+                rp.alpha -= 2.2 * safeDt;
+                if (rp.alpha <= 0) {
+                    rp.el.remove();
+                    collisionRipples.splice(i, 1);
+                } else {
+                    rp.el.setAttribute('r', rp.r.toFixed(1));
+                    rp.el.setAttribute('opacity', rp.alpha.toFixed(2));
+                }
+            }
+
+            // 5. Update Chamber Smoke Specks (Apparatus Tube)
+            const jitterAmp = 16 * Math.sqrt(tempRatio) * safeDt;
+            for (let i = 0; i < chamberSpecks.length; i++) {
+                const sp = chamberSpecks[i];
+                sp.x += (Math.random() - 0.5) * jitterAmp * 2.5;
+                sp.y += (Math.random() - 0.5) * jitterAmp * 2.5;
+                sp.x = Math.max(246, Math.min(334, sp.x));
+                sp.y = Math.max(278, Math.min(412, sp.y));
+                sp.phase += 6 * safeDt;
+
+                sp.el.setAttribute('cx', sp.x.toFixed(1));
+                sp.el.setAttribute('cy', sp.y.toFixed(1));
+                const inBeam = sp.y > 312 && sp.y < 388;
+                if (inBeam) {
+                    const op = 0.55 + 0.4 * Math.sin(sp.phase);
+                    sp.el.setAttribute('opacity', op.toFixed(2));
+                }
+            }
+
+            // 6. Compute Mean Squared Displacement r^2 (µm^2) from origin O(685, 275)
+            // Scale: 12 pixels = 1 µm
+            const dispPx = Math.hypot(smokeParticle.x - VP_CX, smokeParticle.y - VP_CY);
+            const dispUm = dispPx / 12.0;
+            smokeParticle.r2MicroMeters = dispUm * dispUm;
+        }
+
+        function spawnCollisionRipple(x, y) {
+            if (collisionRipples.length > 14) return;
+            const circle = document.createElementNS(SVG_NS, 'circle');
+            circle.setAttribute('cx', x.toFixed(1));
+            circle.setAttribute('cy', y.toFixed(1));
+            circle.setAttribute('r', '2');
+            circle.setAttribute('fill', 'none');
+            circle.setAttribute('stroke', '#f43f5e');
+            circle.setAttribute('stroke-width', '1.6');
+            circle.setAttribute('opacity', '0.9');
+            dom.viewportCollisionLayer.appendChild(circle);
+
+            collisionRipples.push({
+                el: circle,
+                r: 2,
+                alpha: 0.9
+            });
+        }
+
+        // --- UPDATE HUD READOUTS & REALTIME SVG GRAPH ---
+        let lastChartSampleTime = 0;
+
+        function updateHudAndChart() {
+            // Update Digital Boxes
+            const T = sim.temperature;
+            const celsius = T - 273;
+            // v_rms for air (M ~ 29 g/mol): sqrt(3 * 8.314 * T / 0.029)
+            const vRms = Math.round(Math.sqrt((3 * 8.314 * T) / 0.029));
+
+            dom.readoutTemp.textContent = T;
+            dom.readoutCelsius.textContent = `${celsius} °C`;
+            dom.readoutVrms.textContent = vRms;
+            dom.readoutR2.textContent = smokeParticle.r2MicroMeters.toFixed(1);
+            dom.readoutCollisions.textContent = `Va chạm: ${sim.displayedCollisionRate} lần/s`;
+            dom.readoutTime.textContent = `t = ${sim.elapsedTime.toFixed(1)} s`;
+
+            // Update Trajectory Progress Bar in Bottom Dock
+            const pct = Math.min(100, Math.round((smokeParticle.trail.length / MAX_TRAIL_POINTS) * 100));
+            dom.trailProgressBar.style.width = `${pct}%`;
+            dom.trailCountText.textContent = `${smokeParticle.trail.length} pt`;
+
+            // Sample data for SVG chart every 0.15s
+            if (sim.elapsedTime - lastChartSampleTime >= 0.15 || chartHistory.length === 1) {
+                lastChartSampleTime = sim.elapsedTime;
+                chartHistory.push({
+                    t: sim.elapsedTime,
+                    r2: smokeParticle.r2MicroMeters
+                });
+                if (chartHistory.length > 90) {
+                    chartHistory.shift();
+                }
+                renderRealtimeChart();
+            }
+        }
+
+        function renderRealtimeChart() {
+            if (chartHistory.length < 2) return;
+
+            const xMin = 30, xMax = 242;
+            const yTop = 15, yBot = 105;
+
+            const tStart = chartHistory[0].t;
+            const tEnd = Math.max(tStart + 2.0, chartHistory[chartHistory.length - 1].t);
+            const tSpan = tEnd - tStart;
+
+            // Dynamic Y scale
+            let maxVal = 20;
+            for (let i = 0; i < chartHistory.length; i++) {
+                if (chartHistory[i].r2 > maxVal) maxVal = chartHistory[i].r2;
+            }
+            const yMaxVal = Math.ceil(maxVal / 10) * 10;
+            dom.chartYmax.textContent = yMaxVal;
+            dom.chartYmid.textContent = Math.round(yMaxVal / 2);
+
+            let linePts = [];
+            let areaPts = [`${xMin},${yBot}`];
+
+            for (let i = 0; i < chartHistory.length; i++) {
+                const pt = chartHistory[i];
+                const px = xMin + ((pt.t - tStart) / tSpan) * (xMax - xMin);
+                const py = yBot - (pt.r2 / yMaxVal) * (yBot - yTop);
+                const clampedY = Math.max(yTop, Math.min(yBot, py));
+                linePts.push(`${px.toFixed(1)},${clampedY.toFixed(1)}`);
+                areaPts.push(`${px.toFixed(1)},${clampedY.toFixed(1)}`);
+            }
+
+            const lastPtStr = linePts[linePts.length - 1];
+            const [lastX, lastY] = lastPtStr.split(',');
+            areaPts.push(`${lastX},${yBot}`);
+
+            dom.chartLine.setAttribute('points', linePts.join(' '));
+            dom.chartArea.setAttribute('points', areaPts.join(' '));
+            dom.chartDot.setAttribute('cx', lastX);
+            dom.chartDot.setAttribute('cy', lastY);
+
+            // Theoretical linear slope indicator proportional to Temperature
+            const theoreticalSlopeHeight = ((sim.temperature / 300) * 18 * (tSpan / 5)) / yMaxVal * (yBot - yTop);
+            const trendEndY = Math.max(yTop, yBot - theoreticalSlopeHeight);
+            dom.chartTrendline.setAttribute('x1', xMin);
+            dom.chartTrendline.setAttribute('y1', yBot);
+            dom.chartTrendline.setAttribute('x2', lastX);
+            dom.chartTrendline.setAttribute('y2', trendEndY.toFixed(1));
+        }
+
+        // --- MAIN ANIMATION LOOP ---
+        function animationLoop(timestamp) {
+            if (!sim.lastFrameTime) sim.lastFrameTime = timestamp;
+            const dt = (timestamp - sim.lastFrameTime) / 1000;
+            sim.lastFrameTime = timestamp;
+
+            if (sim.running) {
+                stepPhysics(dt);
+                updateHudAndChart();
+            }
+
+            requestAnimationFrame(animationLoop);
+        }
+
+        // --- CONTROL DOCK INTERACTION HANDLERS ---
+        function startSim() {
+            if (!sim.running) {
+                sim.running = true;
+                sim.lastFrameTime = performance.now();
+                dom.liveBadge.textContent = 'LIVE';
+                dom.liveBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            }
+        }
+
+        function pauseSim() {
+            sim.running = false;
+            dom.liveBadge.textContent = 'TẠM DỪNG';
+            dom.liveBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        }
+
+        function resetSim() {
+            sim.elapsedTime = 0;
+            sim.collisionsThisSec = 0;
+            sim.collisionTimer = 0;
+            sim.displayedCollisionRate = 0;
+            lastChartSampleTime = 0;
+            chartHistory = [{ t: 0, r2: 0 }];
+
+            initMicroscopeEntities();
+            updateHudAndChart();
+            renderRealtimeChart();
+        }
+
+        function toggleGasMolecules() {
+            sim.showGas = !sim.showGas;
+            dom.viewportGasLayer.style.display = sim.showGas ? 'inline' : 'none';
+            dom.textToggleGas.textContent = sim.showGas ? 'Hiện phân tử khí: BẬT' : 'Hiện phân tử khí: TẮT';
+            dom.btnToggleGas.className = sim.showGas
+                ? 'px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition cursor-pointer'
+                : 'px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-xs border border-slate-600 flex items-center gap-1.5 transition cursor-pointer';
+        }
+
+        function toggleHudPanels() {
+            sim.showHud = !sim.showHud;
+            if (sim.showHud) {
+                dom.hudLeft.classList.remove('hidden');
+                dom.hudRight.classList.remove('hidden');
+                dom.textToggleHud.textContent = 'Ẩn thông số';
+            } else {
+                dom.hudLeft.classList.add('hidden');
+                dom.hudRight.classList.add('hidden');
+                dom.textToggleHud.textContent = 'Hiện thông số';
+            }
+        }
+
+        // Temperature Slider Event
+        dom.tempSlider.addEventListener('input', (e) => {
+            sim.temperature = parseInt(e.target.value, 10);
+            dom.sliderTempBadge.textContent = `${sim.temperature} K`;
+            updateHudAndChart();
+        });
+
+        // --- BOOTSTRAP ON WINDOW LOAD ---
+        window.onload = function () {
+            initChamberSmoke();
+            initMicroscopeEntities();
+            updateHudAndChart();
+            requestAnimationFrame(animationLoop);
+        };
+    </script>
+</body>
+</html>

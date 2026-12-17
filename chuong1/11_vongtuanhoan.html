@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12</title>
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Font Be Vietnam Pro & JetBrains Mono cho thông số kỹ thuật số -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Lưới kỹ thuật nền phòng thí nghiệm */
+        .lab-grid {
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+
+        /* Hiệu ứng Glassmorphism cho 2 thẻ HUD */
+        .hud-glass {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Custom Scrollbar cho khung giải thích */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.6);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #fbbf24;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 55%, #ef4444 100%);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid #f59e0b;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Vát chéo dải ruy-băng Header theo đúng mẫu ảnh */
+        .header-ribbon {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0% 100%);
+        }
+        .header-sub-ribbon {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0% 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col select-none">
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER CỐ ĐỊNH (THEO ĐÚNG DESIGN SYSTEM & MẪU HÌNH ẢNH)           -->
+    <!-- ===================================================================== -->
+    <header class="relative w-full h-auto lg:h-[82px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 flex flex-col lg:flex-row">
+        
+        <!-- Huy hiệu hình khiên góc trên trái -->
+        <div class="hidden sm:flex items-center justify-center pl-3 pr-2 py-1 z-30 shrink-0">
+            <svg width="66" height="74" viewBox="0 0 90 100" class="drop-shadow-lg">
+                <!-- Viền ngoài khiên vàng -->
+                <path d="M45 3 L83 18 L83 54 C83 76 65 90 45 97 C25 90 7 76 7 54 L7 18 Z" fill="#162330" stroke="#fbbf24" stroke-width="3.5"/>
+                <path d="M45 7 L79 21 L79 53 C79 72 63 85 45 92 C27 85 11 72 11 53 L11 21 Z" fill="none" stroke="#d97706" stroke-width="1"/>
+                <!-- Chữ cong trên khiên -->
+                <text x="45" y="22" fill="#fde68a" font-size="7.2" font-weight="800" text-anchor="middle" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử -->
+                <g transform="translate(45, 48)" stroke="#fbbf24" fill="none" stroke-width="1.6">
+                    <circle cx="0" cy="0" r="4.5" fill="#fbbf24"/>
+                    <ellipse cx="0" cy="0" rx="20" ry="7.5" transform="rotate(30)"/>
+                    <ellipse cx="0" cy="0" rx="20" ry="7.5" transform="rotate(-30)"/>
+                    <ellipse cx="0" cy="0" rx="20" ry="7.5" transform="rotate(90)"/>
+                    <circle cx="17" cy="10" r="2" fill="#fde68a" stroke="none"/>
+                    <circle cx="-17" cy="-10" r="2" fill="#fde68a" stroke="none"/>
+                    <circle cx="0" cy="-20" r="2" fill="#fde68a" stroke="none"/>
+                </g>
+                <!-- Chữ dưới khiên -->
+                <text x="45" y="75" fill="#fde68a" font-size="7.2" font-weight="800" text-anchor="middle">MÔ PHỎNG</text>
+                <text x="45" y="84" fill="#fde68a" font-size="7.2" font-weight="800" text-anchor="middle">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+
+        <!-- Khối bên trái (~60%): Ruy-băng vàng cam vát chéo + Nhãn phụ -->
+        <div class="w-full lg:w-[58%] flex flex-col justify-between relative z-20 lg:-ml-2">
+            <!-- Dải ruy-băng gradient vàng cam -->
+            <div class="header-ribbon bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] h-[52px] flex items-center pl-4 sm:pl-6 pr-10 shadow-md">
+                <h1 class="text-white font-extrabold text-base sm:text-xl md:text-2xl tracking-wide uppercase drop-shadow">
+                    CHƯƠNG 1: VẬT LÍ NHIỆT
+                </h1>
+            </div>
+            <!-- Nhãn phụ ngay dưới dải ruy-băng -->
+            <div class="header-sub-ribbon bg-[#1e2f40] border-t border-slate-600/50 h-[28px] w-[88%] flex items-center pl-4 sm:pl-6 pr-6">
+                <span class="text-slate-200 text-xs sm:text-[13px] font-medium tracking-wide">
+                    Sách mô phỏng thí nghiệm - Vật lí 12
+                </span>
+            </div>
+        </div>
+
+        <!-- Khối bên phải (~42%): Thanh ngang vàng nhạt + Tên thí nghiệm -->
+        <div class="w-full lg:w-[42%] flex flex-col justify-between bg-[#162330] lg:-ml-5 z-10">
+            <!-- Thanh ngang vàng nhạt trên cùng -->
+            <div class="bg-[#fde68a] h-[30px] flex items-center justify-center lg:justify-end px-4 lg:pr-6 shadow-sm">
+                <span class="text-[#162330] font-extrabold text-xs sm:text-[13px] tracking-wider uppercase">
+                    VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </span>
+            </div>
+            <!-- Vùng tối hiển thị nổi bật tên bài thí nghiệm -->
+            <div class="flex-1 flex items-center justify-center px-3 py-1.5 lg:py-0">
+                <h2 class="text-white font-extrabold text-base sm:text-lg md:text-xl tracking-tight text-center drop-shadow">
+                    Vòng Tuần Hoàn &amp; Sự Chuyển Thể Của Nước
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) + 2 THẺ HUD HAI BÊN       -->
+    <!-- ===================================================================== -->
+    <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+        
+        <!-- Nền Sân Khấu 2 Mảng: Tường phòng thí nghiệm (62%) + Mặt bàn thí nghiệm (38%) -->
+        <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+            <!-- Tường xanh đen có lưới kỹ thuật mờ -->
+            <div class="h-[62%] w-full bg-gradient-to-b from-[#1b2a38] to-[#263849] lab-grid relative">
+                <!-- Ánh sáng đèn phòng thí nghiệm dịu nhẹ ở tâm -->
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.12),transparent_65%)]"></div>
+            </div>
+            <!-- Gờ chỉ phân tách tường và mặt bàn -->
+            <div class="h-[4px] w-full bg-gradient-to-r from-slate-700 via-slate-400 to-slate-700 shadow"></div>
+            <!-- Mặt bàn thí nghiệm sáng bóng -->
+            <div class="flex-1 w-full bg-gradient-to-b from-[#94a3b8] via-[#78889c] to-[#64748b] relative">
+                <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0)_35%)]"></div>
+            </div>
+        </div>
+
+        <!-- MÔ HÌNH DỤNG CỤ THÍ NGHIỆM SVG ĐỘNG HỌC Ở CHÍNH GIỮA SÂN KHẤU -->
+        <div class="relative z-10 w-full h-[430px] sm:h-[490px] lg:h-full flex items-center justify-center px-2 lg:px-[295px] py-2">
+            <svg id="labSceneSvg" viewBox="0 0 920 540" class="w-full h-full max-w-[940px] max-h-full drop-shadow-2xl overflow-visible">
+                <defs>
+                    <!-- Gradients cho mô hình địa hình & nước -->
+                    <linearGradient id="oceanTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="50%" stop-color="#0284c7"/>
+                        <stop offset="100%" stop-color="#0369a1"/>
+                    </linearGradient>
+                    <linearGradient id="oceanWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#0284c7"/>
+                        <stop offset="100%" stop-color="#0c4a6e"/>
+                    </linearGradient>
+                    <linearGradient id="soilGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#78350f"/>
+                        <stop offset="50%" stop-color="#5c2b0c"/>
+                        <stop offset="100%" stop-color="#451a03"/>
+                    </linearGradient>
+                    <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="40%">
+                        <stop offset="0%" stop-color="#65a30d"/>
+                        <stop offset="55%" stop-color="#4d7c0f"/>
+                        <stop offset="100%" stop-color="#3f6212"/>
+                    </linearGradient>
+                    <linearGradient id="mtnLeftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#94a3b8"/>
+                        <stop offset="100%" stop-color="#475569"/>
+                    </linearGradient>
+                    <linearGradient id="mtnRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#475569"/>
+                        <stop offset="100%" stop-color="#1e293b"/>
+                    </linearGradient>
+                    <radialGradient id="sunCoreGrad" cx="40%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="65%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#ea580c"/>
+                    </radialGradient>
+                    <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fde047" stop-opacity="0.7"/>
+                        <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.25"/>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="70%" stop-color="#e2e8f0"/>
+                        <stop offset="100%" stop-color="#94a3b8"/>
+                    </linearGradient>
+                    <linearGradient id="standBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="50%" stop-color="#334155"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+
+                    <!-- Clip paths cho 3 kính lúp phân tử -->
+                    <clipPath id="lensLiquidClip"><circle cx="235" cy="405" r="38"/></clipPath>
+                    <clipPath id="lensGasClip"><circle cx="445" cy="112" r="35"/></clipPath>
+                    <clipPath id="lensSolidClip"><circle cx="755" cy="145" r="35"/></clipPath>
+                </defs>
+
+                <!-- BỆ ĐỠ MÔ HÌNH THÍ NGHIỆM ĐẶT TRÊN MẶT BÀN -->
+                <ellipse cx="470" cy="498" rx="355" ry="26" fill="rgba(15, 23, 42, 0.45)"/>
+                <path d="M 140 475 L 355 508 L 800 330 L 800 346 L 355 524 L 140 490 Z" fill="url(#standBaseGrad)" stroke="#475569" stroke-width="1.5"/>
+
+                <!-- MẶT TRỜI & BỨC XẠ NHIỆT (GÓC TRÊN TRÁI) -->
+                <g id="sunGroup" transform="translate(155, 95)">
+                    <circle id="sunGlow" cx="0" cy="0" r="65" fill="url(#sunGlowGrad)"/>
+                    <g id="sunRaysGroup" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"></g>
+                    <circle cx="0" cy="0" r="26" fill="url(#sunCoreGrad)" stroke="#fef08a" stroke-width="1.5"/>
+                    <!-- Tia bức xạ nhiệt hướng xuống mặt biển -->
+                    <g id="solarHeatArrows" stroke="#fb923c" stroke-width="2.5" fill="none" stroke-linecap="round">
+                        <path d="M 22 30 Q 32 45 26 58 T 34 86"/>
+                        <polygon points="34,90 29,82 39,83" fill="#fb923c" stroke="none"/>
+                        <path d="M 38 22 Q 48 37 42 50 T 50 78"/>
+                        <polygon points="50,82 45,74 55,75" fill="#fb923c" stroke="none"/>
+                    </g>
+                    <text x="-15" y="55" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Bức xạ</text>
+                    <text x="-15" y="68" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">mặt trời</text>
+                </g>
+
+                <!-- KHỐI ĐỊA HÌNH 3D CẮT LỚP (ĐẠI DƯƠNG - ĐỒNG BẰNG - NÚI BĂNG - MẠCH NGẦM) -->
+                <g id="terrainModel">
+                    <!-- Thành cắt trước bên trái: Đại dương -->
+                    <polygon points="145,335 355,465 355,505 145,375" fill="url(#oceanWallGrad)"/>
+                    <!-- Lớp đáy biển dưới đại dương -->
+                    <polygon points="145,375 355,505 355,520 145,390" fill="#5c2b0c"/>
+                    
+                    <!-- Thành cắt trước bên phải: Đất đá & tầng ngậm nước -->
+                    <polygon points="355,465 795,285 795,330 355,520" fill="url(#soilGrad)"/>
+                    
+                    <!-- Mạch nước ngầm chảy trong lòng đất -->
+                    <path d="M 730 315 Q 580 390 368 485 L 368 500 Q 585 405 735 328 Z" fill="#38bdf8" opacity="0.85"/>
+
+                    <!-- Mặt nước đại dương phía trên -->
+                    <polygon points="145,335 450,215 535,250 385,375 355,465" fill="url(#oceanTopGrad)"/>
+                    
+                    <!-- Bề mặt đất liền, thung lũng xanh & bãi cát -->
+                    <path d="M 295 305 Q 410 250 535 245 L 795 285 L 355 465 Q 368 400 392 368 Q 375 330 295 305 Z" fill="url(#landGrad)"/>
+                    <!-- Bãi cát ven biển -->
+                    <path d="M 292 306 Q 368 328 394 366 L 382 374 Q 358 336 284 312 Z" fill="#fde68a"/>
+
+                    <!-- Hồ nước trên cao & Dòng sông uốn lượn đổ ra biển -->
+                    <ellipse cx="605" cy="312" rx="32" ry="12" fill="#38bdf8" stroke="#bae6fd" stroke-width="1"/>
+                    <path d="M 670 245 Q 620 278 595 308 Q 535 322 485 348 Q 425 375 362 402" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 670 245 Q 620 278 595 308 Q 535 322 485 348 Q 425 375 362 402" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 8"/>
+
+                    <!-- Dãy núi cao bên phải -->
+                    <polygon points="545,255 630,165 710,265" fill="#64748b"/>
+                    <polygon points="595,275 685,140 710,285" fill="url(#mtnLeftGrad)"/>
+                    <polygon points="685,140 795,285 710,285" fill="url(#mtnRightGrad)"/>
+
+                    <!-- Chỏm băng tuyết trên đỉnh núi (co giãn động theo Nhiệt độ) -->
+                    <polygon id="mountainSnowCap" points="685,140 642,202 668,192 685,212 704,194 734,204" fill="#f8fafc"/>
+                    <polygon points="630,165 608,188 625,184 634,192 650,185" fill="#e2e8f0"/>
+
+                    <!-- Thác nước băng tan (hiện rõ khi T > 0°C) -->
+                    <path id="glacierWaterfall" d="M 682 204 Q 674 228 672 248" fill="none" stroke="#e0f2fe" stroke-width="4.5" stroke-linecap="round"/>
+
+                    <!-- Rừng cây xanh trên đồi -->
+                    <g fill="#15803d">
+                        <polygon points="415,288 407,304 423,304"/><polygon points="415,295 405,312 425,312"/>
+                        <polygon points="435,282 427,298 443,298"/><polygon points="435,289 425,306 445,306"/>
+                        <polygon points="465,332 457,348 473,348"/><polygon points="465,339 455,356 475,356"/>
+                        <polygon points="485,326 477,342 493,342"/><polygon points="485,333 475,350 495,350"/>
+                        <polygon points="545,274 537,290 553,290"/><polygon points="545,281 535,298 555,298"/>
+                    </g>
+                </g>
+
+                <!-- LỚP HẠT ĐỘNG HỌC (HƠI NƯỚC BAY HƠI, MƯA/TUYẾT RƠI, DÒNG CHẢY) -->
+                <g id="particlesLayer"></g>
+
+                <!-- HAI ĐÁM MÂY NGƯNG TỤ & GÂY MƯA -->
+                <g id="cloudLeft" transform="translate(320, 132)">
+                    <g fill="url(#cloudGrad)">
+                        <circle cx="-42" cy="8" r="22"/><circle cx="-18" cy="-6" r="28"/>
+                        <circle cx="15" cy="-9" r="32"/><circle cx="46" cy="5" r="23"/>
+                        <circle cx="18" cy="14" r="22"/><circle cx="-18" cy="14" r="22"/>
+                    </g>
+                </g>
+
+                <g id="cloudRight" transform="translate(540, 118)">
+                    <g fill="url(#cloudGrad)">
+                        <circle cx="-46" cy="8" r="24"/><circle cx="-20" cy="-7" r="30"/>
+                        <circle cx="16" cy="-10" r="34"/><circle cx="50" cy="5" r="25"/>
+                        <circle cx="20" cy="15" r="24"/><circle cx="-20" cy="15" r="24"/>
+                    </g>
+                </g>
+
+                <!-- MŨI TÊN CHỈ DẪN CHU TRÌNH & NHÃN CHÚ THÍCH TRỰC TIẾP TRÊN HÌNH -->
+                <g id="annotationsLayer">
+                    <!-- Mũi tên Bay hơi (Lỏng -> Khí) -->
+                    <path d="M 235 280 Q 245 215 275 168" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                    <polygon points="278,163 268,170 277,176" fill="#38bdf8"/>
+
+                    <!-- Mũi tên Chuyển mây (Ngưng tụ) -->
+                    <path d="M 390 112 Q 435 96 476 110" fill="none" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+                    <polygon points="482,112 472,104 470,114" fill="#93c5fd"/>
+
+                    <!-- Mũi tên Ngưng kết / Tuyết trên đỉnh núi -->
+                    <path d="M 605 122 Q 640 126 665 144" fill="none" stroke="#bae6fd" stroke-width="4.5" stroke-linecap="round"/>
+                    <polygon points="670,148 664,138 658,146" fill="#bae6fd"/>
+
+                    <!-- Nhãn: BAY HƠI -->
+                    <line x1="230" y1="245" x2="175" y2="245" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"/>
+                    <rect x="68" y="226" width="112" height="36" rx="6" fill="rgba(15,23,42,0.82)" stroke="#38bdf8" stroke-width="1"/>
+                    <text x="124" y="241" fill="#38bdf8" font-size="11" font-weight="800" text-anchor="middle">1. BAY HƠI</text>
+                    <text x="124" y="255" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Lỏng → Khí (Thu nhiệt)</text>
+
+                    <!-- Nhãn: NGƯNG TỤ -->
+                    <rect x="272" y="54" width="116" height="36" rx="6" fill="rgba(15,23,42,0.82)" stroke="#93c5fd" stroke-width="1"/>
+                    <text x="330" y="69" fill="#93c5fd" font-size="11" font-weight="800" text-anchor="middle">2. NGƯNG TỤ</text>
+                    <text x="330" y="83" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Khí → Lỏng (Tỏa nhiệt)</text>
+
+                    <!-- Nhãn: MƯA / TUYẾT RƠI -->
+                    <rect x="485" y="185" width="116" height="36" rx="6" fill="rgba(15,23,42,0.82)" stroke="#60a5fa" stroke-width="1"/>
+                    <text id="precipLabelTitle" x="543" y="200" fill="#60a5fa" font-size="11" font-weight="800" text-anchor="middle">3. KẾT TỦA (MƯA)</text>
+                    <text id="precipLabelSub" x="543" y="214" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Hạt nước rơi xuống</text>
+
+                    <!-- Nhãn: ĐÔNG ĐẶC & NÓNG CHẢY -->
+                    <rect x="655" y="64" width="134" height="36" rx="6" fill="rgba(15,23,42,0.82)" stroke="#fde68a" stroke-width="1"/>
+                    <text x="722" y="79" fill="#fde68a" font-size="10.5" font-weight="800" text-anchor="middle">4. ĐÔNG ĐẶC / NÓNG CHẢY</text>
+                    <text x="722" y="93" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Rắn ⇄ Lỏng tại đỉnh núi</text>
+
+                    <!-- Nhãn: DÒNG CHẢY NGẦM -->
+                    <line x1="605" y1="382" x2="645" y2="415" stroke="#fbbf24" stroke-width="1.5"/>
+                    <rect x="645" y="402" width="138" height="32" rx="6" fill="rgba(15,23,42,0.85)" stroke="#38bdf8" stroke-width="1"/>
+                    <text x="714" y="422" fill="#bae6fd" font-size="10.5" font-weight="700" text-anchor="middle">Thẩm thấu &amp; Dòng ngầm</text>
+                </g>
+
+                <!-- 3 KÍNH LÚP SOI CẤU TRÚC PHÂN TỬ H2O (THỂ LỎNG, KHÍ, RẮN) -->
+                <g id="molecularLensesGroup">
+                    <!-- Kính lúp 1: Thể Lỏng -> Khí trên mặt biển -->
+                    <polygon points="258,376 305,342 272,395" fill="rgba(255,255,255,0.22)"/>
+                    <circle cx="235" cy="405" r="38" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                    <g clip-path="url(#lensLiquidClip)">
+                        <rect x="195" y="405" width="80" height="40" fill="#0284c7" opacity="0.65"/>
+                        <g id="moleculesLiquidContainer"></g>
+                    </g>
+                    <text x="235" y="456" fill="#bae6fd" font-size="9.5" font-weight="700" text-anchor="middle">Phân tử H₂O (Lỏng → Khí)</text>
+
+                    <!-- Kính lúp 2: Ngưng tụ trong mây -->
+                    <polygon points="415,128 365,135 422,144" fill="rgba(255,255,255,0.22)"/>
+                    <circle cx="445" cy="112" r="35" fill="#0f172a" stroke="#93c5fd" stroke-width="2.5"/>
+                    <g clip-path="url(#lensGasClip)">
+                        <!-- Giọt nước ngưng tụ ở tâm -->
+                        <path d="M 445 96 C 457 110 455 125 445 125 C 435 125 433 110 445 96 Z" fill="#38bdf8"/>
+                        <g id="moleculesCondenseContainer"></g>
+                    </g>
+
+                    <!-- Kính lúp 3: Mạng tinh thể nước đá (Thể rắn) -->
+                    <polygon points="722,155 685,175 730,170" fill="rgba(255,255,255,0.22)"/>
+                    <circle cx="755" cy="145" r="35" fill="#0f172a" stroke="#fde68a" stroke-width="2.5"/>
+                    <g clip-path="url(#lensSolidClip)">
+                        <g id="moleculesSolidContainer"></g>
+                    </g>
+                    <text x="755" y="192" fill="#fde68a" font-size="9.5" font-weight="700" text-anchor="middle">Tinh thể băng (Rắn)</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- 3. THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG       -->
+        <!-- ================================================================= -->
+        <aside id="hudLeft" class="hud-glass rounded-2xl p-3.5 w-[94%] mx-auto mb-3 lg:mb-0 lg:w-[275px] lg:absolute lg:left-3 lg:top-3 lg:bottom-3 z-20 flex flex-col justify-between transition-all duration-300">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+                    <h3 class="text-xs font-extrabold tracking-wider uppercase text-[#fbbf24] flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#fbbf24] animate-pulse"></span>
+                        DỤNG CỤ THÍ NGHIỆM
+                    </h3>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">Mô hình 3D</span>
+                </div>
+
+                <!-- Danh sách 4 dụng cụ chính kèm dấu tích xanh (✓) -->
+                <ul class="space-y-2 text-xs text-slate-100">
+                    <li class="flex items-start gap-2 bg-[#0f1924]/70 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-extrabold text-sm leading-none mt-0.5">✓</span>
+                        <div>
+                            <div class="font-bold text-white">Sa bàn địa hình tuần hoàn</div>
+                            <div class="text-[11px] text-slate-400">Đại dương, sông ngòi, núi băng &amp; tầng ngậm nước.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-2 bg-[#0f1924]/70 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-extrabold text-sm leading-none mt-0.5">✓</span>
+                        <div>
+                            <div class="font-bold text-white">Đèn bức xạ nhiệt mặt trời</div>
+                            <div class="text-[11px] text-slate-400">Cung cấp nhiệt lượng làm nóng khối nước.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-2 bg-[#0f1924]/70 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-extrabold text-sm leading-none mt-0.5">✓</span>
+                        <div>
+                            <div class="font-bold text-white">Cảm biến nhiệt &amp; áp suất</div>
+                            <div class="text-[11px] text-slate-400">Đo nhiệt độ môi trường và tốc độ bay hơi.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-2 bg-[#0f1924]/70 p-2 rounded-lg border border-slate-700/60">
+                        <span class="text-emerald-400 font-extrabold text-sm leading-none mt-0.5">✓</span>
+                        <div>
+                            <div class="font-bold text-white">Kính hiển vi mô phỏng H₂O</div>
+                            <div class="text-[11px] text-slate-400">Quan sát chuyển động nhiệt phân tử 3 thể.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Mục Giải thích hiện tượng có thanh cuộn dọc độc lập -->
+            <div class="mt-3 flex-1 flex flex-col min-h-[120px]">
+                <div class="text-xs font-bold text-[#fde68a] uppercase tracking-wide mb-1.5 flex items-center justify-between">
+                    <span>Giải thích hiện tượng</span>
+                    <span class="text-[10px] text-slate-400 font-normal">Vật lí 12</span>
+                </div>
+                <div class="flex-1 bg-[#0f1924]/90 border border-slate-700/80 rounded-xl p-2.5 text-[11.5px] leading-relaxed text-slate-200 overflow-y-auto custom-scroll space-y-2">
+                    <p>
+                        <strong class="text-sky-400">1. Sự bay hơi (Lỏng → Khí):</strong> Dưới tác dụng của bức xạ mặt trời, các phân tử H₂O ở lớp mặt nhận thêm động năng, thắng được lực hút liên kết để thoát ra ngoài thành hơi nước. Nhiệt lượng thu vào: <span class="font-mono-tech text-amber-300">Q = L·m</span>.
+                    </p>
+                    <p>
+                        <strong class="text-indigo-300">2. Sự ngưng tụ (Khí → Lỏng):</strong> Hơi nước bốc lên cao gặp lớp không khí lạnh, giảm động năng và liên kết lại thành các hạt nước li ti tạo thành mây (tỏa nhiệt ra môi trường).
+                    </p>
+                    <p>
+                        <strong class="text-amber-300">3. Đông đặc &amp; Nóng chảy:</strong> Khi nhiệt độ hạ xuống <span class="font-mono-tech text-sky-300">≤ 0°C</span>, nước đông đặc thành băng tuyết (mạng tinh thể lục giác). Khi nhiệt độ tăng, băng hấp thụ nhiệt nóng chảy (<span class="font-mono-tech text-amber-300">Q = λ·m</span>) tạo thành dòng chảy về đại dương.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================================================================= -->
+        <!-- 4. THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ BIẾN THIÊN THỜI GIAN  -->
+        <!-- ================================================================= -->
+        <aside id="hudRight" class="hud-glass rounded-2xl p-3.5 w-[94%] mx-auto mb-3 lg:mb-0 lg:w-[285px] lg:absolute lg:right-3 lg:top-3 lg:bottom-3 z-20 flex flex-col justify-between transition-all duration-300">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+                    <h3 class="text-xs font-extrabold tracking-wider uppercase text-[#fbbf24]">
+                        THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+                    </h3>
+                </div>
+
+                <!-- 3 Ô thông số kỹ thuật số nền tối (#0f1924) -->
+                <div class="grid grid-cols-1 gap-2">
+                    <!-- Ô 1: Nhiệt độ môi trường -->
+                    <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Nhiệt độ môi trường (t)</div>
+                            <div id="stateBadge" class="text-[10px] text-emerald-400 font-medium mt-0.5">Trạng thái: Bay hơi &amp; Mưa</div>
+                        </div>
+                        <div id="readoutTemp" class="font-mono-tech text-xl font-bold text-amber-400">25.0 °C</div>
+                    </div>
+
+                    <!-- Ô 2: Tốc độ bay hơi riêng -->
+                    <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Tốc độ bay hơi (dm/dt)</div>
+                            <div class="text-[10px] text-sky-400 font-medium mt-0.5">L = 2,26·10⁶ J/kg</div>
+                        </div>
+                        <div id="readoutEvap" class="font-mono-tech text-lg font-bold text-sky-400">4.25 g/s</div>
+                    </div>
+
+                    <!-- Ô 3: Công suất bức xạ hấp thụ -->
+                    <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Nhiệt lượng hấp thụ (Q)</div>
+                            <div class="text-[10px] text-orange-400 font-medium mt-0.5">Năng lượng chuyển pha</div>
+                        </div>
+                        <div id="readoutHeat" class="font-mono-tech text-lg font-bold text-orange-400">9.61 kJ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biểu đồ SVG biến thiên theo thời gian thực ở nửa dưới thẻ -->
+            <div class="mt-3 flex-1 flex flex-col min-h-[160px] bg-[#0f1924] border border-slate-700/90 rounded-xl p-2.5">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10.5px] font-bold text-slate-200 uppercase">Đồ thị tốc độ chuyển pha (t)</span>
+                    <div class="flex items-center gap-2 text-[9.5px]">
+                        <span class="flex items-center gap-1 text-sky-400"><i class="w-2 h-0.5 bg-sky-400 inline-block"></i>Bay hơi</span>
+                        <span class="flex items-center gap-1 text-amber-400"><i class="w-2 h-0.5 bg-amber-400 inline-block"></i>Ngưng tụ</span>
+                    </div>
+                </div>
+
+                <!-- Khung SVG Đồ thị thời gian thực -->
+                <div class="relative flex-1 w-full">
+                    <svg id="liveChartSvg" viewBox="0 0 240 120" class="w-full h-full overflow-visible">
+                        <!-- Lưới tọa độ đồ thị -->
+                        <line x1="24" y1="10" x2="24" y2="102" stroke="#475569" stroke-width="1"/>
+                        <line x1="24" y1="102" x2="234" y2="102" stroke="#475569" stroke-width="1"/>
+                        <line x1="24" y1="40" x2="234" y2="40" stroke="#334155" stroke-width="0.7" stroke-dasharray="3 3"/>
+                        <line x1="24" y1="71" x2="234" y2="71" stroke="#334155" stroke-width="0.7" stroke-dasharray="3 3"/>
+
+                        <!-- Nhãn trục -->
+                        <text x="20" y="14" fill="#94a3b8" font-size="8" text-anchor="end">Max</text>
+                        <text x="20" y="74" fill="#94a3b8" font-size="8" text-anchor="end">50%</text>
+                        <text x="20" y="104" fill="#94a3b8" font-size="8" text-anchor="end">0</text>
+                        <text x="232" y="114" fill="#94a3b8" font-size="8" text-anchor="end">t (s)</text>
+
+                        <!-- Đường cong đồ thị động -->
+                        <polyline id="chartLineEvap" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""/>
+                        <polyline id="chartLineCond" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""/>
+                    </svg>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 5. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY                             -->
+    <!-- ===================================================================== -->
+    <footer class="w-full bg-[#162330] border-t border-slate-700/90 px-3 sm:px-5 py-2.5 shrink-0 z-30">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Bên trái: 3 nút bấm BẮT ĐẦU (xanh lá), TẠM DỪNG, THIẾT LẬP LẠI -->
+            <div class="flex items-center gap-2">
+                <button id="btnStart" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer">
+                    <span>▶</span>
+                    <span>BẮT ĐẦU</span>
+                </button>
+                <button id="btnPause" class="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-600 transition cursor-pointer">
+                    <span>⏸</span>
+                    <span>TẠM DỪNG</span>
+                </button>
+                <button id="btnReset" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-600 transition cursor-pointer">
+                    <span>↻</span>
+                    <span>THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Ở giữa: Thanh trượt điều chỉnh nhiệt độ + Thanh tiến trình trạng thái -->
+            <div class="flex-1 min-w-[240px] max-w-xl flex flex-col sm:flex-row items-center gap-3 bg-[#0f1924] px-3.5 py-1.5 rounded-xl border border-slate-700">
+                <div class="w-full sm:w-1/2 flex flex-col">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span class="text-slate-300">Nhiệt độ (-10°C → 40°C):</span>
+                        <span id="sliderTempLabel" class="font-mono-tech text-amber-400">25°C</span>
+                    </div>
+                    <input type="range" id="tempRange" min="-10" max="40" step="1" value="25" class="w-full">
+                </div>
+
+                <div class="w-full sm:w-1/2 flex flex-col border-t sm:border-t-0 sm:border-l border-slate-700 pt-1.5 sm:pt-0 sm:pl-3">
+                    <div class="flex justify-between text-[10.5px] font-semibold mb-1">
+                        <span class="text-slate-400">Tiến trình chu trình:</span>
+                        <span id="cyclePercentLabel" class="font-mono-tech text-sky-400">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="cycleProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bên phải: Nút chuyển chế độ ngày/đêm bức xạ & Nút 🎛️ Hiện thông số -->
+            <div class="flex items-center gap-2">
+                <button id="btnToggleMode" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs px-3 py-2 rounded-xl border border-slate-600 transition cursor-pointer">
+                    <span id="modeIcon">☀️</span>
+                    <span id="modeText">Nắng mạnh (100%)</span>
+                </button>
+                <button id="btnToggleHud" class="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs px-3.5 py-2 rounded-xl border border-amber-400/50 transition cursor-pointer">
+                    <span>🎛️</span>
+                    <span>Hiện thông số</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: ĐỘNG CƠ MÔ PHỎNG VẬT LÍ & SVG ĐỘNG HỌC THỜI GIAN THỰC    -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * MÔ PHỎNG VẬT LÍ VÒNG TUẦN HOÀN & SỰ CHUYỂN THỂ CỦA NƯỚC (VẬT LÍ 12)
+         * Sử dụng SVG động học thuần túy với requestAnimationFrame.
+         */
+
+        const simState = {
+            running: true,
+            temperature: 25,       // °C (-10 đến 40)
+            solarHigh: true,       // true = 100%, false = 45% (âm u)
+            hudVisible: true,
+            time: 0,
+            totalHeatKJ: 0,
+            cycleProgress: 0,
+            chartEvapHistory: [],
+            chartCondHistory: [],
+            lastChartSample: 0
+        };
+
+        // DOM Elements
+        const particlesLayer = document.getElementById('particlesLayer');
+        const sunRaysGroup = document.getElementById('sunRaysGroup');
+        const sunGlow = document.getElementById('sunGlow');
+        const solarHeatArrows = document.getElementById('solarHeatArrows');
+        const mountainSnowCap = document.getElementById('mountainSnowCap');
+        const glacierWaterfall = document.getElementById('glacierWaterfall');
+        const precipLabelTitle = document.getElementById('precipLabelTitle');
+        const precipLabelSub = document.getElementById('precipLabelSub');
+
+        // Molecular Lens Containers
+        const molLiquidBox = document.getElementById('moleculesLiquidContainer');
+        const molCondenseBox = document.getElementById('moleculesCondenseContainer');
+        const molSolidBox = document.getElementById('moleculesSolidContainer');
+
+        // HUD Readouts & Controls
+        const tempRange = document.getElementById('tempRange');
+        const sliderTempLabel = document.getElementById('sliderTempLabel');
+        const readoutTemp = document.getElementById('readoutTemp');
+        const readoutEvap = document.getElementById('readoutEvap');
+        const readoutHeat = document.getElementById('readoutHeat');
+        const stateBadge = document.getElementById('stateBadge');
+        const cycleProgressBar = document.getElementById('cycleProgressBar');
+        const cyclePercentLabel = document.getElementById('cyclePercentLabel');
+        const chartLineEvap = document.getElementById('chartLineEvap');
+        const chartLineCond = document.getElementById('chartLineCond');
+
+        const hudLeft = document.getElementById('hudLeft');
+        const hudRight = document.getElementById('hudRight');
+
+        // Helper tạo phần tử SVG
+        function createSvgEl(tag, attrs = {}) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                el.setAttribute(k, v);
+            }
+            return el;
+        }
+
+        // Vẽ tia nắng mặt trời
+        function initSunRays() {
+            sunRaysGroup.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * Math.PI) / 6;
+                const line = createSvgEl('line', {
+                    x1: Math.cos(angle) * 31,
+                    y1: Math.sin(angle) * 31,
+                    x2: Math.cos(angle) * 42,
+                    y2: Math.sin(angle) * 42
+                });
+                sunRaysGroup.appendChild(line);
+            }
+        }
+
+        // Tạo biểu tượng phân tử H2O trong SVG
+        function createH2OSvgGroup(scale = 1) {
+            const g = createSvgEl('g', { transform: `scale(${scale})` });
+            // Liên kết
+            g.appendChild(createSvgEl('line', { x1: 0, y1: 0, x2: -7, y2: 5, stroke: '#cbd5e1', 'stroke-width': 1.8 }));
+            g.appendChild(createSvgEl('line', { x1: 0, y1: 0, x2: 7, y2: 5, stroke: '#cbd5e1', 'stroke-width': 1.8 }));
+            // Nguyên tử Oxi (Xanh dương)
+            g.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 5.5, fill: '#38bdf8' }));
+            // 2 Nguyên tử Hidro (Trắng)
+            g.appendChild(createSvgEl('circle', { cx: -7, cy: 5, r: 3.2, fill: '#ffffff' }));
+            g.appendChild(createSvgEl('circle', { cx: 7, cy: 5, r: 3.2, fill: '#ffffff' }));
+            return g;
+        }
+
+        // Khởi tạo các phân tử trong 3 kính lúp
+        const liquidMols = [];
+        const condenseMols = [];
+        const solidMols = [];
+
+        function initMolecularLenses() {
+            molLiquidBox.innerHTML = '';
+            molCondenseBox.innerHTML = '';
+            molSolidBox.innerHTML = '';
+            liquidMols.length = 0;
+            condenseMols.length = 0;
+            solidMols.length = 0;
+
+            // 1. Kính lúp Lỏng -> Khí (tâm 235, 405)
+            const liqCoords = [
+                { x: 215, y: 420, gas: false }, { x: 235, y: 416, gas: false }, { x: 255, y: 422, gas: false },
+                { x: 225, y: 432, gas: false }, { x: 246, y: 432, gas: false },
+                { x: 222, y: 392, gas: true },  { x: 248, y: 385, gas: true }
+            ];
+            liqCoords.forEach((c, idx) => {
+                const el = createH2OSvgGroup(0.8);
+                molLiquidBox.appendChild(el);
+                liquidMols.push({ el, baseX: c.x, baseY: c.y, isGas: c.gas, phase: idx * 1.1 });
+            });
+
+            // 2. Kính lúp Ngưng tụ (tâm 445, 112)
+            for (let i = 0; i < 6; i++) {
+                const el = createH2OSvgGroup(0.72);
+                molCondenseBox.appendChild(el);
+                condenseMols.push({ el, angle: (i * Math.PI * 2) / 6 });
+            }
+
+            // 3. Kính lúp Tinh thể băng rắn lục giác (tâm 755, 145)
+            const hexOffsets = [
+                [0, 0], [0, -18], [16, -9], [16, 9], [0, 18], [-16, 9], [-16, -9]
+            ];
+            // Vẽ đường nối mạng tinh thể
+            for (let i = 1; i <= 6; i++) {
+                const next = i === 6 ? 1 : i + 1;
+                molSolidBox.appendChild(createSvgEl('line', {
+                    x1: 755 + hexOffsets[i][0], y1: 145 + hexOffsets[i][1],
+                    x2: 755 + hexOffsets[next][0], y2: 145 + hexOffsets[next][1],
+                    stroke: '#38bdf8', 'stroke-width': 1.2, opacity: 0.7
+                }));
+            }
+            hexOffsets.forEach(([ox, oy], idx) => {
+                const el = createH2OSvgGroup(0.65);
+                molSolidBox.appendChild(el);
+                solidMols.push({ el, baseX: 755 + ox, baseY: 145 + oy, phase: idx });
+            });
+        }
+
+        // Hệ thống hạt động học (Hơi nước bốc lên, Mưa/Tuyết rơi, Dòng chảy ngầm)
+        const evapItems = [];
+        const precipItems = [];
+        const groundItems = [];
+
+        function initDynamicParticles() {
+            particlesLayer.innerHTML = '';
+            evapItems.length = 0;
+            precipItems.length = 0;
+            groundItems.length = 0;
+
+            // 1. Hạt hơi nước bốc lên từ mặt đại dương (22 hạt)
+            for (let i = 0; i < 22; i++) {
+                const el = createSvgEl('circle', {
+                    r: 2.5 + Math.random() * 2,
+                    fill: '#bae6fd',
+                    opacity: 0.7
+                });
+                particlesLayer.appendChild(el);
+                evapItems.push({
+                    el,
+                    baseX: 195 + Math.random() * 115,
+                    y: 230 + Math.random() * 85,
+                    speedY: 22 + Math.random() * 18,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // 2. Hạt mưa / tuyết rơi từ mây phải & đỉnh núi (48 hạt kết hợp giọt mưa + bông tuyết 6 cánh)
+            for (let i = 0; i < 48; i++) {
+                const group = createSvgEl('g');
+
+                // Giọt mưa thuôn dài
+                const rainDrop = createSvgEl('line', {
+                    x1: 0, y1: -5, x2: -1.5, y2: 5,
+                    stroke: '#38bdf8',
+                    'stroke-width': 2.2,
+                    'stroke-linecap': 'round'
+                });
+
+                // Bông tuyết 6 cánh tinh thể rõ nét
+                const snowflake = createSvgEl('g', {
+                    stroke: '#ffffff',
+                    'stroke-width': 1.5,
+                    'stroke-linecap': 'round',
+                    display: 'none'
+                });
+                const r = 5.5;
+                for (let a = 0; a < 3; a++) {
+                    const ang = (a * Math.PI) / 3;
+                    const dx = Math.cos(ang) * r;
+                    const dy = Math.sin(ang) * r;
+                    snowflake.appendChild(createSvgEl('line', { x1: -dx, y1: -dy, x2: dx, y2: dy }));
+                }
+                snowflake.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 1.5, fill: '#bae6fd', stroke: 'none' }));
+
+                group.appendChild(rainDrop);
+                group.appendChild(snowflake);
+                particlesLayer.appendChild(group);
+
+                const isMountainZone = i >= 34; // 14 bông tuyết rơi riêng trên đỉnh núi cao
+                precipItems.push({
+                    group,
+                    rainDrop,
+                    snowflake,
+                    isMountainZone,
+                    x: isMountainZone ? (625 + Math.random() * 110) : (490 + Math.random() * 125),
+                    y: isMountainZone ? (125 + Math.random() * 110) : (145 + Math.random() * 140),
+                    speedY: 105 + Math.random() * 55,
+                    offset: Math.random() * Math.PI * 2,
+                    spinSpeed: (Math.random() > 0.5 ? 1 : -1) * (50 + Math.random() * 60),
+                    scale: 0.75 + Math.random() * 0.55
+                });
+            }
+
+            // Hạt dòng chảy ngầm trong lòng đất (14 hạt)
+            for (let i = 0; i < 14; i++) {
+                const el = createSvgEl('circle', {
+                    r: 2.4,
+                    fill: '#ffffff',
+                    opacity: 0.85
+                });
+                particlesLayer.appendChild(el);
+                groundItems.push({
+                    el,
+                    t: Math.random()
+                });
+            }
+        }
+
+        // Cập nhật giao diện theo nhiệt độ & bức xạ
+        function updatePhysicsReadouts() {
+            const T = simState.temperature;
+            const radMult = simState.solarHigh ? 1.0 : 0.45;
+
+            // Tính tốc độ bay hơi (g/s) dựa trên nhiệt độ và bức xạ mặt trời
+            const evapRate = Math.max(0.25, ((T + 15) * 0.14 * radMult));
+            const powerKW = (evapRate * 2.26).toFixed(2);
+
+            sliderTempLabel.textContent = `${T}°C`;
+            readoutTemp.textContent = `${T.toFixed(1)} °C`;
+            readoutEvap.textContent = `${evapRate.toFixed(2)} g/s`;
+            readoutHeat.textContent = `${powerKW} kW`;
+
+            // Màu sắc & Trạng thái vật lí
+            if (T <= 0) {
+                readoutTemp.className = 'font-mono-tech text-xl font-bold text-sky-400';
+                stateBadge.textContent = 'Trạng thái: Đông đặc & Tuyết rơi';
+                stateBadge.className = 'text-[10px] text-sky-400 font-semibold mt-0.5';
+                precipLabelTitle.textContent = '3. KẾT TỦA (TUYẾT)';
+                precipLabelTitle.setAttribute('fill', '#ffffff');
+                precipLabelSub.textContent = 'Bông tuyết rơi (Thể rắn)';
+            } else if (T <= 28) {
+                readoutTemp.className = 'font-mono-tech text-xl font-bold text-amber-400';
+                stateBadge.textContent = 'Trạng thái: Bay hơi & Mưa tuần hoàn';
+                stateBadge.className = 'text-[10px] text-emerald-400 font-semibold mt-0.5';
+                precipLabelTitle.textContent = '3. KẾT TỦA (MƯA)';
+                precipLabelTitle.setAttribute('fill', '#60a5fa');
+                precipLabelSub.textContent = 'Hạt mưa rơi (Thể lỏng)';
+            } else {
+                readoutTemp.className = 'font-mono-tech text-xl font-bold text-rose-400';
+                stateBadge.textContent = 'Trạng thái: Bay hơi mạnh & Băng tan';
+                stateBadge.className = 'text-[10px] text-rose-400 font-semibold mt-0.5';
+                precipLabelTitle.textContent = '3. KẾT TỦA (MƯA)';
+                precipLabelTitle.setAttribute('fill', '#60a5fa');
+                precipLabelSub.textContent = 'Mưa đối lưu & Băng tan';
+            }
+
+            // Co giãn chỏm băng tuyết trên đỉnh núi theo nhiệt độ
+            const snowScale = Math.max(0.45, Math.min(1.25, (36 - T) / 34));
+            mountainSnowCap.setAttribute('transform', `translate(685, 140) scale(${snowScale}) translate(-685, -140)`);
+            glacierWaterfall.style.opacity = T > 0 ? Math.min(1, T / 15) : 0.1;
+
+            // Hiệu ứng ánh nắng
+            sunGlow.style.opacity = simState.solarHigh ? '1' : '0.4';
+            solarHeatArrows.style.opacity = simState.solarHigh ? '1' : '0.3';
+        }
+
+        // Cập nhật đồ thị SVG thời gian thực
+        function updateLiveChart(evapRate) {
+            const condRate = Math.max(0.3, evapRate * (0.85 + Math.sin(simState.time * 0.9) * 0.15));
+            simState.chartEvapHistory.push(evapRate);
+            simState.chartCondHistory.push(condRate);
+
+            const maxPoints = 36;
+            if (simState.chartEvapHistory.length > maxPoints) {
+                simState.chartEvapHistory.shift();
+                simState.chartCondHistory.shift();
+            }
+
+            const startX = 26;
+            const width = 206;
+            const baseY = 100;
+            const maxVal = 8.5;
+
+            const evapPts = simState.chartEvapHistory.map((val, idx) => {
+                const x = startX + (idx / (maxPoints - 1)) * width;
+                const y = baseY - Math.min(88, (val / maxVal) * 88);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+
+            const condPts = simState.chartCondHistory.map((val, idx) => {
+                const x = startX + (idx / (maxPoints - 1)) * width;
+                const y = baseY - Math.min(88, (val / maxVal) * 88);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+
+            chartLineEvap.setAttribute('points', evapPts);
+            chartLineCond.setAttribute('points', condPts);
+        }
+
+        // Vòng lặp hoạt họa chính (requestAnimationFrame)
+        let lastTime = 0;
+        function animate(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            if (simState.running) {
+                simState.time += dt * 1.4;
+
+                // Tiến trình chu trình 0 -> 100%
+                simState.cycleProgress = (simState.cycleProgress + dt * 12) % 100;
+                const pct = Math.floor(simState.cycleProgress);
+                cycleProgressBar.style.width = `${pct}%`;
+                cyclePercentLabel.textContent = `${pct}%`;
+
+                const T = simState.temperature;
+                const radMult = simState.solarHigh ? 1.0 : 0.45;
+                const evapFactor = Math.max(0.15, ((T + 15) / 45) * radMult);
+
+                // 1. Chuyển động hơi nước bay hơi (Lỏng -> Khí)
+                evapItems.forEach(p => {
+                    p.y -= p.speedY * evapFactor * dt * 1.6;
+                    if (p.y < 165) {
+                        p.y = 305 + Math.random() * 15;
+                        p.baseX = 195 + Math.random() * 115;
+                    }
+                    const progressUp = (315 - p.y) / 150;
+                    const waveX = p.baseX + progressUp * 45 + Math.sin(simState.time * 3 + p.phase) * 5;
+                    p.el.setAttribute('cx', waveX.toFixed(1));
+                    p.el.setAttribute('cy', p.y.toFixed(1));
+                    p.el.setAttribute('opacity', Math.min(0.85, evapFactor * (1 - progressUp * 0.4)).toFixed(2));
+                });
+
+                // 2. Chuyển động hạt mưa hoặc bông tuyết 6 cánh rơi
+                const isSnow = T <= 0;
+                const mountainSnowActive = T <= 8; // Trên đỉnh núi cao luôn lạnh hơn nên tuyết rơi sớm hơn
+
+                precipItems.forEach(p => {
+                    if (p.isMountainZone && !mountainSnowActive) {
+                        p.group.setAttribute('display', 'none');
+                        return;
+                    }
+                    p.group.removeAttribute('display');
+
+                    const showSnowflake = p.isMountainZone || isSnow;
+                    const fallMult = showSnowflake ? 0.38 : 1.0;
+                    p.y += p.speedY * fallMult * dt;
+
+                    const maxY = p.isMountainZone ? 235 : 282;
+                    const minY = p.isMountainZone ? 120 : 142;
+
+                    if (p.y > maxY) {
+                        p.y = minY;
+                        p.x = p.isMountainZone ? (625 + Math.random() * 110) : (490 + Math.random() * 125);
+                    }
+
+                    const driftX = showSnowflake
+                        ? p.x + Math.sin(simState.time * 2.5 + p.offset) * 9
+                        : p.x - (p.y - 145) * 0.14;
+
+                    if (showSnowflake) {
+                        p.rainDrop.setAttribute('display', 'none');
+                        p.snowflake.removeAttribute('display');
+                        const rot = (simState.time * p.spinSpeed) % 360;
+                        p.group.setAttribute('transform', `translate(${driftX.toFixed(1)}, ${p.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${p.scale.toFixed(2)})`);
+                    } else {
+                        p.snowflake.setAttribute('display', 'none');
+                        p.rainDrop.removeAttribute('display');
+                        p.group.setAttribute('transform', `translate(${driftX.toFixed(1)}, ${p.y.toFixed(1)})`);
+                    }
+                });
+
+                // 3. Chuyển động mạch nước ngầm
+                groundItems.forEach(g => {
+                    g.t = (g.t + dt * 0.22) % 1;
+                    // Nội suy dọc theo tầng ngậm nước (730,322 -> 372,492)
+                    const gx = 730 - g.t * 358;
+                    const gy = 322 + g.t * 170 + Math.sin(g.t * Math.PI) * 8;
+                    g.el.setAttribute('cx', gx.toFixed(1));
+                    g.el.setAttribute('cy', gy.toFixed(1));
+                });
+
+                // 4. Dao động nhiệt phân tử H2O trong 3 kính lúp
+                const vibAmp = Math.max(0.4, (T + 15) / 16);
+                liquidMols.forEach(m => {
+                    const vx = Math.sin(simState.time * 12 + m.phase) * vibAmp;
+                    let vy = Math.cos(simState.time * 11 + m.phase) * vibAmp;
+                    if (m.isGas) {
+                        vy -= ((simState.time * 18 * evapFactor + m.phase * 10) % 24);
+                    }
+                    m.el.setAttribute('transform', `translate(${(m.baseX + vx).toFixed(1)}, ${(m.baseY + vy).toFixed(1)}) scale(0.8)`);
+                });
+
+                condenseMols.forEach((m, i) => {
+                    const rad = 18 + Math.sin(simState.time * 3 + i) * 3;
+                    const ang = m.angle + simState.time * 0.6;
+                    const mx = 445 + Math.cos(ang) * rad;
+                    const my = 112 + Math.sin(ang) * rad;
+                    m.el.setAttribute('transform', `translate(${mx.toFixed(1)}, ${my.toFixed(1)}) scale(0.72)`);
+                });
+
+                solidMols.forEach(m => {
+                    const sv = Math.sin(simState.time * 18 + m.phase) * 0.45;
+                    m.el.setAttribute('transform', `translate(${(m.baseX + sv).toFixed(1)}, ${(m.baseY - sv).toFixed(1)}) scale(0.65)`);
+                });
+
+                // Cập nhật đồ thị định kỳ mỗi 0.25s
+                if (simState.time - simState.lastChartSample > 0.25) {
+                    simState.lastChartSample = simState.time;
+                    const evapRate = Math.max(0.25, ((T + 15) * 0.14 * radMult));
+                    updateLiveChart(evapRate);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // =====================================================================
+        // SỰ KIỆN TƯƠNG TÁC TRÊN THANH DOCK ĐIỀU KHIỂN
+        // =====================================================================
+        document.getElementById('btnStart').addEventListener('click', () => {
+            simState.running = true;
+        });
+
+        document.getElementById('btnPause').addEventListener('click', () => {
+            simState.running = false;
+        });
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            simState.running = true;
+            simState.temperature = 25;
+            simState.solarHigh = true;
+            simState.time = 0;
+            simState.cycleProgress = 0;
+            simState.chartEvapHistory = [];
+            simState.chartCondHistory = [];
+            tempRange.value = 25;
+            document.getElementById('modeIcon').textContent = '☀️';
+            document.getElementById('modeText').textContent = 'Nắng mạnh (100%)';
+            updatePhysicsReadouts();
+        });
+
+        tempRange.addEventListener('input', (e) => {
+            simState.temperature = parseInt(e.target.value, 10);
+            updatePhysicsReadouts();
+        });
+
+        document.getElementById('btnToggleMode').addEventListener('click', () => {
+            simState.solarHigh = !simState.solarHigh;
+            document.getElementById('modeIcon').textContent = simState.solarHigh ? '☀️' : '⛅';
+            document.getElementById('modeText').textContent = simState.solarHigh ? 'Nắng mạnh (100%)' : 'Mây che (45%)';
+            updatePhysicsReadouts();
+        });
+
+        document.getElementById('btnToggleHud').addEventListener('click', () => {
+            simState.hudVisible = !simState.hudVisible;
+            if (simState.hudVisible) {
+                hudLeft.classList.remove('hidden');
+                hudRight.classList.remove('hidden');
+            } else {
+                hudLeft.classList.add('hidden');
+                hudRight.classList.add('hidden');
+            }
+        });
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.onload = function () {
+            initSunRays();
+            initMolecularLenses();
+            initDynamicParticles();
+            updatePhysicsReadouts();
+            // Khởi tạo sẵn vài điểm dữ liệu đồ thị ban đầu
+            for (let i = 0; i < 15; i++) {
+                updateLiveChart(5.6);
+            }
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

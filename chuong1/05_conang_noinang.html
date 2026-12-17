@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm Joule: Cơ năng thành Nội năng - Vật lí 12</title>
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- MathJax for Mathematical Formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../assets/vendor/mathjax/tex-svg.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        /* Fix MathJax inline layout */
+        mjx-container {
+            display: inline-block !important;
+            vertical-align: middle !important;
+            line-height: 1 !important;
+            margin: 0 1px !important;
+        }
+        /* Header Diagonal Gold Ribbon matching reference image */
+        .header-ribbon {
+            background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+            clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+        }
+        /* Lab Stage Wall & Shiny Bench */
+        .lab-wall {
+            height: 62%;
+            background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+        }
+        .lab-bench {
+            height: 38%;
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 38%, #475569 100%);
+            border-top: 3px solid #cbd5e1;
+            box-shadow: inset 0 10px 24px rgba(255, 255, 255, 0.22);
+        }
+        /* Floating Glassmorphism HUD Panels */
+        .hud-panel {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        /* Custom Thin Scrollbar for Explanation Box */
+        .hud-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .hud-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.5);
+            border-radius: 999px;
+        }
+        .hud-scroll::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.45);
+            border-radius: 999px;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #162330;
+            margin-top: -5px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #fde68a;
+        }
+        input[type="range"]:disabled::-webkit-slider-thumb {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col select-none">
+
+    <!-- 1. FIXED HEADER (~78px, #162330) -->
+    <header class="relative w-full h-[84px] lg:h-[78px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 overflow-hidden">
+        <!-- Top-Right Light Yellow Banner (~40% width) -->
+        <div class="absolute top-0 right-0 w-[44%] lg:w-[40%] h-[30px] bg-[#fde68a] flex items-center justify-end pr-4 lg:pr-6 pl-8 shadow-sm">
+            <span class="text-[10px] sm:text-xs font-extrabold tracking-wide text-[#162330] whitespace-nowrap">
+                VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+
+        <!-- Bottom-Right Experiment Title in Dark Space -->
+        <div class="absolute bottom-0 right-0 w-[42%] lg:w-[38%] h-[48px] flex items-center justify-center px-3">
+            <h2 class="text-sm sm:text-base lg:text-[18px] font-extrabold text-white tracking-tight text-center leading-tight drop-shadow">
+                Thí nghiệm Joule: Cơ năng thành Nội năng
+            </h2>
+        </div>
+
+        <!-- Left Gold-Orange Diagonal Ribbon (~62% width) -->
+        <div class="header-ribbon relative w-[64%] lg:w-[62%] h-[54px] flex items-center pl-[74px] sm:pl-[86px] pr-10 shadow-lg z-10">
+            <h1 class="text-base sm:text-xl lg:text-[23px] font-extrabold text-white uppercase tracking-wide drop-shadow-sm whitespace-nowrap truncate">
+                CHƯƠNG 1: VẬT LÝ NHIỆT
+            </h1>
+        </div>
+
+        <!-- Subtitle directly below Gold Ribbon -->
+        <div class="relative w-[60%] h-[24px] bg-[#1e2f40]/90 border-t border-amber-400/30 flex items-center pl-[74px] sm:pl-[86px]">
+            <span class="text-[11px] sm:text-xs font-medium text-slate-300 tracking-wide">
+                Sách mô phỏng thí nghiệm - Vật lí 12
+            </span>
+        </div>
+
+        <!-- Top-Left Shield Emblem with Atom Icon -->
+        <div class="absolute top-1 left-2.5 sm:left-4 z-20 pointer-events-none">
+            <svg width="64" height="72" viewBox="0 0 80 90" class="drop-shadow-lg">
+                <!-- Outer Gold Shield -->
+                <path d="M40 3 L74 15 L74 46 C74 67 57 81 40 87 C23 81 6 67 6 46 L6 15 Z"
+                      fill="#1b2d3e" stroke="#fbbf24" stroke-width="3.5"/>
+                <!-- Inner Thin Gold Border -->
+                <path d="M40 8 L69 18.5 L69 45.5 C69 63.5 54.5 76 40 81.5 C25.5 76 11 63.5 11 45.5 L11 18.5 Z"
+                      fill="none" stroke="#fde68a" stroke-width="1" stroke-opacity="0.7"/>
+                <!-- Top Curved/Arched Text -->
+                <text x="40" y="21" fill="#fde68a" font-size="6.3" font-weight="800" text-anchor="middle" letter-spacing="0.3">NỀN TẢNG VẬT LÍ</text>
+                <!-- Atom Orbits -->
+                <g transform="translate(40, 44)">
+                    <ellipse rx="20" ry="7.5" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(30)"/>
+                    <ellipse rx="20" ry="7.5" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(-30)"/>
+                    <ellipse rx="20" ry="7.5" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(90)"/>
+                    <!-- Nucleus -->
+                    <circle r="4.5" fill="#fbbf24"/>
+                    <!-- Electrons -->
+                    <circle cx="17" cy="10" r="2" fill="#fde68a"/>
+                    <circle cx="-17" cy="10" r="2" fill="#fde68a"/>
+                    <circle cx="0" cy="-20" r="2" fill="#fde68a"/>
+                </g>
+                <!-- Bottom Text -->
+                <text x="40" y="69" fill="#fde68a" font-size="6.2" font-weight="800" text-anchor="middle">MÔ PHỎNG</text>
+                <text x="40" y="76.5" fill="#fde68a" font-size="6.2" font-weight="800" text-anchor="middle">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+    </header>
+
+    <!-- 2. CENTRAL LAB STAGE (Wall 62% + Shiny Bench 38%) -->
+    <main class="relative flex-1 w-full min-h-[540px] lg:min-h-0 flex flex-col justify-between overflow-hidden">
+        <!-- Two-tone Lab Background -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col">
+            <div class="lab-wall w-full"></div>
+            <div class="lab-bench w-full"></div>
+        </div>
+
+        <!-- Central Dynamic SVG Apparatus -->
+        <div class="relative z-10 flex-1 w-full h-full flex items-center justify-center px-2 lg:px-[295px]">
+            <svg id="jouleSvg" viewBox="0 0 760 470" class="w-full h-full max-h-[470px] drop-shadow-2xl overflow-visible">
+                <defs>
+                    <!-- Metallic & Copper Gradients -->
+                    <linearGradient id="copperGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#92400e"/>
+                        <stop offset="30%" stop-color="#d97706"/>
+                        <stop offset="65%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#78350f"/>
+                    </linearGradient>
+                    <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#475569"/>
+                        <stop offset="40%" stop-color="#cbd5e1"/>
+                        <stop offset="100%" stop-color="#334155"/>
+                    </linearGradient>
+                    <linearGradient id="weightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="35%" stop-color="#64748b"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <linearGradient id="woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#92400e"/>
+                        <stop offset="100%" stop-color="#451a03"/>
+                    </linearGradient>
+                    <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop id="liqStopTop" offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                        <stop id="liqStopBot" offset="100%" stop-color="#0284c7" stop-opacity="0.80"/>
+                    </linearGradient>
+                    <clipPath id="calorimeterClip">
+                        <rect x="318" y="256" width="124" height="114" rx="5"/>
+                    </clipPath>
+                </defs>
+
+                <!-- Shadows on Lab Bench -->
+                <ellipse cx="145" cy="422" rx="45" ry="7" fill="rgba(15, 23, 42, 0.35)"/>
+                <ellipse cx="615" cy="422" rx="45" ry="7" fill="rgba(15, 23, 42, 0.35)"/>
+                <ellipse cx="380" cy="425" rx="115" ry="10" fill="rgba(15, 23, 42, 0.4)"/>
+
+                <!-- Wooden Support Pedestal for Calorimeter -->
+                <rect x="292" y="384" width="176" height="12" rx="2" fill="url(#woodGrad)" stroke="#451a03" stroke-width="1.2"/>
+                <rect x="305" y="396" width="14" height="27" fill="#5c2808"/>
+                <rect x="441" y="396" width="14" height="27" fill="#5c2808"/>
+
+                <!-- Left & Right Pulley Stands -->
+                <g id="standsGroup">
+                    <!-- Left Stand -->
+                    <rect x="155" y="96" width="12" height="320" fill="url(#steelGrad)" stroke="#1e293b" stroke-width="1.2"/>
+                    <rect x="135" y="414" width="52" height="9" rx="2" fill="#334155"/>
+                    <!-- Right Stand -->
+                    <rect x="593" y="96" width="12" height="320" fill="url(#steelGrad)" stroke="#1e293b" stroke-width="1.2"/>
+                    <rect x="573" y="414" width="52" height="9" rx="2" fill="#334155"/>
+                </g>
+
+                <!-- Height Scale Ruler beside Left Weight -->
+                <g id="heightRuler" transform="translate(82, 165)">
+                    <line x1="16" y1="0" x2="16" y2="215" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <g id="rulerTicks"></g>
+                    <!-- Dynamic Height Pointer -->
+                    <polygon id="heightMarker" points="18,0 28,-5 28,5" fill="#fbbf24"/>
+                    <text id="rulerHeightText" x="10" y="-8" fill="#fde68a" font-size="10" font-weight="700" text-anchor="end" class="font-mono-num">h = 1.50m</text>
+                </g>
+
+                <!-- Central Spindle, Drum & Crank (3) -->
+                <g id="spindleAssembly">
+                    <!-- Main Vertical Axle -->
+                    <rect x="376" y="54" width="8" height="312" fill="url(#steelGrad)" stroke="#1e293b" stroke-width="1"/>
+                    <!-- Winding Drum -->
+                    <rect x="367" y="84" width="26" height="66" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                    <!-- Dynamic Rope Coils on Drum -->
+                    <g id="drumCoilsGroup"></g>
+                    <!-- Top Hand Crank -->
+                    <line id="crankArm" x1="380" y1="56" x2="408" y2="56" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+                    <line id="crankGripStem" x1="408" y1="56" x2="408" y2="38" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                    <circle id="crankKnob" cx="408" cy="36" r="5.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>
+                </g>
+
+                <!-- Ropes Connecting Drum -> Pulleys -> Weights (2) -->
+                <g stroke="#d97706" stroke-width="2.2" fill="none">
+                    <!-- Left Horizontal Rope -->
+                    <line id="ropeLeftHoriz" x1="367" y1="92" x2="150" y2="70"/>
+                    <!-- Right Horizontal Rope -->
+                    <line id="ropeRightHoriz" x1="393" y1="92" x2="610" y2="70"/>
+                    <!-- Left Vertical Rope -->
+                    <line id="ropeLeftVert" x1="114" y1="106" x2="114" y2="165"/>
+                    <!-- Right Vertical Rope -->
+                    <line id="ropeRightVert" x1="646" y1="106" x2="646" y2="165"/>
+                </g>
+
+                <!-- Left Pulley Wheel (2) -->
+                <g id="leftPulley" transform="translate(150, 106)">
+                    <circle r="36" fill="#334155" stroke="#cbd5e1" stroke-width="3"/>
+                    <circle r="29" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                    <line x1="-29" y1="0" x2="29" y2="0" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="0" y1="-29" x2="0" y2="29" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="-20.5" y1="-20.5" x2="20.5" y2="20.5" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="-20.5" y1="20.5" x2="20.5" y2="-20.5" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <circle r="6" fill="#fbbf24" stroke="#1e293b" stroke-width="1.5"/>
+                </g>
+
+                <!-- Right Pulley Wheel (2) -->
+                <g id="rightPulley" transform="translate(610, 106)">
+                    <circle r="36" fill="#334155" stroke="#cbd5e1" stroke-width="3"/>
+                    <circle r="29" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                    <line x1="-29" y1="0" x2="29" y2="0" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="0" y1="-29" x2="0" y2="29" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="-20.5" y1="-20.5" x2="20.5" y2="20.5" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <line x1="-20.5" y1="20.5" x2="20.5" y2="-20.5" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <circle r="6" fill="#fbbf24" stroke="#1e293b" stroke-width="1.5"/>
+                </g>
+
+                <!-- Left Hanging Weight (1) -->
+                <g id="leftWeightGroup" transform="translate(114, 165)">
+                    <circle cx="0" cy="-4" r="4" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                    <rect x="-24" y="0" width="48" height="28" rx="4" fill="url(#weightGrad)" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text id="leftWeightLabel" x="0" y="18" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle" class="font-mono-num">10 kg</text>
+                </g>
+
+                <!-- Right Hanging Weight (1) -->
+                <g id="rightWeightGroup" transform="translate(646, 165)">
+                    <circle cx="0" cy="-4" r="4" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                    <rect x="-24" y="0" width="48" height="28" rx="4" fill="url(#weightGrad)" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text id="rightWeightLabel" x="0" y="18" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle" class="font-mono-num">10 kg</text>
+                </g>
+
+                <!-- Calorimeter Vessel with Cutaway Window (4) -->
+                <g id="calorimeterGroup">
+                    <!-- Outer Copper Body -->
+                    <rect x="304" y="242" width="152" height="142" rx="8" fill="url(#copperGrad)" stroke="#451a03" stroke-width="2"/>
+                    <!-- Insulated Lid & Bearing Neck -->
+                    <rect x="300" y="236" width="160" height="9" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>
+                    <rect x="369" y="216" width="22" height="20" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+
+                    <!-- Cutaway Interior Chamber -->
+                    <g clip-path="url(#calorimeterClip)">
+                        <!-- Dark Chamber Back -->
+                        <rect x="318" y="256" width="124" height="114" fill="#0f172a"/>
+                        <!-- Liquid Fill -->
+                        <rect x="318" y="264" width="124" height="106" fill="url(#liquidGrad)"/>
+
+                        <!-- Thermal Molecules Group -->
+                        <g id="moleculesGroup"></g>
+
+                        <!-- Fixed Stationary Baffles (Cánh cản cố định) -->
+                        <g fill="#b45309" stroke="#fde68a" stroke-width="0.6">
+                            <rect x="318" y="282" width="24" height="5"/>
+                            <rect x="418" y="282" width="24" height="5"/>
+                            <rect x="318" y="314" width="24" height="5"/>
+                            <rect x="418" y="314" width="24" height="5"/>
+                            <rect x="318" y="346" width="24" height="5"/>
+                            <rect x="418" y="346" width="24" height="5"/>
+                        </g>
+
+                        <!-- Central Rotating Shaft inside Liquid -->
+                        <rect x="376" y="256" width="8" height="110" fill="#94a3b8"/>
+
+                        <!-- Rotating Brass Paddles (Cánh khuấy động) -->
+                        <g id="rotatingPaddles" fill="#fbbf24" stroke="#78350f" stroke-width="1">
+                            <rect id="paddleL1" x="336" y="295" width="40" height="8" rx="1.5"/>
+                            <rect id="paddleR1" x="384" y="295" width="40" height="8" rx="1.5"/>
+                            <rect id="paddleL2" x="336" y="327" width="40" height="8" rx="1.5"/>
+                            <rect id="paddleR2" x="384" y="327" width="40" height="8" rx="1.5"/>
+                            <rect id="paddleL3" x="336" y="356" width="40" height="8" rx="1.5"/>
+                            <rect id="paddleR3" x="384" y="356" width="40" height="8" rx="1.5"/>
+                        </g>
+                    </g>
+                    <!-- Cutaway Bevel Frame -->
+                    <rect x="318" y="256" width="124" height="114" rx="5" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-opacity="0.7"/>
+                </g>
+
+                <!-- Precision Mercury Thermometer (5) -->
+                <g id="thermometerGroup">
+                    <!-- Glass Stem -->
+                    <rect x="424" y="168" width="8" height="150" rx="4" fill="rgba(248, 250, 252, 0.92)" stroke="#475569" stroke-width="1.4"/>
+                    <!-- Mercury Bulb -->
+                    <circle cx="428" cy="318" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                    <!-- Dynamic Mercury Column -->
+                    <rect id="mercuryRect" x="426.2" y="264" width="3.6" height="54" fill="#ef4444"/>
+                    <!-- Live Temperature Callout Tag beside Thermometer -->
+                    <g transform="translate(442, 186)">
+                        <rect x="0" y="-12" width="76" height="24" rx="5" fill="#0f1924" stroke="#ef4444" stroke-width="1.3"/>
+                        <text id="svgTempBadge" x="38" y="4" fill="#fca5a5" font-size="11.5" font-weight="700" text-anchor="middle" class="font-mono-num">20.00 °C</text>
+                    </g>
+                </g>
+
+                <!-- Direct Callout Annotations on Diagram -->
+                <g id="diagramCallouts" font-size="10.5" font-weight="600" fill="#e2e8f0">
+                    <!-- (1) Quả nặng -->
+                    <line x1="672" y1="178" x2="704" y2="178" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <circle cx="715" cy="178" r="10" fill="#fbbf24"/>
+                    <text x="715" y="182" fill="#162330" font-weight="800" text-anchor="middle">1</text>
+                    <text x="715" y="198" fill="#fde68a" text-anchor="middle" font-size="10">Quả nặng (m)</text>
+
+                    <!-- (2) Ròng rọc & dây treo -->
+                    <line x1="215" y1="77" x2="215" y2="48" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <circle cx="215" cy="37" r="10" fill="#fbbf24"/>
+                    <text x="215" y="41" fill="#162330" font-weight="800" text-anchor="middle">2</text>
+                    <text x="229" y="41" fill="#fde68a" text-anchor="start" font-size="10">Dây &amp; ròng rọc</text>
+
+                    <!-- (3) Trục quấn & tay quay -->
+                    <line x1="393" y1="115" x2="442" y2="115" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <circle cx="453" cy="115" r="10" fill="#fbbf24"/>
+                    <text x="453" y="119" fill="#162330" font-weight="800" text-anchor="middle">3</text>
+                    <text x="467" y="119" fill="#fde68a" text-anchor="start" font-size="10">Trục &amp; tay quay</text>
+
+                    <!-- (4) Bình nhiệt lượng kế -->
+                    <line x1="304" y1="315" x2="262" y2="315" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <circle cx="251" cy="315" r="10" fill="#fbbf24"/>
+                    <text x="251" y="319" fill="#162330" font-weight="800" text-anchor="middle">4</text>
+                    <text x="251" y="335" fill="#fde68a" text-anchor="middle" font-size="10">Nhiệt lượng kế</text>
+
+                    <!-- (5) Nhiệt kế -->
+                    <line x1="432" y1="172" x2="458" y2="152" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <circle cx="468" cy="147" r="10" fill="#fbbf24"/>
+                    <text x="468" y="151" fill="#162330" font-weight="800" text-anchor="middle">5</text>
+                    <text x="482" y="151" fill="#fde68a" text-anchor="start" font-size="10">Nhiệt kế</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- 3. TWO FLOATING GLASSMORPHISM HUD CARDS -->
+        <!-- Left HUD Card: DỤNG CỤ THÍ NGHIỆM -->
+        <aside id="hudLeft" class="hud-panel relative lg:absolute lg:top-3 lg:left-3 z-20 mx-3 mb-3 lg:m-0 lg:w-[278px] rounded-2xl p-3.5 flex flex-col gap-2.5 transition-all duration-300">
+            <div class="flex items-center justify-between border-b border-amber-400/25 pb-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    DỤNG CỤ THÍ NGHIỆM
+                </h3>
+                <span id="dropCounterBadge" class="text-[10px] font-mono-num font-bold bg-amber-400/20 text-amber-200 px-2 py-0.5 rounded border border-amber-400/30">
+                    Đã thả: 0 lần
+                </span>
+            </div>
+
+            <!-- 4 Main Apparatus Items with Green Checkmarks -->
+            <ul class="space-y-1.5 text-xs text-slate-100">
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                    <span><strong>Hai quả nặng đối xứng (1):</strong> Mỗi quả khối lượng $m$, treo qua ròng rọc (2).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                    <span><strong>Trục quấn &amp; tay quay (3):</strong> Truyền mô-men quay cho cánh khuấy.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                    <span><strong>Bình nhiệt lượng kế đồng (4):</strong> Chứa nước, cánh khuấy động &amp; cánh cản.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                    <span><strong>Nhiệt kế thủy ngân (5):</strong> Đo độ tăng nhiệt độ $\Delta T$ ($0.01^\circ\text{C}$).</span>
+                </li>
+            </ul>
+
+            <!-- Independent Vertical Scrollable Physics Explanation Box -->
+            <div class="mt-0.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1">
+                    Giải thích hiện tượng &amp; Công thức
+                </div>
+                <div class="hud-scroll bg-[#0f1924]/90 border border-slate-700/80 rounded-xl p-2.5 h-[145px] lg:h-[175px] overflow-y-auto text-[11.5px] text-slate-200 leading-relaxed space-y-2">
+                    <p>
+                        <strong class="text-amber-300">1. Cơ chế chuyển hóa năng lượng:</strong> Khi thả hai quả nặng khối lượng tổng $M = 2m$ từ độ cao $h$, nhờ lực cản của nước lên hệ cánh khuấy, hai vật rơi chậm và đều đặn.
+                    </p>
+                    <p>
+                        <strong class="text-amber-300">2. Bảo toàn năng lượng:</strong> Độ giảm thế năng trọng trường sinh công cơ học:
+                        <span class="block text-center font-mono-num text-sky-300 my-1">$A = N \cdot (2m) \cdot g \cdot h$</span>
+                        Ma sát nhớt giữa cánh khuấy và các phân tử chất lỏng làm tăng chuyển động nhiệt hỗn loạn (tăng nội năng $\Delta U$):
+                        <span class="block text-center font-mono-num text-rose-300 my-1">$\Delta U = Q = m_l \cdot c \cdot \Delta T$</span>
+                    </p>
+                    <p>
+                        <strong class="text-amber-300">3. Đương lượng cơ nhiệt:</strong> Trong hệ kín cách nhiệt lý tưởng ($A = Q$), tỉ số $J = A / Q_{\text{cal}} \approx 4.186\text{ J/cal}$ luôn không đổi.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right HUD Card: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+        <aside id="hudRight" class="hud-panel relative lg:absolute lg:top-3 lg:right-3 z-20 mx-3 mb-3 lg:m-0 lg:w-[292px] rounded-2xl p-3.5 flex flex-col gap-2.5 transition-all duration-300">
+            <div class="flex items-center justify-between border-b border-amber-400/25 pb-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+                </h3>
+            </div>
+
+            <!-- 3 Dark Digital Readout Boxes (#0f1924) -->
+            <div class="grid grid-cols-3 gap-1.5">
+                <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl p-2 text-center">
+                    <div class="text-[10px] font-semibold text-sky-300 mb-0.5">Công $A$</div>
+                    <div id="hudWorkA" class="font-mono-num text-xs sm:text-[13px] font-bold text-white">0.0 J</div>
+                </div>
+                <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl p-2 text-center">
+                    <div class="text-[10px] font-semibold text-rose-300 mb-0.5">Nội năng $\Delta U$</div>
+                    <div id="hudHeatU" class="font-mono-num text-xs sm:text-[13px] font-bold text-rose-400">0.0 J</div>
+                </div>
+                <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl p-2 text-center">
+                    <div class="text-[10px] font-semibold text-amber-300 mb-0.5">Nhiệt độ $T$</div>
+                    <div id="hudTempT" class="font-mono-num text-xs sm:text-[13px] font-bold text-amber-300">20.00°C</div>
+                </div>
+            </div>
+
+            <!-- Secondary Quantitative Strip -->
+            <div class="flex items-center justify-between bg-[#0f1924]/75 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px]">
+                <span class="text-slate-300">Độ tăng $\Delta T$: <strong id="hudDeltaT" class="font-mono-num text-amber-300">+0.000 °C</strong></span>
+                <span class="text-slate-300">$J$: <strong id="hudJouleJ" class="font-mono-num text-emerald-400">4.186</strong></span>
+            </div>
+
+            <!-- Real-time SVG Graph (Lower Half of Right HUD Card) -->
+            <div class="bg-[#0f1924] border border-slate-700/90 rounded-xl p-2.5 flex flex-col">
+                <div class="flex items-center justify-between text-[10px] mb-1.5">
+                    <span class="font-bold text-slate-300 uppercase tracking-wide">Đồ thị biến thiên năng lượng</span>
+                    <div class="flex items-center gap-2">
+                        <span class="flex items-center gap-1 text-sky-400"><i class="inline-block w-2 h-0.5 bg-sky-400"></i>$W_t$</span>
+                        <span class="flex items-center gap-1 text-rose-400"><i class="inline-block w-2 h-0.5 bg-rose-400"></i>$\Delta U$</span>
+                    </div>
+                </div>
+
+                <svg id="realtimeChartSvg" viewBox="0 0 250 132" class="w-full h-[132px] overflow-visible">
+                    <!-- Grid Lines -->
+                    <line x1="28" y1="12" x2="28" y2="112" stroke="#475569" stroke-width="1.2"/>
+                    <line x1="28" y1="112" x2="242" y2="112" stroke="#475569" stroke-width="1.2"/>
+                    <line x1="28" y1="62" x2="242" y2="62" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+                    <line x1="28" y1="16" x2="242" y2="16" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+
+                    <!-- Axis Labels -->
+                    <text x="24" y="19" fill="#94a3b8" font-size="8.5" text-anchor="end" class="font-mono-num" id="chartMaxLabel">294J</text>
+                    <text x="24" y="65" fill="#94a3b8" font-size="8.5" text-anchor="end" class="font-mono-num" id="chartMidLabel">147J</text>
+                    <text x="24" y="114" fill="#94a3b8" font-size="8.5" text-anchor="end" class="font-mono-num">0</text>
+                    <text x="238" y="124" fill="#94a3b8" font-size="8.5" text-anchor="end">Thời gian t (s)</text>
+
+                    <!-- Potential Energy Curve (Sky Blue) -->
+                    <polyline id="curveWt" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="28,16"/>
+                    <!-- Cumulative Internal Energy Curve (Rose Red) -->
+                    <polyline id="curveDeltaU" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="28,112"/>
+
+                    <!-- Current Data Points -->
+                    <circle id="dotWt" cx="28" cy="16" r="3.2" fill="#38bdf8"/>
+                    <circle id="dotDeltaU" cx="28" cy="112" r="3.2" fill="#fb7185"/>
+                </svg>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 4. FIXED BOTTOM CONTROL DOCK -->
+    <footer class="w-full bg-[#162330] border-t border-slate-700/90 px-3 lg:px-5 py-2.5 shrink-0 z-30 shadow-2xl">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+
+            <!-- Left: 3 Core Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button id="btnStart" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md transition disabled:opacity-40 disabled:pointer-events-none">
+                    <span>▶ BẮT ĐẦU</span>
+                </button>
+                <button id="btnPause" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 shadow-md transition disabled:opacity-40 disabled:pointer-events-none">
+                    <span id="btnPauseText">⏸ TẠM DỪNG</span>
+                </button>
+                <button id="btnReset" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 border border-slate-600 transition">
+                    <span>↻ THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Center: Input Parameter Sliders & Status Progress Bar -->
+            <div class="flex-1 min-w-[260px] max-w-[660px] flex flex-wrap sm:flex-nowrap items-center gap-3 bg-[#0f1924]/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
+                <!-- Mass Slider -->
+                <div class="flex-1 min-w-[115px]">
+                    <div class="flex justify-between text-[10.5px] font-semibold mb-0.5">
+                        <span class="text-slate-300">Khối lượng $m$:</span>
+                        <span class="font-mono-num text-amber-300 font-bold"><span id="dispMass">10</span> kg</span>
+                    </div>
+                    <input type="range" id="sliderMass" min="2" max="20" step="1" value="10" class="w-full">
+                </div>
+
+                <!-- Repeat Drops N Slider -->
+                <div class="flex-1 min-w-[115px]">
+                    <div class="flex justify-between text-[10.5px] font-semibold mb-0.5">
+                        <span class="text-slate-300">Số lần thả $N$:</span>
+                        <span class="font-mono-num text-emerald-400 font-bold"><span id="dispDrops">5</span> lần</span>
+                    </div>
+                    <input type="range" id="sliderDrops" min="1" max="15" step="1" value="5" class="w-full">
+                </div>
+
+                <!-- Status Progress Bar -->
+                <div class="flex-1 min-w-[135px]">
+                    <div class="flex justify-between text-[10.5px] font-semibold mb-1">
+                        <span id="statusLabel" class="text-sky-300 truncate">Sẵn sàng thí nghiệm</span>
+                        <span id="progressPct" class="font-mono-num text-slate-300 ml-1">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="statusProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full transition-all duration-100" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Ideal/Loss Mode Toggle + Toggle HUD Panels Button -->
+            <div class="flex items-center gap-2 ml-auto sm:ml-0">
+                <button id="btnModeToggle" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 transition whitespace-nowrap" title="Chuyển đổi giữa cách nhiệt lý tưởng và có hao phí">
+                    Hệ kín: <strong id="modeText" class="text-emerald-400">100%</strong>
+                </button>
+                <button id="btnToggleHud" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 transition whitespace-nowrap">
+                    <span>🎛️ <span id="hudToggleText">Ẩn thông số</span></span>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. SIMULATION STATE & CONSTANTS
+        // ==========================================
+        const G = 9.8;          // m/s^2
+        const C_WATER = 4186;   // J/(kg.K)
+        const M_LIQUID = 0.5;   // kg (500g water)
+        const H_MAX = 1.5;      // m
+        const T0 = 20.00;       // °C
+        const JOULE_EQ = 4.186; // J/cal
+
+        const state = {
+            mSingle: 10,        // Mass of 1 weight (kg), Total M = 20 kg
+            targetDrops: 5,     // Number of consecutive drops N
+            isIdeal: true,      // true = 100%, false = 88% (12% heat loss)
+            hudVisible: true,
+
+            // Physics Runtime
+            mode: 'IDLE',       // 'IDLE' | 'DROPPING' | 'REWINDING' | 'FINISHED'
+            isPaused: false,
+            currentH: H_MAX,
+            completedDrops: 0,
+            batchDropsDone: 0,
+            paddleAngle: 0,
+            pulleyAngle: 0,
+            angularVel: 0,
+
+            // Energies & Temperature
+            totalWorkJ: 0,
+            totalHeatJ: 0,
+            currentTemp: T0,
+            elapsedTime: 0,
+
+            // Graph History & Particles
+            history: [],
+            particles: []
+        };
+
+        // ==========================================
+        // 2. INITIALIZE SVG ELEMENTS (TICKS, COILS, MOLECULES)
+        // ==========================================
+        const rulerTicksGroup = document.getElementById('rulerTicks');
+        for (let i = 0; i <= 5; i++) {
+            const y = 215 - (i / 5) * 215;
+            const val = ((i / 5) * H_MAX).toFixed(1);
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', '10');
+            line.setAttribute('y1', y);
+            line.setAttribute('x2', '16');
+            line.setAttribute('y2', y);
+            line.setAttribute('stroke', '#94a3b8');
+            line.setAttribute('stroke-width', '1.2');
+            rulerTicksGroup.appendChild(line);
+
+            const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            txt.setAttribute('x', '7');
+            txt.setAttribute('y', y + 3);
+            txt.setAttribute('fill', '#cbd5e1');
+            txt.setAttribute('font-size', '8.5');
+            txt.setAttribute('text-anchor', 'end');
+            txt.setAttribute('class', 'font-mono-num');
+            txt.textContent = `${val}m`;
+            rulerTicksGroup.appendChild(txt);
+        }
+
+        // Drum Rope Coils
+        const drumCoilsGroup = document.getElementById('drumCoilsGroup');
+        const maxCoils = 14;
+        const coilLines = [];
+        for (let i = 0; i < maxCoils; i++) {
+            const y = 146 - i * 4.2;
+            const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            l.setAttribute('x1', '367');
+            l.setAttribute('y1', y);
+            l.setAttribute('x2', '393');
+            l.setAttribute('y2', y - 2);
+            l.setAttribute('stroke', '#b45309');
+            l.setAttribute('stroke-width', '2.2');
+            drumCoilsGroup.appendChild(l);
+            coilLines.push(l);
+        }
+
+        // Liquid Thermal Molecules inside Calorimeter
+        const moleculesGroup = document.getElementById('moleculesGroup');
+        for (let i = 0; i < 48; i++) {
+            const cx = 325 + Math.random() * 110;
+            const cy = 270 + Math.random() * 94;
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', cx);
+            circle.setAttribute('cy', cy);
+            circle.setAttribute('r', '2.2');
+            circle.setAttribute('fill', '#7dd3fc');
+            moleculesGroup.appendChild(circle);
+
+            state.particles.push({
+                el: circle,
+                x: cx,
+                y: cy,
+                vx: (Math.random() - 0.5) * 35,
+                vy: (Math.random() - 0.5) * 35
+            });
+        }
+
+        // ==========================================
+        // 3. DOM CONTROLS & EVENT LISTENERS
+        // ==========================================
+        const btnStart = document.getElementById('btnStart');
+        const btnPause = document.getElementById('btnPause');
+        const btnReset = document.getElementById('btnReset');
+        const sliderMass = document.getElementById('sliderMass');
+        const sliderDrops = document.getElementById('sliderDrops');
+        const btnModeToggle = document.getElementById('btnModeToggle');
+        const btnToggleHud = document.getElementById('btnToggleHud');
+
+        function resetExperiment() {
+            state.mode = 'IDLE';
+            state.isPaused = false;
+            state.currentH = H_MAX;
+            state.completedDrops = 0;
+            state.batchDropsDone = 0;
+            state.angularVel = 0;
+            state.totalWorkJ = 0;
+            state.totalHeatJ = 0;
+            state.currentTemp = T0;
+            state.elapsedTime = 0;
+            state.history = [{ t: 0, wt: 2 * state.mSingle * G * H_MAX, du: 0 }];
+
+            document.getElementById('leftWeightLabel').textContent = `${state.mSingle} kg`;
+            document.getElementById('rightWeightLabel').textContent = `${state.mSingle} kg`;
+
+            updateControlsUI();
+            updateVisuals();
+        }
+
+        function updateControlsUI() {
+            const isBusy = (state.mode === 'DROPPING' || state.mode === 'REWINDING');
+            sliderMass.disabled = isBusy;
+            sliderDrops.disabled = isBusy;
+            btnModeToggle.disabled = isBusy;
+
+            btnStart.disabled = isBusy;
+            btnPause.disabled = !isBusy;
+            document.getElementById('btnPauseText').textContent = state.isPaused ? '▶ TIẾP TỤC' : '⏸ TẠM DỪNG';
+
+            const statusLabel = document.getElementById('statusLabel');
+            if (state.isPaused) {
+                statusLabel.textContent = 'Đang tạm dừng mô phỏng';
+                statusLabel.className = 'text-amber-300 truncate';
+            } else if (state.mode === 'IDLE') {
+                statusLabel.textContent = 'Sẵn sàng thí nghiệm';
+                statusLabel.className = 'text-sky-300 truncate';
+            } else if (state.mode === 'DROPPING') {
+                statusLabel.textContent = `Đang thả lần ${state.batchDropsDone + 1}/${state.targetDrops}...`;
+                statusLabel.className = 'text-emerald-400 truncate';
+            } else if (state.mode === 'REWINDING') {
+                statusLabel.textContent = 'Quay tay quay nâng tạ...';
+                statusLabel.className = 'text-amber-300 truncate';
+            } else if (state.mode === 'FINISHED') {
+                statusLabel.textContent = 'Hoàn tất quá trình thả!';
+                statusLabel.className = 'text-emerald-400 truncate';
+            }
+        }
+
+        sliderMass.addEventListener('input', () => {
+            state.mSingle = parseInt(sliderMass.value, 10);
+            document.getElementById('dispMass').textContent = state.mSingle;
+            resetExperiment();
+        });
+
+        sliderDrops.addEventListener('input', () => {
+            state.targetDrops = parseInt(sliderDrops.value, 10);
+            document.getElementById('dispDrops').textContent = state.targetDrops;
+            resetExperiment();
+        });
+
+        btnStart.addEventListener('click', () => {
+            if (state.mode === 'DROPPING' || state.mode === 'REWINDING') return;
+            if (state.mode === 'FINISHED') {
+                resetExperiment();
+            }
+            state.isPaused = false;
+            state.batchDropsDone = 0;
+            state.mode = 'DROPPING';
+            updateControlsUI();
+        });
+
+        btnPause.addEventListener('click', () => {
+            if (state.mode !== 'DROPPING' && state.mode !== 'REWINDING') return;
+            state.isPaused = !state.isPaused;
+            updateControlsUI();
+        });
+
+        btnReset.addEventListener('click', resetExperiment);
+
+        btnModeToggle.addEventListener('click', () => {
+            if (state.mode === 'DROPPING' || state.mode === 'REWINDING') return;
+            state.isIdeal = !state.isIdeal;
+            const modeText = document.getElementById('modeText');
+            modeText.textContent = state.isIdeal ? '100%' : '88%';
+            modeText.className = state.isIdeal ? 'text-emerald-400' : 'text-amber-400';
+            resetExperiment();
+        });
+
+        btnToggleHud.addEventListener('click', () => {
+            state.hudVisible = !state.hudVisible;
+            const hudLeft = document.getElementById('hudLeft');
+            const hudRight = document.getElementById('hudRight');
+            const toggleTxt = document.getElementById('hudToggleText');
+
+            if (state.hudVisible) {
+                hudLeft.classList.remove('hidden');
+                hudRight.classList.remove('hidden');
+                toggleTxt.textContent = 'Ẩn thông số';
+            } else {
+                hudLeft.classList.add('hidden');
+                hudRight.classList.add('hidden');
+                toggleTxt.textContent = 'Hiện thông số';
+            }
+        });
+
+        // ==========================================
+        // 4. PHYSICS ENGINE & REAL-TIME SVG UPDATE
+        // ==========================================
+        let sampleAccum = 0;
+
+        function updatePhysics(dt) {
+            if (state.isPaused) return;
+
+            const efficiency = state.isIdeal ? 1.0 : 0.88;
+            const totalM = state.mSingle * 2;
+            const dropSpeed = 0.55; // m/s steady fall due to paddle viscous resistance
+
+            if (state.mode === 'DROPPING') {
+                state.elapsedTime += dt;
+                const dh = Math.min(dropSpeed * dt, state.currentH);
+                state.currentH -= dh;
+
+                const dTheta = dh / 0.04;
+                state.paddleAngle += dTheta * 0.35;
+                state.pulleyAngle += dTheta * 0.25;
+                state.angularVel = (dropSpeed / 0.04) * 0.35;
+
+                const dWork = totalM * G * dh;
+                const dHeat = dWork * efficiency;
+
+                state.totalWorkJ += dWork;
+                state.totalHeatJ += dHeat;
+                state.currentTemp = T0 + state.totalHeatJ / (M_LIQUID * C_WATER);
+
+                sampleAccum += dt;
+                if (sampleAccum >= 0.08) {
+                    sampleAccum = 0;
+                    state.history.push({
+                        t: state.elapsedTime,
+                        wt: totalM * G * state.currentH,
+                        du: state.totalHeatJ
+                    });
+                }
+
+                if (state.currentH <= 0.0001) {
+                    state.currentH = 0;
+                    state.completedDrops++;
+                    state.batchDropsDone++;
+
+                    if (state.batchDropsDone < state.targetDrops) {
+                        state.mode = 'REWINDING';
+                        updateControlsUI();
+                    } else {
+                        state.mode = 'FINISHED';
+                        state.angularVel = 0;
+                        state.history.push({
+                            t: state.elapsedTime,
+                            wt: 0,
+                            du: state.totalHeatJ
+                        });
+                        updateControlsUI();
+                    }
+                }
+            } else if (state.mode === 'REWINDING') {
+                const rewindSpeed = 1.9;
+                const dh = rewindSpeed * dt;
+                state.currentH = Math.min(H_MAX, state.currentH + dh);
+                state.pulleyAngle -= (dh / 0.04) * 0.25;
+                state.paddleAngle -= (dh / 0.04) * 0.35;
+                state.angularVel = 0;
+
+                if (state.currentH >= H_MAX - 0.0001) {
+                    state.currentH = H_MAX;
+                    state.mode = 'DROPPING';
+                    updateControlsUI();
+                }
+            } else {
+                state.angularVel *= 0.92;
+            }
+
+            // Update Brownian Thermal Motion of Molecules inside Calorimeter
+            const deltaT = state.currentTemp - T0;
+            const speedScale = 0.5 + Math.min(deltaT * 2.5, 4.5);
+            for (const p of state.particles) {
+                p.x += (p.vx * speedScale + state.angularVel * 8) * dt;
+                p.y += p.vy * speedScale * dt;
+
+                if (p.x < 323) { p.x = 323; p.vx *= -1; }
+                if (p.x > 437) { p.x = 437; p.vx *= -1; }
+                if (p.y < 268) { p.y = 268; p.vy *= -1; }
+                if (p.y > 365) { p.y = 365; p.vy *= -1; }
+
+                p.el.setAttribute('cx', p.x.toFixed(1));
+                p.el.setAttribute('cy', p.y.toFixed(1));
+            }
+
+            updateVisuals();
+        }
+
+        function lerpHex(hex1, hex2, t) {
+            const c1 = parseInt(hex1.slice(1), 16);
+            const c2 = parseInt(hex2.slice(1), 16);
+            const r = Math.round(((c1 >> 16) & 255) + (((c2 >> 16) & 255) - ((c1 >> 16) & 255)) * t);
+            const g = Math.round(((c1 >> 8) & 255) + (((c2 >> 8) & 255) - ((c1 >> 8) & 255)) * t);
+            const b = Math.round((c1 & 255) + ((c2 & 255) - (c1 & 255)) * t);
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function updateVisuals() {
+            const hFrac = state.currentH / H_MAX;
+            const dropFrac = 1 - hFrac;
+
+            // 1. Weights & Vertical Ropes Position
+            const topY = 165;
+            const bottomY = 380;
+            const currentWeightY = topY + dropFrac * (bottomY - topY);
+
+            document.getElementById('leftWeightGroup').setAttribute('transform', `translate(114, ${currentWeightY.toFixed(1)})`);
+            document.getElementById('rightWeightGroup').setAttribute('transform', `translate(646, ${currentWeightY.toFixed(1)})`);
+            document.getElementById('ropeLeftVert').setAttribute('y2', currentWeightY.toFixed(1));
+            document.getElementById('ropeRightVert').setAttribute('y2', currentWeightY.toFixed(1));
+
+            // Height Ruler Pointer
+            const markerY = dropFrac * 215;
+            document.getElementById('heightMarker').setAttribute('transform', `translate(0, ${markerY.toFixed(1)})`);
+            document.getElementById('rulerHeightText').textContent = `h = ${state.currentH.toFixed(2)}m`;
+
+            // 2. Pulleys, Coils & Crank Rotation
+            const deg = (state.pulleyAngle * 180) / Math.PI;
+            document.getElementById('leftPulley').setAttribute('transform', `translate(150, 106) rotate(${(-deg).toFixed(1)})`);
+            document.getElementById('rightPulley').setAttribute('transform', `translate(610, 106) rotate(${deg.toFixed(1)})`);
+
+            const visibleCoils = Math.max(2, Math.round(hFrac * maxCoils));
+            for (let i = 0; i < maxCoils; i++) {
+                coilLines[i].style.display = i < visibleCoils ? 'inline' : 'none';
+            }
+            const attachY = 146 - visibleCoils * 4.2;
+            document.getElementById('ropeLeftHoriz').setAttribute('y1', attachY.toFixed(1));
+            document.getElementById('ropeRightHoriz').setAttribute('y1', attachY.toFixed(1));
+
+            // Crank 3D foreshortening
+            const crankX = 380 + Math.sin(state.paddleAngle) * 28;
+            document.getElementById('crankArm').setAttribute('x2', crankX.toFixed(1));
+            document.getElementById('crankGripStem').setAttribute('x1', crankX.toFixed(1));
+            document.getElementById('crankGripStem').setAttribute('x2', crankX.toFixed(1));
+            document.getElementById('crankKnob').setAttribute('cx', crankX.toFixed(1));
+
+            // Rotating Paddles 3D foreshortening inside Calorimeter
+            const bladeW = 6 + Math.abs(Math.cos(state.paddleAngle)) * 34;
+            ['paddleL1', 'paddleL2', 'paddleL3'].forEach(id => {
+                const el = document.getElementById(id);
+                el.setAttribute('x', (376 - bladeW).toFixed(1));
+                el.setAttribute('width', bladeW.toFixed(1));
+            });
+            ['paddleR1', 'paddleR2', 'paddleR3'].forEach(id => {
+                const el = document.getElementById(id);
+                el.setAttribute('width', bladeW.toFixed(1));
+            });
+
+            // 3. Liquid Color & Thermometer Mercury Rise
+            const deltaT = state.currentTemp - T0;
+            const warmth = Math.min(deltaT / 1.8, 1.0);
+            const topColor = lerpHex('#38bdf8', '#fb923c', warmth);
+            const botColor = lerpHex('#0284c7', '#ea580c', warmth);
+            document.getElementById('liqStopTop').setAttribute('stop-color', topColor);
+            document.getElementById('liqStopBot').setAttribute('stop-color', botColor);
+
+            const baseMercH = 54;
+            const extraMercH = Math.min(deltaT * 32, 82);
+            const totalMercH = baseMercH + extraMercH;
+            document.getElementById('mercuryRect').setAttribute('y', (318 - totalMercH).toFixed(1));
+            document.getElementById('mercuryRect').setAttribute('height', totalMercH.toFixed(1));
+            document.getElementById('svgTempBadge').textContent = `${state.currentTemp.toFixed(2)} °C`;
+
+            // 4. Update Left & Right HUD Readouts & Progress Bar
+            document.getElementById('dropCounterBadge').textContent = `Đã thả: ${state.completedDrops}/${state.targetDrops} lần`;
+            document.getElementById('hudWorkA').textContent = `${state.totalWorkJ.toFixed(1)} J`;
+            document.getElementById('hudHeatU').textContent = `${state.totalHeatJ.toFixed(1)} J`;
+            document.getElementById('hudTempT').textContent = `${state.currentTemp.toFixed(2)}°C`;
+            document.getElementById('hudDeltaT').textContent = `+${deltaT.toFixed(3)} °C`;
+
+            const qCal = state.totalHeatJ / JOULE_EQ;
+            const measuredJ = qCal > 0.0001 ? (state.totalWorkJ / qCal) : JOULE_EQ;
+            document.getElementById('hudJouleJ').textContent = measuredJ.toFixed(3);
+
+            const totalProgress = state.targetDrops > 0
+                ? Math.min(100, Math.round(((state.completedDrops + (state.mode === 'DROPPING' ? dropFrac : 0)) / state.targetDrops) * 100))
+                : 0;
+            document.getElementById('progressPct').textContent = `${totalProgress}%`;
+            document.getElementById('statusProgressBar').style.width = `${totalProgress}%`;
+
+            // 5. Update Real-time SVG Chart
+            renderRealtimeChart();
+        }
+
+        function renderRealtimeChart() {
+            const totalM = state.mSingle * 2;
+            const singleWt = totalM * G * H_MAX;
+            const maxBatchE = Math.max(singleWt, singleWt * state.targetDrops);
+
+            document.getElementById('chartMaxLabel').textContent = `${Math.round(maxBatchE)}J`;
+            document.getElementById('chartMidLabel').textContent = `${Math.round(maxBatchE / 2)}J`;
+
+            if (state.history.length === 0) return;
+
+            const maxT = Math.max(3.0, state.history[state.history.length - 1].t);
+            const plotX0 = 28, plotW = 212;
+            const plotY0 = 112, plotH = 96;
+
+            let ptsWt = [];
+            let ptsDu = [];
+
+            for (const pt of state.history) {
+                const px = plotX0 + (pt.t / maxT) * plotW;
+                const pyWt = plotY0 - (pt.wt / maxBatchE) * plotH;
+                const pyDu = plotY0 - (pt.du / maxBatchE) * plotH;
+                ptsWt.push(`${px.toFixed(1)},${pyWt.toFixed(1)}`);
+                ptsDu.push(`${px.toFixed(1)},${pyDu.toFixed(1)}`);
+            }
+
+            document.getElementById('curveWt').setAttribute('points', ptsWt.join(' '));
+            document.getElementById('curveDeltaU').setAttribute('points', ptsDu.join(' '));
+
+            const lastPt = state.history[state.history.length - 1];
+            const lastX = plotX0 + (lastPt.t / maxT) * plotW;
+            const lastYWt = plotY0 - (lastPt.wt / maxBatchE) * plotH;
+            const lastYDu = plotY0 - (lastPt.du / maxBatchE) * plotH;
+
+            document.getElementById('dotWt').setAttribute('cx', lastX.toFixed(1));
+            document.getElementById('dotWt').setAttribute('cy', lastYWt.toFixed(1));
+            document.getElementById('dotDeltaU').setAttribute('cx', lastX.toFixed(1));
+            document.getElementById('dotDeltaU').setAttribute('cy', lastYDu.toFixed(1));
+        }
+
+        // ==========================================
+        // 5. MAIN ANIMATION LOOP
+        // ==========================================
+        let lastTime = performance.now();
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            updatePhysics(dt);
+        }
+
+        window.addEventListener('load', () => {
+            resetExperiment();
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch(() => {});
+            }
+            requestAnimationFrame(animate);
+        });
+    </script>
+</body>
+</html>

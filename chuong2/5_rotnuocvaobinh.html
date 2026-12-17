@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vật Lí 12 - Mô Phỏng Thí Nghiệm</title>
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #16222f;
+            color: #f8fafc;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+        }
+        @media (min-width: 1024px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+        }
+
+        /* Hiệu ứng phát sáng lõi áp suất */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.16); opacity: 1; }
+        }
+        .pressure-core-anim {
+            transform-origin: 250px 265px;
+            animation: pulseGlow 1.5s infinite ease-in-out;
+        }
+
+        /* Hiệu ứng mũi tên áp suất tỏa ra */
+        @keyframes arrowExpand {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        .pressure-arrows-anim {
+            transform-origin: 250px 265px;
+            animation: arrowExpand 1.5s infinite ease-in-out;
+        }
+
+        /* Hiệu ứng dòng nước chảy từ bình rót */
+        @keyframes streamFlow {
+            0% { stroke-dashoffset: 40; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .stream-lines {
+            stroke-dasharray: 12 8;
+            animation: streamFlow 0.55s linear infinite;
+        }
+
+        /* Hiệu ứng nước tràn mép phễu */
+        @keyframes overflowFlow {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .overflow-lines {
+            stroke-dasharray: 6 6;
+            animation: overflowFlow 0.5s linear infinite;
+        }
+
+        /* Thẻ nổi hai bên (HUD Cards) giống mẫu */
+        .hud-card {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Nền lưới kỹ thuật & mặt bàn phòng thí nghiệm */
+        .lab-environment {
+            background: 
+                linear-gradient(to bottom, #1b2a38 0%, #263849 62%, #475569 62.5%, #94a3b8 82%, #64748b 100%);
+        }
+        .tech-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #334155;
+            outline: none;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fde68a;
+            border: 2px solid #f59e0b;
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+        }
+
+        .thin-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .thin-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen lg:h-screen w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden select-none">
+
+    <!-- ==================== 1. HEADER CỐ ĐỊNH THEO MẪU ==================== -->
+    <header class="relative w-full h-[78px] bg-[#162330] shrink-0 z-30 shadow-xl border-b border-slate-700/70 overflow-hidden">
+        <!-- Dải ruy-băng vàng cam bên trái -->
+        <div class="absolute top-0 left-0 h-[54px] w-[62%] sm:w-[63%] bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] shadow-lg flex items-center pl-20 sm:pl-28 pr-6"
+             style="clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0% 100%);">
+            <h1 class="text-sm sm:text-xl md:text-2xl lg:text-[26px] font-extrabold text-white tracking-wide uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)] truncate">
+                CHƯƠNG 2: VẬT LÝ CHẤT KHÍ
+            </h1>
+        </div>
+
+        <!-- Thanh phụ góc trên bên phải -->
+        <div class="absolute top-0 right-0 h-[25px] w-[41%] sm:w-[40%] bg-[#fde68a] flex items-center justify-center sm:justify-end pr-3 sm:pr-6 pl-5"
+             style="clip-path: polygon(14px 0, 100% 0, 100% 100%, 0% 100%);">
+            <span class="text-[9px] sm:text-[11px] font-extrabold text-slate-900 tracking-wider uppercase truncate">
+                VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+
+        <!-- VÙNG TÊN THÍ NGHIỆM NẰM Ở CHỖ TRỐNG BÊN PHẢI (GIỐNG HÌNH MẪU) -->
+        <div class="absolute top-[25px] right-0 h-[32px] w-[41%] sm:w-[40%] flex items-center justify-center px-3 sm:px-5 pl-6">
+            <h2 id="experiment-title-right" class="text-xs sm:text-base md:text-lg font-extrabold text-white tracking-wide text-center truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+                Áp suất chất khí (Bình kín)
+            </h2>
+        </div>
+
+        <!-- Nhãn phụ dưới ruy-băng vàng -->
+        <div class="absolute bottom-1 left-20 sm:left-28 flex items-center">
+            <span class="px-2.5 py-0.5 rounded bg-slate-800/90 border border-slate-600/60 text-[10px] sm:text-[11px] font-medium text-slate-200 truncate">
+                Sách mô phỏng thí nghiệm - Vật lí 12
+            </span>
+        </div>
+
+        <!-- Huy hiệu khiên Nền Tảng Vật Lí góc trên trái -->
+        <div class="absolute top-1 left-2.5 sm:left-5 z-40 w-[68px] h-[74px] sm:w-[72px] sm:h-[78px] drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]">
+            <svg viewBox="0 0 100 110" class="w-full h-full">
+                <!-- Viền khiên vàng -->
+                <path d="M 50 4 L 92 20 L 92 58 C 92 84 72 99 50 106 C 28 99 8 84 8 58 L 8 20 Z" 
+                      fill="#132232" stroke="#f59e0b" stroke-width="4.5"/>
+                <path d="M 50 9 L 87 23 L 87 57 C 87 80 69 94 50 100 C 31 94 13 80 13 57 L 13 23 Z" 
+                      fill="none" stroke="#fde68a" stroke-width="1" stroke-opacity="0.5"/>
+                <!-- Chữ vòng cung trên -->
+                <text x="50" y="24" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử ở giữa -->
+                <g transform="translate(50, 52)" stroke="#fbbf24" stroke-width="1.8" fill="none">
+                    <ellipse rx="20" ry="7.5" transform="rotate(30)"/>
+                    <ellipse rx="20" ry="7.5" transform="rotate(-30)"/>
+                    <ellipse rx="20" ry="7.5" transform="rotate(90)"/>
+                    <circle r="3.5" fill="#fef08a" stroke="none"/>
+                </g>
+                <!-- Chữ dưới -->
+                <text x="50" y="83" text-anchor="middle" fill="#f8fafc" font-size="7.5" font-weight="800">MÔ PHỎNG</text>
+                <text x="50" y="92" text-anchor="middle" fill="#fbbf24" font-size="7.5" font-weight="800">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+    </header>
+
+    <!-- ==================== 2. SÂN KHẤU THÍ NGHIỆM CHÍNH (LAB STAGE) ==================== -->
+    <main class="relative flex-1 min-h-0 w-full lab-environment flex flex-col lg:flex-row items-center justify-center px-3 py-2 lg:p-0 overflow-x-hidden">
+        <!-- Lớp lưới kỹ thuật mờ phía trên tường phòng thí nghiệm -->
+        <div class="absolute inset-x-0 top-0 h-[62%] tech-grid pointer-events-none"></div>
+        <!-- Đường chân bàn sáng bóng -->
+        <div class="absolute inset-x-0 top-[62%] h-[2px] bg-slate-300/40 pointer-events-none"></div>
+
+        <!-- THẺ NỔI TRÁI: DỤNG CỤ THÍ NGHIỆM -->
+        <aside id="left-hud-card" class="hud-card order-2 lg:order-none flex flex-col w-full max-w-xl lg:w-60 xl:w-64 rounded-xl p-3.5 mt-2 lg:mt-0 lg:absolute lg:left-4 lg:top-4 z-20 transition-all duration-300">
+            <div class="text-xs font-extrabold text-slate-100 uppercase tracking-wider pb-2 mb-2 border-b border-slate-600/60 flex items-center justify-between">
+                <span>DỤNG CỤ THÍ NGHIỆM</span>
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            </div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs text-slate-200 font-medium">
+                <li class="flex items-center gap-2">
+                    <span class="w-4 h-4 shrink-0 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 flex items-center justify-center text-[10px]">✓</span>
+                    <span>Bình thủy tinh kín cổ hẹp</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="w-4 h-4 shrink-0 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 flex items-center justify-center text-[10px]">✓</span>
+                    <span>Phễu thủy tinh & Nút cao su</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="w-4 h-4 shrink-0 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 flex items-center justify-center text-[10px]">✓</span>
+                    <span>Bình rót chất lỏng (Nước)</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="w-4 h-4 shrink-0 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 flex items-center justify-center text-[10px]">✓</span>
+                    <span>Áp kế đo P_trong & P₀</span>
+                </li>
+            </ul>
+
+            <!-- Chú thích hiện tượng tóm tắt có thể cuộn đứng -->
+            <div class="mt-2.5 pt-2 border-t border-slate-600/60">
+                <div class="text-[11px] font-bold text-amber-300 uppercase mb-1">Giải thích hiện tượng</div>
+                <div id="phenomenon-note" class="text-[11px] text-slate-300 leading-relaxed max-h-24 lg:max-h-28 overflow-y-auto thin-scroll pr-1">
+                    Khi rót chất lỏng vào bình đậy kín bằng phễu, không khí bên trong bị nén lại làm áp suất tăng (P_trong > P₀). Lực đẩy của khí nén ngăn cản dòng chảy khiến nước ứ đọng và tràn khỏi phễu. Mở nút thoát khí sẽ cân bằng áp suất, nước dâng chạm miệng ống.
+                </div>
+            </div>
+        </aside>
+
+        <!-- KHU VỰC TRUNG TÂM: MÔ PHỎNG THÍ NGHIỆM RÓT CHẤT LỎNG -->
+        <div class="relative order-1 lg:order-none w-full h-[340px] sm:h-[390px] lg:h-full max-w-2xl xl:max-w-3xl flex items-center justify-center z-10 shrink-0">
+            <svg id="sim-svg" viewBox="0 0 540 460" preserveAspectRatio="xMidYMid meet" class="w-full h-full max-h-full drop-shadow-2xl">
+                <defs>
+                    <linearGradient id="glassBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.48"/>
+                        <stop offset="18%" stop-color="#bae6fd" stop-opacity="0.16"/>
+                        <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.08"/>
+                        <stop offset="85%" stop-color="#bae6fd" stop-opacity="0.2"/>
+                        <stop offset="100%" stop-color="#f0f9ff" stop-opacity="0.52"/>
+                    </linearGradient>
+
+                    <linearGradient id="waterFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.92"/>
+                        <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.88"/>
+                        <stop offset="100%" stop-color="#0284c7" stop-opacity="0.96"/>
+                    </linearGradient>
+
+                    <linearGradient id="funnelWater" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.94"/>
+                        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.9"/>
+                    </linearGradient>
+
+                    <radialGradient id="pressureGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fff7ed" stop-opacity="1"/>
+                        <stop offset="25%" stop-color="#fbbf24" stop-opacity="0.95"/>
+                        <stop offset="55%" stop-color="#f97316" stop-opacity="0.65"/>
+                        <stop offset="85%" stop-color="#ea580c" stop-opacity="0.15"/>
+                        <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+                    </radialGradient>
+
+                    <linearGradient id="orangeArrow" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fbbf24"/>
+                        <stop offset="100%" stop-color="#ea580c"/>
+                    </linearGradient>
+
+                    <linearGradient id="upArrow" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#f97316" stop-opacity="0.25"/>
+                        <stop offset="60%" stop-color="#fb923c" stop-opacity="0.85"/>
+                        <stop offset="100%" stop-color="#fdba74" stop-opacity="1"/>
+                    </linearGradient>
+
+                    <clipPath id="bottleClip">
+                        <path d="M 226 175 L 226 205 C 226 218, 195 228, 195 255 L 195 415 C 195 426, 204 433, 215 433 L 285 433 C 296 433, 305 426, 305 415 L 305 255 C 305 228, 274 218, 274 205 L 274 175 Z"/>
+                    </clipPath>
+
+                    <clipPath id="funnelClip">
+                        <path d="M 190 107 L 310 107 L 257 168 L 243 168 Z"/>
+                    </clipPath>
+                </defs>
+
+                <!-- 1. BÌNH RÓT NƯỚC -->
+                <g id="pitcher-group" transform="rotate(-14, 340, 65)">
+                    <path d="M 435 30 C 468 25, 475 88, 432 92" fill="none" stroke="#bae6fd" stroke-width="8" stroke-opacity="0.45" stroke-linecap="round"/>
+                    <path d="M 435 30 C 468 25, 475 88, 432 92" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round"/>
+                    <path d="M 272 42 C 285 32, 315 22, 355 20 L 425 20 C 442 20, 448 45, 442 75 C 436 102, 412 112, 365 110 C 325 108, 298 92, 282 65 C 276 55, 268 48, 272 42 Z" 
+                          fill="url(#glassBody)" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.85"/>
+                    <path d="M 277 47 C 315 62, 385 65, 441 56 C 439 88, 415 107, 365 106 C 325 104, 298 88, 282 62 Z" 
+                          fill="url(#waterFill)" opacity="0.88"/>
+                    <ellipse cx="360" cy="54" rx="80" ry="9" fill="#bae6fd" fill-opacity="0.55" transform="rotate(-4, 360, 54)"/>
+                    <ellipse cx="355" cy="21" rx="72" ry="9" fill="none" stroke="#f0f9ff" stroke-width="2.2" stroke-opacity="0.85"/>
+                </g>
+
+                <!-- 2. DÒNG NƯỚC RÓT VÀO PHỄU -->
+                <g id="pouring-stream">
+                    <path d="M 267 56 Q 252 80 250 155" fill="none" stroke="#38bdf8" stroke-width="9" stroke-opacity="0.7" stroke-linecap="round"/>
+                    <path d="M 267 56 Q 252 80 250 155" fill="none" stroke="#e0f2fe" stroke-width="3.5" stroke-opacity="0.95" stroke-linecap="round" class="stream-lines"/>
+                </g>
+
+                <!-- 3. BÌNH THỦY TINH KÍN -->
+                <g id="bottle-group">
+                    <!-- Bóng đổ trên mặt bàn -->
+                    <ellipse cx="250" cy="437" rx="66" ry="9" fill="#0f172a" opacity="0.55"/>
+
+                    <g clip-path="url(#bottleClip)">
+                        <rect id="bottle-water-rect" x="190" y="392" width="120" height="50" fill="url(#waterFill)"/>
+                        <path id="water-vortex" d="M 195 392 Q 235 392 245 400 Q 250 409 255 400 Q 265 392 305 392 L 305 412 L 195 412 Z" fill="#bae6fd" opacity="0.6"/>
+                        <g id="bubbles-group">
+                            <circle cx="244" cy="395" r="2.8" fill="#e0f2fe" opacity="0.85"/>
+                            <circle cx="256" cy="402" r="2.2" fill="#e0f2fe" opacity="0.8"/>
+                            <circle cx="249" cy="410" r="1.8" fill="#ffffff" opacity="0.9"/>
+                        </g>
+                        <g id="upward-arrows" opacity="0.1"></g>
+                        <ellipse id="bottle-water-surface" cx="250" cy="392" rx="55" ry="6" fill="#bae6fd" fill-opacity="0.8"/>
+                    </g>
+
+                    <!-- Thành bình thủy tinh -->
+                    <path d="M 224 174 L 224 205 C 224 218, 193 228, 193 255 L 193 415 C 193 428, 203 435, 215 435 L 285 435 C 297 435, 307 428, 307 415 L 307 255 C 307 228, 276 218, 276 205 L 276 174" 
+                          fill="url(#glassBody)" stroke="#bae6fd" stroke-width="2.5" stroke-opacity="0.85"/>
+                    <path d="M 196 420 C 196 430, 205 434, 215 434 L 285 434 C 295 434, 304 430, 304 420" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-opacity="0.6"/>
+                    <path d="M 203 255 L 203 405" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.5" stroke-linecap="round"/>
+                    <ellipse cx="250" cy="174" rx="28" ry="5" fill="#1e3a5f" fill-opacity="0.45" stroke="#e0f2fe" stroke-width="2.2"/>
+                </g>
+
+                <!-- 4. NÚT CAO SU & KHE THOÁT KHÍ -->
+                <g id="stopper-group">
+                    <path d="M 226 164 L 274 164 L 270 184 L 230 184 Z" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+                    <g id="vent-escape-arrows" class="hidden">
+                        <path d="M 218 175 Q 204 158 212 138" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+                        <polygon points="212,133 208,141 216,141" fill="#34d399"/>
+                        <path d="M 282 175 Q 296 158 288 138" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+                        <polygon points="288,133 284,141 292,141" fill="#34d399"/>
+                    </g>
+                </g>
+
+                <!-- 5. PHỄU THỦY TINH & HIỆU ỨNG TRÀN -->
+                <g id="funnel-group">
+                    <path d="M 243 168 L 243 236 C 243 240, 257 240, 257 236 L 257 168" fill="url(#glassBody)" stroke="#e0f2fe" stroke-width="1.8" stroke-opacity="0.9"/>
+                    <rect x="245" y="168" width="10" height="67" fill="#38bdf8" opacity="0.9"/>
+                    <line id="funnel-flow-stream" x1="250" y1="238" x2="250" y2="392" stroke="#7dd3fc" stroke-width="6.5" stroke-linecap="round" class="stream-lines"/>
+
+                    <g clip-path="url(#funnelClip)">
+                        <rect id="funnel-water-rect" x="188" y="158" width="124" height="20" fill="url(#funnelWater)"/>
+                        <ellipse id="funnel-water-surface" cx="250" cy="158" rx="16" ry="4" fill="#e0f2fe" fill-opacity="0.9"/>
+                    </g>
+
+                    <path d="M 190 107 L 243 168 L 257 168 L 310 107" fill="url(#glassBody)" stroke="#e0f2fe" stroke-width="2.2" stroke-opacity="0.9"/>
+                    <ellipse cx="250" cy="107" rx="60" ry="9" fill="none" stroke="#f0f9ff" stroke-width="2.5" stroke-opacity="0.95"/>
+
+                    <!-- Nước tràn ra ngoài mép phễu -->
+                    <g id="funnel-overflow-group" class="hidden">
+                        <path d="M 190 108 Q 176 125 178 195 Q 179 250 175 310" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-opacity="0.8" stroke-linecap="round"/>
+                        <path d="M 190 108 Q 176 125 178 195 Q 179 250 175 310" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.95" stroke-linecap="round" class="overflow-lines"/>
+                        <path d="M 310 108 Q 324 125 322 195 Q 321 250 325 310" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-opacity="0.8" stroke-linecap="round"/>
+                        <path d="M 310 108 Q 324 125 322 195 Q 321 250 325 310" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.95" stroke-linecap="round" class="overflow-lines"/>
+                    </g>
+                </g>
+
+                <!-- 6. LÕI NÉN KHÍ & MŨI TÊN ÁP SUẤT -->
+                <g id="pressure-visuals" opacity="0.15">
+                    <circle cx="250" cy="265" r="46" fill="url(#pressureGlow)" class="pressure-core-anim"/>
+                    <g class="pressure-arrows-anim" fill="url(#orangeArrow)" stroke="#7c2d12" stroke-width="0.6">
+                        <path d="M 236 251 L 216 233 L 220 229 L 206 227 L 211 240 L 214 236 L 233 254 Z"/>
+                        <path d="M 264 251 L 284 233 L 280 229 L 294 227 L 289 240 L 286 236 L 267 254 Z"/>
+                        <path d="M 232 265 L 208 265 L 208 260 L 196 265 L 208 270 L 208 265 Z"/>
+                        <path d="M 268 265 L 292 265 L 292 260 L 304 265 L 292 270 L 292 265 Z"/>
+                        <path d="M 236 277 L 215 293 L 212 289 L 206 301 L 219 298 L 217 295 L 238 279 Z"/>
+                        <path d="M 264 277 L 285 293 L 288 289 L 294 301 L 281 298 L 283 295 L 262 279 Z"/>
+                    </g>
+                </g>
+
+                <!-- 7. NHÃN CHỈ DẪN TRỰC TIẾP TRÊN MÔ HÌNH -->
+                <g id="callout-1">
+                    <polyline points="274,132 325,152 340,152" fill="none" stroke="#f8fafc" stroke-width="1.5" opacity="0.9"/>
+                    <circle cx="274" cy="132" r="3" fill="#fbbf24"/>
+                    <text id="c1-t1" x="346" y="148" fill="#ffffff" font-size="13" font-weight="700">Chất lỏng chảy vào</text>
+                    <text id="c1-t2" x="346" y="165" fill="#e2e8f0" font-size="12" font-weight="500">qua cuống phễu</text>
+                </g>
+
+                <g id="callout-2">
+                    <polyline points="222,232 182,200 168,200" fill="none" stroke="#f8fafc" stroke-width="1.5" opacity="0.9"/>
+                    <circle cx="222" cy="232" r="3" fill="#fbbf24"/>
+                    <text x="162" y="196" text-anchor="end" fill="#ffffff" font-size="13" font-weight="700">Khí bị nén,</text>
+                    <text x="162" y="213" text-anchor="end" fill="#e2e8f0" font-size="12" font-weight="500">không thoát ra được</text>
+                </g>
+
+                <g id="callout-3">
+                    <line x1="274" y1="355" x2="340" y2="355" stroke="#f8fafc" stroke-width="1.5" opacity="0.9"/>
+                    <circle cx="274" cy="355" r="3" fill="#fbbf24"/>
+                    <text x="346" y="351" fill="#ffffff" font-size="13" font-weight="700">Lực cản khí nén</text>
+                    <text id="c3-t2" x="346" y="368" fill="#fde68a" font-size="12" font-weight="600">P_trong &gt; P₀</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- THẺ NỔI PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+        <aside id="right-hud-card" class="hud-card order-3 lg:order-none flex flex-col w-full max-w-xl lg:w-64 xl:w-72 rounded-xl p-3.5 mt-2 mb-2 lg:my-0 lg:absolute lg:right-4 lg:top-4 z-20 transition-all duration-300">
+            <div class="text-xs font-extrabold text-slate-100 uppercase tracking-wider pb-2 mb-2 border-b border-slate-600/60 flex items-center justify-between">
+                <span>THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ</span>
+                <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+
+            <!-- 3 Ô Hiển thị số liệu kỹ thuật số giống mẫu -->
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-300 font-medium">Áp suất trong (P):</span>
+                    <span id="val-p-in" class="px-2.5 py-1 rounded bg-[#0f1924] border border-slate-700 font-mono font-bold text-rose-400 w-24 text-right">
+                        1.00 atm
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-300 font-medium">Thể tích khí (V):</span>
+                    <span id="val-vol" class="px-2.5 py-1 rounded bg-[#0f1924] border border-slate-700 font-mono font-bold text-amber-300 w-24 text-right">
+                        100 %
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-300 font-medium">Áp suất ngoài (P₀):</span>
+                    <span class="px-2.5 py-1 rounded bg-[#0f1924] border border-slate-700 font-mono font-bold text-emerald-400 w-24 text-right">
+                        1.00 atm
+                    </span>
+                </div>
+            </div>
+
+            <!-- Đồ thị Áp suất - Thể tích P(V) (Định luật Boyle) -->
+            <div class="mt-3 pt-2.5 border-t border-slate-600/60">
+                <div class="text-[11px] font-semibold text-slate-200 mb-1 flex items-center justify-between">
+                    <span>Đồ thị Áp suất - Thể tích P(V)</span>
+                    <span class="text-[10px] text-amber-300 font-mono">P·V = const</span>
+                </div>
+                <svg viewBox="0 0 220 115" class="w-full h-auto bg-[#0f1924]/70 rounded-lg border border-slate-700/70 p-1">
+                    <defs>
+                        <linearGradient id="boyleArea" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Trục tọa độ -->
+                    <line x1="30" y1="12" x2="30" y2="92" stroke="#64748b" stroke-width="1.2"/>
+                    <line x1="30" y1="92" x2="205" y2="92" stroke="#64748b" stroke-width="1.2"/>
+                    <!-- Nhãn trục -->
+                    <text x="14" y="54" fill="#94a3b8" font-size="8.5" transform="rotate(-90, 14, 54)" text-anchor="middle">Áp suất P (atm)</text>
+                    <text x="118" y="107" fill="#94a3b8" font-size="8.5" text-anchor="middle">Thể tích khí V (%)</text>
+                    
+                    <!-- Đường đẳng nhiệt Boyle (Hyperbola) -->
+                    <path d="M 45 22 Q 95 62 195 82 L 195 92 L 45 92 Z" fill="url(#boyleArea)"/>
+                    <path id="boyle-curve" d="M 45 22 Q 95 62 195 82" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+                    
+                    <!-- Điểm trạng thái di chuyển trên đồ thị -->
+                    <circle id="boyle-point" cx="195" cy="82" r="4.5" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+                </svg>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== 3. THANH ĐIỀU KHIỂN DOCK DƯỚI CÙNG THEO MẪU ==================== -->
+    <footer class="w-full min-h-[56px] bg-[#14202c] border-t border-slate-700/80 px-3 sm:px-6 py-2 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3 shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+        
+        <!-- Nhóm 3 nút hành động bên trái -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Nút BẮT ĐẦU (Xanh lá) -->
+            <button id="btn-start" onclick="startSimulation()" class="px-3 py-1.5 rounded-lg bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-950/50 border border-emerald-400/40 transition cursor-pointer">
+                <span>▶</span>
+                <span>BẮT ĐẦU</span>
+            </button>
+
+            <!-- Nút TẠM DỪNG -->
+            <button id="btn-pause" onclick="pauseSimulation()" class="px-3 py-1.5 rounded-lg bg-[#233344] hover:bg-[#2d4054] active:scale-95 text-slate-100 font-bold text-xs flex items-center gap-1.5 border border-slate-600/80 transition cursor-pointer">
+                <span>⏸</span>
+                <span>TẠM DỪNG</span>
+            </button>
+
+            <!-- Nút THIẾT LẬP LẠI -->
+            <button onclick="resetSimulation()" class="px-3 py-1.5 rounded-lg bg-[#233344] hover:bg-[#2d4054] active:scale-95 text-slate-100 font-bold text-xs flex items-center gap-1.5 border border-slate-600/80 transition cursor-pointer">
+                <span>↻</span>
+                <span class="hidden sm:inline">THIẾT LẬP LẠI</span>
+            </button>
+        </div>
+
+        <!-- Nhóm thanh trượt điều chỉnh ở giữa -->
+        <div class="hidden xl:flex items-center gap-5">
+            <!-- Thanh trượt Tốc độ rót -->
+            <div class="flex flex-col w-40">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-300 mb-1">
+                    <span>Tốc độ rót (ml/s)</span>
+                    <span id="pour-rate-val" class="text-amber-300 font-mono">100</span>
+                </div>
+                <input id="pour-rate-slider" type="range" min="40" max="200" value="100" oninput="updatePourRate(this.value)" class="lab-slider w-full">
+            </div>
+
+            <!-- Trạng thái giai đoạn -->
+            <div class="flex flex-col w-44">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-300 mb-1">
+                    <span>Trạng thái hệ</span>
+                    <span id="phase-short" class="text-sky-300">Đang rót...</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                    <div id="bottom-progress" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nhóm nút chức năng bên phải -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Nút Mở/Đóng Thoát khí -->
+            <button id="btn-vent" onclick="toggleVent()" class="px-3 py-1.5 rounded-lg bg-rose-950/90 hover:bg-rose-900 text-rose-200 font-semibold text-xs flex items-center gap-1.5 border border-rose-500/50 transition cursor-pointer">
+                <span id="vent-dot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span id="vent-label">Nút kín</span>
+            </button>
+
+            <!-- Nút Ẩn/Hiện thông số HUD -->
+            <button onclick="toggleHUD()" class="hidden lg:flex px-3 py-1.5 rounded-lg bg-[#233344] hover:bg-[#2d4054] text-slate-200 font-semibold text-xs items-center gap-1.5 border border-slate-600/80 transition cursor-pointer">
+                <span>🎛️</span>
+                <span>Hiện thông số</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // ================= BIẾN TRẠNG THÁI VẬT LÝ =================
+        let isPlaying = true;
+        let isVentOpen = false;
+        let showHUD = true;
+        let pourSpeedMultiplier = 1.0;
+
+        let bottleFill = 0.0;
+        let funnelFill = 0.05;
+        let lastTimestamp = null;
+
+        // DOM Elements
+        const bottleWaterRect = document.getElementById('bottle-water-rect');
+        const bottleWaterSurface = document.getElementById('bottle-water-surface');
+        const waterVortex = document.getElementById('water-vortex');
+        const bubblesGroup = document.getElementById('bubbles-group');
+        const upwardArrows = document.getElementById('upward-arrows');
+
+        const funnelWaterRect = document.getElementById('funnel-water-rect');
+        const funnelWaterSurface = document.getElementById('funnel-water-surface');
+        const funnelFlowStream = document.getElementById('funnel-flow-stream');
+        const funnelOverflowGroup = document.getElementById('funnel-overflow-group');
+
+        const pressureVisuals = document.getElementById('pressure-visuals');
+        const ventEscapeArrows = document.getElementById('vent-escape-arrows');
+
+        const valPIn = document.getElementById('val-p-in');
+        const valVol = document.getElementById('val-vol');
+        const boylePoint = document.getElementById('boyle-point');
+        const phaseShort = document.getElementById('phase-short');
+        const bottomProgress = document.getElementById('bottom-progress');
+        const statusDot = document.getElementById('status-dot');
+
+        const c1t1 = document.getElementById('c1-t1');
+        const c1t2 = document.getElementById('c1-t2');
+        const c3t2 = document.getElementById('c3-t2');
+
+        function simulationLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1) * pourSpeedMultiplier;
+            lastTimestamp = timestamp;
+
+            if (isPlaying) {
+                if (isVentOpen) {
+                    if (funnelFill > 0.02) {
+                        funnelFill = Math.max(0.02, funnelFill - dt * 0.85);
+                    }
+                    if (bottleFill < 1.925) {
+                        bottleFill = Math.min(1.925, bottleFill + dt * 0.45);
+                    }
+                } else {
+                    if (bottleFill < 1.0) {
+                        const resistance = 1 - 0.65 * bottleFill;
+                        bottleFill = Math.min(1.0, bottleFill + dt * 0.34 * resistance);
+                        funnelFill = Math.min(0.45, funnelFill + dt * 0.12);
+                    } else {
+                        funnelFill = Math.min(1.0, funnelFill + dt * 0.32);
+                    }
+                }
+                updateVisuals(timestamp / 1000);
+            }
+
+            requestAnimationFrame(simulationLoop);
+        }
+
+        function updateVisuals(timeSec) {
+            const waterY = 392 - bottleFill * 80;
+            const waterHeight = 440 - waterY;
+            bottleWaterRect.setAttribute('y', waterY.toFixed(1));
+            bottleWaterRect.setAttribute('height', waterHeight.toFixed(1));
+            bottleWaterSurface.setAttribute('cy', waterY.toFixed(1));
+
+            const waveOffset = Math.sin(timeSec * 6) * 2;
+            waterVortex.setAttribute('d', `M 195 ${waterY} Q 235 ${waterY} 245 ${waterY + 7 + waveOffset} Q 250 ${waterY + 14} 255 ${waterY + 7 - waveOffset} Q 265 ${waterY} 305 ${waterY} L 305 ${waterY + 22} L 195 ${waterY + 22} Z`);
+
+            const arrowTopY = waterY + 14;
+            upwardArrows.innerHTML = `
+                <path d="M 228 ${arrowTopY + 42} L 228 ${arrowTopY + 14} L 222 ${arrowTopY + 14} L 231 ${arrowTopY} L 240 ${arrowTopY + 14} L 234 ${arrowTopY + 14} L 234 ${arrowTopY + 42} Z" fill="url(#upArrow)"/>
+                <path d="M 266 ${arrowTopY + 42} L 266 ${arrowTopY + 14} L 260 ${arrowTopY + 14} L 269 ${arrowTopY} L 278 ${arrowTopY + 14} L 272 ${arrowTopY + 14} L 272 ${arrowTopY + 42} Z" fill="url(#upArrow)"/>
+            `;
+
+            const funnelY = 165 - funnelFill * 58;
+            const funnelH = 172 - funnelY;
+            const funnelRx = 10 + funnelFill * 50;
+            funnelWaterRect.setAttribute('y', funnelY.toFixed(1));
+            funnelWaterRect.setAttribute('height', funnelH.toFixed(1));
+            funnelWaterSurface.setAttribute('cy', funnelY.toFixed(1));
+            funnelWaterSurface.setAttribute('rx', funnelRx.toFixed(1));
+
+            let pressureAtm = 1.0;
+            let volumePct = 100;
+
+            if (isVentOpen) {
+                pressureAtm = 1.0;
+                volumePct = Math.max(15, Math.round(100 - bottleFill * 44));
+
+                if (waterY > 240) {
+                    funnelFlowStream.classList.remove('hidden');
+                    funnelFlowStream.setAttribute('y2', waterY.toFixed(1));
+                    phaseShort.textContent = "Đang dâng lên miệng ống";
+                } else {
+                    funnelFlowStream.classList.add('hidden');
+                    phaseShort.textContent = "Chạm miệng ống phễu!";
+                }
+                funnelOverflowGroup.classList.add('hidden');
+                ventEscapeArrows.classList.remove('hidden');
+                pressureVisuals.setAttribute('opacity', '0');
+                upwardArrows.setAttribute('opacity', '0');
+
+                statusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                c1t1.textContent = "Nước chảy nhanh";
+                c1t2.textContent = "dâng đến miệng ống";
+                c3t2.textContent = "P_trong = P₀";
+            } else {
+                ventEscapeArrows.classList.add('hidden');
+                pressureAtm = 1.0 + Math.min(1.0, bottleFill) * 0.38;
+                volumePct = Math.round(100 - Math.min(1.0, bottleFill) * 28);
+
+                pressureVisuals.setAttribute('opacity', Math.min(1, 0.15 + bottleFill * 0.85).toFixed(2));
+                upwardArrows.setAttribute('opacity', Math.min(1, bottleFill * 1.1).toFixed(2));
+
+                if (bottleFill < 0.98) {
+                    funnelFlowStream.classList.remove('hidden');
+                    funnelFlowStream.setAttribute('y2', waterY.toFixed(1));
+                    funnelOverflowGroup.classList.add('hidden');
+
+                    const bOffset = (timeSec * 35) % 25;
+                    bubblesGroup.setAttribute('transform', `translate(0, ${-bOffset})`);
+                    bubblesGroup.setAttribute('opacity', (1 - bOffset / 25).toFixed(2));
+
+                    phaseShort.textContent = "Đang nén khí...";
+                    statusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+                    c1t1.textContent = "Chất lỏng chảy vào";
+                    c1t2.textContent = "làm giảm thể tích khí";
+                    c3t2.textContent = "P_trong đang tăng";
+                } else {
+                    funnelFlowStream.classList.add('hidden');
+                    bubblesGroup.setAttribute('opacity', '0');
+
+                    if (funnelFill < 0.98) {
+                        funnelOverflowGroup.classList.add('hidden');
+                        phaseShort.textContent = "Ngừng chảy, phễu đầy dần";
+                        c1t1.textContent = "Chất lỏng ứ đọng,";
+                        c1t2.textContent = "không chảy tiếp được";
+                    } else {
+                        funnelOverflowGroup.classList.remove('hidden');
+                        phaseShort.textContent = "Tràn nước khỏi phễu!";
+                        statusDot.className = "w-2 h-2 rounded-full bg-rose-500 animate-ping";
+                        c1t1.textContent = "Nước đầy phễu và";
+                        c1t2.textContent = "tràn ra ngoài mép!";
+                    }
+                    c3t2.textContent = "P_trong > P₀ (Cân bằng)";
+                }
+            }
+
+            // Cập nhật thông số HUD & điểm trên đồ thị Boyle
+            valPIn.textContent = `${pressureAtm.toFixed(2)} atm`;
+            valVol.textContent = `${volumePct} %`;
+
+            const ratio = Math.min(1, Math.max(0, (pressureAtm - 1.0) / 0.38));
+            const px = 195 - ratio * 150;
+            const py = 82 - ratio * 60;
+            boylePoint.setAttribute('cx', px.toFixed(1));
+            boylePoint.setAttribute('cy', py.toFixed(1));
+
+            const overallProgress = isVentOpen ? 100 : Math.round((bottleFill * 0.5 + funnelFill * 0.5) * 100);
+            bottomProgress.style.width = `${overallProgress}%`;
+        }
+
+        function startSimulation() {
+            isPlaying = true;
+            lastTimestamp = performance.now();
+        }
+
+        function pauseSimulation() {
+            isPlaying = false;
+        }
+
+        function resetSimulation() {
+            bottleFill = 0.0;
+            funnelFill = 0.05;
+            isVentOpen = false;
+            isPlaying = true;
+            updateVentButtonUI();
+            updateVisuals(0);
+        }
+
+        function toggleVent() {
+            isVentOpen = !isVentOpen;
+            if (!isPlaying) isPlaying = true;
+            updateVentButtonUI();
+        }
+
+        function updateVentButtonUI() {
+            const btnVent = document.getElementById('btn-vent');
+            const ventDot = document.getElementById('vent-dot');
+            const ventLabel = document.getElementById('vent-label');
+
+            if (isVentOpen) {
+                btnVent.className = "px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 text-emerald-200 font-semibold text-xs flex items-center gap-1.5 border border-emerald-500/50 transition cursor-pointer";
+                ventDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                ventLabel.textContent = "Thoát khí";
+            } else {
+                btnVent.className = "px-3 py-1.5 rounded-lg bg-rose-950/90 hover:bg-rose-900 text-rose-200 font-semibold text-xs flex items-center gap-1.5 border border-rose-500/50 transition cursor-pointer";
+                ventDot.className = "w-2 h-2 rounded-full bg-rose-500 animate-pulse";
+                ventLabel.textContent = "Nút kín";
+            }
+        }
+
+        function updatePourRate(val) {
+            document.getElementById('pour-rate-val').textContent = val;
+            pourSpeedMultiplier = parseFloat(val) / 100;
+        }
+
+        function toggleHUD() {
+            showHUD = !showHUD;
+            const leftCard = document.getElementById('left-hud-card');
+            const rightCard = document.getElementById('right-hud-card');
+            if (showHUD) {
+                leftCard.classList.remove('hidden');
+                leftCard.classList.add('flex');
+                rightCard.classList.remove('hidden');
+                rightCard.classList.add('flex');
+            } else {
+                leftCard.classList.add('hidden');
+                leftCard.classList.remove('flex');
+                rightCard.classList.add('hidden');
+                rightCard.classList.remove('flex');
+            }
+        }
+
+        window.onload = function() {
+            requestAnimationFrame(simulationLoop);
+        };
+    </script>
+</body>
+</html>

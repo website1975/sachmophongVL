@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nguyên lý làm việc của Khối phổ kế - Vật lí 12</title>
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: #162330;
+      color: #f8fafc;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Thanh cuộn tinh gọn cho khung giải thích hiện tượng */
+    .hud-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 25, 36, 0.5);
+      border-radius: 9999px;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 9999px;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.75);
+    }
+
+    /* Tùy chỉnh thanh trượt */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.3);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Glassmorphism HUD */
+    .hud-glass {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Định dạng công thức toán học thuần HTML/CSS (chạy tốt 100% offline) */
+    .math-var {
+      font-style: italic;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    }
+    .math-root {
+      border-top: 1.5px solid currentColor;
+      padding-top: 1px;
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col select-none">
+
+  <!-- =====================================================================
+       1. HEADER CỐ ĐỊNH (~74px, nền tối #162330, ruy-băng vàng cam & huy hiệu)
+       ===================================================================== -->
+  <header class="relative w-full h-[76px] sm:h-[74px] bg-[#162330] border-b border-slate-700/70 shrink-0 z-30 overflow-hidden">
+    <!-- Dải ruy-băng gradient vàng cam bên trái (~62% chiều rộng) vát chéo cạnh phải -->
+    <div class="relative h-full w-full flex">
+      <div class="relative w-[64%] sm:w-[62%] h-full flex flex-col justify-between">
+        <!-- Phần ruy-băng vàng cam trên -->
+        <div
+          class="h-[49px] w-full bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] flex items-center pl-[74px] sm:pl-[86px] pr-8 shadow-md"
+          style="clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0% 100%);"
+        >
+          <h1 class="text-white font-extrabold text-sm sm:text-lg md:text-xl tracking-wide uppercase drop-shadow-sm truncate">
+            CHƯƠNG 3: VẬT LÝ TỪ TRƯỜNG
+          </h1>
+        </div>
+        <!-- Nhãn phụ ngay dưới dải ruy-băng -->
+        <div class="h-[25px] pl-[74px] sm:pl-[86px] flex items-center bg-[#1b2b3b]/90 border-t border-amber-400/20">
+          <span class="text-[11px] sm:text-xs font-medium text-slate-200 tracking-wide">
+            Sách mô phỏng thí nghiệm - Vật lí 12
+          </span>
+        </div>
+      </div>
+
+      <!-- Góc trên phải (~38% chiều rộng): Thanh vàng nhạt + Tên thí nghiệm -->
+      <div class="flex-1 h-full flex flex-col justify-between -ml-4">
+        <div class="h-[28px] w-full bg-[#fde68a] flex items-center justify-center px-3 pl-6 shadow-xs">
+          <span class="text-[#162330] font-extrabold text-[10px] sm:text-xs tracking-wider uppercase truncate">
+            VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <div class="flex-1 bg-[#162330] flex items-center justify-center px-2 pl-5">
+          <h2 class="text-white font-extrabold text-xs sm:text-base md:text-lg text-center tracking-tight leading-tight drop-shadow">
+            Nguyên lý làm việc của Khối phổ kế
+          </h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Huy hiệu hình khiên viền vàng góc trên trái -->
+    <div class="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center">
+      <svg width="64" height="72" viewBox="0 0 84 94" class="drop-shadow-lg">
+        <defs>
+          <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="50%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+          <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e3246" />
+            <stop offset="100%" stop-color="#0f1b26" />
+          </linearGradient>
+        </defs>
+        <!-- Khung khiên ngoài -->
+        <path
+          d="M42 4 L76 16 L76 47 C76 68 60 82 42 90 C24 82 8 68 8 47 L8 16 Z"
+          fill="url(#shieldBg)"
+          stroke="url(#shieldGold)"
+          stroke-width="3.5"
+        />
+        <path
+          d="M42 9 L71 19.5 L71 46.5 C71 64.5 57.5 77 42 84.5 C26.5 77 13 64.5 13 46.5 L13 19.5 Z"
+          fill="none"
+          stroke="#fbbf24"
+          stroke-opacity="0.45"
+          stroke-width="1.2"
+        />
+        <!-- Chữ vòng trên -->
+        <text x="42" y="22" text-anchor="middle" fill="#fde68a" font-size="6.4" font-weight="800" letter-spacing="0.4">
+          NỀN TẢNG VẬT LÍ
+        </text>
+        <!-- Biểu tượng nguyên tử -->
+        <g transform="translate(42, 47)">
+          <ellipse rx="17" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.5" transform="rotate(30)" />
+          <ellipse rx="17" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.5" transform="rotate(-30)" />
+          <ellipse rx="17" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.5" transform="rotate(90)" />
+          <circle r="4.2" fill="#f59e0b" stroke="#fef3c7" stroke-width="1" />
+          <circle cx="14.5" cy="-3.5" r="1.8" fill="#fef08a" />
+          <circle cx="-13" cy="6" r="1.8" fill="#fef08a" />
+          <circle cx="2" cy="-16" r="1.8" fill="#fef08a" />
+        </g>
+        <!-- Chữ dưới -->
+        <text x="42" y="72" text-anchor="middle" fill="#fde68a" font-size="5.8" font-weight="700">
+          MÔ PHỎNG
+        </text>
+        <text x="42" y="79" text-anchor="middle" fill="#fde68a" font-size="5.8" font-weight="700">
+          THÍ NGHIỆM
+        </text>
+      </svg>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) + 2 THẺ HUD NỔI HAI BÊN
+       ===================================================================== -->
+  <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+
+    <!-- Nền Lab Stage chia 2 mảng: Tường xanh đen có lưới kỹ thuật (62%) + Mặt bàn thí nghiệm sáng bóng (38%) -->
+    <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+      <!-- Tường phòng thí nghiệm (62% chiều cao) -->
+      <div class="relative w-full h-[62%] bg-gradient-to-b from-[#1b2a38] to-[#263849] border-b-2 border-slate-500/60">
+        <!-- Lưới kỹ thuật mờ -->
+        <svg class="w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="techGridSmall" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#94a3b8" stroke-width="0.6" />
+            </pattern>
+            <pattern id="techGridLarge" width="120" height="120" patternUnits="userSpaceOnUse">
+              <rect width="120" height="120" fill="url(#techGridSmall)" />
+              <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#cbd5e1" stroke-width="1.1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#techGridLarge)" />
+        </svg>
+      </div>
+      <!-- Mặt bàn thí nghiệm sáng bóng (38% chiều cao) -->
+      <div class="relative w-full h-[38%] bg-gradient-to-b from-[#94a3b8] via-[#7c8ea3] to-[#64748b] shadow-inner">
+        <div class="w-full h-2 bg-white/25"></div>
+      </div>
+    </div>
+
+    <!-- MÔ HÌNH DỤNG CỤ THÍ NGHIỆM CHÍNH GIỮA SÂN KHẤU (SVG ĐỘNG HỌC SẮC NÉT) -->
+    <div id="stageContainer" class="relative z-10 w-full h-[460px] sm:h-[520px] lg:h-full flex items-center justify-center px-2 lg:px-[285px] xl:px-[315px] py-2 transition-all duration-300">
+      <svg
+        id="labSvg"
+        viewBox="0 0 880 510"
+        class="w-full h-full max-w-[960px] max-h-full drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <!-- Vật liệu kim loại & buồng chân không -->
+          <linearGradient id="metalFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#475569" />
+            <stop offset="50%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+          <linearGradient id="chamberWall" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0b1320" />
+            <stop offset="100%" stop-color="#152236" />
+          </linearGradient>
+          <linearGradient id="magFieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#312e81" stop-opacity="0.28" />
+          </linearGradient>
+          <linearGradient id="tableStandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="50%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </linearGradient>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#10b981" />
+          </marker>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e" />
+          </marker>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+
+        <!-- Chân đế đặt máy khối phổ kế lên mặt bàn thí nghiệm -->
+        <g id="machinePedestal">
+          <ellipse cx="450" cy="482" rx="345" ry="14" fill="rgba(15, 23, 42, 0.45)" />
+          <rect x="195" y="446" width="38" height="32" rx="4" fill="url(#tableStandGrad)" stroke="#0f172a" stroke-width="1.5" />
+          <rect x="645" y="446" width="38" height="32" rx="4" fill="url(#tableStandGrad)" stroke="#0f172a" stroke-width="1.5" />
+          <rect x="145" y="472" width="590" height="10" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.2" />
+        </g>
+
+        <!-- Vỏ khung chính của Khối phổ kế -->
+        <rect x="44" y="34" width="800" height="416" rx="18" fill="url(#metalFrame)" stroke="#64748b" stroke-width="2" />
+        <rect x="54" y="44" width="780" height="396" rx="12" fill="url(#chamberWall)" stroke="#334155" stroke-width="1.5" />
+
+        <!-- ===============================================================
+             GIAI ĐOẠN 1: NGUỒN MẪU & BUỒNG ION HÓA (x: 68 -> 178)
+             =============================================================== -->
+        <g id="stage1Group">
+          <!-- Khung buồng ion hóa (vị trí dọc sẽ cập nhật theo chiều B để thẳng hàng khe vào) -->
+          <rect id="ionChamberBox" x="68" y="88" width="108" height="84" rx="10" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8" />
+          <!-- Sợi nung phát electron ở phía trên buồng ion hóa -->
+          <rect id="filamentBox" x="104" y="74" width="36" height="14" rx="4" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2" />
+          <!-- Các nguyên tử trung hòa & electron động -->
+          <g id="ionizeParticlesLayer"></g>
+        </g>
+
+        <!-- ===============================================================
+             GIAI ĐOẠN 2: BUỒNG GIA TỐC ĐIỆN TRƯỜNG U (x: 176 -> 290)
+             =============================================================== -->
+        <g id="stage2Group">
+          <rect id="accelChamberBox" x="176" y="102" width="114" height="56" fill="rgba(239, 68, 68, 0.12)" stroke="rgba(248, 113, 113, 0.35)" stroke-dasharray="4 3" />
+          <!-- Đường sức điện trường E hướng sang phải -->
+          <g id="accelFieldArrows"></g>
+          <!-- Bản cực dương (+) bên trái -->
+          <rect id="platePos" x="174" y="86" width="7" height="88" rx="2" fill="#ef4444" stroke="#fecaca" stroke-width="1" />
+          <text id="labelPlatePos" x="177" y="79" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">+</text>
+
+          <!-- Bản cực âm (-) & vách ngăn từ trường tại đúng x_entry = 290 -->
+          <rect id="wallTop" x="287" y="46" width="8" height="75" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1" />
+          <rect id="wallBottom" x="287" y="139" width="8" height="299" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1" />
+          <text id="labelPlateNeg" x="278" y="79" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="800">−</text>
+        </g>
+
+        <!-- ===============================================================
+             GIAI ĐOẠN 3: BUỒNG PHÂN TÍCH TỪ TRƯỜNG ĐỀU B (x >= 295 -> 830)
+             Toàn bộ nửa đường tròn quỹ đạo nằm trọn vẹn 100% trong vùng này!
+             =============================================================== -->
+        <g id="stage3Group">
+          <!-- Vùng từ trường đều B phủ kín toàn bộ bên phải khe vào x_entry = 295 -->
+          <rect x="295" y="46" width="537" height="392" rx="8" fill="url(#magFieldGrad)" stroke="#6366f1" stroke-width="1.6" />
+          <!-- Lưới ký hiệu vectơ cảm ứng từ B (⊙ hướng ra hoặc ⊗ hướng vào) -->
+          <g id="bFieldGrid"></g>
+        </g>
+
+        <!-- ===============================================================
+             GIAI ĐOẠN 4: ĐẦU DÒ (DETECTOR) DỌC THEO MẶT PHẲNG x = 295
+             =============================================================== -->
+        <g id="stage4Group">
+          <rect id="detectorStrip" x="293" y="148" width="7" height="282" rx="3" fill="#10b981" stroke="#a7f3d0" stroke-width="1.2" />
+          <!-- Các vạch chia khoảng cách d = 2R trên đầu dò -->
+          <g id="detectorTicks"></g>
+        </g>
+
+        <!-- Lớp quỹ đạo lý thuyết nét đứt + tâm quay + bán kính R1, R2 -->
+        <g id="theoreticalPathsLayer"></g>
+
+        <!-- Lớp hạt ion đang chuyển động + vệt quỹ đạo + vectơ vận tốc v & lực Lorentz F_L -->
+        <g id="activeIonsLayer"></g>
+
+        <!-- Lớp hiệu ứng lóe sáng trên đầu dò khi ion va chạm -->
+        <g id="detectorFlashLayer"></g>
+
+        <!-- Lớp đường chỉ dẫn chú thích trực tiếp trên hình -->
+        <g id="annotationsLayer"></g>
+      </svg>
+    </div>
+
+    <!-- =====================================================================
+         3. THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG
+         ===================================================================== -->
+    <aside
+      id="hudLeft"
+      class="hud-glass lg:absolute lg:left-3.5 lg:top-3 lg:bottom-3 w-[calc(100%-1.5rem)] mx-auto my-2 lg:my-0 lg:w-[272px] xl:w-[295px] rounded-2xl p-3.5 flex flex-col gap-2.5 z-20 transition-all duration-300"
+    >
+      <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+          <h3 class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300 uppercase">
+            DỤNG CỤ THÍ NGHIỆM
+          </h3>
+        </div>
+        <span class="text-[10px] font-mono-tech text-slate-400">LAB-03</span>
+      </div>
+
+      <!-- Danh sách dụng cụ kèm dấu tích xanh (✓) -->
+      <ul class="space-y-1.5 text-xs text-slate-100 shrink-0">
+        <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+          <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+          <span>Nguồn mẫu khí &amp; <strong>buồng ion hóa</strong> tạo ion dương (<span class="math-var">+q</span>)</span>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+          <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+          <span>Hai bản cực <strong>gia tốc</strong> hiệu điện thế <span class="math-var">U</span></span>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+          <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+          <span>Nam châm điện tạo <strong>từ trường đều B</strong> (<span class="math-var">x</span> &ge; <span class="math-var">x</span><sub>entry</sub>)</span>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-900/55 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+          <span class="text-emerald-400 font-extrabold shrink-0">✓</span>
+          <span><strong>Đầu dò (Detector)</strong> ghi nhận vạch phổ <span class="math-var">d</span> = 2<span class="math-var">R</span></span>
+        </li>
+      </ul>
+
+      <!-- Mục Giải thích hiện tượng có thanh cuộn dọc độc lập -->
+      <div class="flex-1 min-h-[140px] flex flex-col bg-[#0f1924]/85 rounded-xl border border-slate-700/70 p-2.5 overflow-hidden">
+        <div class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1.5 shrink-0 flex items-center justify-between">
+          <span>Giải thích hiện tượng</span>
+          <span class="text-[10px] font-normal text-slate-400">Cuộn để đọc</span>
+        </div>
+        <div class="hud-scroll overflow-y-auto pr-1.5 space-y-2 text-[11.5px] leading-relaxed text-slate-200">
+          <p>
+            <strong class="text-amber-300">1. Ion hóa:</strong> Các nguyên tử khí trung hòa bị chùm electron năng lượng cao bắn phá, mất electron để trở thành ion dương mang điện tích <span class="math-var">q</span> = +<span class="math-var">e</span>.
+          </p>
+          <p>
+            <strong class="text-rose-300">2. Gia tốc trong điện trường <span class="math-var">U</span>:</strong> Ion đi qua hiệu điện thế <span class="math-var">U</span> được tăng tốc từ <span class="math-var">v</span><sub>0</sub> &approx; 0 đạt vận tốc:
+            <span class="block font-mono-tech text-cyan-300 bg-slate-950/80 px-2 py-1 rounded mt-1 text-[11px]">
+              <span class="math-var">v</span> = &radic;<span class="math-root">(2<span class="math-var">qU</span> / <span class="math-var">m</span>)</span>
+            </span>
+          </p>
+          <p>
+            <strong class="text-indigo-300">3. Chuyển động tròn trong từ trường B:</strong> Ngay khi qua khe vào <span class="math-var">x</span> = <span class="math-var">x</span><sub>entry</sub>, ion bay vuông góc với từ trường <span class="math-var">B</span>. Lực Lorentz <span class="math-var">F</span><sub>L</sub> = |<span class="math-var">q</span>|<span class="math-var">vB</span> luôn hướng vào tâm, đóng vai trò lực hướng tâm giúp ion vạch nửa đường tròn nằm trọn trong vùng từ trường:
+            <span class="block font-mono-tech text-amber-300 bg-slate-950/80 px-2 py-1 rounded mt-1 text-[11px]">
+              <span class="math-var">R</span> = <span class="math-var">mv</span> / (|<span class="math-var">q</span>|<span class="math-var">B</span>) = (1/<span class="math-var">B</span>)&middot;&radic;<span class="math-root">(2<span class="math-var">mU</span> / <span class="math-var">q</span>)</span>
+            </span>
+          </p>
+          <p>
+            <strong class="text-emerald-300">4. Tách đồng vị tại đầu dò:</strong> Sau nửa vòng tròn, ion đập vuông góc vào đầu dò tại <span class="math-var">x</span> = <span class="math-var">x</span><sub>entry</sub> cách khe vào một đoạn <span class="math-var">d</span> = 2<span class="math-var">R</span>. Đồng vị nhẹ hơn (<span class="math-var">m</span><sub>1</sub>) có bán kính <span class="math-var">R</span><sub>1</sub> nhỏ hơn đồng vị nặng (<span class="math-var">m</span><sub>2</sub>).
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         4. THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ PHỔ KHỐI
+         ===================================================================== -->
+    <aside
+      id="hudRight"
+      class="hud-glass lg:absolute lg:right-3.5 lg:top-3 lg:bottom-3 w-[calc(100%-1.5rem)] mx-auto my-2 lg:my-0 lg:w-[285px] xl:w-[310px] rounded-2xl p-3.5 flex flex-col gap-2.5 z-20 transition-all duration-300"
+    >
+      <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <h3 class="text-xs sm:text-sm font-extrabold tracking-wide text-emerald-300 uppercase">
+            THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+          </h3>
+        </div>
+      </div>
+
+      <!-- 3 ô thông số kỹ thuật số nền tối (#0f1924) cập nhật liên tục -->
+      <div class="grid grid-cols-1 gap-2 shrink-0">
+        <!-- Ô 1: Vận tốc v -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10.5px] font-semibold text-slate-400 uppercase">
+              Vận tốc vào từ trường (<span class="math-var">v</span>)
+            </div>
+            <div class="text-[11px] text-slate-300 mt-0.5">
+              <span id="lblIso1Name" class="text-cyan-400 font-bold"><sup>20</sup>Ne<sup>+</sup></span> /
+              <span id="lblIso2Name" class="text-amber-400 font-bold"><sup>22</sup>Ne<sup>+</sup></span>
+            </div>
+          </div>
+          <div class="text-right font-mono-tech shrink-0">
+            <div id="readoutV1" class="text-xs sm:text-sm font-bold text-cyan-400">138.9 km/s</div>
+            <div id="readoutV2" class="text-xs font-bold text-amber-400">132.4 km/s</div>
+          </div>
+        </div>
+
+        <!-- Ô 2: Bán kính quỹ đạo R1 / R2 -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10.5px] font-semibold text-slate-400 uppercase">
+              Bán kính quỹ đạo (<span class="math-var">R</span><sub>1</sub> / <span class="math-var">R</span><sub>2</sub>)
+            </div>
+            <div class="text-[11px] text-slate-300 mt-0.5 font-mono-tech">
+              <span class="math-var">R</span> = (1/<span class="math-var">B</span>)&radic;<span class="math-root">(2<span class="math-var">mU</span>/<span class="math-var">q</span>)</span>
+            </div>
+          </div>
+          <div class="text-right font-mono-tech shrink-0">
+            <div id="readoutR1" class="text-xs sm:text-sm font-bold text-cyan-400">11.52 cm</div>
+            <div id="readoutR2" class="text-xs font-bold text-amber-400">12.08 cm</div>
+          </div>
+        </div>
+
+        <!-- Ô 3: Khoảng cách va chạm d1 / d2 = 2R -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10.5px] font-semibold text-slate-400 uppercase">
+              Vị trí đầu dò (<span class="math-var">d</span> = 2<span class="math-var">R</span>)
+            </div>
+            <div class="text-[11px] text-emerald-300 mt-0.5">
+              Độ tách &Delta;<span class="math-var">d</span> = |<span class="math-var">d</span><sub>2</sub> &minus; <span class="math-var">d</span><sub>1</sub>|:
+              <span id="readoutDeltaD" class="font-mono-tech font-bold">1.12 cm</span>
+            </div>
+          </div>
+          <div class="text-right font-mono-tech shrink-0">
+            <div id="readoutD1" class="text-xs sm:text-sm font-bold text-cyan-400">23.04 cm</div>
+            <div id="readoutD2" class="text-xs font-bold text-amber-400">24.16 cm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Biểu đồ SVG Phổ khối lượng biến thiên theo thời gian thực ở nửa dưới thẻ HUD phải -->
+      <div class="flex-1 min-h-[165px] bg-[#0f1924] border border-slate-700/80 rounded-xl p-2.5 flex flex-col">
+        <div class="flex items-center justify-between mb-1 shrink-0">
+          <span class="text-[11px] font-bold text-slate-200">
+            Phổ khối lượng (Tín hiệu theo <span class="math-var">m</span>/<span class="math-var">z</span>)
+          </span>
+          <span id="hitCounterBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            0 ion
+          </span>
+        </div>
+        <div class="flex-1 w-full min-h-[125px]">
+          <svg id="spectrumSvg" viewBox="0 0 260 140" class="w-full h-full" preserveAspectRatio="none">
+            <!-- Nền lưới biểu đồ -->
+            <line x1="34" y1="14" x2="34" y2="112" stroke="#475569" stroke-width="1.3" />
+            <line x1="34" y1="112" x2="246" y2="112" stroke="#475569" stroke-width="1.3" />
+            <line x1="34" y1="38" x2="246" y2="38" stroke="#334155" stroke-width="0.7" stroke-dasharray="3 3" />
+            <line x1="34" y1="75" x2="246" y2="75" stroke="#334155" stroke-width="0.7" stroke-dasharray="3 3" />
+
+            <!-- Nhãn trục -->
+            <text x="6" y="20" fill="#94a3b8" font-size="8.5" font-weight="600">I (%)</text>
+            <text x="142" y="135" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="600">
+              Số khối / điện tích (m/z)
+            </text>
+
+            <!-- Nhóm vẽ động các đỉnh phổ -->
+            <g id="spectrumBarsLayer"></g>
+          </svg>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =====================================================================
+       5. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY — GỌN TRONG 1 HÀNG NGANG DUY NHẤT
+       ===================================================================== -->
+  <footer class="w-full lg:h-[50px] bg-[#121d28] border-t border-slate-700/80 px-2.5 sm:px-3 py-1.5 z-30 shrink-0 shadow-[0_-6px_20px_rgba(0,0,0,0.4)] flex items-center">
+    <div class="w-full max-w-[1680px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 xl:gap-2 whitespace-nowrap">
+
+      <!-- BÊN TRÁI: 3 nút bấm nhỏ gọn trên 1 hàng -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btnStart"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-[11px] shadow-sm transition flex items-center gap-1 cursor-pointer"
+        >
+          <span>▶</span>
+          <span>BẮT ĐẦU</span>
+        </button>
+        <button
+          id="btnPause"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-bold text-[11px] shadow-sm transition flex items-center gap-1 cursor-pointer"
+        >
+          <span>⏸</span>
+          <span>TẠM DỪNG</span>
+        </button>
+        <button
+          id="btnReset"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-slate-100 font-bold text-[11px] border border-slate-500/60 transition flex items-center gap-1 cursor-pointer"
+        >
+          <span>↻</span>
+          <span>ĐẶT LẠI</span>
+        </button>
+      </div>
+
+      <!-- Ở GIỮA: Bộ 3 tab đồng vị gọn nhẹ + Thanh trượt U & B nằm chung 1 hàng ngang -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1.5 xl:gap-2.5 min-w-0">
+        <!-- Tab chọn cặp đồng vị -->
+        <div class="flex items-center bg-[#0f1924] p-0.5 rounded-lg border border-slate-700/80 gap-0.5 shrink-0">
+          <button
+            type="button"
+            data-isotope="neon"
+            class="iso-tab px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-slate-950 shadow-xs transition cursor-pointer"
+          >
+            Ne (20/22)
+          </button>
+          <button
+            type="button"
+            data-isotope="carbon"
+            class="iso-tab px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer"
+          >
+            C (12/13)
+          </button>
+          <button
+            type="button"
+            data-isotope="chlorine"
+            class="iso-tab px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer"
+          >
+            Cl (35/37)
+          </button>
+        </div>
+
+        <!-- Thanh trượt Hiệu điện thế gia tốc U (1.0 - 5.0 kV) -->
+        <div class="flex items-center gap-1.5 bg-[#0f1924] px-2.5 py-1 rounded-lg border border-slate-700/80 shrink-0">
+          <label for="sliderU" class="text-[11px] font-semibold text-slate-300">
+            <span class="math-var">U</span>:
+          </label>
+          <input id="sliderU" type="range" min="1.0" max="5.0" step="0.1" value="2.0" class="w-16 xl:w-20" />
+          <span id="valU" class="font-mono-tech text-[11px] font-bold text-amber-400 w-12 text-right">2.0 kV</span>
+        </div>
+
+        <!-- Thanh trượt Cảm ứng từ B (0.10 - 0.50 T) -->
+        <div class="flex items-center gap-1.5 bg-[#0f1924] px-2.5 py-1 rounded-lg border border-slate-700/80 shrink-0">
+          <label for="sliderB" class="text-[11px] font-semibold text-slate-300">
+            <span class="math-var">B</span>:
+          </label>
+          <input id="sliderB" type="range" min="0.10" max="0.50" step="0.01" value="0.25" class="w-16 xl:w-20" />
+          <span id="valB" class="font-mono-tech text-[11px] font-bold text-cyan-400 w-12 text-right">0.25 T</span>
+        </div>
+      </div>
+
+      <!-- BÊN PHẢI: Nút chuyển chiều từ trường gọn & nút "🎛️ Thông số" -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btnInvertB"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-bold text-[11px] shadow-sm transition flex items-center gap-1 cursor-pointer"
+          title="Đảo chiều vectơ cảm ứng từ B"
+        >
+          <span id="bDirText">B: ⊙ Ra</span>
+        </button>
+
+        <button
+          id="btnToggleHud"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-amber-300 font-bold text-[11px] border border-amber-400/40 transition flex items-center gap-1 cursor-pointer"
+        >
+          <span>🎛️</span>
+          <span id="hudToggleLabel">Thông số</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       6. SCRIPT ĐỘNG HỌC VẬT LÍ & SVG REAL-TIME (requestAnimationFrame)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Hằng số vật lý cơ bản
+      const U_MASS = 1.6605390666e-27; // kg
+      const E_CHARGE = 1.602176634e-19;  // C
+
+      // Dữ liệu 3 cặp đồng vị chuẩn
+      const ISOTOPE_PAIRS = {
+        neon: {
+          title: 'Ne-20 / Ne-22',
+          iso1: { id: 'ne20', label: '²⁰Ne⁺', htmlLabel: '<sup>20</sup>Ne<sup>+</sup>', massU: 20, chargeE: 1, abundance: 0.72, color: '#22d3ee' },
+          iso2: { id: 'ne22', label: '²²Ne⁺', htmlLabel: '<sup>22</sup>Ne<sup>+</sup>', massU: 22, chargeE: 1, abundance: 0.28, color: '#fbbf24' }
+        },
+        carbon: {
+          title: 'C-12 / C-13',
+          iso1: { id: 'c12', label: '¹²C⁺', htmlLabel: '<sup>12</sup>C<sup>+</sup>', massU: 12, chargeE: 1, abundance: 0.80, color: '#22d3ee' },
+          iso2: { id: 'c13', label: '¹³C⁺', htmlLabel: '<sup>13</sup>C<sup>+</sup>', massU: 13, chargeE: 1, abundance: 0.20, color: '#fbbf24' }
+        },
+        chlorine: {
+          title: 'Cl-35 / Cl-37',
+          iso1: { id: 'cl35', label: '³⁵Cl⁺', htmlLabel: '<sup>35</sup>Cl<sup>+</sup>', massU: 35, chargeE: 1, abundance: 0.75, color: '#22d3ee' },
+          iso2: { id: 'cl37', label: '³⁷Cl⁺', htmlLabel: '<sup>37</sup>Cl<sup>+</sup>', massU: 37, chargeE: 1, abundance: 0.25, color: '#fbbf24' }
+        }
+      };
+
+      // Hằng số hình học bên trong viewBox SVG (880 x 510)
+      // Vùng từ trường đều B bắt đầu đúng tại x_entry = 295 và kéo dài đến x = 832!
+      const X_IONIZE_START = 76;
+      const X_ACCEL_START = 176;
+      const X_ENTRY = 295;
+      const MAG_TOP = 46;
+      const MAG_BOTTOM = 438;
+      const MAG_RIGHT = 832;
+
+      // Trạng thái mô phỏng
+      const state = {
+        isRunning: true,
+        pairKey: 'neon',
+        UKV: 2.0,           // 1.0 -> 5.0 kV
+        B: 0.25,            // 0.10 -> 0.50 T
+        bDirection: 'out',  // 'out' (⊙ hướng ra, lệch xuống dưới) | 'in' (⊗ hướng vào, lệch lên trên)
+        hudVisible: true,
+        ions: [],
+        neutralAtoms: [],
+        electrons: [],
+        flashes: [],
+        hits: { iso1: 0, iso2: 0 },
+        spawnTimer: 0,
+        electronTimer: 0,
+        lastTime: 0
+      };
+
+      // Tham chiếu phần tử DOM & SVG
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const ionChamberBox = document.getElementById('ionChamberBox');
+      const filamentBox = document.getElementById('filamentBox');
+      const accelChamberBox = document.getElementById('accelChamberBox');
+      const accelFieldArrows = document.getElementById('accelFieldArrows');
+      const platePos = document.getElementById('platePos');
+      const labelPlatePos = document.getElementById('labelPlatePos');
+      const wallTop = document.getElementById('wallTop');
+      const wallBottom = document.getElementById('wallBottom');
+      const labelPlateNeg = document.getElementById('labelPlateNeg');
+      const detectorStrip = document.getElementById('detectorStrip');
+      const detectorTicks = document.getElementById('detectorTicks');
+      const bFieldGrid = document.getElementById('bFieldGrid');
+      const theoreticalPathsLayer = document.getElementById('theoreticalPathsLayer');
+      const activeIonsLayer = document.getElementById('activeIonsLayer');
+      const ionizeParticlesLayer = document.getElementById('ionizeParticlesLayer');
+      const detectorFlashLayer = document.getElementById('detectorFlashLayer');
+      const annotationsLayer = document.getElementById('annotationsLayer');
+      const spectrumBarsLayer = document.getElementById('spectrumBarsLayer');
+
+      const btnStart = document.getElementById('btnStart');
+      const btnPause = document.getElementById('btnPause');
+      const btnReset = document.getElementById('btnReset');
+      const sliderU = document.getElementById('sliderU');
+      const sliderB = document.getElementById('sliderB');
+      const valU = document.getElementById('valU');
+      const valB = document.getElementById('valB');
+      const btnInvertB = document.getElementById('btnInvertB');
+      const bDirText = document.getElementById('bDirText');
+      const btnToggleHud = document.getElementById('btnToggleHud');
+      const hudToggleLabel = document.getElementById('hudToggleLabel');
+      const hudLeft = document.getElementById('hudLeft');
+      const hudRight = document.getElementById('hudRight');
+      const stageContainer = document.getElementById('stageContainer');
+      const isoTabs = document.querySelectorAll('.iso-tab');
+
+      // DOM Readouts
+      const lblIso1Name = document.getElementById('lblIso1Name');
+      const lblIso2Name = document.getElementById('lblIso2Name');
+      const readoutV1 = document.getElementById('readoutV1');
+      const readoutV2 = document.getElementById('readoutV2');
+      const readoutR1 = document.getElementById('readoutR1');
+      const readoutR2 = document.getElementById('readoutR2');
+      const readoutD1 = document.getElementById('readoutD1');
+      const readoutD2 = document.getElementById('readoutD2');
+      const readoutDeltaD = document.getElementById('readoutDeltaD');
+      const hitCounterBadge = document.getElementById('hitCounterBadge');
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(svgNS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      /**
+       * Tính toán thông số vật lý thực của từng đồng vị
+       */
+      function computePhysics(iso) {
+        const m = iso.massU * U_MASS;
+        const q = iso.chargeE * E_CHARGE;
+        const U = state.UKV * 1000;
+        const B = state.B;
+
+        const v = Math.sqrt((2 * q * U) / m);
+        const R = (m * v) / (q * B);
+        const d = 2 * R;
+        return { v, R, d, mz: iso.massU / iso.chargeE };
+      }
+
+      /**
+       * Quy đổi bán kính thực R (m) sang bán kính SVG R_svg (px)
+       * Đảm bảo R_svg luôn nằm trọn trong vùng từ trường (2*R_svg <= 290px và R_svg <= 480px)
+       * đồng thời giữ đúng tỉ lệ vật lý R2 / R1 = sqrt(m2 / m1)
+       */
+      function getScaledRadii() {
+        const pair = ISOTOPE_PAIRS[state.pairKey];
+        const p1 = computePhysics(pair.iso1);
+        const p2 = computePhysics(pair.iso2);
+
+        // Với Cl-37, U=5.0kV, B=0.10T -> R_max ~ 0.62m.
+        // Với Ne-20, U=2.0kV, B=0.25T -> R ~ 0.115m.
+        // Ta dùng hệ số quy đổi theo sqrt(m*U)/B và kẹp biên an toàn để quỹ đạo luôn cực kỳ rõ nét trong buồng B.
+        const rawScale = 860; // px / m
+        let r1Px = p1.R * rawScale;
+        let r2Px = p2.R * rawScale;
+
+        const maxAllowedR = 142; // 2*R = 284px <= chiều cao buồng từ trường 392px
+        const minAllowedR = 46;
+
+        if (r2Px > maxAllowedR) {
+          const ratio = maxAllowedR / r2Px;
+          r2Px = maxAllowedR;
+          r1Px = Math.max(32, r1Px * ratio);
+        } else if (r1Px < minAllowedR) {
+          const ratio = minAllowedR / r1Px;
+          r1Px = minAllowedR;
+          r2Px = Math.min(maxAllowedR, r2Px * ratio);
+        }
+
+        return { p1, p2, r1Px, r2Px };
+      }
+
+      /**
+       * Tọa độ y của khe vào khe chuẩn trực (x_entry = 295)
+       * Khi B hướng ra (⊙): ion bẻ cong xuống dưới => khe vào đặt ở phía trên (y = 115)
+       * Khi B hướng vào (⊗): ion bẻ cong lên trên => khe vào đặt ở phía dưới (y = 368)
+       */
+      function getEntryY() {
+        return state.bDirection === 'out' ? 115 : 368;
+      }
+
+      /**
+       * Cập nhật cấu trúc hình học tĩnh của buồng ion hóa, buồng gia tốc, khe vào và đầu dò
+       */
+      function renderChamberGeometry() {
+        const yEntry = getEntryY();
+
+        // 1. Buồng ion hóa
+        ionChamberBox.setAttribute('y', yEntry - 42);
+        filamentBox.setAttribute('y', yEntry - 56);
+
+        // 2. Buồng gia tốc
+        accelChamberBox.setAttribute('y', yEntry - 28);
+        platePos.setAttribute('y', yEntry - 44);
+        labelPlatePos.setAttribute('y', yEntry - 50);
+        labelPlateNeg.setAttribute('y', yEntry - 50);
+
+        // Vẽ các mũi tên điện trường gia tốc E
+        accelFieldArrows.innerHTML = '';
+        [-14, 0, 14].forEach((dy) => {
+          const line = createSvgEl('line', {
+            x1: 186,
+            y1: yEntry + dy,
+            x2: 276,
+            y2: yEntry + dy,
+            stroke: '#f87171',
+            'stroke-width': '1',
+            'stroke-opacity': '0.45',
+            'marker-end': 'url(#arrowRed)'
+          });
+          accelFieldArrows.appendChild(line);
+        });
+
+        // 3. Vách ngăn có khe hở rộng 14px tại (X_ENTRY, yEntry)
+        const slitHalf = 7;
+        wallTop.setAttribute('y', MAG_TOP);
+        wallTop.setAttribute('height', Math.max(8, yEntry - slitHalf - MAG_TOP));
+
+        wallBottom.setAttribute('y', yEntry + slitHalf);
+        wallBottom.setAttribute('height', Math.max(8, MAG_BOTTOM - (yEntry + slitHalf)));
+
+        // 4. Dải đầu dò (Detector) dọc theo x = X_ENTRY (295)
+        if (state.bDirection === 'out') {
+          detectorStrip.setAttribute('y', yEntry + 24);
+          detectorStrip.setAttribute('height', MAG_BOTTOM - (yEntry + 24) - 6);
+        } else {
+          detectorStrip.setAttribute('y', MAG_TOP + 6);
+          detectorStrip.setAttribute('height', (yEntry - 24) - (MAG_TOP + 6));
+        }
+
+        // Vẽ vạch chia khoảng cách d trên đầu dò
+        detectorTicks.innerHTML = '';
+        const dirSign = state.bDirection === 'out' ? 1 : -1;
+        for (let step = 40; step <= 280; step += 40) {
+          const ty = yEntry + dirSign * step;
+          if (ty > MAG_TOP + 10 && ty < MAG_BOTTOM - 10) {
+            detectorTicks.appendChild(createSvgEl('line', {
+              x1: X_ENTRY - 4,
+              y1: ty,
+              x2: X_ENTRY + 2,
+              y2: ty,
+              stroke: '#a7f3d0',
+              'stroke-width': '1.2'
+            }));
+          }
+        }
+
+        // 5. Lưới ký hiệu từ trường đều B phủ kín toàn bộ buồng từ trường (x: 295 -> 832)
+        bFieldGrid.innerHTML = '';
+        for (let gx = 325; gx <= 805; gx += 48) {
+          for (let gy = 72; gy <= 415; gy += 48) {
+            const g = createSvgEl('g', { opacity: '0.42' });
+            g.appendChild(createSvgEl('circle', {
+              cx: gx,
+              cy: gy,
+              r: '7.5',
+              fill: 'none',
+              stroke: '#818cf8',
+              'stroke-width': '1.2'
+            }));
+            if (state.bDirection === 'out') {
+              // Dấu chấm ⊙ (hướng ra)
+              g.appendChild(createSvgEl('circle', {
+                cx: gx,
+                cy: gy,
+                r: '2.2',
+                fill: '#a5b4fc'
+              }));
+            } else {
+              // Dấu nhân ⊗ (hướng vào)
+              g.appendChild(createSvgEl('line', {
+                x1: gx - 4.2,
+                y1: gy - 4.2,
+                x2: gx + 4.2,
+                y2: gy + 4.2,
+                stroke: '#a5b4fc',
+                'stroke-width': '1.3'
+              }));
+              g.appendChild(createSvgEl('line', {
+                x1: gx + 4.2,
+                y1: gy - 4.2,
+                x2: gx - 4.2,
+                y2: gy + 4.2,
+                stroke: '#a5b4fc',
+                'stroke-width': '1.3'
+              }));
+            }
+            bFieldGrid.appendChild(g);
+          }
+        }
+      }
+
+      /**
+       * Vẽ 2 quỹ đạo nửa đường tròn nét đứt lý thuyết & tâm quỹ đạo R1, R2
+       * Đảm bảo 100% nằm bên trong vùng từ trường x >= X_ENTRY
+       */
+      function renderTheoreticalPaths() {
+        theoreticalPathsLayer.innerHTML = '';
+        annotationsLayer.innerHTML = '';
+
+        const pair = ISOTOPE_PAIRS[state.pairKey];
+        const { p1, p2, r1Px, r2Px } = getScaledRadii();
+        const yEntry = getEntryY();
+        const dirSign = state.bDirection === 'out' ? 1 : -1;
+
+        const items = [
+          { iso: pair.iso1, phys: p1, rPx: r1Px, tag: '1' },
+          { iso: pair.iso2, phys: p2, rPx: r2Px, tag: '2' }
+        ];
+
+        items.forEach(({ iso, phys, rPx, tag }) => {
+          const cy = yEntry + dirSign * rPx;
+          const yHit = yEntry + dirSign * (2 * rPx);
+          // Sweep flag: 1 nếu quay thuận chiều kim đồng hồ (B hướng ra -> lệch xuống), 0 nếu quay ngược (B hướng vào -> lệch lên)
+          const sweepFlag = state.bDirection === 'out' ? 1 : 0;
+
+          // Nửa đường tròn từ (X_ENTRY, yEntry) qua đỉnh cực đại bên phải (X_ENTRY + rPx, cy) về (X_ENTRY, yHit)
+          const pathD = `M ${X_ENTRY} ${yEntry} A ${rPx} ${rPx} 0 0 ${sweepFlag} ${X_ENTRY} ${yHit}`;
+          theoreticalPathsLayer.appendChild(createSvgEl('path', {
+            d: pathD,
+            fill: 'none',
+            stroke: iso.color,
+            'stroke-width': '1.8',
+            'stroke-dasharray': '5 4',
+            'stroke-opacity': '0.55'
+          }));
+
+          // Tâm quỹ đạo tròn nằm trên đường x = X_ENTRY
+          theoreticalPathsLayer.appendChild(createSvgEl('circle', {
+            cx: X_ENTRY,
+            cy: cy,
+            r: '3',
+            fill: iso.color
+          }));
+
+          // Đường bán kính R mẫu nghiêng góc 28° vào trong buồng từ trường
+          const angle = dirSign * 0.45;
+          const rx = X_ENTRY + rPx * Math.cos(angle);
+          const ry = cy + rPx * Math.sin(angle);
+          theoreticalPathsLayer.appendChild(createSvgEl('line', {
+            x1: X_ENTRY,
+            y1: cy,
+            x2: rx,
+            y2: ry,
+            stroke: iso.color,
+            'stroke-width': '1.1',
+            'stroke-dasharray': '2 3',
+            'stroke-opacity': '0.65'
+          }));
+
+          const rLabel = createSvgEl('text', {
+            x: (X_ENTRY + rx) / 2 + 4,
+            y: (cy + ry) / 2 - 4,
+            fill: iso.color,
+            'font-size': '10.5',
+            'font-weight': '700'
+          });
+          rLabel.textContent = `R${tag} = ${(phys.R * 100).toFixed(1)} cm`;
+          theoreticalPathsLayer.appendChild(rLabel);
+
+          // Vạch đánh dấu điểm va chạm d = 2R trên đầu dò
+          theoreticalPathsLayer.appendChild(createSvgEl('rect', {
+            x: X_ENTRY - 6,
+            y: yHit - 2.5,
+            width: '12',
+            height: '5',
+            rx: '2',
+            fill: iso.color
+          }));
+
+          const hitText = createSvgEl('text', {
+            x: X_ENTRY - 12,
+            y: yHit + 3.5,
+            'text-anchor': 'end',
+            fill: iso.color,
+            'font-size': '10.5',
+            'font-weight': '700'
+          });
+          hitText.textContent = `${iso.label} (d${tag}=${(phys.d * 100).toFixed(1)}cm)`;
+          theoreticalPathsLayer.appendChild(hitText);
+        });
+
+        // Đường chỉ dẫn chú thích 4 giai đoạn trực tiếp trên sơ đồ
+        const addCallout = (x, y, text, color = '#e2e8f0') => {
+          const t = createSvgEl('text', {
+            x,
+            y,
+            fill: color,
+            'font-size': '11',
+            'font-weight': '700'
+          });
+          t.textContent = text;
+          annotationsLayer.appendChild(t);
+        };
+
+        addCallout(74, yEntry - 64, '1. Nguồn ion hóa', '#38bdf8');
+        addCallout(182, yEntry - 64, `2. Gia tốc U=${state.UKV.toFixed(1)}kV`, '#fca5a5');
+        const bDirLabel = state.bDirection === 'out' ? '⊙ hướng ra' : '⊗ hướng vào';
+        addCallout(312, 66, `3. Buồng từ trường đều B = ${state.B.toFixed(2)} T (${bDirLabel})`, '#a5b4fc');
+        addCallout(X_ENTRY - 10, yEntry - 12, 'Khe vào', '#f8fafc');
+        annotationsLayer.lastChild.setAttribute('text-anchor', 'end');
+
+        const detLabelY = state.bDirection === 'out' ? 426 : 68;
+        addCallout(X_ENTRY + 12, detLabelY, '4. Đầu dò (Detector)', '#34d399');
+      }
+
+      /**
+       * Cập nhật các đồng hồ số trên thẻ HUD phải
+       */
+      function updateReadouts() {
+        const pair = ISOTOPE_PAIRS[state.pairKey];
+        const { p1, p2 } = getScaledRadii();
+
+        lblIso1Name.innerHTML = pair.iso1.htmlLabel;
+        lblIso2Name.innerHTML = pair.iso2.htmlLabel;
+
+        readoutV1.textContent = `${(p1.v / 1000).toFixed(1)} km/s`;
+        readoutV2.textContent = `${(p2.v / 1000).toFixed(1)} km/s`;
+
+        readoutR1.textContent = `${(p1.R * 100).toFixed(2)} cm`;
+        readoutR2.textContent = `${(p2.R * 100).toFixed(2)} cm`;
+
+        readoutD1.textContent = `${(p1.d * 100).toFixed(2)} cm`;
+        readoutD2.textContent = `${(p2.d * 100).toFixed(2)} cm`;
+
+        const deltaD = Math.abs(p2.d - p1.d) * 100;
+        readoutDeltaD.textContent = `${deltaD.toFixed(2)} cm`;
+
+        const total = state.hits.iso1 + state.hits.iso2;
+        hitCounterBadge.textContent = `${total} ion`;
+      }
+
+      /**
+       * Vẽ biểu đồ SVG Phổ khối lượng biến thiên theo thời gian thực ở nửa dưới thẻ HUD phải
+       */
+      function renderSpectrumChart() {
+        spectrumBarsLayer.innerHTML = '';
+        const pair = ISOTOPE_PAIRS[state.pairKey];
+        const m1 = pair.iso1.massU;
+        const m2 = pair.iso2.massU;
+
+        const minM = Math.max(1, m1 - 3);
+        const maxM = m2 + 3;
+        const spanM = maxM - minM;
+
+        const xStart = 42;
+        const xEnd = 238;
+        const yBottom = 112;
+        const maxBarH = 84;
+
+        const maxHit = Math.max(1, state.hits.iso1, state.hits.iso2);
+
+        const bars = [
+          { iso: pair.iso1, count: state.hits.iso1 },
+          { iso: pair.iso2, count: state.hits.iso2 }
+        ];
+
+        bars.forEach(({ iso, count }) => {
+          const xPos = xStart + ((iso.massU - minM) / spanM) * (xEnd - xStart);
+          const ratio = count / maxHit;
+          const barH = count > 0 ? Math.max(12, ratio * maxBarH) : 0;
+          const yTop = yBottom - barH;
+
+          // Đường gióng đứt nét
+          spectrumBarsLayer.appendChild(createSvgEl('line', {
+            x1: xPos,
+            y1: 18,
+            x2: xPos,
+            y2: yBottom,
+            stroke: '#475569',
+            'stroke-width': '0.9',
+            'stroke-dasharray': '2 2'
+          }));
+
+          // Nhãn trục m/z
+          const mzLabel = createSvgEl('text', {
+            x: xPos,
+            y: 123,
+            'text-anchor': 'middle',
+            fill: '#cbd5e1',
+            'font-size': '9',
+            'font-weight': '700'
+          });
+          mzLabel.textContent = `${iso.massU}`;
+          spectrumBarsLayer.appendChild(mzLabel);
+
+          if (count > 0) {
+            // Cột phổ
+            spectrumBarsLayer.appendChild(createSvgEl('line', {
+              x1: xPos,
+              y1: yBottom,
+              x2: xPos,
+              y2: yTop,
+              stroke: iso.color,
+              'stroke-width': '8',
+              'stroke-linecap': 'round'
+            }));
+
+            // Nhãn đỉnh phổ
+            const valLabel = createSvgEl('text', {
+              x: xPos,
+              y: Math.max(14, yTop - 6),
+              'text-anchor': 'middle',
+              fill: iso.color,
+              'font-size': '8.5',
+              'font-weight': '800'
+            });
+            valLabel.textContent = `${iso.label} (${count})`;
+            spectrumBarsLayer.appendChild(valLabel);
+          }
+        });
+      }
+
+      /**
+       * Khởi tạo nguyên tử trung hòa trong buồng ion hóa
+       */
+      function initNeutralAtoms() {
+        state.neutralAtoms = [];
+        for (let i = 0; i < 7; i++) {
+          state.neutralAtoms.push({
+            rx: 0.15 + Math.random() * 0.7,
+            ry: 0.18 + Math.random() * 0.64,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45
+          });
+        }
+      }
+
+      /**
+       * Sinh một ion mới xuất phát từ buồng ion hóa
+       */
+      function spawnIon(whichKey) {
+        const pair = ISOTOPE_PAIRS[state.pairKey];
+        const iso = whichKey === 'iso1' ? pair.iso1 : pair.iso2;
+        state.ions.push({
+          whichKey,
+          iso,
+          phase: 'ionize', // 'ionize' -> 'accel' -> 'magnetic'
+          progress: 0,
+          theta: 0,
+          trail: []
+        });
+      }
+
+      /**
+       * Tính tọa độ (x, y) và hướng tiếp tuyến (tx, ty) của ion trong vùng từ trường B (theta in [0, Math.PI])
+       */
+      function getMagneticState(theta, rPx, yEntry) {
+        const phi = -Math.PI / 2 + theta; // chạy từ -pi/2 đến +pi/2 => cos(phi) >= 0 => x >= X_ENTRY luôn đúng!
+        const x = X_ENTRY + rPx * Math.cos(phi);
+
+        if (state.bDirection === 'out') {
+          const cy = yEntry + rPx;
+          const y = cy + rPx * Math.sin(phi);
+          return { x, y, cx: X_ENTRY, cy, tx: -Math.sin(phi), ty: Math.cos(phi) };
+        } else {
+          const cy = yEntry - rPx;
+          const y = cy - rPx * Math.sin(phi);
+          return { x, y, cx: X_ENTRY, cy, tx: -Math.sin(phi), ty: -Math.cos(phi) };
+        }
+      }
+
+      /**
+       * Cập nhật chuyển động vật lý theo thời gian thực dt
+       */
+      function updatePhysics(dt) {
+        const clampedDt = Math.min(dt, 0.05);
+        const yEntry = getEntryY();
+        const { p1, p2, r1Px, r2Px } = getScaledRadii();
+
+        // Cập nhật nguyên tử trung hòa trong buồng ion hóa
+        state.neutralAtoms.forEach((a) => {
+          a.rx += a.vx * clampedDt;
+          a.ry += a.vy * clampedDt;
+          if (a.rx < 0.12 || a.rx > 0.88) a.vx *= -1;
+          if (a.ry < 0.15 || a.ry > 0.85) a.vy *= -1;
+        });
+
+        // Chùm electron bắn phá ion hóa
+        state.electronTimer += clampedDt;
+        if (state.electronTimer >= 0.32) {
+          state.electronTimer = 0;
+          state.electrons.push({ progress: 0 });
+        }
+        for (let i = state.electrons.length - 1; i >= 0; i--) {
+          state.electrons[i].progress += clampedDt * 2.5;
+          if (state.electrons[i].progress >= 1) state.electrons.splice(i, 1);
+        }
+
+        // Hiệu ứng lóe sáng đầu dò
+        for (let i = state.flashes.length - 1; i >= 0; i--) {
+          state.flashes[i].alpha -= clampedDt * 1.4;
+          if (state.flashes[i].alpha <= 0) state.flashes.splice(i, 1);
+        }
+
+        // Phát chùm ion định kỳ
+        state.spawnTimer += clampedDt;
+        if (state.spawnTimer >= 0.52) {
+          state.spawnTimer = 0;
+          const pair = ISOTOPE_PAIRS[state.pairKey];
+          const which = Math.random() < pair.iso1.abundance ? 'iso1' : 'iso2';
+          spawnIon(which);
+        }
+
+        // Cập nhật quỹ đạo từng ion
+        for (let i = state.ions.length - 1; i >= 0; i--) {
+          const ion = state.ions[i];
+          const phys = ion.whichKey === 'iso1' ? p1 : p2;
+          const rPx = ion.whichKey === 'iso1' ? r1Px : r2Px;
+          const vRatio = Math.max(0.65, Math.min(2.1, phys.v / 140000));
+
+          if (ion.phase === 'ionize') {
+            ion.progress += 1.6 * vRatio * clampedDt;
+            const px = 122 + ion.progress * (X_ACCEL_START - 122);
+            ion.trail.push({ x: px, y: yEntry });
+            if (ion.trail.length > 18) ion.trail.shift();
+
+            if (ion.progress >= 1) {
+              ion.phase = 'accel';
+              ion.progress = 0;
+            }
+          } else if (ion.phase === 'accel') {
+            // Gia tốc trong điện trường U
+            ion.progress += 1.9 * vRatio * clampedDt;
+            const px = X_ACCEL_START + ion.progress * (X_ENTRY - X_ACCEL_START);
+            ion.trail.push({ x: px, y: yEntry });
+            if (ion.trail.length > 24) ion.trail.shift();
+
+            if (ion.progress >= 1) {
+              ion.phase = 'magnetic';
+              ion.theta = 0;
+            }
+          } else if (ion.phase === 'magnetic') {
+            // Chuyển động tròn đều trong từ trường đều B (omega = v / R)
+            const omega = (1.75 * vRatio) * (95 / Math.max(48, rPx));
+            ion.theta += omega * clampedDt;
+            if (ion.theta >= Math.PI) ion.theta = Math.PI;
+
+            const mState = getMagneticState(ion.theta, rPx, yEntry);
+            ion.trail.push({ x: mState.x, y: mState.y });
+            if (ion.trail.length > 52) ion.trail.shift();
+
+            if (ion.theta >= Math.PI) {
+              // Đập vuông góc vào đầu dò tại x = X_ENTRY
+              state.hits[ion.whichKey] += 1;
+              state.flashes.push({
+                y: mState.y,
+                color: ion.iso.color,
+                alpha: 1.0
+              });
+              updateReadouts();
+              renderSpectrumChart();
+              state.ions.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      /**
+       * Vẽ các hạt chuyển động và vectơ v, F_L lên SVG
+       */
+      function renderDynamicSvg() {
+        const yEntry = getEntryY();
+        const { r1Px, r2Px } = getScaledRadii();
+
+        // 1. Nguyên tử trung hòa & chùm electron ion hóa
+        ionizeParticlesLayer.innerHTML = '';
+        state.neutralAtoms.forEach((a) => {
+          const ax = 82 + a.rx * 88;
+          const ay = (yEntry - 36) + a.ry * 72;
+          ionizeParticlesLayer.appendChild(createSvgEl('circle', {
+            cx: ax,
+            cy: ay,
+            r: '3.2',
+            fill: '#34d399',
+            opacity: '0.75'
+          }));
+        });
+
+        state.electrons.forEach((el) => {
+          const ey = (yEntry - 42) + el.progress * 82;
+          ionizeParticlesLayer.appendChild(createSvgEl('circle', {
+            cx: 122,
+            cy: ey,
+            r: '2.4',
+            fill: '#fde047'
+          }));
+        });
+
+        // 2. Hiệu ứng lóe sáng đầu dò
+        detectorFlashLayer.innerHTML = '';
+        state.flashes.forEach((fl) => {
+          detectorFlashLayer.appendChild(createSvgEl('circle', {
+            cx: X_ENTRY,
+            cy: fl.y,
+            r: '10',
+            fill: fl.color,
+            opacity: Math.max(0, fl.alpha)
+          }));
+        });
+
+        // 3. Các ion đang chuyển động + vệt quỹ đạo + vectơ v (xanh lá) & F_L (đỏ hồng hướng tâm)
+        activeIonsLayer.innerHTML = '';
+        state.ions.forEach((ion) => {
+          const rPx = ion.whichKey === 'iso1' ? r1Px : r2Px;
+
+          if (ion.trail.length > 1) {
+            const pts = ion.trail.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            activeIonsLayer.appendChild(createSvgEl('polyline', {
+              points: pts,
+              fill: 'none',
+              stroke: ion.iso.color,
+              'stroke-width': '2.4',
+              'stroke-opacity': '0.75',
+              'stroke-linecap': 'round'
+            }));
+          }
+
+          let px, py, tx, ty, cx, cy;
+          if (ion.phase === 'ionize') {
+            px = 122 + ion.progress * (X_ACCEL_START - 122);
+            py = yEntry;
+            tx = 1;
+            ty = 0;
+          } else if (ion.phase === 'accel') {
+            px = X_ACCEL_START + ion.progress * (X_ENTRY - X_ACCEL_START);
+            py = yEntry;
+            tx = 1;
+            ty = 0;
+          } else {
+            const mState = getMagneticState(ion.theta, rPx, yEntry);
+            px = mState.x;
+            py = mState.y;
+            tx = mState.tx;
+            ty = mState.ty;
+            cx = mState.cx;
+            cy = mState.cy;
+          }
+
+          // Hào quang hạt
+          activeIonsLayer.appendChild(createSvgEl('circle', {
+            cx: px,
+            cy: py,
+            r: '9',
+            fill: ion.iso.color,
+            opacity: '0.28'
+          }));
+
+          // Hạt ion
+          activeIonsLayer.appendChild(createSvgEl('circle', {
+            cx: px,
+            cy: py,
+            r: '5.2',
+            fill: ion.iso.color,
+            stroke: '#ffffff',
+            'stroke-width': '1.2'
+          }));
+
+          // Dấu '+' trên ion
+          const plusTxt = createSvgEl('text', {
+            x: px,
+            y: py + 3.2,
+            'text-anchor': 'middle',
+            fill: '#0f172a',
+            'font-size': '9',
+            'font-weight': '900'
+          });
+          plusTxt.textContent = '+';
+          activeIonsLayer.appendChild(plusTxt);
+
+          // Vectơ vận tốc v (màu xanh ngọc)
+          activeIonsLayer.appendChild(createSvgEl('line', {
+            x1: px,
+            y1: py,
+            x2: px + tx * 24,
+            y2: py + ty * 24,
+            stroke: '#10b981',
+            'stroke-width': '2',
+            'marker-end': 'url(#arrowGreen)'
+          }));
+
+          // Vectơ lực Lorentz F_L (màu đỏ hồng) luôn hướng vào tâm đường tròn (cx, cy) khi ở trong từ trường
+          if (ion.phase === 'magnetic') {
+            const dx = cx - px;
+            const dy = cy - py;
+            const len = Math.hypot(dx, dy) || 1;
+            const fx = (dx / len) * 23;
+            const fy = (dy / len) * 23;
+            activeIonsLayer.appendChild(createSvgEl('line', {
+              x1: px,
+              y1: py,
+              x2: px + fx,
+              y2: py + fy,
+              stroke: '#f43f5e',
+              'stroke-width': '2',
+              'marker-end': 'url(#arrowRed)'
+            }));
+          }
+        });
+      }
+
+      /**
+       * Vòng lặp hoạt ảnh chính
+       */
+      function animate(timestamp) {
+        if (!state.lastTime) state.lastTime = timestamp;
+        const dt = (timestamp - state.lastTime) / 1000;
+        state.lastTime = timestamp;
+
+        if (state.isRunning) {
+          updatePhysics(dt);
+          renderDynamicSvg();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      /**
+       * Đồng bộ toàn bộ giao diện & công thức khi đổi thông số
+       */
+      function refreshAll() {
+        valU.textContent = `${state.UKV.toFixed(1)} kV`;
+        valB.textContent = `${state.B.toFixed(2)} T`;
+
+        bDirText.textContent = state.bDirection === 'out' ? 'B: ⊙ Ra' : 'B: ⊗ Vào';
+
+        isoTabs.forEach((tab) => {
+          const active = tab.dataset.isotope === state.pairKey;
+          tab.className = active
+            ? 'iso-tab px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-slate-950 shadow-xs transition cursor-pointer'
+            : 'iso-tab px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer';
+        });
+
+        btnStart.classList.toggle('ring-2', state.isRunning);
+        btnStart.classList.toggle('ring-emerald-300', state.isRunning);
+        btnPause.classList.toggle('ring-2', !state.isRunning);
+        btnPause.classList.toggle('ring-amber-300', !state.isRunning);
+
+        renderChamberGeometry();
+        renderTheoreticalPaths();
+        updateReadouts();
+        renderSpectrumChart();
+        renderDynamicSvg();
+      }
+
+      // --- GẮN SỰ KIỆN TƯƠNG TÁC ---
+      btnStart.addEventListener('click', () => {
+        state.isRunning = true;
+        refreshAll();
+      });
+
+      btnPause.addEventListener('click', () => {
+        state.isRunning = false;
+        refreshAll();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.ions = [];
+        state.hits = { iso1: 0, iso2: 0 };
+        state.flashes = [];
+        state.spawnTimer = 0;
+        // Bắn ngay một cặp đồng vị song song để quan sát trực quan
+        spawnIon('iso1');
+        setTimeout(() => spawnIon('iso2'), 120);
+        refreshAll();
+      });
+
+      isoTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.pairKey = tab.dataset.isotope;
+          state.ions = [];
+          state.hits = { iso1: 0, iso2: 0 };
+          state.flashes = [];
+          spawnIon('iso1');
+          setTimeout(() => spawnIon('iso2'), 120);
+          refreshAll();
+        });
+      });
+
+      sliderU.addEventListener('input', (e) => {
+        state.UKV = parseFloat(e.target.value);
+        refreshAll();
+      });
+
+      sliderB.addEventListener('input', (e) => {
+        state.B = parseFloat(e.target.value);
+        refreshAll();
+      });
+
+      btnInvertB.addEventListener('click', () => {
+        state.bDirection = state.bDirection === 'out' ? 'in' : 'out';
+        state.ions = [];
+        state.flashes = [];
+        spawnIon('iso1');
+        setTimeout(() => spawnIon('iso2'), 120);
+        refreshAll();
+      });
+
+      btnToggleHud.addEventListener('click', () => {
+        state.hudVisible = !state.hudVisible;
+        if (state.hudVisible) {
+          hudLeft.classList.remove('hidden');
+          hudRight.classList.remove('hidden');
+          stageContainer.classList.add('lg:px-[285px]', 'xl:px-[315px]');
+          hudToggleLabel.textContent = 'Thông số';
+        } else {
+          hudLeft.classList.add('hidden');
+          hudRight.classList.add('hidden');
+          stageContainer.classList.remove('lg:px-[285px]', 'xl:px-[315px]');
+          hudToggleLabel.textContent = 'Thông số';
+        }
+      });
+
+      // Khởi tạo mô phỏng ban đầu
+      initNeutralAtoms();
+      spawnIon('iso1');
+      setTimeout(() => spawnIon('iso2'), 150);
+      refreshAll();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

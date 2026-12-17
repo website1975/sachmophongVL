@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Thí Nghiệm Vật Lí 12 - Áp Suất Khí & Áp Suất Tiếp Xúc</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Font Google Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Dải ruy-băng header vát chéo cạnh phải */
+        .ribbon-clip {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0% 100%);
+        }
+
+        /* Hiệu ứng viền chữ trắng sắc nét giống banner mẫu */
+        .banner-title-shadow {
+            text-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
+        }
+
+        /* Nền tường phòng thí nghiệm có lưới kỹ thuật mờ */
+        .lab-wall {
+            background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Mặt bàn thí nghiệm sáng bóng phía dưới */
+        .lab-bench {
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+            border-top: 3px solid #cbd5e1;
+            box-shadow: inset 0 8px 18px rgba(255, 255, 255, 0.25);
+        }
+
+        /* Thẻ HUD kính mờ bán trong suốt */
+        .hud-panel {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Hiệu ứng bơm nhấp nhô cho pittông bơm tay */
+        @keyframes pumpAction {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(18px); }
+        }
+        .pumping-handle {
+            animation: pumpAction 0.4s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng dòng khí nạp */
+        @keyframes airFlow {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .air-pipe-active {
+            stroke-dasharray: 6 6;
+            animation: airFlow 0.45s linear infinite;
+        }
+
+        /* Thanh cuộn mảnh cho khung giải thích */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.6);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-y-auto flex flex-col justify-between select-none">
+
+    <!-- 1. HEADER CỐ ĐỊNH (~82px, chuẩn đồ họa mẫu banner Vật Lí 12) -->
+    <header class="w-full min-h-[82px] lg:h-[82px] bg-[#162330] border-b border-slate-700/80 flex flex-col lg:flex-row relative z-30 shrink-0 shadow-lg">
+        
+        <!-- Huy hiệu hình khiên viền vàng nổi bật đè lên góc trái header -->
+        <div class="hidden lg:flex items-center justify-center absolute left-4 top-1.5 z-40 pointer-events-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]">
+            <svg width="78" height="88" viewBox="0 0 90 102" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fde68a"/>
+                        <stop offset="50%" stop-color="#d97706"/>
+                        <stop offset="100%" stop-color="#fbbf24"/>
+                    </linearGradient>
+                    <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#1e3448"/>
+                        <stop offset="100%" stop-color="#122130"/>
+                    </linearGradient>
+                    <path id="topArcPath" d="M 16 24 A 34 34 0 0 1 74 24" />
+                </defs>
+                <!-- Viền ngoài hình khiên -->
+                <path d="M45 3 L84 18 V49 C84 74 67 91 45 99 C23 91 6 74 6 49 V18 L45 3 Z" fill="url(#shieldBg)" stroke="url(#shieldGold)" stroke-width="3.2"/>
+                <!-- Viền chỉ mảnh bên trong -->
+                <path d="M45 8 L79 21 V48 C79 70 64 86 45 93 C26 86 11 70 11 48 V21 L45 8 Z" fill="none" stroke="#fde68a" stroke-width="1" stroke-opacity="0.65"/>
+                
+                <!-- Chữ uốn cong phía trên: NỀN TẢNG VẬT LÍ -->
+                <text fill="#fde68a" font-size="7.6" font-weight="800" letter-spacing="0.6">
+                    <textPath href="#topArcPath" startOffset="50%" text-anchor="middle">NỀN TẢNG VẬT LÍ</textPath>
+                </text>
+
+                <!-- Biểu tượng nguyên tử trung tâm -->
+                <g transform="translate(45, 47)" stroke="url(#shieldGold)" stroke-width="1.6" fill="none">
+                    <circle cx="0" cy="0" r="4.5" fill="url(#shieldGold)" stroke="none"/>
+                    <ellipse cx="0" cy="0" rx="19" ry="7.2" transform="rotate(30)"/>
+                    <ellipse cx="0" cy="0" rx="19" ry="7.2" transform="rotate(-30)"/>
+                    <ellipse cx="0" cy="0" rx="19" ry="7.2" transform="rotate(90)"/>
+                    <circle cx="15" cy="5" r="2" fill="#fde68a" stroke="none"/>
+                    <circle cx="-15" cy="-5" r="2" fill="#fde68a" stroke="none"/>
+                    <circle cx="0" cy="-19" r="2" fill="#fde68a" stroke="none"/>
+                </g>
+
+                <!-- Chữ phía dưới khiên: MÔ PHỎNG THÍ NGHIỆM -->
+                <text x="45" y="75" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800" letter-spacing="0.4">MÔ PHỎNG</text>
+                <text x="45" y="84" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800" letter-spacing="0.4">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+
+        <!-- Phần bên trái (~66% chiều rộng trên desktop) -->
+        <div class="w-full lg:w-[66%] flex flex-col justify-between relative z-20">
+            <!-- Dải ruy-băng gradient cam vàng vát chéo cạnh phải có viền sáng -->
+            <div class="relative w-full">
+                <!-- Lớp viền sáng bên dưới cạnh vát -->
+                <div class="ribbon-clip bg-amber-100/80 pb-[2.5px] pr-[3px] shadow-md">
+                    <div class="ribbon-clip bg-gradient-to-r from-[#ea7b24] via-[#f59e0b] to-[#facc15] py-2 pl-4 lg:pl-[104px] pr-12 flex items-center space-x-3">
+                        <!-- Huy hiệu nhỏ cho màn hình mobile -->
+                        <div class="lg:hidden flex items-center justify-center w-8 h-8 rounded-lg bg-[#162330] border border-amber-300 shrink-0">
+                            <i class="fa-solid fa-atom text-amber-400 text-sm"></i>
+                        </div>
+                        <!-- Tiêu đề chương chữ trắng lớn giống mẫu -->
+                        <h1 class="text-lg sm:text-xl md:text-[23px] font-extrabold text-white tracking-wide leading-none banner-title-shadow truncate">
+                            Chương 2: Vật lý chất khí
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dải nhãn phụ bo góc ngay dưới ruy-băng -->
+            <div class="pl-4 lg:pl-[96px] pr-4 py-1 flex items-center justify-between">
+                <div class="bg-[#233648]/95 border border-slate-500/40 rounded-r-full px-4 py-0.5 text-[11.5px] text-slate-100 font-medium shadow-inner">
+                    Sách mô phỏng thí nghiệm - Vật lí 12
+                </div>
+                <span class="hidden sm:inline text-[11px] text-cyan-300 font-semibold">Mô hình: Smart Tire Inflator (P = F/S &amp; P<sub>dư</sub>)</span>
+            </div>
+        </div>
+
+        <!-- Phần bên phải (~34% chiều rộng trên desktop) -->
+        <div class="w-full lg:w-[34%] flex flex-col justify-between bg-[#162330] lg:-ml-6 relative z-10">
+            <!-- Thanh ngang màu vàng kem nhạt (#f7df94) góc trên phải -->
+            <div class="bg-gradient-to-r from-[#f3d47c] to-[#fbe6a2] text-[#1a2634] text-[11.5px] font-black tracking-wider uppercase py-1.5 px-4 lg:pl-10 text-center lg:text-right shadow-sm border-b border-amber-300/60">
+                VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </div>
+            <!-- Vùng tối bên dưới hiển thị tên bài thí nghiệm chữ trắng đậm căn giữa -->
+            <div class="flex-1 flex items-center justify-center px-3 lg:pl-8 py-1.5 bg-[#1b2c3d]/90">
+                <h2 class="text-sm sm:text-base md:text-[17px] font-extrabold text-white text-center tracking-wide leading-tight banner-title-shadow">
+                    Áp suất dư &amp; Áp suất tiếp xúc lốp xe
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) & 2 THẺ HUD NỔI -->
+    <main class="flex-1 relative w-full flex flex-col lg:block overflow-hidden">
+        
+        <!-- Nền Sân Khấu 2 Mảng: Tường phòng thí nghiệm (62%) & Mặt bàn sáng bóng (38%) -->
+        <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+            <div class="h-[62%] w-full lab-wall"></div>
+            <div class="h-[38%] w-full lab-bench"></div>
+        </div>
+
+        <!-- Mô hình Dụng Cụ Thí Nghiệm SVG Trung Tâm -->
+        <div class="relative z-10 w-full h-[390px] sm:h-[430px] lg:h-full flex items-center justify-center px-2 lg:px-[285px]">
+            <svg id="labStageSvg" viewBox="0 0 680 420" class="w-full h-full max-w-[740px] max-h-full overflow-visible">
+                <defs>
+                    <!-- Vùng cắt hình vành khuyên cho ruột xe chứa phân tử khí -->
+                    <clipPath id="stageTubeClip">
+                        <path d="M 0 -74 A 74 74 0 1 0 0 74 A 74 74 0 1 0 0 -74 Z M 0 -30 A 30 30 0 1 1 0 30 A 30 30 0 1 1 0 -30 Z" clip-rule="evenodd" />
+                    </clipPath>
+                    <!-- Dải màu đồng hồ điện tử -->
+                    <linearGradient id="digitalGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="50%" stop-color="#34d399" />
+                        <stop offset="80%" stop-color="#fbbf24" />
+                        <stop offset="100%" stop-color="#ef4444" />
+                    </linearGradient>
+                    <!-- Đổ bóng thiết bị trên mặt bàn -->
+                    <filter id="benchShadow" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.45"/>
+                    </filter>
+                </defs>
+
+                <!-- ================= CỤM 1: THIẾT BỊ BƠM THÔNG MINH & ĐỒNG HỒ ÁP SUẤT DƯ (TRÁI) ================= -->
+                <g transform="translate(88, 128)" filter="url(#benchShadow)">
+                    <!-- Đế cao su đặt trên mặt bàn thí nghiệm -->
+                    <rect x="-12" y="176" width="124" height="12" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                    <!-- Thân máy bơm điện tử Smart Inflator -->
+                    <rect x="0" y="16" width="100" height="162" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                    <rect x="8" y="24" width="84" height="106" rx="10" fill="#162836" stroke="#334155" stroke-width="1" />
+                    
+                    <!-- Đồng hồ vòng cung trên màn hình máy bơm -->
+                    <path d="M 20 82 A 30 30 0 1 1 80 82" fill="none" stroke="#1e3a4a" stroke-width="6" stroke-linecap="round" />
+                    <path id="stageGaugeArc" d="M 20 82 A 30 30 0 1 1 80 82" fill="none" stroke="url(#digitalGaugeGrad)" stroke-width="6" stroke-linecap="round"
+                          stroke-dasharray="118" stroke-dashoffset="45" />
+                    
+                    <text x="50" y="42" text-anchor="middle" fill="#94a3b8" font-size="6.5" font-weight="700">SMART INFLATOR</text>
+                    <text id="stageGaugeText" x="50" y="76" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="900">2.20</text>
+                    <text id="stageGaugeUnit" x="50" y="88" text-anchor="middle" fill="#bae6fd" font-size="7.5" font-weight="700">bar (Pg)</text>
+                    <text id="stageTargetHint" x="50" y="114" text-anchor="middle" fill="#fbbf24" font-size="7.5" font-weight="700">Mục tiêu: 2.3 bar</text>
+
+                    <!-- Nút nguồn & đèn LED trạng thái -->
+                    <circle cx="50" cy="150" r="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+                    <circle id="pumpLedIndicator" cx="50" cy="150" r="5" fill="#64748b" />
+                </g>
+
+                <!-- Pittông bơm tay phụ trợ gắn cạnh máy bơm -->
+                <g transform="translate(202, 165)" filter="url(#benchShadow)">
+                    <rect x="-10" y="142" width="32" height="9" rx="2" fill="#334155" />
+                    <rect x="0" y="34" width="12" height="108" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+                    <g id="stagePumpHandle">
+                        <rect x="4" y="4" width="4" height="32" fill="#e2e8f0" />
+                        <rect x="-12" y="0" width="36" height="7" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+                    </g>
+                </g>
+
+                <!-- Ống dẫn khí nối từ máy bơm vào van ruột xe -->
+                <path d="M 188 286 C 225 304, 250 280, 282 252" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+                <path id="stageAirFlow" d="M 188 286 C 225 304, 250 280, 282 252" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" class="opacity-0 transition-opacity" />
+
+                <!-- ================= CỤM 2: MẶT CẮT BÁNH XE, PHÂN TỬ KHÍ & DIỆN TÍCH TIẾP XÚC S (GIỮA) ================= -->
+                <g transform="translate(362, 206)">
+                    <!-- Các mũi tên áp suất khí quyển P_atm ép từ bên ngoài vào -->
+                    <g stroke="#38bdf8" stroke-width="2" fill="none">
+                        <path d="M -126 -72 Q -105 -64 -92 -48" />
+                        <polygon points="-90,-45 -98,-48 -92,-54" fill="#38bdf8" />
+                        <path d="M -134 -22 L -102 -22" />
+                        <polygon points="-98,-22 -106,-26 -106,-18" fill="#38bdf8" />
+                        <path d="M 126 -72 Q 105 -64 92 -48" />
+                        <polygon points="90,-45 92,-54 98,-48" fill="#38bdf8" />
+                    </g>
+                    <text x="-138" y="-80" fill="#bae6fd" font-size="11" font-weight="800">P<tspan dy="2" font-size="8">atm</tspan><tspan dy="-2"> = 1.013 bar</tspan></text>
+
+                    <!-- Mũi tên trọng lực F đè từ trên xuống -->
+                    <g transform="translate(0, -168)">
+                        <path d="M -7 0 L 7 0 L 7 36 L 15 36 L 0 54 L -15 36 L -7 36 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.5" />
+                        <text x="20" y="34" fill="#fbbf24" font-size="18" font-weight="900">F = m·g</text>
+                        <text id="stageForceLabel" x="20" y="49" fill="#fde68a" font-size="10.5" font-weight="700">(3924 N)</text>
+                    </g>
+
+                    <!-- Vùng diện tích tiếp xúc S trên mặt bàn thí nghiệm (co giãn thực tế theo độ căng) -->
+                    <ellipse id="stageContactPatch" cx="0" cy="108" rx="68" ry="14" fill="rgba(245, 158, 11, 0.42)" stroke="#fbbf24" stroke-width="2.5" />
+                    <line id="stageTireBottomFlat" x1="-52" y1="106" x2="52" y2="106" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+
+                    <!-- Vỏ lốp xe biến dạng động theo áp suất (căng tròn khi P cao, phình ngang khi P thấp) -->
+                    <path id="stageTireOuterPath" d="M 0 -102 C 58 -102, 104 -56, 104 4 C 104 58, 84 96, 52 106 L -52 106 C -84 96, -104 58, -104 4 C -104 -56, -58 -102, 0 -102 Z"
+                          fill="#1e293b" stroke="#0f172a" stroke-width="3" filter="url(#benchShadow)" />
+                    
+                    <!-- Gai lốp đứt nét -->
+                    <circle cx="0" cy="0" r="96" fill="none" stroke="#0f172a" stroke-width="5" stroke-dasharray="8 8" />
+
+                    <!-- Khoang ruột xe chứa khí nén -->
+                    <circle cx="0" cy="0" r="74" fill="#cbd5e1" stroke="#475569" stroke-width="2.5" />
+                    
+                    <!-- Vành mâm hợp kim trung tâm -->
+                    <circle cx="0" cy="0" r="30" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+
+                    <!-- Lớp mô phỏng chuyển động Brownian của các phân tử khí bên trong ruột xe -->
+                    <g id="stageMoleculesLayer" clip-path="url(#stageTubeClip)"></g>
+
+                    <!-- Các mũi tên áp suất tuyệt đối P_abs đẩy từ trong ra thành lốp -->
+                    <g id="stageInternalArrows" stroke="#0284c7" stroke-width="2.4">
+                        <line x1="0" y1="-34" x2="0" y2="-64" />
+                        <polygon points="0,-69 -4.5,-60 4.5,-60" fill="#0284c7" />
+                        <line x1="0" y1="34" x2="0" y2="64" />
+                        <polygon points="0,69 -4.5,60 4.5,60" fill="#0284c7" />
+                        <line x1="-34" y1="0" x2="-64" y2="0" />
+                        <polygon points="-69,0 -60,-4.5 -60,4.5" fill="#0284c7" />
+                        <line x1="34" y1="0" x2="64" y2="0" />
+                        <polygon points="69,0 60,-4.5 60,4.5" fill="#0284c7" />
+                        <line x1="-24" y1="-24" x2="-46" y2="-46" />
+                        <polygon points="-50,-50 -46,-41 -41,-46" fill="#0284c7" />
+                        <line x1="24" y1="-24" x2="46" y2="-46" />
+                        <polygon points="50,-50 41,-46 46,-41" fill="#0284c7" />
+                    </g>
+
+                    <!-- Van bơm màu vàng đồng -->
+                    <line x1="-80" y1="46" x2="-66" y2="38" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+
+                    <!-- Nhãn P_abs ở tâm vành mâm -->
+                    <text x="0" y="4" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900">P<tspan dy="3" font-size="10">abs</tspan></text>
+
+                    <!-- Đường chỉ chú thích trực tiếp trên hình -->
+                    <!-- Chỉ dẫn P_dư -->
+                    <line x1="48" y1="-54" x2="118" y2="-112" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3 2" />
+                    <circle cx="48" cy="-54" r="3.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
+                    <text x="122" y="-114" fill="#38bdf8" font-size="11.5" font-weight="800">P<tspan dy="2" font-size="8.5">dư</tspan><tspan dy="-2"> = P</tspan><tspan dy="2" font-size="8.5">abs</tspan><tspan dy="-2"> - P</tspan><tspan dy="2" font-size="8.5">atm</tspan></text>
+                    <text id="stageMoleculeStatus" x="122" y="-98" fill="#cbd5e1" font-size="10" font-weight="600">Mật độ khí: Chuẩn (45 hạt)</text>
+
+                    <!-- Chỉ dẫn Diện tích tiếp xúc S -->
+                    <line id="stageSPointer" x1="56" y1="112" x2="118" y2="128" stroke="#fbbf24" stroke-width="1.5" />
+                    <circle id="stageSDot" cx="56" cy="112" r="3.5" fill="#fbbf24" />
+                    <text x="122" y="128" fill="#fbbf24" font-size="12" font-weight="900">Diện tích S = F / P</text>
+                    <text id="stageSStatus" x="122" y="143" fill="#34d399" font-size="10.5" font-weight="700">S ≈ 160 cm² (Lốp chuẩn)</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- 3. HAI THẺ HUD NỔI BÁN TRONG SUỐT HAI BÊN (Glassmorphism rgba(24, 38, 53, 0.86)) -->
+        <div id="hudContainer" class="relative lg:static z-20 px-4 pb-4 lg:p-0 flex flex-col md:flex-row gap-4 lg:block transition-opacity duration-300">
+            
+            <!-- THẺ TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+            <aside class="hud-panel rounded-2xl p-4 w-full lg:w-[272px] lg:fixed lg:left-4 lg:top-[92px] lg:bottom-[76px] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 mb-2.5">
+                        <h3 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase flex items-center">
+                            <i class="fa-solid fa-flask-vial mr-2 text-cyan-400"></i>DỤNG CỤ THÍ NGHIỆM
+                        </h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Bộ chuẩn</span>
+                    </div>
+
+                    <!-- 4 dụng cụ chính kèm dấu tích xanh -->
+                    <ul class="space-y-1.5 text-xs text-slate-200 font-medium mb-3">
+                        <li class="flex items-start space-x-2">
+                            <span class="text-emerald-400 font-black mt-0.5">✓</span>
+                            <span>Máy bơm điện tử đo áp suất dư (Smart Tire Inflator).</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-emerald-400 font-black mt-0.5">✓</span>
+                            <span>Bánh xe mặt cắt ngang &amp; ruột chứa khí (N₂, O₂).</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-emerald-400 font-black mt-0.5">✓</span>
+                            <span>Cảm biến tải trọng thẳng đứng F = m·g.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-emerald-400 font-black mt-0.5">✓</span>
+                            <span>Tấm đo diện tích vết tiếp xúc S trên mặt bàn.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Mục Giải thích hiện tượng có thanh cuộn dọc độc lập -->
+                <div class="flex-1 flex flex-col min-h-[120px] border-t border-slate-600/60 pt-2.5">
+                    <h4 class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wide mb-1.5">
+                        Giải thích hiện tượng
+                    </h4>
+                    <div class="custom-scroll overflow-y-auto pr-1.5 text-[11px] text-slate-300 leading-relaxed space-y-2 bg-[#0f1924]/70 p-2.5 rounded-xl border border-slate-700/70">
+                        <p>
+                            <strong class="text-amber-300">1. Áp suất dư (P<sub>dư</sub>):</strong> Đồng hồ máy bơm đo phần chênh lệch giữa áp suất tuyệt đối trong lốp và áp suất khí quyển:
+                            <span class="block font-bold text-white mt-0.5">P<sub>dư</sub> = P<sub>tuyệt đối</sub> − P<sub>khí quyển</sub></span>
+                        </p>
+                        <p>
+                            <strong class="text-cyan-300">2. Động học phân tử khí:</strong> Khi bơm thêm khí vào ruột xe, mật độ phân tử khí (n = N/V) tăng lên, làm tần số va chạm lên thành ruột tăng → áp suất P tăng.
+                        </p>
+                        <p>
+                            <strong class="text-emerald-300">3. Công thức P = F / S:</strong> Với cùng một tải trọng F = m·g đè xuống, khi lốp được bơm căng (P tăng), vỏ lốp tròn cứng hơn làm diện tích tiếp xúc <strong>S giảm nhỏ</strong> lại.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- THẺ PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+            <aside class="hud-panel rounded-2xl p-4 w-full lg:w-[285px] lg:fixed lg:right-4 lg:top-[92px] lg:bottom-[76px] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 mb-2.5">
+                        <h3 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase flex items-center">
+                            <i class="fa-solid fa-chart-line mr-2 text-cyan-400"></i>THÔNG SỐ &amp; ĐỒ THỊ
+                        </h3>
+                        <button id="hudUnitSwitchBtn" class="text-[10px] px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-300 font-bold transition cursor-pointer">
+                            Đổi bar / PSI
+                        </button>
+                    </div>
+
+                    <!-- 3 ô thông số kỹ thuật số nền tối (#0f1924) -->
+                    <div class="space-y-2">
+                        <!-- Ô 1: Áp suất dư P_dư -->
+                        <div class="bg-[#0f1924] border border-cyan-500/35 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-semibold">Áp suất dư (P<sub>dư</sub>)</div>
+                                <div class="text-[10px] text-cyan-400/80">P<sub>abs</sub>: <span id="hudPabsVal">3.213 bar</span></div>
+                            </div>
+                            <div id="hudPgVal" class="text-base font-black text-cyan-400 tracking-tight">2.20 bar</div>
+                        </div>
+
+                        <!-- Ô 2: Diện tích tiếp xúc S -->
+                        <div class="bg-[#0f1924] border border-amber-500/35 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-semibold">Diện tích tiếp xúc (S)</div>
+                                <div class="text-[10px] text-amber-400/80">S = F / P<sub>tiếp xúc</sub></div>
+                            </div>
+                            <div id="hudAreaVal" class="text-base font-black text-amber-300 tracking-tight">160 cm²</div>
+                        </div>
+
+                        <!-- Ô 3: Tải trọng F & Thời gian bơm -->
+                        <div class="bg-[#0f1924] border border-emerald-500/35 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-semibold">Tải trọng F / Thời gian</div>
+                                <div id="hudMassSub" class="text-[10px] text-emerald-400/80">m = 400 kg (3924 N)</div>
+                            </div>
+                            <div id="hudTimeVal" class="text-sm font-black text-emerald-400">0.0 s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nửa dưới thẻ: Biểu đồ SVG biến thiên S và P theo thời gian thực -->
+                <div class="mt-3 pt-2.5 border-t border-slate-600/60 flex-1 flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                        <span class="text-slate-300">ĐỒ THỊ BIẾN THIÊN THỰC</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-cyan-400">● P<sub>dư</sub></span>
+                            <span class="text-amber-400">● S (cm²)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl p-2 flex-1 flex items-center justify-center min-h-[115px]">
+                        <svg id="realtimeChartSvg" viewBox="0 0 240 110" class="w-full h-full overflow-visible">
+                            <!-- Lưới trục đồ thị -->
+                            <line x1="24" y1="12" x2="24" y2="92" stroke="#475569" stroke-width="1.2" />
+                            <line x1="24" y1="92" x2="232" y2="92" stroke="#475569" stroke-width="1.2" />
+                            <line x1="24" y1="52" x2="232" y2="52" stroke="#334155" stroke-width="0.8" stroke-dasharray="3 3" />
+                            <line x1="24" y1="22" x2="232" y2="22" stroke="#334155" stroke-width="0.8" stroke-dasharray="3 3" />
+
+                            <text x="20" y="18" text-anchor="end" fill="#64748b" font-size="7">Max</text>
+                            <text x="20" y="55" text-anchor="end" fill="#64748b" font-size="7">Mid</text>
+                            <text x="20" y="92" text-anchor="end" fill="#64748b" font-size="7">0</text>
+                            <text x="228" y="103" text-anchor="end" fill="#94a3b8" font-size="7.5">Thời gian t (s)</text>
+
+                            <!-- Đường biểu diễn Áp suất dư P_dư (màu xanh cyan) -->
+                            <polyline id="pressureChartLine" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="24,52" />
+                            <!-- Đường biểu diễn Diện tích tiếp xúc S (màu cam vàng) -->
+                            <polyline id="areaChartLine" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="24,45" />
+                        </svg>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- 4. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY -->
+    <footer class="w-full min-h-[64px] lg:h-[64px] bg-[#162330] border-t border-slate-700/90 px-4 py-2 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-2xl">
+        
+        <!-- Bên trái: 3 nút bấm BẮT ĐẦU (xanh lá), TẠM DỪNG, THIẾT LẬP LẠI -->
+        <div class="flex items-center space-x-2">
+            <button id="btnStartPump" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold tracking-wide shadow-md transition flex items-center space-x-1.5 cursor-pointer">
+                <span>▶</span>
+                <span>BẮT ĐẦU</span>
+            </button>
+            <button id="btnPausePump" class="px-3 py-2 rounded-xl bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-white text-xs font-bold tracking-wide shadow-md transition flex items-center space-x-1.5 cursor-pointer">
+                <span>⏸</span>
+                <span>TẠM DỪNG</span>
+            </button>
+            <button id="btnResetExp" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 text-xs font-bold tracking-wide border border-slate-500/50 transition flex items-center space-x-1.5 cursor-pointer">
+                <span>↻</span>
+                <span>THIẾT LẬP LẠI</span>
+            </button>
+        </div>
+
+        <!-- Ở giữa: Thanh trượt điều chỉnh thông số đầu vào & Thanh tiến trình trạng thái -->
+        <div class="flex-1 max-w-xl flex flex-col sm:flex-row items-center gap-3 px-2">
+            <!-- Thanh trượt áp suất mục tiêu -->
+            <div class="flex items-center space-x-2 w-full sm:w-1/2">
+                <label for="targetSlider" class="text-[11px] font-bold text-cyan-300 whitespace-nowrap">Đích P<sub>dư</sub>:</label>
+                <input id="targetSlider" type="range" min="1.2" max="3.5" step="0.1" value="2.3" class="w-full accent-cyan-400 cursor-pointer">
+                <span id="dockTargetLabel" class="text-xs font-extrabold text-white min-w-[52px] text-right">2.3 bar</span>
+            </div>
+
+            <!-- Thanh trượt tải trọng m & tiến trình -->
+            <div class="flex items-center space-x-2 w-full sm:w-1/2">
+                <label for="massSlider" class="text-[11px] font-bold text-amber-300 whitespace-nowrap">Tải m:</label>
+                <input id="massSlider" type="range" min="250" max="650" step="10" value="400" class="w-full accent-amber-400 cursor-pointer">
+                <span id="dockMassLabel" class="text-xs font-extrabold text-amber-200 min-w-[46px] text-right">400 kg</span>
+            </div>
+        </div>
+
+        <!-- Bên phải: Nút chuyển đổi trạng thái nhanh (Xả hơi non) & Nút Ẩn/Hiện HUD -->
+        <div class="flex items-center space-x-2">
+            <button id="btnDeflateTire" class="px-3 py-2 rounded-xl bg-[#1e3346] hover:bg-[#27425b] text-cyan-300 border border-cyan-500/35 text-xs font-bold transition cursor-pointer" title="Xả lốp về 1.5 bar để quan sát lốp xẹp và S phình to">
+                <i class="fa-solid fa-wind mr-1"></i>Xả non (1.5 bar)
+            </button>
+            <button id="btnToggleHud" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/40 text-xs font-extrabold transition cursor-pointer">
+                🎛️ Ẩn thông số
+            </button>
+        </div>
+    </footer>
+
+    <!-- Hộp thông báo Toast nhỏ gọn -->
+    <div id="toastNotice" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-cyan-400/60 text-white px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 text-xs font-bold z-50 flex items-center space-x-2">
+        <i class="fa-solid fa-circle-info text-cyan-400"></i>
+        <span id="toastNoticeText">Thông báo</span>
+    </div>
+
+    <script>
+        /**
+         * MÔ PHỎNG THÍ NGHIỆM VẬT LÍ 12: ÁP SUẤT DƯ CHẤT KHÍ & ÁP SUẤT TIẾP XÚC LỐP XE
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Biến trạng thái vật lí
+            let currentBar = 2.20;      // Áp suất dư hiện tại (bar)
+            let targetBar = 2.30;       // Áp suất dư mục tiêu (bar)
+            let wheelMassKg = 400;      // Tải trọng lên bánh xe (kg)
+            let isPumping = false;      // Trạng thái bơm
+            let isPsiUnit = false;      // Đơn vị hiển thị (false = bar, true = PSI)
+            let hudVisible = true;      // Trạng thái ẩn/hiện 2 thẻ HUD
+            let elapsedTime = 0.0;      // Thời gian thí nghiệm (giây)
+            let pumpTimer = null;
+
+            // Dữ liệu lịch sử cho đồ thị thời gian thực
+            const maxHistoryPoints = 40;
+            let historyData = [];
+
+            // Tham chiếu DOM
+            const stageGaugeArc = document.getElementById('stageGaugeArc');
+            const stageGaugeText = document.getElementById('stageGaugeText');
+            const stageGaugeUnit = document.getElementById('stageGaugeUnit');
+            const stageTargetHint = document.getElementById('stageTargetHint');
+            const pumpLedIndicator = document.getElementById('pumpLedIndicator');
+            const stagePumpHandle = document.getElementById('stagePumpHandle');
+            const stageAirFlow = document.getElementById('stageAirFlow');
+
+            const stageMoleculesLayer = document.getElementById('stageMoleculesLayer');
+            const stageInternalArrows = document.getElementById('stageInternalArrows');
+            const stageMoleculeStatus = document.getElementById('stageMoleculeStatus');
+            const stageForceLabel = document.getElementById('stageForceLabel');
+            const stageContactPatch = document.getElementById('stageContactPatch');
+            const stageTireBottomFlat = document.getElementById('stageTireBottomFlat');
+            const stageTireOuterPath = document.getElementById('stageTireOuterPath');
+            const stageSPointer = document.getElementById('stageSPointer');
+            const stageSDot = document.getElementById('stageSDot');
+            const stageSStatus = document.getElementById('stageSStatus');
+
+            // DOM thẻ HUD phải
+            const hudPgVal = document.getElementById('hudPgVal');
+            const hudPabsVal = document.getElementById('hudPabsVal');
+            const hudAreaVal = document.getElementById('hudAreaVal');
+            const hudMassSub = document.getElementById('hudMassSub');
+            const hudTimeVal = document.getElementById('hudTimeVal');
+            const pressureChartLine = document.getElementById('pressureChartLine');
+            const areaChartLine = document.getElementById('areaChartLine');
+            const hudUnitSwitchBtn = document.getElementById('hudUnitSwitchBtn');
+            const hudContainer = document.getElementById('hudContainer');
+
+            // DOM thanh Dock điều khiển
+            const btnStartPump = document.getElementById('btnStartPump');
+            const btnPausePump = document.getElementById('btnPausePump');
+            const btnResetExp = document.getElementById('btnResetExp');
+            const btnDeflateTire = document.getElementById('btnDeflateTire');
+            const btnToggleHud = document.getElementById('btnToggleHud');
+            const targetSlider = document.getElementById('targetSlider');
+            const massSlider = document.getElementById('massSlider');
+            const dockTargetLabel = document.getElementById('dockTargetLabel');
+            const dockMassLabel = document.getElementById('dockMassLabel');
+
+            // Hiển thị thông báo ngắn
+            let toastTimer;
+            function showToast(msg) {
+                const box = document.getElementById('toastNotice');
+                const txt = document.getElementById('toastNoticeText');
+                txt.textContent = msg;
+                box.classList.remove('opacity-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2600);
+            }
+
+            // Khởi tạo 75 phân tử khí chuyển động Brownian bên trong ruột xe
+            const MAX_MOLECULES = 75;
+            const molecules = [];
+            const svgNS = "http://www.w3.org/2000/svg";
+
+            function initMolecules() {
+                for (let i = 0; i < MAX_MOLECULES; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 33 + Math.random() * 38;
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
+                    const speed = 0.75 + Math.random() * 1.1;
+                    const dir = Math.random() * Math.PI * 2;
+
+                    const dot = document.createElementNS(svgNS, "circle");
+                    dot.setAttribute("r", i % 4 === 0 ? "2.8" : "2.1");
+                    dot.setAttribute("fill", i % 5 === 0 ? "#ea580c" : "#0284c7");
+                    dot.setAttribute("opacity", "0.9");
+                    stageMoleculesLayer.appendChild(dot);
+
+                    molecules.push({
+                        x, y,
+                        vx: Math.cos(dir) * speed,
+                        vy: Math.sin(dir) * speed,
+                        el: dot
+                    });
+                }
+            }
+
+            // Vòng lặp hoạt ảnh phân tử khí (requestAnimationFrame)
+            function animateMolecules() {
+                const pAbs = currentBar + 1.013;
+                const activeCount = Math.min(MAX_MOLECULES, Math.max(15, Math.round(pAbs * 16)));
+                const speedFactor = 0.75 + (currentBar / 2.5) * 0.9;
+                const rInner = 32;
+                const rOuter = 71.5;
+
+                for (let i = 0; i < MAX_MOLECULES; i++) {
+                    const m = molecules[i];
+                    if (i >= activeCount) {
+                        m.el.style.display = "none";
+                        continue;
+                    }
+                    m.el.style.display = "block";
+
+                    m.x += m.vx * speedFactor;
+                    m.y += m.vy * speedFactor;
+
+                    const dist = Math.hypot(m.x, m.y);
+                    if (dist > rOuter) {
+                        const nx = m.x / dist;
+                        const ny = m.y / dist;
+                        const dot = m.vx * nx + m.vy * ny;
+                        m.vx -= 2 * dot * nx;
+                        m.vy -= 2 * dot * ny;
+                        m.x = nx * rOuter;
+                        m.y = ny * rOuter;
+                    } else if (dist < rInner) {
+                        const nx = m.x / dist;
+                        const ny = m.y / dist;
+                        const dot = m.vx * nx + m.vy * ny;
+                        m.vx -= 2 * dot * nx;
+                        m.vy -= 2 * dot * ny;
+                        m.x = nx * rInner;
+                        m.y = ny * rInner;
+                    }
+
+                    m.el.setAttribute("cx", m.x.toFixed(1));
+                    m.el.setAttribute("cy", m.y.toFixed(1));
+                }
+
+                requestAnimationFrame(animateMolecules);
+            }
+
+            // Quy đổi đơn vị bar / PSI
+            function formatVal(barVal, withUnit = true) {
+                if (isPsiUnit) {
+                    const psi = barVal * 14.5038;
+                    return withUnit ? `${psi.toFixed(1)} PSI` : psi.toFixed(1);
+                }
+                return withUnit ? `${barVal.toFixed(2)} bar` : barVal.toFixed(2);
+            }
+
+            // Cập nhật biểu đồ SVG thời gian thực
+            function pushChartPoint(barVal, areaCm2) {
+                historyData.push({ bar: barVal, area: areaCm2 });
+                if (historyData.length > maxHistoryPoints) {
+                    historyData.shift();
+                }
+
+                const startX = 24;
+                const width = 206;
+                const bottomY = 92;
+                const height = 76;
+
+                let pPoints = [];
+                let sPoints = [];
+
+                historyData.forEach((pt, idx) => {
+                    const x = startX + (historyData.length === 1 ? 0 : (idx / (maxHistoryPoints - 1)) * width);
+                    // Chuẩn hóa bar (0 -> 3.6 bar)
+                    const normP = Math.min(1, Math.max(0, pt.bar / 3.6));
+                    const yP = bottomY - normP * height;
+                    pPoints.push(`${x.toFixed(1)},${yP.toFixed(1)}`);
+
+                    // Chuẩn hóa diện tích S (60 -> 320 cm²)
+                    const normS = Math.min(1, Math.max(0, (pt.area - 60) / 260));
+                    const yS = bottomY - normS * height;
+                    sPoints.push(`${x.toFixed(1)},${yS.toFixed(1)}`);
+                });
+
+                pressureChartLine.setAttribute("points", pPoints.join(" "));
+                areaChartLine.setAttribute("points", sPoints.join(" "));
+            }
+
+            // Cập nhật toàn bộ giao diện, mô hình SVG & thông số HUD
+            function updateSimulation() {
+                // 1. Tính toán vật lí
+                const pAbs = currentBar + 1.013;
+                const forceN = wheelMassKg * 9.81;
+                const effectivePressurePa = Math.max(0.5, currentBar + 0.25) * 100000;
+                const areaCm2 = (forceN / effectivePressurePa) * 10000;
+                const activeMolecules = Math.min(MAX_MOLECULES, Math.max(15, Math.round(pAbs * 16)));
+
+                // 2. Cập nhật đồng hồ máy bơm trên Sân khấu
+                stageGaugeText.textContent = formatVal(currentBar, false);
+                stageGaugeUnit.textContent = isPsiUnit ? 'PSI (Pg)' : 'bar (Pg)';
+                stageTargetHint.textContent = `Mục tiêu: ${formatVal(targetBar, true)}`;
+
+                const arcTotal = 118;
+                const progressRatio = Math.min(1, Math.max(0, currentBar / 3.5));
+                stageGaugeArc.style.strokeDashoffset = (arcTotal - progressRatio * arcTotal).toFixed(1);
+
+                // 3. Cập nhật nhãn trọng lực F & mật độ khí
+                stageForceLabel.textContent = `(${Math.round(forceN)} N)`;
+                stageMoleculeStatus.textContent = `Mật độ khí: ${activeMolecules} hạt (P_abs = ${pAbs.toFixed(2)} bar)`;
+
+                const arrowScale = 0.90 + Math.min(0.20, (currentBar - 1.2) * 0.08);
+                stageInternalArrows.setAttribute("transform", `scale(${arrowScale.toFixed(3)})`);
+
+                // 4. Cập nhật biến dạng lốp & diện tích tiếp xúc S = F / P
+                // Lốp bơm căng -> S giảm nhỏ, đáy lốp tiếp xúc hẹp; Lốp non -> S phình rộng
+                const scaleS = Math.max(0.48, Math.min(1.55, areaCm2 / 160));
+                const rxContact = 64 * scaleS;
+                const ryContact = 13 * scaleS;
+                const halfFlat = 48 * scaleS;
+                const sideBulge = (scaleS - 0.48) * 20;
+
+                stageContactPatch.setAttribute("rx", rxContact.toFixed(1));
+                stageContactPatch.setAttribute("ry", ryContact.toFixed(1));
+                stageTireBottomFlat.setAttribute("x1", (-halfFlat).toFixed(1));
+                stageTireBottomFlat.setAttribute("x2", halfFlat.toFixed(1));
+
+                const tirePath = `M 0 -102 C ${58 + sideBulge * 0.4} -102, ${102 + sideBulge} -54, ${102 + sideBulge * 0.9} 4 C ${100 + sideBulge * 0.7} 58, ${76 + sideBulge * 0.5} 96, ${halfFlat.toFixed(1)} 106 L ${(-halfFlat).toFixed(1)} 106 C ${-76 - sideBulge * 0.5} 96, ${-100 - sideBulge * 0.7} 58, ${-102 - sideBulge * 0.9} 4 C ${-102 - sideBulge} -54, ${-58 - sideBulge * 0.4} -102, 0 -102 Z`;
+                stageTireOuterPath.setAttribute("d", tirePath);
+
+                stageSDot.setAttribute("cx", rxContact.toFixed(1));
+                stageSPointer.setAttribute("x1", rxContact.toFixed(1));
+
+                if (currentBar >= 2.4) {
+                    stageSStatus.textContent = `S ≈ ${Math.round(areaCm2)} cm² (Bơm căng → S giảm nhỏ)`;
+                    stageSStatus.setAttribute("fill", "#34d399");
+                } else if (currentBar >= 1.9) {
+                    stageSStatus.textContent = `S ≈ ${Math.round(areaCm2)} cm² (Áp suất chuẩn)`;
+                    stageSStatus.setAttribute("fill", "#38bdf8");
+                } else {
+                    stageSStatus.textContent = `S ≈ ${Math.round(areaCm2)} cm² (Lốp non → S phình lớn)`;
+                    stageSStatus.setAttribute("fill", "#fbbf24");
+                }
+
+                // 5. Cập nhật thẻ HUD phải & thanh Dock
+                hudPgVal.textContent = formatVal(currentBar, true);
+                hudPabsVal.textContent = `${pAbs.toFixed(3)} bar`;
+                hudAreaVal.textContent = `${Math.round(areaCm2)} cm²`;
+                hudMassSub.textContent = `m = ${wheelMassKg} kg (${Math.round(forceN)} N)`;
+                hudTimeVal.textContent = `${elapsedTime.toFixed(1)} s`;
+
+                dockTargetLabel.textContent = formatVal(targetBar, true);
+                dockMassLabel.textContent = `${wheelMassKg} kg`;
+
+                pushChartPoint(currentBar, areaCm2);
+            }
+
+            // Điều khiển bật/tắt quá trình bơm
+            function setPumping(active) {
+                isPumping = active;
+                if (active) {
+                    stagePumpHandle.classList.add('pumping-handle');
+                    stageAirFlow.classList.remove('opacity-0');
+                    stageAirFlow.classList.add('air-pipe-active');
+                    pumpLedIndicator.setAttribute('fill', '#34d399');
+
+                    clearInterval(pumpTimer);
+                    pumpTimer = setInterval(() => {
+                        elapsedTime += 0.1;
+                        const diff = targetBar - currentBar;
+                        if (Math.abs(diff) <= 0.015) {
+                            currentBar = targetBar;
+                            updateSimulation();
+                            setPumping(false);
+                            showToast(`Đã đạt áp suất mục tiêu ${formatVal(targetBar)}!`);
+                        } else {
+                            currentBar = +(currentBar + (diff > 0 ? 0.02 : -0.02)).toFixed(2);
+                            updateSimulation();
+                        }
+                    }, 110);
+                } else {
+                    clearInterval(pumpTimer);
+                    stagePumpHandle.classList.remove('pumping-handle');
+                    stageAirFlow.classList.add('opacity-0');
+                    stageAirFlow.classList.remove('air-pipe-active');
+                    pumpLedIndicator.setAttribute('fill', '#64748b');
+                }
+            }
+
+            // Gán sự kiện cho các nút điều khiển Dock & HUD
+            btnStartPump.addEventListener('click', () => {
+                if (Math.abs(currentBar - targetBar) < 0.01) {
+                    targetBar = Math.min(3.5, +(targetBar + 0.2).toFixed(1));
+                    targetSlider.value = targetBar;
+                }
+                setPumping(true);
+            });
+
+            btnPausePump.addEventListener('click', () => {
+                setPumping(false);
+                showToast('Đã tạm dừng bơm thí nghiệm.');
+            });
+
+            btnResetExp.addEventListener('click', () => {
+                setPumping(false);
+                currentBar = 2.20;
+                targetBar = 2.30;
+                wheelMassKg = 400;
+                elapsedTime = 0.0;
+                targetSlider.value = 2.3;
+                massSlider.value = 400;
+                historyData = [];
+                updateSimulation();
+                showToast('Đã thiết lập lại thí nghiệm về trạng thái ban đầu.');
+            });
+
+            btnDeflateTire.addEventListener('click', () => {
+                setPumping(false);
+                currentBar = 1.50;
+                targetBar = 2.50;
+                targetSlider.value = 2.5;
+                updateSimulation();
+                showToast('Đã xả non lốp về 1.5 bar: S phình lớn! Nhấn BẮT ĐẦU để bơm căng.');
+            });
+
+            targetSlider.addEventListener('input', (e) => {
+                targetBar = parseFloat(e.target.value);
+                updateSimulation();
+            });
+
+            massSlider.addEventListener('input', (e) => {
+                wheelMassKg = parseInt(e.target.value, 10);
+                updateSimulation();
+            });
+
+            hudUnitSwitchBtn.addEventListener('click', () => {
+                isPsiUnit = !isPsiUnit;
+                updateSimulation();
+                showToast(`Đã chuyển đơn vị đo sang ${isPsiUnit ? 'PSI' : 'bar'}`);
+            });
+
+            btnToggleHud.addEventListener('click', () => {
+                hudVisible = !hudVisible;
+                if (hudVisible) {
+                    hudContainer.classList.remove('hidden');
+                    btnToggleHud.textContent = '🎛️ Ẩn thông số';
+                } else {
+                    hudContainer.classList.add('hidden');
+                    btnToggleHud.textContent = '🎛️ Hiện thông số';
+                }
+            });
+
+            // Khởi chạy ban đầu
+            initMolecules();
+            animateMolecules();
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>

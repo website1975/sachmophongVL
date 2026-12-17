@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Thí Nghiệm: Cân Lực Từ & Đo Cảm Ứng Từ - Vật Lí 12</title>
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & Roboto Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+        }
+        .font-mono-tech {
+            font-family: 'Roboto Mono', monospace;
+        }
+        /* Custom Scrollbar for Glassmorphism Cards */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.8);
+        }
+        /* Lab Grid Pattern */
+        .lab-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        /* Header Diagonal Ribbon Clip */
+        .header-ribbon {
+            clip-path: polygon(0 0, 100% 0, 94% 100%, 0% 100%);
+        }
+        /* Glassmorphism HUD */
+        .hud-glass {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+        }
+        /* Range Slider Custom Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #fbbf24;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+            border: 2px solid #fff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 3px;
+        }
+        /* Flow Animation for Current */
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .current-flow-anim {
+            stroke-dasharray: 6 6;
+            animation: dashFlow 0.8s linear infinite;
+        }
+        .current-flow-reverse {
+            stroke-dasharray: 6 6;
+            animation: dashFlow 0.8s linear infinite reverse;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col justify-between select-none">
+
+    <!-- ================= 1. HEADER CỐ ĐỊNH ================= -->
+    <header class="relative w-full h-auto lg:h-[82px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 flex flex-col lg:flex-row shadow-lg">
+        
+        <!-- Huy hiệu hình khiên góc trên trái -->
+        <div class="hidden sm:flex items-center justify-center pl-3 pr-2 py-1 z-20 shrink-0">
+            <div class="relative w-[68px] h-[74px] flex flex-col items-center justify-center">
+                <!-- SVG Shield Badge -->
+                <svg viewBox="0 0 100 110" class="w-full h-full drop-shadow-md">
+                    <path d="M50 4 L92 20 L92 60 C92 85 50 105 50 105 C50 105 8 85 8 60 L8 20 Z" fill="#182b3e" stroke="#fbbf24" stroke-width="4"/>
+                    <path d="M50 10 L86 24 L86 58 C86 80 50 98 50 98 C50 98 14 80 14 58 L14 24 Z" fill="none" stroke="#d97706" stroke-width="1.5"/>
+                    <!-- Atom Icon -->
+                    <circle cx="50" cy="48" r="5" fill="#fbbf24"/>
+                    <ellipse cx="50" cy="48" rx="22" ry="8" transform="rotate(30 50 48)" fill="none" stroke="#fde68a" stroke-width="2"/>
+                    <ellipse cx="50" cy="48" rx="22" ry="8" transform="rotate(-30 50 48)" fill="none" stroke="#fde68a" stroke-width="2"/>
+                    <ellipse cx="50" cy="48" rx="22" ry="8" transform="rotate(90 50 48)" fill="none" stroke="#fde68a" stroke-width="2"/>
+                    <!-- Badge Text -->
+                    <text x="50" y="21" font-size="6.5" font-weight="bold" fill="#fde68a" text-anchor="middle" letter-spacing="0.5">NỀN TẢNG VẬT LÍ</text>
+                    <text x="50" y="77" font-size="6.5" font-weight="bold" fill="#ffffff" text-anchor="middle">MÔ PHỎNG</text>
+                    <text x="50" y="85" font-size="6.5" font-weight="bold" fill="#ffffff" text-anchor="middle">THÍ NGHIỆM</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Phần bên trái (~62%): Dải ruy-băng vàng cam + nhãn phụ -->
+        <div class="w-full lg:w-[60%] flex flex-col justify-between relative">
+            <div class="header-ribbon bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] py-2 px-4 lg:pl-3 lg:pr-12 shadow-md flex items-center">
+                <h1 class="text-white font-extrabold text-lg sm:text-xl lg:text-2xl tracking-wide uppercase drop-shadow">
+                    CHƯƠNG 3: VẬT LÝ TỪ TRƯỜNG
+                </h1>
+            </div>
+            <div class="px-4 lg:pl-3 py-1 flex items-center gap-2 text-xs sm:text-sm text-amber-200/90 font-medium">
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>Sách mô phỏng thí nghiệm - Vật lí 12</span>
+            </div>
+        </div>
+
+        <!-- Phần bên phải (~40%): Thanh vàng nhạt trên + Tên thí nghiệm dưới -->
+        <div class="w-full lg:w-[40%] flex flex-col justify-between bg-[#162330] lg:-ml-4">
+            <div class="bg-[#fde68a] text-[#162330] py-1 px-4 text-center font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow-sm">
+                VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </div>
+            <div class="flex-1 flex items-center justify-center px-3 py-1.5">
+                <h2 class="text-white font-bold text-base sm:text-lg lg:text-xl text-center tracking-tight">
+                    Cân Lực Từ &amp; Đo Cảm Ứng Từ
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) ================= -->
+    <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+        
+        <!-- Nền 2 mảng: Tường phòng thí nghiệm (62%) & Mặt bàn sáng bóng (38%) -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col z-0">
+            <div class="h-[62%] w-full bg-gradient-to-b from-[#1b2a38] to-[#263849] lab-grid border-b border-slate-600/50"></div>
+            <div class="h-[38%] w-full bg-gradient-to-b from-[#94a3b8] via-[#78889c] to-[#64748b] shadow-inner"></div>
+        </div>
+
+        <!-- MÔ HÌNH DỤNG CỤ THÍ NGHIỆM SVG ĐỘNG HỌC Ở TRUNG TÂM -->
+        <div class="relative z-10 w-full h-[460px] sm:h-[520px] lg:h-full flex items-center justify-center px-2 lg:px-64">
+            <svg id="labSvg" viewBox="0 0 980 540" class="w-full h-full max-w-[1050px] max-h-full drop-shadow-2xl" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <!-- Wood Box Gradients -->
+                    <linearGradient id="woodFront" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#8b5a2b"/>
+                        <stop offset="50%" stop-color="#704214"/>
+                        <stop offset="100%" stop-color="#54300d"/>
+                    </linearGradient>
+                    <linearGradient id="woodTop" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#a46e38"/>
+                        <stop offset="100%" stop-color="#825224"/>
+                    </linearGradient>
+                    <!-- Metal Gradients -->
+                    <linearGradient id="metalSilver" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#cbd5e1"/>
+                        <stop offset="50%" stop-color="#f1f5f9"/>
+                        <stop offset="100%" stop-color="#94a3b8"/>
+                    </linearGradient>
+                    <linearGradient id="ironCore" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#64748b"/>
+                        <stop offset="50%" stop-color="#475569"/>
+                        <stop offset="100%" stop-color="#334155"/>
+                    </linearGradient>
+                    <!-- Copper Coil Gradient -->
+                    <linearGradient id="copperCoil" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#b45309"/>
+                        <stop offset="30%" stop-color="#f59e0b"/>
+                        <stop offset="70%" stop-color="#d97706"/>
+                        <stop offset="100%" stop-color="#78350f"/>
+                    </linearGradient>
+                    <!-- Power Supply Box -->
+                    <linearGradient id="psuBody" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f8fafc"/>
+                        <stop offset="100%" stop-color="#cbd5e1"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- ================= NGUỒN ĐIỆN AC-DC (13) ================= -->
+                <g id="power-supply" transform="translate(45, 310)">
+                    <!-- Handle -->
+                    <path d="M55 0 L55 -16 L155 -16 L155 0" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linejoin="round"/>
+                    <rect x="65" y="-20" width="80" height="8" rx="4" fill="#cbd5e1"/>
+                    <!-- Main Casing -->
+                    <rect x="0" y="0" width="210" height="145" rx="6" fill="url(#psuBody)" stroke="#475569" stroke-width="2"/>
+                    <rect x="8" y="8" width="194" height="129" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+                    <!-- Title -->
+                    <text x="148" y="24" font-size="8.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">AC-DC POWER SUPPLY</text>
+                    <text x="20" y="24" font-size="7" font-weight="700" fill="#334155">NGUỒN 12V</text>
+                    <!-- Output Terminals -->
+                    <text x="32" y="55" font-size="9" font-weight="bold" fill="#334155">AC</text>
+                    <circle cx="38" cy="70" r="7" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                    <circle cx="38" cy="95" r="7" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                    
+                    <text x="68" y="55" font-size="9" font-weight="bold" fill="#dc2626">+ DC -</text>
+                    <circle cx="65" cy="70" r="7" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                    <circle cx="65" cy="95" r="7" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+
+                    <!-- Power Indicator LED & Switch -->
+                    <circle id="psu-led" cx="105" cy="58" r="6" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                    <text x="105" y="47" font-size="7" font-weight="bold" fill="#334155" text-anchor="middle">ON</text>
+                    <!-- Power Toggle Button -->
+                    <g class="cursor-pointer" onclick="toggleExperiment()">
+                        <rect x="93" y="82" width="24" height="24" rx="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                        <text x="105" y="97" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">I/O</text>
+                    </g>
+
+                    <!-- Voltage Knob -->
+                    <circle cx="162" cy="82" r="24" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+                    <line id="psu-knob-line" x1="162" y1="82" x2="162" y2="62" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+                    <text x="162" y="120" font-size="8" font-weight="bold" fill="#334155" text-anchor="middle">3V - 6V - 12V</text>
+                    
+                    <!-- Rubber Feet -->
+                    <rect x="15" y="145" width="20" height="6" rx="2" fill="#1e293b"/>
+                    <rect x="175" y="145" width="20" height="6" rx="2" fill="#1e293b"/>
+                </g>
+
+                <!-- Dây nối từ nguồn điện (13) sang hộp gỗ -->
+                <path d="M110 380 C160 445, 230 445, 290 410" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <path d="M110 405 C165 460, 235 460, 290 425" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- ================= HỘP GỖ ĐẾ THÍ NGHIỆM ================= -->
+                <g id="wooden-base" transform="translate(290, 265)">
+                    <!-- Top Deck -->
+                    <polygon points="15,0 595,0 610,18 0,18" fill="url(#woodTop)" stroke="#451a03" stroke-width="1.5"/>
+                    <!-- Front Panel -->
+                    <rect x="0" y="18" width="610" height="172" rx="3" fill="url(#woodFront)" stroke="#451a03" stroke-width="2"/>
+                    <!-- Inner Recessed Panel -->
+                    <rect x="14" y="30" width="582" height="148" rx="2" fill="#633910" stroke="#451a03" stroke-width="1.5"/>
+                    <!-- Base Feet -->
+                    <rect x="20" y="190" width="32" height="7" rx="2" fill="#1e293b"/>
+                    <rect x="558" y="190" width="32" height="7" rx="2" fill="#1e293b"/>
+
+                    <!-- Công tắc đảo chiều (8) - Dòng qua nam châm điện -->
+                    <g transform="translate(42, 65)" class="cursor-pointer" onclick="reverseMagnetCurrent()">
+                        <rect x="0" y="0" width="34" height="64" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+                        <rect x="5" y="6" width="24" height="14" rx="2" fill="#ef4444"/>
+                        <text x="17" y="16" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">THUẬN</text>
+                        <rect x="5" y="44" width="24" height="14" rx="2" fill="#3b82f6"/>
+                        <text x="17" y="54" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">NGHỊCH</text>
+                        <!-- Toggle Lever -->
+                        <circle cx="17" cy="32" r="7" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                        <line id="switch8-lever" x1="17" y1="32" x2="17" y2="16" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Ampe kế (5) - Đo dòng điện qua nam châm điện I_m -->
+                    <g transform="translate(92, 46)">
+                        <rect x="0" y="0" width="132" height="114" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+                        <rect x="8" y="8" width="116" height="68" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                        <!-- Scale Arc -->
+                        <path d="M22 62 A 52 52 0 0 1 110 62" fill="none" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Ticks -->
+                        <line x1="25" y1="59" x2="29" y2="54" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="42" y1="45" x2="45" y2="40" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="66" y1="39" x2="66" y2="33" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="90" y1="45" x2="87" y2="40" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="107" y1="59" x2="103" y2="54" stroke="#334155" stroke-width="1.5"/>
+                        <text x="66" y="55" font-size="11" font-weight="800" fill="#1e293b" text-anchor="middle">A₁ (Từ trường)</text>
+                        <text x="24" y="71" font-size="8" fill="#475569">0</text>
+                        <text x="66" y="30" font-size="8" fill="#475569" text-anchor="middle">1.0</text>
+                        <text x="108" y="71" font-size="8" fill="#475569" text-anchor="end">2.0A</text>
+                        <!-- Needle -->
+                        <line id="meter5-needle" x1="66" y1="74" x2="28" y2="56" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="66" cy="74" r="4" fill="#1e293b"/>
+                        <!-- Digital Readout inside Meter -->
+                        <rect x="26" y="83" width="80" height="22" rx="3" fill="#0f172a"/>
+                        <text id="meter5-val" x="66" y="98" class="font-mono-tech" font-size="11" font-weight="bold" fill="#38bdf8" text-anchor="middle">1.20 A</text>
+                    </g>
+
+                    <!-- Hai núm biến trở xoay (7) -->
+                    <g transform="translate(242, 72)">
+                        <circle cx="24" cy="32" r="22" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+                        <circle cx="24" cy="32" r="16" fill="#334155" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
+                        <line id="knob7a-line" x1="24" y1="32" x2="24" y2="14" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="24" y="68" font-size="8" font-weight="bold" fill="#fde68a" text-anchor="middle">BIẾN TRỞ 1</text>
+
+                        <circle cx="82" cy="32" r="22" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+                        <circle cx="82" cy="32" r="16" fill="#334155" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
+                        <line id="knob7b-line" x1="82" y1="32" x2="82" y2="14" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="82" y="68" font-size="8" font-weight="bold" fill="#fde68a" text-anchor="middle">BIẾN TRỞ 2</text>
+                    </g>
+
+                    <!-- Ampe kế (6) - Đo dòng điện qua khung dây I -->
+                    <g transform="translate(362, 46)">
+                        <rect x="0" y="0" width="132" height="114" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+                        <rect x="8" y="8" width="116" height="68" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                        <!-- Scale Arc -->
+                        <path d="M22 62 A 52 52 0 0 1 110 62" fill="none" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="25" y1="59" x2="29" y2="54" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="42" y1="45" x2="45" y2="40" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="66" y1="39" x2="66" y2="33" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="90" y1="45" x2="87" y2="40" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="107" y1="59" x2="103" y2="54" stroke="#334155" stroke-width="1.5"/>
+                        <text x="66" y="55" font-size="11" font-weight="800" fill="#1e293b" text-anchor="middle">A₂ (Khung dây)</text>
+                        <text x="24" y="71" font-size="8" fill="#475569">0</text>
+                        <text x="66" y="30" font-size="8" fill="#475569" text-anchor="middle">1.5</text>
+                        <text x="108" y="71" font-size="8" fill="#475569" text-anchor="end">3.0A</text>
+                        <!-- Needle -->
+                        <line id="meter6-needle" x1="66" y1="74" x2="28" y2="56" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="66" cy="74" r="4" fill="#1e293b"/>
+                        <!-- Digital Readout -->
+                        <rect x="26" y="83" width="80" height="22" rx="3" fill="#0f172a"/>
+                        <text id="meter6-val" x="66" y="98" class="font-mono-tech" font-size="11" font-weight="bold" fill="#fbbf24" text-anchor="middle">1.50 A</text>
+                    </g>
+
+                    <!-- Công tắc đảo chiều (9) - Dòng qua khung dây -->
+                    <g transform="translate(514, 65)" class="cursor-pointer" onclick="reverseCoilCurrent()">
+                        <rect x="0" y="0" width="34" height="64" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+                        <rect x="5" y="6" width="24" height="14" rx="2" fill="#ef4444"/>
+                        <text x="17" y="16" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">+ I</text>
+                        <rect x="5" y="44" width="24" height="14" rx="2" fill="#3b82f6"/>
+                        <text x="17" y="54" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">- I</text>
+                        <circle cx="17" cy="32" r="7" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                        <line id="switch9-lever" x1="17" y1="32" x2="17" y2="16" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                </g>
+
+                <!-- ================= NAM CHÂM ĐIỆN CHỮ U (1) & ĐẾ GỖ (12) ================= -->
+                <g id="electromagnet" transform="translate(720, 165)">
+                    <!-- Wooden Spacer Block (12) -->
+                    <rect x="18" y="92" width="96" height="12" rx="2" fill="#a46e38" stroke="#451a03" stroke-width="1.5"/>
+                    <!-- Copper Winding Coil at Bottom -->
+                    <rect x="26" y="54" width="80" height="38" rx="4" fill="url(#copperCoil)" stroke="#78350f" stroke-width="1.5"/>
+                    <!-- Coil Windings Detail -->
+                    <g stroke="#fef3c7" stroke-opacity="0.35" stroke-width="1">
+                        <line x1="34" y1="54" x2="34" y2="92"/>
+                        <line x1="42" y1="54" x2="42" y2="92"/>
+                        <line x1="50" y1="54" x2="50" y2="92"/>
+                        <line x1="58" y1="54" x2="58" y2="92"/>
+                        <line x1="66" y1="54" x2="66" y2="92"/>
+                        <line x1="74" y1="54" x2="74" y2="92"/>
+                        <line x1="82" y1="54" x2="82" y2="92"/>
+                        <line x1="90" y1="54" x2="90" y2="92"/>
+                        <line x1="98" y1="54" x2="98" y2="92"/>
+                    </g>
+                    <!-- U-Shaped Laminated Iron Core -->
+                    <!-- Left Pole (Front-Left) -->
+                    <rect x="8" y="0" width="32" height="96" rx="2" fill="url(#ironCore)" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Right Pole (Back-Right) -->
+                    <rect x="92" y="0" width="32" height="96" rx="2" fill="url(#ironCore)" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Bottom Yoke -->
+                    <rect x="8" y="82" width="116" height="16" rx="2" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Bolts on Core -->
+                    <circle cx="24" cy="18" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+                    <circle cx="24" cy="56" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+                    <circle cx="108" cy="18" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+                    <circle cx="108" cy="56" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+
+                    <!-- Magnetic Pole Badges (N / S) -->
+                    <g id="pole-left-badge" transform="translate(24, 37)">
+                        <rect x="-11" y="-10" width="22" height="20" rx="4" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+                        <text id="pole-left-text" x="0" y="4" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                    </g>
+                    <g id="pole-right-badge" transform="translate(108, 37)">
+                        <rect x="-11" y="-10" width="22" height="20" rx="4" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+                        <text id="pole-right-text" x="0" y="4" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">S</text>
+                    </g>
+
+                    <!-- Magnetic Field Lines (B) between Poles -->
+                    <g id="b-field-group" opacity="0.85">
+                        <line x1="42" y1="22" x2="90" y2="22" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <line x1="42" y1="37" x2="90" y2="37" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <line x1="42" y1="52" x2="90" y2="52" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <!-- Arrowheads for B -->
+                        <polygon id="b-arrow-1" points="86,18 92,22 86,26" fill="#38bdf8"/>
+                        <polygon id="b-arrow-2" points="86,33 92,37 86,41" fill="#38bdf8"/>
+                        <polygon id="b-arrow-3" points="86,48 92,52 86,56" fill="#38bdf8"/>
+                        <text x="66" y="12" font-size="12" font-weight="900" fill="#38bdf8" text-anchor="middle">B⃗</text>
+                    </g>
+                </g>
+
+                <!-- ================= TRỤ ĐỠ ĐÒN CÂN TRUNG TÂM ================= -->
+                <g id="center-pillar" transform="translate(575, 58)">
+                    <!-- Base Plate -->
+                    <rect x="-26" y="198" width="68" height="9" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Vertical Column -->
+                    <rect x="-8" y="0" width="32" height="198" rx="2" fill="url(#metalSilver)" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Zero Equilibrium Reference Scale on Pillar -->
+                    <rect x="-2" y="152" width="20" height="22" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+                    <line x1="-2" y1="163" x2="18" y2="163" stroke="#dc2626" stroke-width="2"/>
+                    <text x="24" y="166" font-size="8" font-weight="bold" fill="#fde68a">Vạch 0</text>
+                    <!-- Fulcrum Bracket -->
+                    <rect x="-24" y="12" width="64" height="10" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                </g>
+
+                <!-- ================= GIÁ ĐỠ LỰC KẾ BÊN TRÁI ================= -->
+                <g id="dynamometer-stand" transform="translate(390, 225)">
+                    <rect x="0" y="28" width="44" height="12" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                    <rect x="14" y="14" width="16" height="14" fill="#94a3b8" stroke="#334155" stroke-width="1"/>
+                    <!-- Adjustment Nut -->
+                    <rect x="8" y="0" width="28" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Hook Ring -->
+                    <circle cx="22" cy="-5" r="4" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                </g>
+
+                <!-- ================= LỰC KẾ LÒ XO (11) ================= -->
+                <g id="dynamometer-group">
+                    <!-- Bottom Tension String to Stand -->
+                    <line id="dyn-bottom-wire" x1="412" y1="220" x2="412" y2="182" stroke="#e2e8f0" stroke-width="1.8"/>
+                    <!-- Dynamometer Casing (moves slightly or stretches spring) -->
+                    <g id="dynamometer-body" transform="translate(402, 82)">
+                        <!-- Top Hook -->
+                        <path d="M10 -12 C10 -18, 16 -18, 16 -12 L10 -4" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                        <!-- Outer Tube -->
+                        <rect x="0" y="0" width="20" height="96" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+                        <!-- Red Top Cap -->
+                        <rect x="1" y="1" width="18" height="24" rx="3" fill="#dc2626"/>
+                        <text x="10" y="15" font-size="6.5" font-weight="bold" fill="#fff" text-anchor="middle">0.5N</text>
+                        <!-- Scale Markings -->
+                        <line x1="4" y1="32" x2="10" y2="32" stroke="#334155" stroke-width="1"/>
+                        <line x1="4" y1="44" x2="12" y2="44" stroke="#334155" stroke-width="1"/>
+                        <line x1="4" y1="56" x2="10" y2="56" stroke="#334155" stroke-width="1"/>
+                        <line x1="4" y1="68" x2="12" y2="68" stroke="#334155" stroke-width="1"/>
+                        <line x1="4" y1="80" x2="10" y2="80" stroke="#334155" stroke-width="1"/>
+                        <!-- Moving Red Indicator Pointer -->
+                        <rect id="dyn-pointer" x="2" y="31" width="16" height="3" fill="#ef4444"/>
+                        <!-- Bottom Plunger Rod -->
+                        <rect x="8" y="96" width="4" height="8" fill="#94a3b8"/>
+                    </g>
+                </g>
+
+                <!-- ================= ĐÒN CÂN (2), ĐỐI TRỌNG (3), KHỚP NỐI (4) & KHUNG DÂY (10) ================= -->
+                <!-- Pivots around Fulcrum (583, 66) -->
+                <g id="balance-assembly" transform="translate(583, 66)">
+                    
+                    <!-- Vertical Pointer Needle attached to Beam (moves over Vạch 0) -->
+                    <line x1="0" y1="0" x2="0" y2="155" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+                    <polygon points="-4,150 4,150 0,160" fill="#ef4444"/>
+
+                    <!-- Threaded Rod on Left for Counterweight (3) -->
+                    <rect x="-245" y="-3" width="65" height="6" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+                    <!-- Counterweight (3) - Slidable -->
+                    <g id="counterweight" transform="translate(-225, -14)">
+                        <rect x="0" y="0" width="26" height="28" rx="3" fill="url(#metalSilver)" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="6" y1="0" x2="6" y2="28" stroke="#64748b" stroke-width="1"/>
+                        <line x1="20" y1="0" x2="20" y2="28" stroke="#64748b" stroke-width="1"/>
+                    </g>
+
+                    <!-- Main Horizontal Balance Beam (2) -->
+                    <rect x="-185" y="-8" width="385" height="16" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Beam Center Line -->
+                    <line x1="-180" y1="0" x2="195" y2="0" stroke="#cbd5e1" stroke-width="1"/>
+
+                    <!-- Attachment Eyelet for Dynamometer (11) at x = -171 -->
+                    <circle cx="-171" cy="11" r="3.5" fill="none" stroke="#475569" stroke-width="1.5"/>
+
+                    <!-- Connector Clamp (4) at Right End (x = 185) -->
+                    <g transform="translate(175, -12)">
+                        <rect x="0" y="0" width="44" height="24" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                        <circle cx="12" cy="12" r="5" fill="#d97706" stroke="#78350f" stroke-width="1"/>
+                        <circle cx="32" cy="12" r="5" fill="#94a3b8" stroke="#334155" stroke-width="1"/>
+                        <!-- Trục xoay đứng của khung dây -->
+                        <rect x="23" y="22" width="6" height="8" rx="1" fill="#475569"/>
+                    </g>
+
+                    <!-- Rectangular Coil Frame (10) - Giả lập phối cảnh 2.5D xoay quanh trục đứng tại tâm (x = 201) -->
+                    <g id="coil-frame" transform="translate(201, 14)">
+                        <!-- Bóng đổ chiều sâu của khung dây 2.5D -->
+                        <polygon id="coil-3d-shadow" points="-28,4 28,4 28,130 -28,130" fill="rgba(15, 23, 42, 0.25)" stroke="none"/>
+                        <!-- Khung nhựa cách điện 2.5D (cạnh sau / độ dày khung) -->
+                        <polygon id="coil-3d-depth" points="-28,4 28,4 28,130 -28,130" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linejoin="round"/>
+                        <!-- Khung nhựa mặt chính -->
+                        <polygon id="coil-3d-plastic" points="-28,4 28,4 28,130 -28,130" fill="none" stroke="#f8fafc" stroke-width="4.5" stroke-linejoin="round"/>
+                        <!-- Các vòng dây đồng (N = 200 vòng) -->
+                        <polygon id="coil-3d-copper" points="-28,4 28,4 28,130 -28,130" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Hiệu ứng dòng điện chạy dọc khung dây 2.5D -->
+                        <polygon id="coil-current-anim" points="-28,4 28,4 28,130 -28,130" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linejoin="round" class="current-flow-anim" opacity="0"/>
+                        
+                        <!-- Cạnh dưới khung dây (chiều dài L) nằm trong từ trường đều -->
+                        <line id="coil-bottom-wire" x1="-28" y1="130" x2="28" y2="130" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+                        <!-- Điểm nút 3D ở 2 đầu cạnh dưới giúp nhận diện chiều sâu khi xoay -->
+                        <circle id="coil-node-left" cx="-28" cy="130" r="3.5" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
+                        <circle id="coil-node-right" cx="28" cy="130" r="3.5" fill="#d97706" stroke="#78350f" stroke-width="1"/>
+
+                        <!-- Cung hiển thị góc alpha giữa B và đoạn dây L -->
+                        <g id="angle-arc-group" transform="translate(0, 130)">
+                            <line x1="0" y1="0" x2="36" y2="0" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>
+                            <text id="coil-angle-badge" x="0" y="-18" font-size="9.5" font-weight="800" fill="#7dd3fc" text-anchor="middle">α = 90°</text>
+                        </g>
+                        
+                        <!-- Nhãn chỉ chiều dòng điện trên đoạn dây dưới -->
+                        <g id="current-dir-badge" transform="translate(0, 96)">
+                            <rect x="-15" y="-8" width="30" height="15" rx="3" fill="rgba(15,23,42,0.88)" stroke="#fbbf24" stroke-width="1"/>
+                            <text id="current-dir-text" x="0" y="3" font-size="9" font-weight="bold" fill="#fbbf24" text-anchor="middle">I ⊗</text>
+                        </g>
+
+                        <!-- Vector lực từ F_t (mũi tên thẳng đứng tại tâm cạnh dưới) -->
+                        <g id="force-vector-group" transform="translate(0, 130)" opacity="0">
+                            <line id="force-arrow-line" x1="0" y1="0" x2="0" y2="48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                            <polygon id="force-arrow-head" points="-7,42 7,42 0,54" fill="#ef4444"/>
+                            <rect x="10" y="14" width="32" height="18" rx="4" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+                            <text x="26" y="27" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">F⃗ₜ</text>
+                        </g>
+                    </g>
+
+                    <!-- Fulcrum Pivot Screw -->
+                    <circle cx="0" cy="0" r="8" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="3" fill="#e2e8f0"/>
+                </g>
+
+                <!-- ================= NHÃN CHÚ THÍCH TRỰC TIẾP TRÊN HÌNH (1 -> 13) ================= -->
+                <g id="callouts" font-size="12" font-weight="800" fill="#ffffff">
+                    <!-- (3) Đối trọng -->
+                    <line x1="358" y1="64" x2="322" y2="54" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="310" cy="52" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="310" y="56" text-anchor="middle" fill="#fde68a">(3)</text>
+
+                    <!-- (11) Lực kế -->
+                    <line x1="402" y1="130" x2="365" y2="130" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="352" cy="130" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="352" y="134" text-anchor="middle" fill="#fde68a">(11)</text>
+
+                    <!-- (2) Đòn cân -->
+                    <line x1="650" y1="66" x2="662" y2="92" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="668" cy="104" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="668" y="108" text-anchor="middle" fill="#fde68a">(2)</text>
+
+                    <!-- (4) Khớp nối khung dây -->
+                    <line x1="785" y1="54" x2="825" y2="42" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="838" cy="40" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="838" y="44" text-anchor="middle" fill="#fde68a">(4)</text>
+
+                    <!-- (10) Khung dây dẫn -->
+                    <line x1="812" y1="120" x2="852" y2="112" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="866" cy="110" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="866" y="114" text-anchor="middle" fill="#fde68a">(10)</text>
+
+                    <!-- (1) Nam châm điện -->
+                    <line x1="844" y1="205" x2="884" y2="198" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="898" cy="196" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="898" y="200" text-anchor="middle" fill="#fde68a">(1)</text>
+
+                    <!-- (12) Đế kê -->
+                    <line x1="834" y1="262" x2="875" y2="256" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="889" cy="254" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="889" y="258" text-anchor="middle" fill="#fde68a">(12)</text>
+
+                    <!-- (13) Nguồn điện -->
+                    <line x1="115" y1="310" x2="95" y2="274" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="88" cy="260" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="88" y="264" text-anchor="middle" fill="#fde68a">(13)</text>
+
+                    <!-- (8) Công tắc 8 -->
+                    <line x1="340" y1="394" x2="318" y2="425" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="310" cy="438" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="310" y="442" text-anchor="middle" fill="#fde68a">(8)</text>
+
+                    <!-- (5) Ampe kế 1 -->
+                    <line x1="450" y1="322" x2="450" y2="294" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="450" cy="280" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="450" y="284" text-anchor="middle" fill="#fde68a">(5)</text>
+
+                    <!-- (7) Hai biến trở -->
+                    <line x1="570" y1="406" x2="585" y2="432" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="592" cy="445" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="592" y="449" text-anchor="middle" fill="#fde68a">(7)</text>
+
+                    <!-- (6) Ampe kế 2 -->
+                    <line x1="718" y1="322" x2="718" y2="294" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="718" cy="280" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="718" y="284" text-anchor="middle" fill="#fde68a">(6)</text>
+
+                    <!-- (9) Công tắc 9 -->
+                    <line x1="828" y1="394" x2="848" y2="425" stroke="#fbbf24" stroke-width="1.5"/>
+                    <circle cx="856" cy="438" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+                    <text x="856" y="442" text-anchor="middle" fill="#fde68a">(9)</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- ================= 3. HAI THẺ HUD NỔI BÁN TRONG SUỐT HAI BÊN ================= -->
+        <div id="hud-container" class="relative lg:static z-20 flex flex-col lg:block gap-3 px-3 pb-4 lg:p-0 transition-opacity duration-300">
+            
+            <!-- THẺ HUD TRÁI: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+            <aside class="hud-glass rounded-xl p-3.5 w-full lg:w-[275px] lg:fixed lg:top-[94px] lg:left-3 lg:bottom-[68px] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <span>🔬</span> DỤNG CỤ THÍ NGHIỆM
+                        </h3>
+                        <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-semibold">Hình 15.1</span>
+                    </div>
+
+                    <!-- Danh sách dụng cụ kèm dấu tích xanh -->
+                    <ul class="space-y-1 text-xs text-slate-200 max-h-[155px] overflow-y-auto custom-scrollbar pr-1">
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(1)</b> Nam châm điện chữ U tạo từ trường đều <b>B</b>.</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(2), (3), (4)</b> Đòn cân, đối trọng và khớp nối khung dây.</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(5), (6)</b> Ampe kế đo dòng nam châm và khung dây.</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(7)</b> Hai biến trở điều chỉnh cường độ dòng điện.</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(8), (9)</b> Công tắc đảo chiều dòng điện.</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(10)</b> Khung dây dẫn (N = 200 vòng, L = 0,08 m).</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(11)</b> Lực kế lò xo đo lực từ (0 – 0,5 N).</span></li>
+                        <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span><span><b>(12), (13)</b> Đế kê và nguồn điện một chiều 12V.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Mục Giải thích hiện tượng -->
+                <div class="mt-2.5 pt-2.5 border-t border-slate-600/70 flex-1 flex flex-col min-h-0">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-1.5 flex items-center gap-1.5">
+                        <span>📘</span> Giải thích hiện tượng
+                    </h4>
+                    <div class="bg-[#0f1924]/90 border border-slate-700/80 rounded-lg p-2.5 text-xs text-slate-300 leading-relaxed overflow-y-auto custom-scrollbar flex-1 space-y-2">
+                        <p>
+                            <b>1. Nguyên lí cân lực từ:</b> Ban đầu (I = 0), điều chỉnh đối trọng (3) để đòn cân (2) thăng bằng tại <b>Vạch 0</b>. Khi cho dòng điện <b>I</b> chạy qua khung dây (10) đặt vuông góc với cảm ứng từ <b>B</b> của nam châm điện (1), cạnh dưới khung dây chịu tác dụng của <b>lực từ F<sub>t</sub></b>.
+                        </p>
+                        <p>
+                            <b>2. Quy tắc bàn tay trái:</b> Chiều của lực từ <b>F<sub>t</sub></b> hướng thẳng đứng xuống dưới (kéo đòn cân lệch xuống, làm lực kế (11) dãn ra) hoặc hướng lên trên tùy thuộc vào chiều dòng điện I và chiều từ trường B.
+                        </p>
+                        <p class="bg-slate-800/80 p-1.5 rounded border-l-2 border-amber-400 text-amber-200 font-mono-tech text-[11px]">
+                            F<sub>t</sub> = N · B · I · L · sin(α)<br/>
+                            Với α = 90° ⇒ B = F<sub>t</sub> / (N · I · L)
+                        </p>
+                        <p>
+                            <b>3. Trạng thái hiện tại:</b> <span id="explanation-dynamic" class="text-emerald-300 font-medium">Hệ thống đang ở trạng thái nghỉ. Nhấn "BẮT ĐẦU" để đóng mạch điện.</span>
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- THẺ HUD PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+            <aside class="hud-glass rounded-xl p-3.5 w-full lg:w-[295px] lg:fixed lg:top-[94px] lg:right-3 lg:bottom-[68px] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-600/70 pb-2 mb-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <span>📊</span> THÔNG SỐ &amp; ĐỒ THỊ
+                        </h3>
+                        <span id="status-badge" class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-bold">CHỜ CHẠY</span>
+                    </div>
+
+                    <!-- 3 Ô Thông số kỹ thuật số nền tối (#0f1924) -->
+                    <div class="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                        <!-- Ô 1: Cường độ dòng điện I -->
+                        <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg px-3 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Dòng điện khung dây (I)</div>
+                                <div id="readout-alpha-sub" class="text-[10px] text-slate-500">N = 200 • L = 8cm • α = 90°</div>
+                            </div>
+                            <div id="readout-current" class="font-mono-tech text-base lg:text-lg font-bold text-amber-400 mt-0.5 lg:mt-0">
+                                0.00 A
+                            </div>
+                        </div>
+
+                        <!-- Ô 2: Lực từ F_t (Số chỉ lực kế) -->
+                        <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg px-3 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Độ lớn lực từ (F<sub>t</sub>)</div>
+                                <div id="readout-sin-sub" class="text-[10px] text-slate-500">sin(90°) = 1.000</div>
+                            </div>
+                            <div id="readout-force" class="font-mono-tech text-base lg:text-lg font-bold text-rose-400 mt-0.5 lg:mt-0">
+                                0.000 N
+                            </div>
+                        </div>
+
+                        <!-- Ô 3: Cảm ứng từ B -->
+                        <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg px-3 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Cảm ứng từ (B)</div>
+                                <div class="text-[10px] text-slate-500">B = F<sub>t</sub> / (N·I·L·sinα)</div>
+                            </div>
+                            <div id="readout-bfield" class="font-mono-tech text-base lg:text-lg font-bold text-sky-400 mt-0.5 lg:mt-0">
+                                0.015 T
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nửa dưới thẻ: Biểu đồ SVG biến thiên theo thời gian thực -->
+                <div class="mt-2.5 pt-2.5 border-t border-slate-600/70 flex-1 flex flex-col min-h-[160px]">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold text-slate-200">Đồ thị F<sub>t</sub>(t) &amp; I(t) thời gian thực</span>
+                        <div class="flex items-center gap-2 text-[10px]">
+                            <span class="flex items-center gap-1 text-rose-400"><i class="w-2 h-0.5 bg-rose-400 inline-block"></i> F<sub>t</sub></span>
+                            <span class="flex items-center gap-1 text-amber-400"><i class="w-2 h-0.5 bg-amber-400 inline-block"></i> I</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#0f1924] border border-slate-700/90 rounded-lg p-2 flex-1 relative overflow-hidden">
+                        <svg id="realtimeChart" viewBox="0 0 260 130" class="w-full h-full" preserveAspectRatio="none">
+                            <!-- Grid Lines -->
+                            <g stroke="#1e293b" stroke-width="1">
+                                <line x1="25" y1="15" x2="255" y2="15"/>
+                                <line x1="25" y1="40" x2="255" y2="40"/>
+                                <line x1="25" y1="65" x2="255" y2="65" stroke="#334155" stroke-dasharray="3 3"/>
+                                <line x1="25" y1="90" x2="255" y2="90"/>
+                                <line x1="25" y1="115" x2="255" y2="115"/>
+                                <line x1="25" y1="10" x2="25" y2="120" stroke="#475569"/>
+                            </g>
+                            <!-- Y-Axis Labels -->
+                            <text x="21" y="18" font-size="7" fill="#94a3b8" text-anchor="end">+0.5</text>
+                            <text x="21" y="68" font-size="7" fill="#94a3b8" text-anchor="end">0</text>
+                            <text x="21" y="117" font-size="7" fill="#94a3b8" text-anchor="end">-0.5</text>
+                            <!-- Plot Polylines -->
+                            <polyline id="chart-current-line" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="3 2" points=""/>
+                            <polyline id="chart-force-line" fill="none" stroke="#f43f5e" stroke-width="2.2" points=""/>
+                        </svg>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ================= 4. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY ================= -->
+    <footer class="relative w-full bg-[#162330]/95 backdrop-blur-md border-t border-slate-700/90 px-3 py-2 z-30 shrink-0 shadow-2xl">
+        <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5">
+            
+            <!-- Bên trái: 3 nút bấm BẮT ĐẦU, TẠM DỪNG, THIẾT LẬP LẠI -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-start">
+                <button id="btn-start" onclick="startExperiment()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs tracking-wide shadow-md shadow-emerald-950/50 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>▶</span> BẮT ĐẦU
+                </button>
+                <button id="btn-pause" onclick="pauseExperiment()" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 font-bold text-xs tracking-wide border border-slate-600 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>⏸</span> TẠM DỪNG
+                </button>
+                <button id="btn-reset" onclick="resetExperiment()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold text-xs tracking-wide border border-slate-600 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>↻</span> THIẾT LẬP LẠI
+                </button>
+            </div>
+
+            <!-- Ở giữa: Thanh trượt điều chỉnh thông số đầu vào + Thanh tiến trình trạng thái -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto justify-center bg-[#0f1924]/90 px-3.5 py-1.5 rounded-xl border border-slate-700/80">
+                <!-- Slider 1: Dòng điện khung dây I -->
+                <div class="flex items-center gap-1.5">
+                    <label for="slider-current" class="text-[11px] font-bold text-amber-300 whitespace-nowrap">
+                        Dòng (I):
+                    </label>
+                    <input id="slider-current" type="range" min="0" max="2.0" step="0.05" value="1.20" oninput="updateInputParams()" class="w-20 sm:w-24">
+                    <span id="label-current" class="font-mono-tech text-xs font-bold text-white w-11 text-right">1.20A</span>
+                </div>
+
+                <div class="hidden sm:block w-px h-4 bg-slate-700"></div>
+
+                <!-- Slider 2: Cảm ứng từ B -->
+                <div class="flex items-center gap-1.5">
+                    <label for="slider-bfield" class="text-[11px] font-bold text-sky-300 whitespace-nowrap">
+                        Từ trường (B):
+                    </label>
+                    <input id="slider-bfield" type="range" min="0.005" max="0.025" step="0.001" value="0.015" oninput="updateInputParams()" class="w-20 sm:w-24">
+                    <span id="label-bfield" class="font-mono-tech text-xs font-bold text-white w-12 text-right">15mT</span>
+                </div>
+
+                <div class="hidden sm:block w-px h-4 bg-slate-700"></div>
+
+                <!-- Slider 3: Góc quay khung dây 2.5D (alpha từ 0° đến 180°) -->
+                <div class="flex items-center gap-1.5">
+                    <label for="slider-angle" class="text-[11px] font-bold text-emerald-300 whitespace-nowrap" title="Góc α hợp bởi cảm ứng từ B và đoạn dây dẫn L">
+                        Góc quay (α):
+                    </label>
+                    <input id="slider-angle" type="range" min="0" max="180" step="1" value="90" oninput="updateInputParams()" class="w-24 sm:w-28">
+                    <span id="label-angle" class="font-mono-tech text-xs font-bold text-emerald-300 w-9 text-right">90°</span>
+                </div>
+
+                <!-- Thanh tiến trình cân bằng lực kế -->
+                <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-slate-700">
+                    <span class="text-[10px] text-slate-400 font-semibold">Tải lực kế:</span>
+                    <div class="w-16 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="force-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bên phải: Nút chuyển đổi trạng thái thí nghiệm & Nút Hiện thông số -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-end">
+                <button onclick="reverseCoilCurrent()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-bold text-xs transition flex items-center gap-1 cursor-pointer" title="Đảo chiều dòng điện I qua khung dây">
+                    <span>⇄</span> Đảo chiều I
+                </button>
+                <button onclick="reverseMagnetCurrent()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/50 text-sky-300 font-bold text-xs transition flex items-center gap-1 cursor-pointer" title="Đảo cực từ N-S của nam châm điện">
+                    <span>🧲</span> Đảo cực B
+                </button>
+                <button id="btn-toggle-hud" onclick="toggleHUD()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs border border-slate-500 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>🎛️</span> <span id="hud-btn-text">Ẩn thông số</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= 5. LOGIC MÔ PHỎNG VẬT LÝ THỜI GIAN THỰC ================= -->
+    <script>
+        // Hằng số vật lý của bộ thí nghiệm (theo chuẩn SGK Vật lí 12)
+        const N_TURNS = 200;      // Số vòng dây của khung dây (10)
+        const WIRE_LENGTH = 0.08; // Chiều dài đoạn dây nằm trong từ trường (m) = 8 cm
+
+        // Trạng thái hệ thống
+        let state = {
+            isRunning: false,
+            targetI: 1.20,        // Cường độ dòng điện cài đặt qua khung dây (A)
+            currentI: 0.00,       // Cường độ dòng điện tức thời (A)
+            targetB: 0.015,       // Cảm ứng từ cài đặt (T)
+            currentB: 0.015,      // Cảm ứng từ tức thời (T)
+            targetAlpha: 90,      // Góc α cài đặt giữa B và đoạn dây L (0° -> 180°)
+            currentAlpha: 90,     // Góc α tức thời (độ) để hiệu ứng quay 2.5D mượt mà
+            coilDir: 1,           // +1: dòng đi vào trong (⊗), -1: dòng đi ra ngoài (⊙)
+            magnetDir: 1,         // +1: cực N bên trái -> S bên phải, -1: S trái -> N phải
+            beamAngle: 0,         // Góc nghiêng đòn cân (độ)
+            beamVelocity: 0,      // Vận tốc góc dao động tắt dần của đòn cân
+            hudVisible: true,
+            time: 0,
+            history: []           // Lưu lịch sử dữ liệu vẽ đồ thị
+        };
+
+        // Khởi tạo dữ liệu đồ thị rỗng
+        function initChartHistory() {
+            state.history = [];
+            for (let i = 0; i < 60; i++) {
+                state.history.push({ f: 0, i: 0 });
+            }
+        }
+
+        // Bắt đầu thí nghiệm (Đóng mạch điện)
+        function startExperiment() {
+            state.isRunning = true;
+            document.getElementById('psu-led').setAttribute('fill', '#22c55e');
+            const badge = document.getElementById('status-badge');
+            badge.textContent = 'ĐANG CHẠY';
+            badge.className = 'text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold';
+            updateExplanationText();
+        }
+
+        // Tạm dừng thí nghiệm
+        function pauseExperiment() {
+            state.isRunning = false;
+            const badge = document.getElementById('status-badge');
+            badge.textContent = 'TẠM DỪNG';
+            badge.className = 'text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold';
+        }
+
+        // Thiết lập lại về trạng thái ban đầu (Vạch 0)
+        function resetExperiment() {
+            state.isRunning = false;
+            state.currentI = 0;
+            state.beamAngle = 0;
+            state.beamVelocity = 0;
+            state.coilDir = 1;
+            state.magnetDir = 1;
+            state.targetI = 1.20;
+            state.targetB = 0.015;
+            state.targetAlpha = 90;
+
+            document.getElementById('slider-current').value = 1.20;
+            document.getElementById('slider-bfield').value = 0.015;
+            document.getElementById('slider-angle').value = 90;
+            document.getElementById('psu-led').setAttribute('fill', '#ef4444');
+            
+            const badge = document.getElementById('status-badge');
+            badge.textContent = 'CHỜ CHẠY';
+            badge.className = 'text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-bold';
+
+            initChartHistory();
+            updateInputParams();
+            updateSwitchVisuals();
+            updateExplanationText();
+        }
+
+        // Bật/Tắt nhanh trên nút nguồn (13)
+        function toggleExperiment() {
+            if (state.isRunning) {
+                resetExperiment();
+            } else {
+                startExperiment();
+            }
+        }
+
+        // Cập nhật giá trị từ thanh trượt
+        function updateInputParams() {
+            state.targetI = parseFloat(document.getElementById('slider-current').value);
+            state.targetB = parseFloat(document.getElementById('slider-bfield').value);
+            state.targetAlpha = parseFloat(document.getElementById('slider-angle').value);
+
+            document.getElementById('label-current').textContent = state.targetI.toFixed(2) + 'A';
+            document.getElementById('label-bfield').textContent = Math.round(state.targetB * 1000) + 'mT';
+            document.getElementById('label-angle').textContent = Math.round(state.targetAlpha) + '°';
+
+            // Xoay nhẹ 2 núm biến trở (7) trên hộp gỗ theo giá trị slider
+            const angle7a = -120 + (state.targetB / 0.025) * 240;
+            const angle7b = -120 + (state.targetI / 2.0) * 240;
+            document.getElementById('knob7a-line').setAttribute('transform', `rotate(${angle7a} 24 32)`);
+            document.getElementById('knob7b-line').setAttribute('transform', `rotate(${angle7b} 82 32)`);
+
+            updateExplanationText();
+        }
+
+        // Đảo chiều dòng điện qua khung dây (Công tắc 9)
+        function reverseCoilCurrent() {
+            state.coilDir *= -1;
+            updateSwitchVisuals();
+            updateExplanationText();
+        }
+
+        // Đảo cực từ trường nam châm điện (Công tắc 8)
+        function reverseMagnetCurrent() {
+            state.magnetDir *= -1;
+            updateSwitchVisuals();
+            updateExplanationText();
+        }
+
+        // Cập nhật giao diện công tắc (8), (9) và cực từ N-S
+        function updateSwitchVisuals() {
+            // Công tắc 8 (Từ trường B)
+            const lever8 = document.getElementById('switch8-lever');
+            lever8.setAttribute('y2', state.magnetDir === 1 ? '16' : '48');
+
+            const leftBadgeRect = document.querySelector('#pole-left-badge rect');
+            const leftBadgeText = document.getElementById('pole-left-text');
+            const rightBadgeRect = document.querySelector('#pole-right-badge rect');
+            const rightBadgeText = document.getElementById('pole-right-text');
+
+            if (state.magnetDir === 1) {
+                leftBadgeRect.setAttribute('fill', '#dc2626');
+                leftBadgeText.textContent = 'N';
+                rightBadgeRect.setAttribute('fill', '#2563eb');
+                rightBadgeText.textContent = 'S';
+                // Đường sức từ hướng sang phải (N -> S)
+                document.getElementById('b-arrow-1').setAttribute('points', '86,18 92,22 86,26');
+                document.getElementById('b-arrow-2').setAttribute('points', '86,33 92,37 86,41');
+                document.getElementById('b-arrow-3').setAttribute('points', '86,48 92,52 86,56');
+            } else {
+                leftBadgeRect.setAttribute('fill', '#2563eb');
+                leftBadgeText.textContent = 'S';
+                rightBadgeRect.setAttribute('fill', '#dc2626');
+                rightBadgeText.textContent = 'N';
+                // Đường sức từ hướng sang trái (N -> S)
+                document.getElementById('b-arrow-1').setAttribute('points', '46,18 40,22 46,26');
+                document.getElementById('b-arrow-2').setAttribute('points', '46,33 40,37 46,41');
+                document.getElementById('b-arrow-3').setAttribute('points', '46,48 40,52 46,56');
+            }
+
+            // Công tắc 9 (Dòng điện I)
+            const lever9 = document.getElementById('switch9-lever');
+            lever9.setAttribute('y2', state.coilDir === 1 ? '16' : '48');
+
+            const dirText = document.getElementById('current-dir-text');
+            const animRect = document.getElementById('coil-current-anim');
+            if (state.coilDir === 1) {
+                dirText.textContent = 'I ⊗';
+                animRect.setAttribute('class', 'current-flow-anim');
+            } else {
+                dirText.textContent = 'I ⊙';
+                animRect.setAttribute('class', 'current-flow-reverse');
+            }
+        }
+
+        // Ẩn/Hiện 2 thẻ HUD hai bên
+        function toggleHUD() {
+            state.hudVisible = !state.hudVisible;
+            const hud = document.getElementById('hud-container');
+            const btnText = document.getElementById('hud-btn-text');
+            if (state.hudVisible) {
+                hud.classList.remove('hidden');
+                btnText.textContent = 'Ẩn thông số';
+            } else {
+                hud.classList.add('hidden');
+                btnText.textContent = 'Hiện thông số';
+            }
+        }
+
+        // Cập nhật lời giải thích vật lý theo trạng thái hiện tại
+        function updateExplanationText() {
+            const el = document.getElementById('explanation-dynamic');
+            const alphaDeg = Math.round(state.targetAlpha);
+            const sinVal = Math.sin(state.targetAlpha * Math.PI / 180);
+
+            if (!state.isRunning && state.currentI < 0.01) {
+                el.textContent = `Mạch hở (I = 0), góc đặt khung α = ${alphaDeg}°. Đòn cân thăng bằng tại Vạch 0. Nhấn "BẮT ĐẦU" để cấp điện.`;
+                return;
+            }
+            if (alphaDeg === 0 || alphaDeg === 180) {
+                el.textContent = `Góc α = ${alphaDeg}° (đoạn dây song song với đường sức từ B⃗) ⇒ sin(${alphaDeg}°) = 0 nên lực từ Fₜ = 0 N! Đòn cân trở về Vạch 0 dù vẫn có dòng điện I.`;
+                return;
+            }
+            const forceDir = state.magnetDir * state.coilDir;
+            const bDirStr = state.magnetDir === 1 ? 'trái → phải (N → S)' : 'phải → trái (N → S)';
+            const fDirStr = forceDir === 1 
+                ? 'hướng XUỐNG DƯỚI, kéo dãn lực kế (11).' 
+                : 'hướng LÊN TRÊN, đẩy đòn cân nâng lên.';
+
+            el.textContent = `Từ trường B⃗ hướng ${bDirStr}, góc α = ${alphaDeg}° (sinα = ${sinVal.toFixed(2)}). Lực từ Fₜ = N·B·I·L·sinα ${fDirStr}`;
+        }
+
+        // Cập nhật hình chiếu phối cảnh 2.5D của khung dây khi quay từ α = 0° đến 180°
+        function renderCoil25D(alphaDeg) {
+            // Quy ước góc hình học:
+            // α = 90°: cạnh dưới L vuông góc với B (nằm dọc theo chiều sâu trục Z -> trên hình chiếu 2D bề rộng ngang hẹp, độ sâu Y lớn)
+            // α = 0° hoặc 180°: cạnh dưới L song song với B (nằm ngang trọn vẹn trong khe nam châm)
+            const theta = (alphaDeg - 90) * Math.PI / 180; // -90° (tại α=0°) -> 0° (tại α=90°) -> +90° (tại α=180°)
+            const halfW = 28;      // Nửa chiều rộng thực của khung dây
+            const depthSkew = 10;  // Biên độ phối cảnh chiều sâu 2.5D (trục Y)
+
+            // Tọa độ X và độ lệch phối cảnh Y của 2 cạnh đứng trái/phải
+            const xLeft = -halfW * Math.sin(theta);
+            const xRight = halfW * Math.sin(theta);
+            const yShiftLeft = depthSkew * Math.cos(theta);
+            const yShiftRight = -depthSkew * Math.cos(theta);
+
+            // Tạo độ dày cạnh khung 2.5D (offset theo hướng pháp tuyến mặt phẳng khung)
+            const thickX = 4.5 * Math.cos(theta);
+            const thickY = 2.5 * Math.sin(theta);
+
+            const pTopLeft = `${xLeft.toFixed(1)},${(4 + yShiftLeft).toFixed(1)}`;
+            const pTopRight = `${xRight.toFixed(1)},${(4 + yShiftRight).toFixed(1)}`;
+            const pBotRight = `${xRight.toFixed(1)},${(130 + yShiftRight).toFixed(1)}`;
+            const pBotLeft = `${xLeft.toFixed(1)},${(130 + yShiftLeft).toFixed(1)}`;
+            const mainPoints = `${pTopLeft} ${pTopRight} ${pBotRight} ${pBotLeft}`;
+
+            const depthPoints = `${(xLeft + thickX).toFixed(1)},${(4 + yShiftLeft + thickY).toFixed(1)} ` +
+                                `${(xRight + thickX).toFixed(1)},${(4 + yShiftRight + thickY).toFixed(1)} ` +
+                                `${(xRight + thickX).toFixed(1)},${(130 + yShiftRight + thickY).toFixed(1)} ` +
+                                `${(xLeft + thickX).toFixed(1)},${(130 + yShiftLeft + thickY).toFixed(1)}`;
+
+            document.getElementById('coil-3d-shadow').setAttribute('points', depthPoints);
+            document.getElementById('coil-3d-depth').setAttribute('points', depthPoints);
+            document.getElementById('coil-3d-plastic').setAttribute('points', mainPoints);
+            document.getElementById('coil-3d-copper').setAttribute('points', mainPoints);
+            document.getElementById('coil-current-anim').setAttribute('points', mainPoints);
+
+            // Cập nhật đoạn dây tích cực phía dưới & 2 nút đầu mút
+            const botWire = document.getElementById('coil-bottom-wire');
+            botWire.setAttribute('x1', xLeft.toFixed(1));
+            botWire.setAttribute('y1', (130 + yShiftLeft).toFixed(1));
+            botWire.setAttribute('x2', xRight.toFixed(1));
+            botWire.setAttribute('y2', (130 + yShiftRight).toFixed(1));
+
+            const nodeL = document.getElementById('coil-node-left');
+            const nodeR = document.getElementById('coil-node-right');
+            nodeL.setAttribute('cx', xLeft.toFixed(1));
+            nodeL.setAttribute('cy', (130 + yShiftLeft).toFixed(1));
+            nodeR.setAttribute('cx', xRight.toFixed(1));
+            nodeR.setAttribute('cy', (130 + yShiftRight).toFixed(1));
+
+            // Đổi kích thước nút gần/xa để tăng cảm giác 2.5D
+            nodeL.setAttribute('r', (3.5 + 1.2 * Math.cos(theta)).toFixed(1));
+            nodeR.setAttribute('r', (3.5 - 1.2 * Math.cos(theta)).toFixed(1));
+
+            // Cập nhật nhãn góc α trực tiếp trên khung dây
+            document.getElementById('coil-angle-badge').textContent = `α = ${Math.round(alphaDeg)}°`;
+        }
+
+        // Vòng lặp mô phỏng vật lý (60 FPS)
+        let frameCounter = 0;
+        function animateLab() {
+            // 1. Cập nhật dòng điện, cảm ứng từ và góc quay α mượt mà
+            const desiredI = state.isRunning ? state.targetI : 0;
+            state.currentI += (desiredI - state.currentI) * 0.12;
+            state.currentB += (state.targetB - state.currentB) * 0.15;
+            state.currentAlpha += (state.targetAlpha - state.currentAlpha) * 0.16;
+
+            // Vẽ khung dây 2.5D theo góc quay hiện tại
+            renderCoil25D(state.currentAlpha);
+
+            // 2. Tính toán lực từ: F_t = N * B * I * L * sin(α)
+            const alphaRad = state.currentAlpha * Math.PI / 180;
+            const sinAlpha = Math.max(0, Math.sin(alphaRad));
+            const forceDirection = state.magnetDir * state.coilDir;
+            const signedForce = forceDirection * (N_TURNS * state.currentB * state.currentI * WIRE_LENGTH * sinAlpha);
+            const absForce = Math.abs(signedForce);
+
+            // 3. Động lực học dao động tắt dần của đòn cân (2)
+            // Góc lệch cân bằng tỉ lệ với lực từ (tối đa khoảng ±7.5 độ)
+            const targetAngle = Math.max(-8, Math.min(8, signedForce * 16));
+            const springK = 0.08;   // Độ cứng hệ lò xo lực kế
+            const damping = 0.80;   // Hệ số tắt dần
+            const accel = (targetAngle - state.beamAngle) * springK;
+            state.beamVelocity = (state.beamVelocity + accel) * damping;
+            state.beamAngle += state.beamVelocity;
+
+            // 4. Cập nhật chuyển động SVG
+            // Xoay đòn cân quanh điểm tựa (583, 66)
+            document.getElementById('balance-assembly').setAttribute('transform', `translate(583, 66) rotate(${state.beamAngle})`);
+
+            // Tính độ dịch chuyển đầu trái đòn cân (tại x = -171) để kéo lực kế (11)
+            const rad = state.beamAngle * Math.PI / 180;
+            const leftTipDy = -171 * Math.sin(rad); // Khi góc > 0 (đầu phải đi xuống), đầu trái đi lên (leftTipDy < 0)
+            const stretch = Math.max(-12, -leftTipDy * 0.85); // Độ dãn lò xo lực kế
+
+            // Cập nhật vị trí kim chỉ thị trên lực kế (11)
+            const pointerY = Math.max(26, Math.min(86, 31 + absForce * 105));
+            document.getElementById('dyn-pointer').setAttribute('y', pointerY.toFixed(1));
+            document.getElementById('dynamometer-body').setAttribute('transform', `translate(402, ${82 - stretch * 0.25})`);
+
+            // Hiệu ứng dòng điện chạy trong khung dây (10)
+            const animRect = document.getElementById('coil-current-anim');
+            animRect.setAttribute('opacity', state.currentI > 0.05 ? '0.9' : '0');
+
+            // Hiển thị Vector lực từ F_t trên cạnh dưới khung dây
+            const forceGroup = document.getElementById('force-vector-group');
+            if (absForce > 0.01) {
+                forceGroup.setAttribute('opacity', '1');
+                const arrowLen = Math.min(62, Math.max(18, absForce * 130));
+                const line = document.getElementById('force-arrow-line');
+                const head = document.getElementById('force-arrow-head');
+                if (signedForce >= 0) {
+                    // Hướng xuống dưới
+                    line.setAttribute('y2', arrowLen);
+                    head.setAttribute('points', `-7,${arrowLen - 6} 7,${arrowLen - 6} 0,${arrowLen + 6}`);
+                } else {
+                    // Hướng lên trên
+                    line.setAttribute('y2', -arrowLen);
+                    head.setAttribute('points', `-7,${-arrowLen + 6} 7,${-arrowLen + 6} 0,${-arrowLen - 6}`);
+                }
+            } else {
+                forceGroup.setAttribute('opacity', '0');
+            }
+
+            // 5. Cập nhật 2 đồng hồ Ampe kế (5) & (6) trên hộp gỗ
+            const iMagnet = state.isRunning ? (state.currentB / 0.025) * 2.0 : 0;
+            document.getElementById('meter5-val').textContent = iMagnet.toFixed(2) + ' A';
+            const needle5Angle = (iMagnet / 2.0) * 95;
+            document.getElementById('meter5-needle').setAttribute('transform', `rotate(${needle5Angle} 66 74)`);
+
+            document.getElementById('meter6-val').textContent = state.currentI.toFixed(2) + ' A';
+            const needle6Angle = (state.currentI / 3.0) * 95;
+            document.getElementById('meter6-needle').setAttribute('transform', `rotate(${needle6Angle} 66 74)`);
+
+            // 6. Cập nhật các thẻ thông số HUD bên phải
+            document.getElementById('readout-current').textContent = (state.coilDir * state.currentI).toFixed(2) + ' A';
+            document.getElementById('readout-force').textContent = signedForce.toFixed(3) + ' N';
+            document.getElementById('readout-bfield').textContent = (state.magnetDir * state.currentB).toFixed(3) + ' T';
+            document.getElementById('readout-alpha-sub').textContent = `N = 200 • L = 8cm • α = ${Math.round(state.currentAlpha)}°`;
+            document.getElementById('readout-sin-sub').textContent = `sin(${Math.round(state.currentAlpha)}°) = ${sinAlpha.toFixed(3)}`;
+
+            // Thanh tiến trình tải lực kế (max 0.5N)
+            const pct = Math.min(100, (absForce / 0.48) * 100);
+            document.getElementById('force-progress-bar').style.width = pct + '%';
+
+            // 7. Cập nhật đồ thị thời gian thực mỗi 4 khung hình
+            frameCounter++;
+            if (frameCounter % 4 === 0) {
+                state.history.push({
+                    f: signedForce,
+                    i: state.coilDir * state.currentI
+                });
+                if (state.history.length > 60) {
+                    state.history.shift();
+                }
+                renderRealtimeChart();
+            }
+
+            requestAnimationFrame(animateLab);
+        }
+
+        // Vẽ đường biểu diễn trên đồ thị SVG
+        function renderRealtimeChart() {
+            const startX = 25;
+            const endX = 255;
+            const stepX = (endX - startX) / (state.history.length - 1);
+            const midY = 65;
+
+            let forcePts = [];
+            let currentPts = [];
+
+            state.history.forEach((pt, idx) => {
+                const x = (startX + idx * stepX).toFixed(1);
+                // Scale F_t: ±0.5N -> ±50px
+                const yF = (midY - (pt.f / 0.5) * 50).toFixed(1);
+                // Scale I: ±2.0A -> ±50px
+                const yI = (midY - (pt.i / 2.0) * 50).toFixed(1);
+
+                forcePts.push(`${x},${yF}`);
+                currentPts.push(`${x},${yI}`);
+            });
+
+            document.getElementById('chart-force-line').setAttribute('points', forcePts.join(' '));
+            document.getElementById('chart-current-line').setAttribute('points', currentPts.join(' '));
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.onload = function() {
+            initChartHistory();
+            updateInputParams();
+            updateSwitchVisuals();
+            updateExplanationText();
+            animateLab();
+        };
+    </script>
+</body>
+</html>

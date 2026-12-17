@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Bọt Khí Nổi & Định Luật Boyle - Vật Lí 12</title>
+    <!-- Tailwind CSS -->
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121d27;
+            color: #f1f5f9;
+            user-select: none;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #ffffff;
+            margin-top: -6px;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #fde047;
+        }
+
+        /* Custom Thin Scrollbar for Explanation Box */
+        .hud-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .hud-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.5);
+            border-radius: 4px;
+        }
+        .hud-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 4px;
+        }
+        .hud-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.6);
+        }
+
+        /* Glassmorphism HUD */
+        .hud-card {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden overflow-y-auto flex flex-col justify-between bg-[#162330]">
+
+    <!-- =========================================================
+         1. FIXED HEADER (Cao ~78px, nền tối #162330)
+         ========================================================= -->
+    <header class="relative w-full h-auto lg:h-[82px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 shadow-lg">
+        <div class="relative w-full h-full flex flex-col lg:flex-row">
+            
+            <!-- Left Section (~62% width): Orange-Gold Slanted Ribbon + Subtitle -->
+            <div class="relative w-full lg:w-[62%] flex flex-col justify-between z-10">
+                <!-- Slanted Gradient Ribbon -->
+                <div class="relative bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] py-2 lg:py-0 lg:h-[54px] flex items-center pl-24 sm:pl-28 pr-10 shadow-md"
+                     style="clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0% 100%);">
+                    <h1 class="text-white font-extrabold text-base sm:text-xl md:text-2xl tracking-wide uppercase drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)] truncate">
+                        CHƯƠNG 2: VẬT LÝ CHẤT KHÍ
+                    </h1>
+                </div>
+                <!-- Subtitle strip right below ribbon -->
+                <div class="h-[28px] bg-[#1b2b3a] border-t border-amber-400/30 flex items-center pl-24 sm:pl-28 pr-6">
+                    <span class="text-xs sm:text-[13px] font-medium text-amber-100/90 tracking-wide">
+                        Sách mô phỏng thí nghiệm - Vật lí 12
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Section (~40% width, overlaps slightly on lg for seamless diagonal join) -->
+            <div class="relative w-full lg:w-[40%] lg:-ml-[2%] flex flex-col justify-between bg-[#162330]">
+                <!-- Top Pale Yellow Bar (#fde68a) -->
+                <div class="h-[30px] bg-[#fde68a] flex items-center justify-center lg:justify-end px-4 lg:pr-6 lg:pl-10 shadow-sm">
+                    <span class="text-[11px] sm:text-xs font-extrabold text-[#162330] tracking-wider uppercase">
+                        VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                    </span>
+                </div>
+                <!-- Dark Area Below Pale Yellow Bar: Experiment Title -->
+                <div class="flex-1 min-h-[44px] flex items-center justify-center px-4 lg:pl-8 bg-[#162330]">
+                    <h2 class="text-white font-bold text-sm sm:text-base md:text-lg tracking-wide text-center drop-shadow">
+                        MÔ PHỎNG BỌT KHÍ NỔI & ĐỊNH LUẬT BOYLE
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Top-Left Gold-Trimmed Shield Badge with Atom Icon -->
+            <div class="absolute left-3 sm:left-5 top-1.5 z-20 pointer-events-none">
+                <svg width="74" height="82" viewBox="0 0 84 94" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)] w-[66px] h-[74px] sm:w-[74px] sm:h-[82px]">
+                    <!-- Outer Gold Shield -->
+                    <path d="M42 3L78 16V46C78 68.5 62.6 84.4 42 91C21.4 84.4 6 68.5 6 46V16L42 3Z" fill="#162838" stroke="#fbbf24" stroke-width="3.5"/>
+                    <!-- Inner Thin Gold Border -->
+                    <path d="M42 8L73 19.5V45.5C73 65 59.5 79 42 85C24.5 79 11 65 11 45.5V19.5L42 8Z" stroke="#fde68a" stroke-width="1" stroke-opacity="0.7"/>
+                    
+                    <!-- Top curved text approximation -->
+                    <text x="42" y="21" text-anchor="middle" fill="#fde68a" font-size="6.3" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+                    
+                    <!-- Atom Icon Center (42, 46) -->
+                    <g transform="translate(42, 46)">
+                        <ellipse rx="17" ry="6.5" transform="rotate(30)" stroke="#fbbf24" stroke-width="1.6"/>
+                        <ellipse rx="17" ry="6.5" transform="rotate(-30)" stroke="#fbbf24" stroke-width="1.6"/>
+                        <ellipse rx="17" ry="6.5" transform="rotate(90)" stroke="#fbbf24" stroke-width="1.6"/>
+                        <circle r="4.2" fill="#fbbf24"/>
+                        <circle cx="14.5" cy="8.2" r="2" fill="#fde68a"/>
+                        <circle cx="-14.5" cy="8.2" r="2" fill="#fde68a"/>
+                        <circle cx="0" cy="-17" r="2" fill="#fde68a"/>
+                    </g>
+
+                    <!-- Bottom Shield Label -->
+                    <text x="42" y="71" text-anchor="middle" fill="#fde68a" font-size="6.4" font-weight="700" letter-spacing="0.3">MÔ PHỎNG</text>
+                    <text x="42" y="78.5" text-anchor="middle" fill="#fde68a" font-size="6.4" font-weight="700" letter-spacing="0.3">THÍ NGHIỆM</text>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         2. CENTRAL LAB STAGE + FLOATING GLASSMORPHISM HUD CARDS
+         ========================================================= -->
+    <main class="relative flex-1 w-full flex flex-col lg:block overflow-hidden">
+        
+        <!-- Lab Stage Background (2-Tone: 62% Dark Tech Grid Wall + 38% Glossy Lab Bench) -->
+        <div class="absolute inset-0 flex flex-col pointer-events-none z-0">
+            <!-- Top 62%: Dark Blue-Slate Wall (#1b2a38 -> #263849) with Technical Grid -->
+            <div class="h-[62%] w-full relative" style="background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);">
+                <svg class="w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="techGridSmall" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#94a3b8" stroke-width="0.6"/>
+                        </pattern>
+                        <pattern id="techGridLarge" width="120" height="120" patternUnits="userSpaceOnUse">
+                            <rect width="120" height="120" fill="url(#techGridSmall)"/>
+                            <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#techGridLarge)"/>
+                </svg>
+            </div>
+            <!-- Horizon Edge Line -->
+            <div class="h-[3px] w-full bg-gradient-to-r from-slate-600 via-slate-300 to-slate-600 shadow"></div>
+            <!-- Bottom 38%: Glossy Lab Bench (#94a3b8 -> #64748b) -->
+            <div class="flex-1 w-full relative" style="background: linear-gradient(180deg, #94a3b8 0%, #78899e 35%, #64748b 100%);">
+                <!-- Specular Bench Sheen -->
+                <div class="w-full h-8 bg-gradient-to-b from-white/25 to-transparent"></div>
+            </div>
+        </div>
+
+        <!-- Center Dynamic SVG Lab Apparatus Stage -->
+        <div class="relative lg:absolute lg:inset-0 flex items-center justify-center z-10 py-3 px-2 lg:py-2 pointer-events-none">
+            <svg id="labSvg" viewBox="0 0 760 540" class="w-full max-w-[740px] h-[420px] sm:h-[470px] lg:h-[96%] max-h-[560px] drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] pointer-events-auto" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Water Column Gradient -->
+                    <linearGradient id="waterColumnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                        <stop offset="35%" stop-color="#0284c7" stop-opacity="0.58"/>
+                        <stop offset="85%" stop-color="#0369a1" stop-opacity="0.72"/>
+                        <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.85"/>
+                    </linearGradient>
+
+                    <!-- Glass Cylinder Specular Highlight -->
+                    <linearGradient id="glassReflection" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+                        <stop offset="14%" stop-color="#ffffff" stop-opacity="0.06"/>
+                        <stop offset="82%" stop-color="#ffffff" stop-opacity="0.03"/>
+                        <stop offset="95%" stop-color="#bae6fd" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.42"/>
+                    </linearGradient>
+
+                    <!-- Metallic Base Gradient -->
+                    <linearGradient id="metalBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="25%" stop-color="#475569"/>
+                        <stop offset="50%" stop-color="#64748b"/>
+                        <stop offset="75%" stop-color="#334155"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+
+                    <!-- Radial Bubble Gradient -->
+                    <radialGradient id="bubbleSphereGrad" cx="35%" cy="30%" r="65%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                        <stop offset="35%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+                        <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.32"/>
+                        <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.85"/>
+                    </radialGradient>
+
+                    <!-- Clip path inside water cylinder -->
+                    <clipPath id="cylinderWaterClip">
+                        <rect x="275" y="75" width="150" height="395" rx="4"/>
+                    </clipPath>
+                </defs>
+
+                <!-- Contact Shadow on Lab Bench -->
+                <ellipse cx="350" cy="496" rx="165" ry="18" fill="rgba(15, 23, 42, 0.55)"/>
+
+                <!-- Stand Support Rod & Clamp (Behind Cylinder) -->
+                <rect x="234" y="45" width="10" height="442" rx="3" fill="url(#metalBaseGrad)" stroke="#0f172a" stroke-width="1"/>
+                <rect x="216" y="480" width="52" height="14" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+                <!-- Clamp holding cylinder -->
+                <rect x="238" y="128" width="38" height="12" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                <circle cx="244" cy="134" r="4" fill="#fbbf24"/>
+
+                <!-- Main Water Cylinder Body -->
+                <rect x="275" y="55" width="150" height="415" rx="8" fill="rgba(186, 230, 253, 0.1)" stroke="#94a3b8" stroke-width="2"/>
+
+                <!-- Water Fill (0m at y=75 to 30m at y=460) -->
+                <g clip-path="url(#cylinderWaterClip)">
+                    <rect x="275" y="75" width="150" height="395" fill="url(#waterColumnGrad)"/>
+                    
+                    <!-- Subtle Light Rays inside Water -->
+                    <polygon points="295,75 335,75 385,470 315,470" fill="rgba(224, 242, 254, 0.08)"/>
+                    <polygon points="355,75 395,75 420,470 370,470" fill="rgba(186, 230, 253, 0.06)"/>
+
+                    <!-- Animated Water Meniscus Surface at y=75 (0m) -->
+                    <path id="waterMeniscus" d="M 275 75 Q 312 71 350 75 T 425 75 L 425 84 L 275 84 Z" fill="rgba(224, 242, 254, 0.55)"/>
+                    <line x1="275" y1="75" x2="425" y2="75" stroke="#e0f2fe" stroke-width="2"/>
+
+                    <!-- Release Depth Target Dashed Marker inside Water -->
+                    <line id="releaseDepthLine" x1="278" y1="460" x2="422" y2="460" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+                    <!-- Dynamic Rising Bubbles Layer (Populated by JS) -->
+                    <g id="bubblesGroup"></g>
+                </g>
+
+                <!-- Glass Cylinder Outer Specular Sheen & Rim -->
+                <rect x="275" y="55" width="150" height="415" rx="8" fill="url(#glassReflection)" stroke="#cbd5e1" stroke-width="2" pointer-events="none"/>
+                <!-- Top Glass Rim -->
+                <ellipse cx="350" cy="55" rx="75" ry="7" fill="rgba(226, 232, 240, 0.25)" stroke="#e2e8f0" stroke-width="1.8"/>
+
+                <!-- Depth Scale Markings on Left Side of Cylinder (0m to 30m) -->
+                <g id="depthScaleGroup" font-family="JetBrains Mono, monospace" font-size="11" fill="#e2e8f0">
+                    <!-- 0m (y = 75) -->
+                    <line x1="262" y1="75" x2="275" y2="75" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="256" y="79" text-anchor="end" fill="#fde68a" font-weight="700">0 m</text>
+                    <text x="256" y="91" text-anchor="end" font-size="9.5" fill="#94a3b8">1.0 atm</text>
+
+                    <!-- 5m (y = 139.17) -->
+                    <line x1="267" y1="139.2" x2="275" y2="139.2" stroke="#94a3b8" stroke-width="1.2"/>
+                    <text x="262" y="143" text-anchor="end" font-size="10" fill="#cbd5e1">5 m</text>
+
+                    <!-- 10m (y = 203.33) -->
+                    <line x1="264" y1="203.3" x2="275" y2="203.3" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="258" y="207" text-anchor="end" font-weight="600">10 m</text>
+
+                    <!-- 15m (y = 267.5) -->
+                    <line x1="262" y1="267.5" x2="275" y2="267.5" stroke="#38bdf8" stroke-width="2"/>
+                    <text x="256" y="271" text-anchor="end" fill="#7dd3fc" font-weight="700">15 m</text>
+                    <text x="256" y="283" text-anchor="end" font-size="9.5" fill="#94a3b8">2.5 atm</text>
+
+                    <!-- 20m (y = 331.67) -->
+                    <line x1="264" y1="331.7" x2="275" y2="331.7" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="258" y="335" text-anchor="end" font-weight="600">20 m</text>
+
+                    <!-- 25m (y = 395.83) -->
+                    <line x1="267" y1="395.8" x2="275" y2="395.8" stroke="#94a3b8" stroke-width="1.2"/>
+                    <text x="262" y="400" text-anchor="end" font-size="10" fill="#cbd5e1">25 m</text>
+
+                    <!-- 30m (y = 460) -->
+                    <line x1="262" y1="460" x2="275" y2="460" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="256" y="463" text-anchor="end" fill="#fde68a" font-weight="700">30 m</text>
+                    <text x="256" y="475" text-anchor="end" font-size="9.5" fill="#94a3b8">4.0 atm</text>
+                </g>
+
+                <!-- Pneumatic Air Nozzle & Pedestal Base -->
+                <rect x="260" y="470" width="180" height="22" rx="5" fill="url(#metalBaseGrad)" stroke="#94a3b8" stroke-width="1.2"/>
+                <!-- Air Supply Tube entering bottom -->
+                <path d="M 350 492 L 350 510 Q 350 522 365 522 L 455 522" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 350 492 L 350 510 Q 350 522 365 522 L 455 522" fill="none" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="6,6"/>
+                <!-- Nozzle Tip inside Cylinder -->
+                <polygon id="nozzleTip" points="343,470 357,470 354,458 346,458" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
+
+                <!-- Digital Thermometer Probe on Left Wall of Cylinder -->
+                <g transform="translate(284, 92)">
+                    <rect x="0" y="0" width="6" height="125" rx="3" fill="rgba(15,23,42,0.75)" stroke="#94a3b8" stroke-width="0.8"/>
+                    <rect id="thermometerMercury" x="1.5" y="45" width="3" height="76" rx="1.5" fill="#ef4444"/>
+                    <circle cx="3" cy="123" r="5" fill="#ef4444" stroke="#fca5a5" stroke-width="1"/>
+                </g>
+
+                <!-- Static Apparatus Callout Labels (Right Side) -->
+                <g font-family="Inter, sans-serif" font-size="11.5" fill="#f1f5f9">
+                    <!-- Water Surface Label -->
+                    <polyline points="425,75 448,56 545,56" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                    <circle cx="425" cy="75" r="2.8" fill="#38bdf8"/>
+                    <text x="452" y="51" font-weight="600" fill="#bae6fd">Mặt thoáng (P₀ = 1 atm)</text>
+
+                    <!-- Pneumatic Valve Label -->
+                    <polyline points="435,522 458,505 565,505" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                    <circle cx="435" cy="522" r="2.8" fill="#38bdf8"/>
+                    <text x="462" y="500" font-weight="600" fill="#e2e8f0">Van bơm bọt khí chuẩn</text>
+                </g>
+
+                <!-- Dynamic Tracked Bubble Callout Annotation (Updates in real time) -->
+                <g id="liveCalloutGroup">
+                    <polyline id="calloutLine" points="365,240 442,215 578,215" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+                    <circle id="calloutDot" cx="365" cy="240" r="3.5" fill="#fbbf24"/>
+                    <rect x="442" y="188" width="146" height="58" rx="6" fill="rgba(15, 25, 36, 0.88)" stroke="#fbbf24" stroke-width="1.2"/>
+                    <text id="calloutDepth" x="450" y="204" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#fde68a" font-weight="700">Độ sâu h = 15.0 m</text>
+                    <text id="calloutPressure" x="450" y="220" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#38bdf8" font-weight="700">Áp suất P = 2.50 atm</text>
+                    <text id="calloutVolume" x="450" y="236" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#34d399" font-weight="700">Thể tích V = 1.60 cm³</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- =========================================================
+             3. LEFT & RIGHT FLOATING GLASSMORPHISM HUD CARDS
+             ========================================================= -->
+        <div id="hudContainer" class="relative lg:absolute lg:inset-x-4 lg:top-3 lg:bottom-3 flex flex-col lg:flex-row justify-between gap-3 px-3 lg:px-0 pb-3 lg:pb-0 pointer-events-none z-20 transition-all duration-300">
+            
+            <!-- LEFT HUD CARD: DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH HIỆN TƯỢNG -->
+            <aside class="hud-card w-full lg:w-[295px] xl:w-[320px] rounded-xl p-3.5 flex flex-col justify-between pointer-events-auto max-h-full">
+                <div>
+                    <!-- Card Header -->
+                    <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 mb-2.5">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+                            <h3 class="text-xs sm:text-[13px] font-bold tracking-wider text-amber-300 uppercase">
+                                DỤNG CỤ THÍ NGHIỆM
+                            </h3>
+                        </div>
+                        <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">BỘ TN-02</span>
+                    </div>
+
+                    <!-- 4 Apparatus Items with Green Checkmarks -->
+                    <ul class="space-y-1.5 text-xs text-slate-200">
+                        <li class="flex items-start space-x-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                            <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                            <span>Ống trụ thủy tinh chia độ sâu (0 – 30 m)</span>
+                        </li>
+                        <li class="flex items-start space-x-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                            <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                            <span>Van bơm tạo bọt khí chuẩn thể tích V₁</span>
+                        </li>
+                        <li class="flex items-start space-x-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                            <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                            <span>Cảm biến áp suất thủy tĩnh & kích thước bọt</span>
+                        </li>
+                        <li class="flex items-start space-x-2 bg-slate-900/45 px-2.5 py-1.5 rounded-lg border border-slate-700/50">
+                            <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                            <span>Bộ ổn nhiệt giữ nhiệt độ nước T không đổi</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Phenomenon Explanation Box with Independent Vertical Scrollbar -->
+                <div class="mt-3 flex-1 flex flex-col min-h-[125px] overflow-hidden">
+                    <div class="text-xs font-bold text-sky-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                        <span>Giải thích hiện tượng</span>
+                        <span class="text-[10px] font-normal text-slate-400">Quá trình đẳng nhiệt</span>
+                    </div>
+                    <div class="hud-scroll flex-1 overflow-y-auto bg-[#0f1924]/85 border border-slate-700/70 rounded-lg p-2.5 text-xs text-slate-300 leading-relaxed space-y-2">
+                        <p>
+                            <strong class="text-white">1. Áp suất theo độ sâu:</strong> Ở độ sâu <span class="text-amber-300 font-semibold">h</span> dưới mặt nước, áp suất tác dụng lên bọt khí bằng tổng áp suất khí quyển và áp suất thủy tĩnh:
+                            <span class="block font-mono-tech text-sky-300 bg-slate-900/90 px-2 py-1 rounded mt-1 border border-slate-700/60">P = P₀ + ρ·g·h ≈ 1 + h/10 (atm)</span>
+                        </p>
+                        <p>
+                            <strong class="text-white">2. Định luật Boyle (T = const):</strong> Khi nhiệt độ của một khối lượng khí xác định không đổi, áp suất tỉ lệ nghịch với thể tích:
+                            <span class="block font-mono-tech text-emerald-300 bg-slate-900/90 px-2 py-1 rounded mt-1 border border-slate-700/60">P₁ · V₁ = P₂ · V₂ = hằng số</span>
+                        </p>
+                        <p>
+                            <strong class="text-white">3. Kết luận:</strong> Khi bọt khí nổi từ đáy lên mặt thoáng, độ sâu <span class="text-amber-300">h giảm</span> làm áp suất <span class="text-sky-300">P giảm</span>, do đó thể tích <span class="text-emerald-300">V tăng lên</span> (bọt khí nở to dần).
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT HUD CARD: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+            <aside class="hud-card w-full lg:w-[310px] xl:w-[340px] rounded-xl p-3.5 flex flex-col justify-between pointer-events-auto max-h-full">
+                <div>
+                    <!-- Card Header -->
+                    <div class="flex items-center justify-between border-b border-slate-600/60 pb-2 mb-2.5">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+                            <h3 class="text-xs sm:text-[13px] font-bold tracking-wider text-sky-300 uppercase">
+                                THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ
+                            </h3>
+                        </div>
+                        <span id="constBadge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-600/50">P·V = 4.00</span>
+                    </div>
+
+                    <!-- 3 Dark Digital Readout Boxes (#0f1924) -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- Readout 1: Depth h -->
+                        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 text-center shadow-inner">
+                            <div class="text-[10px] text-slate-400 font-medium uppercase">Độ sâu (h)</div>
+                            <div id="readout-depth" class="font-mono-tech text-sm sm:text-base font-bold text-amber-300 mt-0.5">15.0 m</div>
+                        </div>
+                        <!-- Readout 2: Pressure P -->
+                        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 text-center shadow-inner">
+                            <div class="text-[10px] text-slate-400 font-medium uppercase">Áp suất (P)</div>
+                            <div id="readout-pressure" class="font-mono-tech text-sm sm:text-base font-bold text-sky-400 mt-0.5">2.50 atm</div>
+                        </div>
+                        <!-- Readout 3: Volume V -->
+                        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2 text-center shadow-inner">
+                            <div class="text-[10px] text-slate-400 font-medium uppercase">Thể tích (V)</div>
+                            <div id="readout-volume" class="font-mono-tech text-sm sm:text-base font-bold text-emerald-400 mt-0.5">1.60 cm³</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time SVG Isothermal P-V Graph (Bottom Half of Right Card) -->
+                <div class="mt-3 flex-1 flex flex-col min-h-[185px] bg-[#0f1924] border border-slate-700/80 rounded-lg p-2.5">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                        <span class="font-semibold text-slate-200">Đường đẳng nhiệt P - V</span>
+                        <span id="graphTempTag" class="font-mono-tech text-[10px] text-amber-300">T = 25°C (const)</span>
+                    </div>
+                    <div class="flex-1 w-full flex items-center justify-center">
+                        <svg id="pvGraphSvg" viewBox="0 0 280 165" class="w-full h-full max-h-[175px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Grid Lines -->
+                            <g stroke="#1e293b" stroke-width="1">
+                                <line x1="36" y1="20" x2="265" y2="20"/>
+                                <line x1="36" y1="50" x2="265" y2="50"/>
+                                <line x1="36" y1="80" x2="265" y2="80"/>
+                                <line x1="36" y1="110" x2="265" y2="110"/>
+                                <line x1="93" y1="15" x2="93" y2="140"/>
+                                <line x1="150" y1="15" x2="150" y2="140"/>
+                                <line x1="207" y1="15" x2="207" y2="140"/>
+                                <line x1="264" y1="15" x2="264" y2="140"/>
+                            </g>
+
+                            <!-- Axes -->
+                            <line x1="36" y1="140" x2="268" y2="140" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="36" y1="140" x2="36" y2="12" stroke="#94a3b8" stroke-width="1.5"/>
+                            <!-- Axis Arrows -->
+                            <polygon points="272,140 265,136.5 265,143.5" fill="#94a3b8"/>
+                            <polygon points="36,8 32.5,15 39.5,15" fill="#94a3b8"/>
+
+                            <!-- Axis Titles & Ticks -->
+                            <text x="152" y="159" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">Thể tích V (cm³)</text>
+                            <text x="12" y="78" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600" transform="rotate(-90 12 78)">Áp suất P (atm)</text>
+
+                            <text x="31" y="143" text-anchor="end" fill="#64748b" font-size="9">0</text>
+                            <text x="31" y="113" text-anchor="end" fill="#94a3b8" font-size="9">1</text>
+                            <text x="31" y="83" text-anchor="end" fill="#94a3b8" font-size="9">2</text>
+                            <text x="31" y="53" text-anchor="end" fill="#94a3b8" font-size="9">3</text>
+                            <text x="31" y="23" text-anchor="end" fill="#94a3b8" font-size="9">4</text>
+
+                            <!-- Dashed Projection Lines for Live Point -->
+                            <line id="projVLine" x1="100" y1="80" x2="100" y2="140" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3"/>
+                            <line id="projPLine" x1="36" y1="80" x2="100" y2="80" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3"/>
+
+                            <!-- Hyperbolic Isotherm Path (Updated via JS) -->
+                            <path id="isothermCurve" d="" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- Bottom State Marker (P1, V1) -->
+                            <circle id="pointBottom" cx="60" cy="20" r="3.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                            <text id="labelBottom" x="66" y="23" fill="#bae6fd" font-size="8.5" font-weight="600">(P₁, V₁)</text>
+
+                            <!-- Surface State Marker (P0, V0) -->
+                            <circle id="pointSurface" cx="210" cy="110" r="3.5" fill="#34d399" stroke="#ffffff" stroke-width="1"/>
+                            <text id="labelSurface" x="210" y="103" text-anchor="middle" fill="#a7f3d0" font-size="8.5" font-weight="600">(P₀, V₀)</text>
+
+                            <!-- Live Moving Point Along Isotherm -->
+                            <circle id="liveGraphHalo" cx="100" cy="80" r="7" fill="rgba(251, 191, 36, 0.3)"/>
+                            <circle id="liveGraphDot" cx="100" cy="80" r="4" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>
+                        </svg>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         4. FIXED BOTTOM CONTROL DOCK
+         ========================================================= -->
+    <footer class="w-full bg-[#131e29] border-t border-slate-700/80 px-3 sm:px-5 py-2.5 shrink-0 z-30 shadow-[0_-6px_20px_rgba(0,0,0,0.4)]">
+        <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
+            
+            <!-- Left: 3 Playback Buttons -->
+            <div class="flex items-center space-x-2 w-full lg:w-auto justify-center lg:justify-start">
+                <button id="btnStart" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold tracking-wide shadow-md transition cursor-pointer">
+                    <span>▶ BẮT ĐẦU</span>
+                </button>
+                <button id="btnPause" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 text-xs font-semibold border border-slate-500/50 transition cursor-pointer">
+                    <span id="btnPauseLabel">⏸ TẠM DỪNG</span>
+                </button>
+                <button id="btnReset" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold border border-slate-600/60 transition cursor-pointer">
+                    <span>↻ THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Center: Input Sliders & Ascent Progress Bar -->
+            <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-[#192736] px-3.5 py-2 rounded-xl border border-slate-700/60">
+                <!-- Slider 1: Release Depth -->
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-300 font-medium">Độ sâu phát bọt (h₁):</span>
+                        <span id="uiDepthVal" class="font-mono-tech font-bold text-amber-300">30 m</span>
+                    </div>
+                    <input type="range" id="sliderDepth" min="5" max="30" step="1" value="30" class="w-full">
+                </div>
+
+                <!-- Slider 2: Initial Volume V1 -->
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-300 font-medium">Thể tích đầu (V₁):</span>
+                        <span id="uiVolVal" class="font-mono-tech font-bold text-emerald-300">1.0 cm³</span>
+                    </div>
+                    <input type="range" id="sliderVol" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full">
+                </div>
+
+                <!-- Status Progress Bar (Bubble Ascent Progress) -->
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-300 font-medium">Tiến trình nổi lên:</span>
+                        <span id="uiProgressPct" class="font-mono-tech font-bold text-sky-300">50%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-600/60">
+                        <div id="ascentProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 transition-all duration-75" style="width: 50%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Temperature Mode Toggle & HUD Visibility Toggle -->
+            <div class="flex items-center space-x-2 w-full lg:w-auto justify-center lg:justify-end">
+                <button id="btnTempToggle" class="px-3 py-2 rounded-lg bg-[#1e2f40] hover:bg-[#273d52] text-amber-200 text-xs font-semibold border border-amber-400/40 transition cursor-pointer" title="Chuyển đổi nhiệt độ nước đẳng nhiệt">
+                    🌡️ <span id="btnTempLabel">T = 25°C</span>
+                </button>
+                <button id="btnToggleHud" class="px-3.5 py-2 rounded-lg bg-sky-900/70 hover:bg-sky-800/80 text-sky-100 text-xs font-semibold border border-sky-400/40 shadow transition cursor-pointer">
+                    🎛️ <span id="btnHudLabel">Ẩn thông số</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         5. REAL-TIME PHYSICS & SVG ANIMATION SCRIPT
+         ========================================================= -->
+    <script>
+        // Physics & Simulation State
+        const state = {
+            releaseDepth: 30,     // meters (5m - 30m)
+            initialVol: 1.0,      // cm³ (0.5 - 2.5 cm³)
+            temperatures: [15, 25, 35],
+            tempIndex: 1,         // Default 25°C
+            isRunning: true,
+            showHud: true,
+            time: 0,
+            bubbles: [],
+            trackedBubble: null
+        };
+
+        // Cylinder Geometry Constants in SVG ViewBox (760 x 540)
+        const CYL_X_CENTER = 350;
+        const Y_SURFACE = 75;     // 0 m
+        const Y_BOTTOM = 460;     // 30 m
+        const MAX_DEPTH = 30;     // meters
+
+        // Hydrostatic pressure: P(h) = P0 + h/10 (in atm)
+        function calcPressure(depth) {
+            return 1.0 + depth / 10.0;
+        }
+
+        function calcBoyleConstant() {
+            return calcPressure(state.releaseDepth) * state.initialVol;
+        }
+
+        function depthToSvgY(depth) {
+            return Y_SURFACE + (depth / MAX_DEPTH) * (Y_BOTTOM - Y_SURFACE);
+        }
+
+        // DOM References
+        const bubblesGroup = document.getElementById('bubblesGroup');
+        const waterMeniscus = document.getElementById('waterMeniscus');
+        const releaseDepthLine = document.getElementById('releaseDepthLine');
+        const thermometerMercury = document.getElementById('thermometerMercury');
+
+        const calloutLine = document.getElementById('calloutLine');
+        const calloutDot = document.getElementById('calloutDot');
+        const liveCalloutGroup = document.getElementById('liveCalloutGroup');
+        const calloutDepth = document.getElementById('calloutDepth');
+        const calloutPressure = document.getElementById('calloutPressure');
+        const calloutVolume = document.getElementById('calloutVolume');
+
+        const readoutDepth = document.getElementById('readout-depth');
+        const readoutPressure = document.getElementById('readout-pressure');
+        const readoutVolume = document.getElementById('readout-volume');
+        const constBadge = document.getElementById('constBadge');
+        const graphTempTag = document.getElementById('graphTempTag');
+
+        const sliderDepth = document.getElementById('sliderDepth');
+        const sliderVol = document.getElementById('sliderVol');
+        const uiDepthVal = document.getElementById('uiDepthVal');
+        const uiVolVal = document.getElementById('uiVolVal');
+        const uiProgressPct = document.getElementById('uiProgressPct');
+        const ascentProgressBar = document.getElementById('ascentProgressBar');
+
+        const btnStart = document.getElementById('btnStart');
+        const btnPause = document.getElementById('btnPause');
+        const btnPauseLabel = document.getElementById('btnPauseLabel');
+        const btnReset = document.getElementById('btnReset');
+        const btnTempToggle = document.getElementById('btnTempToggle');
+        const btnTempLabel = document.getElementById('btnTempLabel');
+        const btnToggleHud = document.getElementById('btnToggleHud');
+        const btnHudLabel = document.getElementById('btnHudLabel');
+        const hudContainer = document.getElementById('hudContainer');
+
+        // SVG Helper to create elements
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                el.setAttribute(k, v);
+            }
+            return el;
+        }
+
+        // Spawn a new rising gas bubble
+        function spawnBubble(makeTracked = false, customDepth = null) {
+            const startDepth = customDepth !== null ? customDepth : state.releaseDepth;
+            const scaleFactor = makeTracked ? 1.0 : (0.55 + Math.random() * 0.45);
+            const k = calcBoyleConstant() * scaleFactor;
+
+            const g = createSvgEl('g', { class: 'cursor-pointer' });
+            const outerRing = createSvgEl('circle', {
+                cx: 0, cy: 0, r: 14,
+                fill: 'none',
+                stroke: '#fbbf24',
+                'stroke-width': '1.5',
+                'stroke-dasharray': '3,3',
+                opacity: makeTracked ? '0.95' : '0'
+            });
+            const sphere = createSvgEl('circle', {
+                cx: 0, cy: 0, r: 10,
+                fill: 'url(#bubbleSphereGrad)',
+                stroke: '#e0f2fe',
+                'stroke-width': '1.2'
+            });
+            const gloss = createSvgEl('ellipse', {
+                cx: -3, cy: -3, rx: 3, ry: 1.5,
+                transform: 'rotate(-35 -3 -3)',
+                fill: '#ffffff',
+                opacity: '0.85'
+            });
+
+            g.appendChild(outerRing);
+            g.appendChild(sphere);
+            g.appendChild(gloss);
+            bubblesGroup.appendChild(g);
+
+            const bubble = {
+                depth: startDepth,
+                k: k,
+                scaleFactor: scaleFactor,
+                xOffset: makeTracked ? 0 : (Math.random() - 0.5) * 44,
+                wobbleFreq: 2.0 + Math.random() * 1.4,
+                wobbleAmp: 4 + Math.random() * 7,
+                phase: Math.random() * Math.PI * 2,
+                baseSpeed: 2.6 + Math.random() * 0.5, // m/s
+                el: g,
+                outerRing: outerRing,
+                sphere: sphere,
+                gloss: gloss,
+                x: CYL_X_CENTER,
+                y: depthToSvgY(startDepth),
+                radius: 10,
+                pressure: calcPressure(startDepth),
+                volume: k / calcPressure(startDepth)
+            };
+
+            // Allow clicking a bubble to inspect it
+            g.addEventListener('click', () => {
+                state.trackedBubble = bubble;
+            });
+
+            state.bubbles.push(bubble);
+            if (makeTracked || !state.trackedBubble) {
+                state.trackedBubble = bubble;
+            }
+            return bubble;
+        }
+
+        function resetBubbles() {
+            bubblesGroup.innerHTML = '';
+            state.bubbles = [];
+            state.trackedBubble = null;
+
+            const presetDepths = [29, 25, 21, 17.5, 14.5, 10, 5.5];
+            presetDepths.forEach(d => {
+                if (d <= state.releaseDepth) {
+                    const isMain = Math.abs(d - 14.5) < 0.2;
+                    const b = spawnBubble(isMain, d);
+                    if (isMain) {
+                        b.scaleFactor = 1.0;
+                        b.k = calcBoyleConstant();
+                        b.xOffset = 0;
+                    }
+                }
+            });
+            if (!state.trackedBubble) {
+                spawnBubble(true, state.releaseDepth);
+            }
+        }
+
+        // Update UI labels and Static Graph Curve
+        function syncControlsAndGraph() {
+            const temp = state.temperatures[state.tempIndex];
+            const k = calcBoyleConstant();
+
+            uiDepthVal.textContent = `${state.releaseDepth} m`;
+            uiVolVal.textContent = `${state.initialVol.toFixed(1)} cm³`;
+            btnTempLabel.textContent = `T = ${temp}°C`;
+            graphTempTag.textContent = `T = ${temp}°C (const)`;
+            constBadge.textContent = `P·V = ${k.toFixed(2)}`;
+
+            // Update thermometer mercury height
+            const mercHeight = 45 + state.tempIndex * 18;
+            thermometerMercury.setAttribute('y', 121 - mercHeight);
+            thermometerMercury.setAttribute('height', mercHeight);
+
+            // Update release depth dashed marker inside cylinder
+            const relY = depthToSvgY(state.releaseDepth);
+            releaseDepthLine.setAttribute('y1', relY);
+            releaseDepthLine.setAttribute('y2', relY);
+
+            // Redraw Isotherm Curve in Right HUD SVG (viewBox 280x165)
+            // Plot region: X from 36 to 264 (W=228), Y from 140 down to 20 (H=120)
+            // P scale: 0 to 4.0 atm -> 30px per atm (1 atm = y:110, 4 atm = y:20)
+            // V scale: 0 to 10.0 cm³ -> 22.8px per cm³
+            const maxVScale = 10.0;
+            const toGx = (v) => 36 + Math.min(228, (v / maxVScale) * 228);
+            const toGy = (p) => 140 - Math.min(125, (p / 4.0) * 120);
+
+            let pathD = '';
+            for (let i = 1; i <= 70; i++) {
+                const v = (maxVScale * i) / 70;
+                const p = k / v;
+                if (p > 4.25 || p < 0.35) continue;
+                const gx = toGx(v).toFixed(1);
+                const gy = toGy(p).toFixed(1);
+                pathD += (pathD === '' ? `M ${gx} ${gy}` : ` L ${gx} ${gy}`);
+            }
+            document.getElementById('isothermCurve').setAttribute('d', pathD);
+
+            // Update Bottom (P1, V1) and Surface (P0, V0) points
+            const p1 = calcPressure(state.releaseDepth);
+            const v1 = state.initialVol;
+            const p0 = 1.0;
+            const v0 = k / p0;
+
+            const bx = toGx(v1);
+            const by = toGy(p1);
+            const sx = toGx(v0);
+            const sy = toGy(p0);
+
+            const ptBottom = document.getElementById('pointBottom');
+            ptBottom.setAttribute('cx', bx);
+            ptBottom.setAttribute('cy', by);
+            const lblBottom = document.getElementById('labelBottom');
+            lblBottom.setAttribute('x', bx + 6);
+            lblBottom.setAttribute('y', by + 3);
+
+            const ptSurface = document.getElementById('pointSurface');
+            ptSurface.setAttribute('cx', sx);
+            ptSurface.setAttribute('cy', sy);
+            const lblSurface = document.getElementById('labelSurface');
+            lblSurface.setAttribute('x', sx);
+            lblSurface.setAttribute('y', sy - 8);
+        }
+
+        // Update Live Readouts & Callout for Tracked Bubble
+        function updateLiveTelemetry(b) {
+            if (!b) return;
+
+            const h = Math.max(0, b.depth);
+            const p = b.pressure;
+            const v = b.volume;
+
+            // Right HUD Digital Readouts
+            readoutDepth.textContent = `${h.toFixed(1)} m`;
+            readoutPressure.textContent = `${p.toFixed(2)} atm`;
+            readoutVolume.textContent = `${v.toFixed(2)} cm³`;
+
+            // Bottom Dock Progress Bar (0% at releaseDepth -> 100% at 0m surface)
+            const pct = Math.round(Math.min(100, Math.max(0, ((state.releaseDepth - h) / state.releaseDepth) * 100)));
+            uiProgressPct.textContent = `${pct}%`;
+            ascentProgressBar.style.width = `${pct}%`;
+
+            // Live SVG Callout Box next to Tracked Bubble
+            const boxY = Math.max(105, Math.min(410, b.y - 28));
+            liveCalloutGroup.querySelector('rect').setAttribute('y', boxY);
+            calloutDepth.setAttribute('y', boxY + 16);
+            calloutPressure.setAttribute('y', boxY + 32);
+            calloutVolume.setAttribute('y', boxY + 48);
+
+            calloutDepth.textContent = `Độ sâu h = ${h.toFixed(1)} m`;
+            calloutPressure.textContent = `Áp suất P = ${p.toFixed(2)} atm`;
+            calloutVolume.textContent = `Thể tích V = ${v.toFixed(2)} cm³`;
+
+            const anchorY = boxY + 28;
+            calloutDot.setAttribute('cx', b.x + b.radius);
+            calloutDot.setAttribute('cy', b.y);
+            calloutLine.setAttribute('points', `${b.x + b.radius},${b.y} 432,${anchorY} 442,${anchorY}`);
+
+            // Live Moving Dot on Right HUD P-V Graph
+            const maxVScale = 10.0;
+            const gx = 36 + Math.min(228, (v / maxVScale) * 228);
+            const gy = 140 - Math.min(125, (p / 4.0) * 120);
+
+            document.getElementById('liveGraphDot').setAttribute('cx', gx);
+            document.getElementById('liveGraphDot').setAttribute('cy', gy);
+            document.getElementById('liveGraphHalo').setAttribute('cx', gx);
+            document.getElementById('liveGraphHalo').setAttribute('cy', gy);
+
+            const projV = document.getElementById('projVLine');
+            projV.setAttribute('x1', gx);
+            projV.setAttribute('y1', gy);
+            projV.setAttribute('x2', gx);
+            projV.setAttribute('y2', 140);
+
+            const projP = document.getElementById('projPLine');
+            projP.setAttribute('x1', 36);
+            projP.setAttribute('y1', gy);
+            projP.setAttribute('x2', gx);
+            projP.setAttribute('y2', gy);
+        }
+
+        // Main Animation Loop (requestAnimationFrame)
+        let lastTime = 0;
+        let spawnTimer = 0;
+
+        function animate(timestamp) {
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+            lastTime = timestamp;
+
+            if (state.isRunning) {
+                state.time += dt;
+                spawnTimer += dt;
+
+                // Subtle water meniscus ripple
+                const wave = Math.sin(state.time * 3) * 2.5;
+                waterMeniscus.setAttribute('d', `M 275 75 Q 312 ${75 - wave} 350 75 T 425 75 L 425 84 L 275 84 Z`);
+
+                // Periodically release background bubbles
+                if (spawnTimer > 1.25 && state.bubbles.length < 11) {
+                    spawnBubble(false);
+                    spawnTimer = 0;
+                }
+            }
+
+            // Update all bubbles
+            for (let i = state.bubbles.length - 1; i >= 0; i--) {
+                const b = state.bubbles[i];
+                const isTracked = (state.trackedBubble === b);
+
+                if (state.isRunning) {
+                    const buoyancySpeed = b.baseSpeed * (0.9 + Math.min(0.6, b.volume * 0.1));
+                    b.depth -= buoyancySpeed * dt;
+                }
+
+                const clampedDepth = Math.max(0, b.depth);
+                b.pressure = calcPressure(clampedDepth);
+                b.volume = b.k / b.pressure;
+                // Radius scales with cube root of volume: r ∝ V^(1/3)
+                b.radius = 9.5 * Math.cbrt(b.volume);
+
+                b.y = depthToSvgY(clampedDepth);
+                const wobble = Math.sin(state.time * b.wobbleFreq + b.phase) * b.wobbleAmp;
+                b.x = Math.max(292 + b.radius, Math.min(408 - b.radius, CYL_X_CENTER + b.xOffset + wobble));
+
+                // Update SVG transforms and radii
+                b.el.setAttribute('transform', `translate(${b.x.toFixed(1)}, ${b.y.toFixed(1)})`);
+                b.sphere.setAttribute('r', b.radius.toFixed(1));
+                b.outerRing.setAttribute('r', (b.radius + 4).toFixed(1));
+                b.outerRing.setAttribute('opacity', isTracked ? '0.95' : '0');
+
+                const gr = b.radius * 0.3;
+                b.gloss.setAttribute('cx', (-gr).toFixed(1));
+                b.gloss.setAttribute('cy', (-gr).toFixed(1));
+                b.gloss.setAttribute('rx', (gr * 0.95).toFixed(1));
+                b.gloss.setAttribute('ry', (gr * 0.48).toFixed(1));
+                b.gloss.setAttribute('transform', `rotate(-35 ${(-gr).toFixed(1)} ${(-gr).toFixed(1)})`);
+
+                // When bubble reaches surface (0m)
+                if (b.depth <= 0) {
+                    b.el.remove();
+                    state.bubbles.splice(i, 1);
+                    if (isTracked) {
+                        state.trackedBubble = spawnBubble(true, state.releaseDepth);
+                    }
+                }
+            }
+
+            if (state.trackedBubble) {
+                updateLiveTelemetry(state.trackedBubble);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Event Listeners for Controls
+        sliderDepth.addEventListener('input', (e) => {
+            state.releaseDepth = parseInt(e.target.value, 10);
+            const newK = calcBoyleConstant();
+            state.bubbles.forEach(b => {
+                b.k = newK * b.scaleFactor;
+            });
+            syncControlsAndGraph();
+        });
+
+        sliderVol.addEventListener('input', (e) => {
+            state.initialVol = parseFloat(e.target.value);
+            const newK = calcBoyleConstant();
+            state.bubbles.forEach(b => {
+                b.k = newK * b.scaleFactor;
+            });
+            syncControlsAndGraph();
+        });
+
+        btnStart.addEventListener('click', () => {
+            state.isRunning = true;
+            btnPauseLabel.textContent = '⏸ TẠM DỪNG';
+            spawnBubble(true, state.releaseDepth);
+        });
+
+        btnPause.addEventListener('click', () => {
+            state.isRunning = !state.isRunning;
+            btnPauseLabel.textContent = state.isRunning ? '⏸ TẠM DỪNG' : '▶ TIẾP TỤC';
+        });
+
+        btnReset.addEventListener('click', () => {
+            state.releaseDepth = 30;
+            state.initialVol = 1.0;
+            state.tempIndex = 1;
+            sliderDepth.value = 30;
+            sliderVol.value = 1.0;
+            state.isRunning = true;
+            btnPauseLabel.textContent = '⏸ TẠM DỪNG';
+            syncControlsAndGraph();
+            resetBubbles();
+        });
+
+        btnTempToggle.addEventListener('click', () => {
+            state.tempIndex = (state.tempIndex + 1) % state.temperatures.length;
+            syncControlsAndGraph();
+        });
+
+        btnToggleHud.addEventListener('click', () => {
+            state.showHud = !state.showHud;
+            if (state.showHud) {
+                hudContainer.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+                btnHudLabel.textContent = 'Ẩn thông số';
+            } else {
+                hudContainer.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+                btnHudLabel.textContent = 'Hiện thông số';
+            }
+        });
+
+        // Bootstrap on Window Load
+        window.onload = function () {
+            syncControlsAndGraph();
+            resetBubbles();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
