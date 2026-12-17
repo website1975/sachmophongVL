@@ -45,73 +45,67 @@ window.DEFAULT_EBOOKS = [
         "src": "chuong1/01_cautructhe.html"
       },
       {
-       "id": "chuong1-02",
+        "id": "chuong1-02",
         "chapterId": "chuong1",
         "title": "Vật Lí 12 - Sự Chuyển Thể Của Nước & Chất Kết Tinh",
-        "src": "chuong1/13_chuyenthe.html"
+        "src": "chuong1/02_chuyenthe.html"
       },
       {
         "id": "chuong1-03",
         "chapterId": "chuong1",
         "title": "Vật Lí 12 - Mô Phỏng Thí Nghiệm: Quá Trình Bay Hơi",
-        "src": "chuong1/02_Tocdobayhoi.html"
+        "src": "chuong1/03_Tocdobayhoi.html"
       },
       {
         "id": "chuong1-04",
         "chapterId": "chuong1",
         "title": "Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12",
-        "src": "chuong1/03_vongtuanhoan.html"
+        "src": "chuong1/04_vongtuanhoan.html"
       },
       {
         "id": "chuong1-05",
         "chapterId": "chuong1",
         "title": "Sự thay đổi nội năng khi đun nóng khí trong ống nghiệm - Vật lí 12",
-        "src": "chuong1/04_noinagthanhconang.html"
+        "src": "chuong1/05_noinagthanhconang.html"
       },
       {
         "id": "chuong1-06",
         "chapterId": "chuong1",
         "title": "Thí nghiệm Joule: Cơ năng thành Nội năng - Vật lí 12",
-        "src": "chuong1/05_conang_noinang.html"
+        "src": "chuong1/06_conang_noinang.html"
       },
       {
         "id": "chuong1-07",
         "chapterId": "chuong1",
         "title": "Mô phỏng Thí nghiệm Vật lí 12 - Động Cơ Nhiệt",
-        "src": "chuong1/06_docodottrong.html"
+        "src": "chuong1/07_docodottrong.html"
       },
       {
         "id": "chuong1-08",
         "chapterId": "chuong1",
         "title": "Truyền nhiệt năng & Cân bằng nhiệt - Vật lí 12",
-        "src": "chuong1/07_truyennhietnang.html"
+        "src": "chuong1/08_truyennhietnang.html"
       },
       {
         "id": "chuong1-09",
         "chapterId": "chuong1",
         "title": "Thí Nghiệm Vật Lí 12: Thang Nhiệt Độ Celsius & Kelvin",
-        "src": "chuong1/08_thangnhietdo.html"
+        "src": "chuong1/09_thangnhietdo.html"
       },
       {
         "id": "chuong1-10",
-        "chapterId": "chuong1",
-        "title": "Mô Phỏng Thí Nghiệm Vật Lí 12: Đo Nhiệt Dung Riêng Của Nước",
-        "src": "chuong1/09_donhietdungrieng.html"
-      },
-      {
-        "id": "chuong1-11",
         "chapterId": "chuong1",
         "title": "Đo nhiệt nóng chảy riêng của nước đá - Vật lí 12",
         "src": "chuong1/10_do nhiet nong chay rieng.html"
       },
       {
-        "id": "chuong1-12",
+        "id": "chuong1-11",
         "chapterId": "chuong1",
-        "title": "Vòng Tuần Hoàn Của Nước - Sách Mô Phỏng Thí Nghiệm Vật Lí 12",
-        "src": "chuong1/11_vongtuanhoan.html"
+        "title": "Mô Phỏng Thí Nghiệm Vật Lí 12: Đo Nhiệt Dung Riêng Của Nước",
+        "src": "chuong1/11_donhietdungrieng.html"
       },
       {
-        "id": "chuong1-13",
+        "id": "chuong1-12",
         "chapterId": "chuong1",
         "title": "Mô phỏng Thí nghiệm Vật lí 12 - Xác định nhiệt hóa hơi riêng của chất lỏng",
         "src": "chuong1/12_nhiethoahoirieng.html"
@@ -277,6 +271,30 @@ window.DEFAULT_EBOOKS = [
         "chapterId": "chuong4",
         "title": "VẬT LÝ HẠT NHÂN — Mô phỏng Cấu trúc Nguyên tử 3D",
         "src": "chuong4/2_cautaohatnhan.html"
+      },
+      {
+        "id": "chuong4-03",
+        "chapterId": "chuong4",
+        "title": "Mô phỏng Thí nghiệm Rutherford & Blackett - Vật lí 12",
+        "src": "chuong4/3_phanunghatnhan.html"
+      },
+      {
+        "id": "chuong4-04",
+        "chapterId": "chuong4",
+        "title": "Chương 4: Vật lý hạt nhân - Vùng lực hạt nhân & Năng lượng liên kết",
+        "src": "chuong4/4_lưchatnhan.html"
+      },
+      {
+        "id": "chuong4-05",
+        "chapterId": "chuong4",
+        "title": "Mô phỏng Phản ứng Phân hạch & Lò Phản ứng Hạt nhân - Vật lí 12",
+        "src": "chuong4/5_lophanungphanhach.html"
+      },
+      {
+        "id": "chuong4-06",
+        "chapterId": "chuong4",
+        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
+        "src": "chuong4/6_phanunghatnha.html"
       }
     ]
   }
