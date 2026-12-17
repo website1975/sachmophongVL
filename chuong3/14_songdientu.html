@@ -1080,8 +1080,10 @@
         const cosP = Math.cos(pitch);
         const sinP = Math.sin(pitch);
 
-        const x1 = x * cosY - y * sinY;
-        const y1 = x * sinY + y * cosY;
+        // Hệ tọa độ chuẩn Oxyz:
+        // Khi nhìn dọc theo +Ox (hướng vào trong màn hình), +Oy hướng sang phải và +Oz hướng lên trên
+        const x1 = x * cosY + y * sinY;
+        const y1 = -x * sinY + y * cosY;
         const z1 = z;
 
         const x2 = x1;
@@ -1164,10 +1166,10 @@
         stageAnn.appendChild(lblZ);
 
         stageMain.appendChild(svgEl("line", {
-          x1: yNeg.sx, y1: yNeg.sy, x2: yPos.sx, y2: yPos.sy,
+          x1: yPos.sx, y1: yPos.sy, x2: yNeg.sx, y2: yNeg.sy,
           stroke: "#38bdf8", "stroke-width": 2.3, "marker-end": "url(#arrowBlue)"
         }));
-        const lblY = svgEl("text", { x: yPos.sx + 8, y: yPos.sy + 5, fill: "#38bdf8", "font-size": "15", "font-weight": "800" });
+        const lblY = svgEl("text", { x: yNeg.sx + 8, y: yNeg.sy + 5, fill: "#38bdf8", "font-size": "15", "font-weight": "800" });
         lblY.textContent = "Oy (B⃗)";
         stageAnn.appendChild(lblY);
 
@@ -1184,8 +1186,10 @@
           const s = Math.sin(phase);
 
           const p0 = project3D(wx, 0, 0);
+          // Đảm bảo khi sóng đi vào mặt phẳng E O B (theo +Ox) và E⃗ hướng lên (+Oz)
+          // thì B⃗ hướng sang bên phải (+Oy) đúng theo hình vẽ
           const pE = project3D(wx, 0, s * ampE);
-          const pB = project3D(wx, s * ampB, 0);
+          const pB = project3D(wx, dir * s * ampB, 0);
 
           pathE += (i === 0 ? "M " : " L ") + `${pE.sx.toFixed(1)} ${pE.sy.toFixed(1)}`;
           pathB += (i === 0 ? "M " : " L ") + `${pB.sx.toFixed(1)} ${pB.sy.toFixed(1)}`;
