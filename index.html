@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ebook Flipbook Reader • Sách Mô Phỏng HTML Online & Offline</title>
+  <meta name="theme-color" content="#162330" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/book-icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/css/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <button id="btn-toc" class="icon-btn" title="Mục lục & Tìm kiếm (M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span class="hide-sm">Mục lục</span>
+        </button>
+
+        <button id="btn-bookshelf" class="icon-btn" title="Kệ sách (Chuyển đổi giữa các cuốn sách Ebook)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span class="hide-sm">Kệ sách (<span id="bookshelf-count">1</span>)</span>
+        </button>
+
+        <button id="btn-cover" class="brand-btn" title="Về trang bìa sách">
+          <img class="brand-logo" src="./assets/icons/book-icon.svg" alt="Ebook" />
+          <div class="brand-meta">
+            <span id="topbar-book-title" class="brand-title">Vật Lí 12 — Sách Mô Phỏng</span>
+            <span id="topbar-book-sub" class="brand-sub">Ebook HTML Tương Tác</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="topbar-group">
+        <div id="status-pill" class="status-pill" title="Trạng thái kết nối & bộ nhớ ngoại tuyến">
+          <span class="status-dot"></span>
+          <span id="status-text">Đang kiểm tra...</span>
+        </div>
+
+        <button id="btn-view-mode" class="icon-btn" title="Chuyển chế độ 1 trang / 2 trang mở đôi (V)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5a2 2 0 0 1 2-2h7v18H4a2 2 0 0 1-2-2V5zM22 5a2 2 0 0 0-2-2h-7v18h7a2 2 0 0 0 2-2V5z"/></svg>
+          <span id="view-mode-label" class="hide-sm">1 Trang</span>
+        </button>
+
+        <button id="btn-scale-mode" class="icon-btn" title="Khớp khung trang hoặc hiển thị toàn vùng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <span id="scale-mode-label" class="hide-sm">Tự khớp</span>
+        </button>
+
+        <button id="btn-theme" class="icon-btn" title="Đổi giao diện nền (Tối / Giấy ấm / Sáng)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="theme-label" class="hide-sm">Tối</span>
+        </button>
+
+        <button id="btn-bookmark" class="icon-btn" title="Đánh dấu trang này (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+
+        <button id="btn-notes" class="icon-btn" title="Ghi chú cho trang này (N)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+
+        <button id="btn-sound" class="icon-btn active" title="Bật/Tắt âm thanh lật trang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+
+        <button id="btn-studio" class="icon-btn primary" title="Mở file HTML, sắp xếp & tạo sách Ebook mới">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="hide-sm">Tạo / Sắp xếp Sách</span>
+        </button>
+
+        <button id="btn-fullscreen" class="icon-btn" title="Toàn màn hình (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="workspace">
+      <!-- Slide-out Table of Contents -->
+      <aside id="toc-drawer" class="toc-drawer collapsed">
+        <div class="drawer-header">
+          <div class="drawer-title-row">
+            <span class="drawer-title">Mục Lục Sách</span>
+            <span id="toc-progress-badge" style="font-size:11px; color:var(--text-muted); font-weight:600;">0% đã xem</span>
+          </div>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="toc-search" class="search-input" type="search" placeholder="Tìm bài học, chương..." />
+          </div>
+          <div class="toc-filter-tabs">
+            <button class="filter-chip active" data-filter="all">Tất cả</button>
+            <button class="filter-chip" data-filter="bookmarked">Đánh dấu</button>
+          </div>
+        </div>
+        <div id="toc-list" class="toc-list"></div>
+      </aside>
+
+      <!-- 3D Book Stage -->
+      <main id="book-stage" class="book-stage">
+        <button id="btn-prev-side" class="nav-arrow-btn prev" title="Lật trang trước (←)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <div class="book-frame-outer">
+          <div class="book-binding">
+            <div id="paper-stack-left" class="paper-stack-left"></div>
+
+            <div id="book-viewport" class="book-pages-viewport mode-single">
+              <div id="slot-left" class="page-slot page-slot-left"></div>
+              <div class="book-spine-crease"></div>
+              <div id="slot-right" class="page-slot page-slot-right"></div>
+
+              <!-- Interactive Edge Drag & Corner Peel Zones -->
+              <div id="edge-left" class="flip-edge-zone left" title="Kéo hoặc nhấn để lật về trang trước">
+                <div class="corner-curl"></div>
+              </div>
+              <div id="edge-right" class="flip-edge-zone right" title="Kéo hoặc nhấn để lật sang trang sau">
+                <div class="corner-curl"></div>
+              </div>
+
+              <!-- 3D Flipping Leaf Overlay -->
+              <div id="flip-overlay" class="flip-overlay-stage single dir-next">
+                <div id="flip-shadow" class="flip-shadow-backdrop"></div>
+                <div id="flip-leaf" class="flip-leaf">
+                  <div id="flip-face-front" class="flip-face flip-face-front"></div>
+                  <div id="flip-face-back" class="flip-face flip-face-back"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="paper-stack-right" class="paper-stack-right"></div>
+          </div>
+        </div>
+
+        <button id="btn-next-side" class="nav-arrow-btn next" title="Lật trang sau (→)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </main>
+    </div>
+
+    <!-- ==================== BOTTOM BAR ==================== -->
+    <footer class="bottombar">
+      <div class="topbar-group">
+        <button id="btn-prev-bottom" class="icon-btn" title="Trang trước">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="hide-sm">Trước</span>
+        </button>
+        <button id="btn-next-bottom" class="icon-btn" title="Trang sau">
+          <span class="hide-sm">Sau</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="page-scrubber-wrap">
+        <span id="page-indicator" class="page-indicator-label">Bìa sách</span>
+        <input id="page-scrubber" class="page-scrubber" type="range" min="0" max="39" value="0" />
+        <span id="current-lesson-label" class="current-lesson-label">Trang bìa</span>
+      </div>
+
+      <div class="topbar-group">
+        <button id="btn-open-external" class="icon-btn" title="Mở trang HTML hiện tại trong tab mới">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+          <span class="hide-sm">Tab mới</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== PAGE NOTES DRAWER ==================== -->
+  <section id="notes-drawer" class="notes-drawer" aria-label="Ghi chú trang">
+    <div class="modal-head" style="padding:10px 14px;">
+      <h2 style="font-size:13.5px;">Ghi chú cho trang này</h2>
+      <button id="btn-close-notes" class="org-mini-btn">Đóng</button>
+    </div>
+    <div style="padding:12px 14px; display:flex; flex-direction:column; gap:8px;">
+      <div id="notes-page-label" style="font-size:11.5px; color:var(--accent-light); font-weight:700;"></div>
+      <textarea id="notes-textarea" class="textarea-input" rows="6" placeholder="Nhập ghi chú, công thức hoặc câu hỏi cần nhớ cho bài học này (tự động lưu offline)..."></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="notes-saved-hint" style="font-size:11px; color:var(--text-muted);">Tự động lưu trong trình duyệt</span>
+        <button id="btn-clear-note" class="org-mini-btn danger">Xóa ghi chú</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BOOK STUDIO & HTML ORGANIZER MODAL ==================== -->
+  <div id="studio-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studio-heading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="studio-heading">Thư Viện & Trình Tạo / Sắp Xếp Ebook Từ File HTML</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="btn-export-html" class="icon-btn" title="Đóng gói toàn bộ cuốn sách thành 1 file HTML duy nhất chạy Offline mọi nơi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <span>Xuất Ebook Độc Lập (.html)</span>
+          </button>
+          <button id="btn-close-studio" class="icon-btn">Đóng</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="studio-grid">
+          <!-- Left Column: Library + Import -->
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="studio-box">
+              <strong style="font-size:13px;">1. Nhập File HTML Hoặc Thư Mục</strong>
+              <div id="studio-dropzone" class="dropzone">
+                <div style="font-size:13px; font-weight:700; color:var(--accent-light); margin-bottom:4px;">
+                  Kéo & thả các file .html vào đây
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px;">
+                  Tự động nhận diện tên bài, thư mục chương & sắp xếp theo số thứ tự
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                  <button id="btn-pick-files" type="button" class="icon-btn">Chọn nhiều file HTML</button>
+                  <button id="btn-pick-folder" type="button" class="icon-btn primary">Chọn cả Thư mục</button>
+                </div>
+                <input id="input-files" class="hidden-input" type="file" accept=".html,.htm" multiple />
+                <input id="input-folder" class="hidden-input" type="file" webkitdirectory directory multiple />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-append-files" type="button" class="org-mini-btn" style="flex:1;">+ Thêm HTML vào sách đang sửa</button>
+                <button id="btn-import-json" type="button" class="org-mini-btn">Nhập JSON</button>
+                <button id="btn-export-json" type="button" class="org-mini-btn">Xuất JSON</button>
+                <input id="input-json" class="hidden-input" type="file" accept=".json" />
+              </div>
+            </div>
+
+            <div class="studio-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:13px;">2. Thư Viện Sách Offline</strong>
+                <button id="btn-new-empty-book" type="button" class="org-mini-btn">+ Tạo sách trống</button>
+              </div>
+              <div id="saved-books-list" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Metadata, Chapters, Page Order Editor -->
+          <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+            <div class="studio-box">
+              <strong style="font-size:13px;">3. Thông Tin Cuốn Sách & Giao Diện Bìa</strong>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label class="field-label" for="edit-book-title">Tên cuốn sách</label>
+                  <input id="edit-book-title" class="text-input" type="text" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit-book-author">Tác giả / Nguồn</label>
+                  <input id="edit-book-author" class="text-input" type="text" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit-book-subtitle">Mô tả ngắn</label>
+                  <input id="edit-book-subtitle" class="text-input" type="text" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit-cover-theme">Màu bìa sách</label>
+                  <select id="edit-cover-theme" class="select-input">
+                    <option value="amber-navy">Vàng Kim & Hải Quân (Mặc định)</option>
+                    <option value="ocean">Xanh Đại Dương</option>
+                    <option value="violet">Tím Vật Lý Lượng Tử</option>
+                    <option value="emerald">Xanh Ngọc Lục Bảo</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-box" style="flex:1; min-height:0;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <strong style="font-size:13px;">4. Sắp Xếp Chương & Thứ Tự Trang (<span id="org-page-count">0</span> trang)</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button id="btn-add-chapter" type="button" class="org-mini-btn">+ Thêm Chương</button>
+                  <button id="btn-natural-sort" type="button" class="org-mini-btn">Sắp xếp theo số (1,2..10)</button>
+                  <button id="btn-save-book" type="button" class="icon-btn primary" style="height:28px; padding:0 12px; font-size:12px;">Lưu & Mở Sách Này</button>
+                </div>
+              </div>
+
+              <div id="chapters-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+              <div id="organizer-list" class="organizer-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOKSHELF MODAL (MULTI-BOOK SWITCHER) ==================== -->
+  <div id="shelf-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shelf-heading">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="modal-head">
+        <h2 id="shelf-heading">Kệ Sách Ebook</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="btn-shelf-to-studio" type="button" class="icon-btn primary">+ Nhập HTML / Tạo Sách Mới</button>
+          <button id="btn-close-shelf" type="button" class="icon-btn">Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:12.5px; color:var(--text-muted);">
+          Chọn cuốn sách bạn muốn đọc. Sau khi thêm file HTML hoặc thư mục sách mới (như <code>VatLy11</code>) vào dự án, chạy <strong>Cap_Nhat_Sach.bat</strong> để tự động hiển thị tại đây.
+        </p>
+        <div id="shelf-grid" class="shelf-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="./books/default-book.js"></script>
+  <script defer src="./assets/js/app.js"></script>
+</body>
+</html>
