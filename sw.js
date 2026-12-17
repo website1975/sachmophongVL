@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261217-063244';
+const CACHE_VERSION = 'ebook-html-20261217-090717';
 
 const CORE_ASSETS = [
   './',
@@ -84,7 +84,9 @@ const LESSON_PAGES = [
   './chuong3/13_Loa.html',
   './chuong3/14_songdientu.html',
   './chuong3/15_pindinamo.html',
-  './chuong3/16_nam-cham-roi-ong-dong.html'
+  './chuong3/16_nam-cham-roi-ong-dong.html',
+  './chuong4/1_thinghiemrederpho.html',
+  './chuong4/2_cautaohatnhan.html'
 ];
 
 // Ánh xạ CDN bên ngoài sang bản cục bộ để chạy 100% Offline
@@ -192,9 +194,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Tài nguyên cùng nguồn (Same-origin): Cache-first cho tốc độ tức thì & Offline
+  // 3. Tài nguyên cùng nguồn (Same-origin)
   const reqUrl = new URL(url);
   if (reqUrl.origin === self.location.origin) {
+    const pathname = reqUrl.pathname;
+    const isShellOrCatalog =
+      req.mode === 'navigate' ||
+      pathname.endsWith('/') ||
+      pathname.endsWith('/index.html') ||
+      pathname.endsWith('/books/default-book.js') ||
+      pathname.endsWith('/assets/js/app.js') ||
+      pathname.endsWith('/assets/css/app.css') ||
+      pathname.endsWith('/manifest.webmanifest');
+
+    if (isShellOrCatalog) {
+      // Network-First: khi có mạng luôn lấy mục lục & app mới nhất (VD: sau khi push lên GitHub), mất mạng mới dùng cache
+      event.respondWith(
+        fetch(new Request(req, { cache: 'no-cache' }))
+          .then((res) => {
+            if (res && res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_VERSION).then((c) => c.put(req, clone)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => caches.match(req, { ignoreSearch: true }))
+      );
+      return;
+    }
+
+    // Các bài học HTML & vendor cục bộ: Cache-first kết hợp cập nhật nền (Stale-While-Revalidate)
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
         const networkPromise = fetch(req)
