@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vật Lý Hạt Nhân - Thí Nghiệm Tán Xạ Rutherford</title>
+  <!-- Tailwind CSS -->
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f1924;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Technical grid overlay on lab wall */
+    .lab-wall {
+      background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+      position: relative;
+    }
+    .lab-wall::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* Glossy lab table surface */
+    .lab-table {
+      background: linear-gradient(180deg, #94a3b8 0%, #64748b 55%, #475569 100%);
+      border-top: 3px solid #cbd5e1;
+      box-shadow: inset 0 12px 24px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Glassmorphism HUD cards */
+    .hud-card {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Custom subtle scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 25, 36, 0.6);
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.5);
+      border-radius: 4px;
+    }
+
+    /* Header diagonal ribbon */
+    .header-ribbon {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+      clip-path: polygon(0 0, 100% 0, 94% 100%, 0% 100%);
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #0f1924;
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+    }
+
+    /* Scene transition */
+    .scene-group {
+      transition: opacity 0.35s ease;
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden overflow-y-auto lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- ==================== 1. HEADER CỐ ĐỊNH (~78px) ==================== -->
+  <header class="w-full h-auto lg:h-[78px] shrink-0 bg-[#162330] border-b border-slate-700/80 relative flex flex-col lg:flex-row z-30 shadow-lg">
+    <!-- Left Section (~62%) - Z-index cao hơn để cạnh vát phủ lên dải bên phải -->
+    <div class="w-full lg:w-[62%] relative z-20 flex flex-col justify-between bg-[#162330]">
+      <!-- Diagonal Amber Ribbon overlapping right side -->
+      <div class="header-ribbon h-[50px] flex items-center pl-20 sm:pl-24 pr-12 shadow-md lg:-mr-8 relative z-20">
+        <h1 class="text-white font-black text-base sm:text-xl md:text-2xl tracking-wide uppercase drop-shadow">
+          CHƯƠNG 4: VẬT LÝ HẠT NHÂN
+        </h1>
+      </div>
+      <!-- Sub-label below ribbon -->
+      <div class="h-[28px] flex items-center pl-20 sm:pl-24 text-slate-300 text-xs font-medium bg-[#1e2f40]">
+        Sách mô phỏng thí nghiệm - Vật lí 12
+      </div>
+
+      <!-- Shield Badge on top-left corner -->
+      <div class="absolute left-2 sm:left-4 top-1 z-40 w-[64px] h-[74px] flex items-center justify-center drop-shadow-xl">
+        <svg viewBox="0 0 100 116" class="w-full h-full">
+          <defs>
+            <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e3a5f"/>
+              <stop offset="100%" stop-color="#0f2136"/>
+            </linearGradient>
+            <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer Shield -->
+          <path d="M50 3 L94 18 L94 60 C94 87 72 104 50 113 C28 104 6 87 6 60 L6 18 Z" fill="url(#shieldBg)" stroke="url(#goldBorder)" stroke-width="5"/>
+          <path d="M50 9 L88 22 L88 59 C88 83 68 98 50 106 C32 98 12 83 12 59 L12 22 Z" fill="none" stroke="rgba(253,230,138,0.4)" stroke-width="1.5"/>
+          <!-- Top arc text -->
+          <text x="50" y="24" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+          <!-- Atom Icon -->
+          <g transform="translate(50,56)">
+            <ellipse rx="22" ry="8" fill="none" stroke="#fde68a" stroke-width="2.2" transform="rotate(0)"/>
+            <ellipse rx="22" ry="8" fill="none" stroke="#fde68a" stroke-width="2.2" transform="rotate(60)"/>
+            <ellipse rx="22" ry="8" fill="none" stroke="#fde68a" stroke-width="2.2" transform="rotate(120)"/>
+            <circle r="4.5" fill="#fbbf24"/>
+            <circle cx="22" cy="0" r="2.2" fill="#fde68a"/>
+            <circle cx="-11" cy="19" r="2.2" fill="#fde68a"/>
+            <circle cx="-11" cy="-19" r="2.2" fill="#fde68a"/>
+          </g>
+          <!-- Bottom text -->
+          <text x="50" y="88" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="800">MÔ PHỎNG</text>
+          <text x="50" y="97" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">THÍ NGHIỆM</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Right Section (~38%) -->
+    <div class="w-full lg:w-[38%] relative z-10 flex flex-col justify-between bg-[#162330]">
+      <!-- Pale yellow top bar (square left edge tucked under amber ribbon) -->
+      <div class="bg-[#fde68a] text-[#0f1924] h-[30px] flex items-center justify-center pl-6 pr-3 text-xs sm:text-[13px] font-extrabold tracking-wide shadow-sm">
+        VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+      </div>
+      <!-- Experiment title -->
+      <div class="h-[48px] flex items-center justify-center px-3 bg-[#162330]">
+        <h2 class="text-white font-bold text-sm sm:text-base md:text-lg text-center leading-tight">
+          Thí nghiệm tán xạ hạt α (Rutherford)
+        </h2>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM ==================== -->
+  <main class="relative flex-1 flex flex-col min-h-[540px] lg:min-h-0 overflow-hidden">
+    <!-- Background split: Lab Wall (62%) + Glossy Lab Table (38%) -->
+    <div class="absolute inset-0 flex flex-col pointer-events-none">
+      <div class="lab-wall w-full h-[62%]"></div>
+      <div class="lab-table w-full h-[38%]"></div>
+    </div>
+
+    <!-- Central Interactive SVG Stage -->
+    <div class="relative z-10 flex-1 w-full h-full flex items-center justify-center px-2 sm:px-4">
+      <svg id="lab-stage" viewBox="0 0 1200 600" class="w-full h-full max-w-[1200px] max-h-full" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- Gradients -->
+          <linearGradient id="leadBoxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="50%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </linearGradient>
+          <linearGradient id="leadBoxSide" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1d4ed8"/>
+            <stop offset="100%" stop-color="#172554"/>
+          </linearGradient>
+          <linearGradient id="goldFoilGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#ca8a04"/>
+          </linearGradient>
+          <linearGradient id="screenBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1e40af"/>
+            <stop offset="50%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <radialGradient id="atomCloud" cx="45%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+            <stop offset="65%" stop-color="#eab308" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#ca8a04" stop-opacity="0.25"/>
+          </radialGradient>
+          <radialGradient id="nucleusGlow" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fca5a5"/>
+            <stop offset="50%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </radialGradient>
+          <radialGradient id="protonGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fca5a5"/>
+            <stop offset="55%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#7f1d1d"/>
+          </radialGradient>
+          <radialGradient id="neutronGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#93c5fd"/>
+            <stop offset="55%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </radialGradient>
+          <filter id="glowGreen" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="glowWhite" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+          </marker>
+        </defs>
+
+        <!-- ==================== PHÂN HÌNH 1: SƠ ĐỒ THÍ NGHIỆM 3D ==================== -->
+        <g id="scene-1" class="scene-group" opacity="1">
+          <!-- Soft shadow on table -->
+          <ellipse cx="645" cy="390" rx="230" ry="62" fill="rgba(15,23,42,0.35)"/>
+          <ellipse cx="325" cy="495" rx="60" ry="18" fill="rgba(15,23,42,0.35)"/>
+
+          <!-- Back arc of Fluorescent Screen (raised higher so gold foil is centered) -->
+          <path d="M 465 280 A 185 88 0 0 1 825 280 L 825 352 A 185 88 0 0 0 465 352 Z"
+                fill="url(#screenBlue)" stroke="#93c5fd" stroke-width="2" opacity="0.92"/>
+
+          <!-- Dynamic Alpha Beams Layer (inside screen band) -->
+          <g id="s1-flashes"></g>
+          <g id="s1-particles" filter="url(#glowGreen)"></g>
+
+          <!-- Static beam guide: Source(372,459) -> Slit(495,390) -> Gap -> Gold Foil(645,305) -->
+          <line x1="372" y1="459" x2="645" y2="305" stroke="#22c55e" stroke-width="3.5" opacity="0.48"/>
+
+          <!-- Gold Foil in exact center of screen (645, 305) -->
+          <g transform="translate(645,305)">
+            <polygon points="-24,-42 24,-22 24,42 -24,22" fill="url(#goldFoilGrad)" stroke="#fef9c3" stroke-width="2" opacity="0.88"/>
+            <polygon points="-24,-42 24,-22 24,42 -24,22" fill="none" stroke="#a16207" stroke-width="1"/>
+          </g>
+
+          <!-- Front arc of Fluorescent Screen (with aligned slit gap at beam crossing x~530..582) -->
+          <!-- Right front arc -->
+          <path d="M 825 280 A 185 88 0 0 1 588 364 L 588 436 A 185 88 0 0 0 825 352 Z"
+                fill="url(#screenBlue)" stroke="#93c5fd" stroke-width="2" opacity="0.76"/>
+          <!-- Left front arc -->
+          <path d="M 465 280 A 185 88 0 0 0 532 349 L 532 421 A 185 88 0 0 1 465 352 Z"
+                fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" opacity="0.82"/>
+
+          <!-- Slit Plate (Khe hẹp) aligned at (495, 390) on the line (372,459) -> (645,305) -->
+          <g transform="translate(495, 390)">
+            <polygon points="-28,-52 28,-28 28,48 -28,24" fill="#64748b" stroke="#cbd5e1" stroke-width="2" opacity="0.95"/>
+            <!-- Slit opening centered at (0,0) -->
+            <polygon points="-5,-20 5,-16 5,18 -5,14" fill="#fef08a" stroke="#1e293b" stroke-width="1"/>
+          </g>
+
+          <!-- Alpha Source Box (Nguồn phát hạt α) with aperture at (372,459) -->
+          <g transform="translate(310,435)">
+            <!-- Top face -->
+            <polygon points="0,0 45,-20 85,0 40,20" fill="#93c5fd" stroke="#e0f2fe" stroke-width="1.5"/>
+            <!-- Left face -->
+            <polygon points="0,0 40,20 40,72 0,52" fill="url(#leadBoxGrad)" stroke="#93c5fd" stroke-width="1.5"/>
+            <!-- Right face -->
+            <polygon points="40,20 85,0 85,52 40,72" fill="url(#leadBoxSide)" stroke="#60a5fa" stroke-width="1.5"/>
+            <!-- Aperture hole aligned with beam -->
+            <ellipse cx="62" cy="24" rx="5" ry="7" fill="#0f172a" stroke="#fde047" stroke-width="1.5"/>
+          </g>
+
+          <!-- Callout Labels Scene 1 -->
+          <g font-size="15" font-weight="700" fill="#f8fafc">
+            <!-- Hạt lệch hướng -->
+            <text x="530" y="138" text-anchor="middle" fill="#fef08a">Hạt lệch hướng</text>
+            <line x1="530" y1="145" x2="550" y2="232" stroke="#fde68a" stroke-width="1.8"/>
+            <!-- Hạt không lệch hướng -->
+            <text x="770" y="138" text-anchor="middle" fill="#86efac">Hạt không lệch hướng</text>
+            <line x1="770" y1="145" x2="778" y2="235" stroke="#86efac" stroke-width="1.8"/>
+            <!-- Khe hẹp -->
+            <text x="415" y="305" text-anchor="end">Khe hẹp</text>
+            <line x1="423" y1="302" x2="482" y2="352" stroke="#cbd5e1" stroke-width="1.8"/>
+            <!-- Lá vàng -->
+            <text x="645" y="378" text-anchor="middle" fill="#fde047">Lá vàng</text>
+            <!-- Chùm hạt α -->
+            <text x="372" y="382" text-anchor="end" fill="#86efac">Chùm hạt α</text>
+            <line x1="380" y1="380" x2="425" y2="424" stroke="#86efac" stroke-width="1.8"/>
+            <!-- Nguồn phát hạt α -->
+            <text x="275" y="472" text-anchor="end">Nguồn phát</text>
+            <text x="275" y="492" text-anchor="end">hạt α</text>
+            <line x1="283" y1="472" x2="320" y2="472" stroke="#cbd5e1" stroke-width="1.8"/>
+            <!-- Màn huỳnh quang -->
+            <text x="815" y="440" text-anchor="start" fill="#93c5fd">Màn huỳnh quang</text>
+            <line x1="806" y1="435" x2="758" y2="395" stroke="#93c5fd" stroke-width="1.8"/>
+          </g>
+        </g>
+
+        <!-- ==================== PHÂN HÌNH 2: CẬN CẢNH MẠNG NGUYÊN TỬ VÀNG ==================== -->
+        <g id="scene-2" class="scene-group" opacity="0" style="pointer-events:none;">
+          <!-- Backdrop card for clarity -->
+          <rect x="260" y="72" width="680" height="456" rx="18" fill="rgba(15, 25, 36, 0.72)" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
+
+          <!-- Static reference guide rays matching textbook diagram -->
+          <g stroke="#22c55e" stroke-width="2.2" opacity="0.22">
+            <line x1="285" y1="125" x2="885" y2="125" marker-end="url(#arrowGreen)"/>
+            <line x1="285" y1="175" x2="885" y2="175" marker-end="url(#arrowGreen)"/>
+            <path d="M 285 225 L 585 225 Q 612 225 632 200 L 735 90" fill="none" marker-end="url(#arrowGreen)"/>
+            <line x1="285" y1="275" x2="885" y2="275" marker-end="url(#arrowGreen)"/>
+            <path d="M 285 320 L 580 320 Q 602 320 580 335 L 395 450" fill="none" marker-end="url(#arrowGreen)"/>
+            <line x1="285" y1="365" x2="885" y2="365" marker-end="url(#arrowGreen)"/>
+            <line x1="285" y1="415" x2="885" y2="415" marker-end="url(#arrowGreen)"/>
+            <path d="M 285 452 L 650 452 Q 672 452 695 466 L 855 510" fill="none" marker-end="url(#arrowGreen)"/>
+          </g>
+
+          <!-- Two staggered columns of Gold Atoms -->
+          <g id="s2-atoms"></g>
+
+          <!-- Animated Alpha Particles in Scene 2 -->
+          <g id="s2-particles" filter="url(#glowGreen)"></g>
+
+          <!-- Labels Scene 2 -->
+          <g font-size="16" font-weight="700" fill="#f8fafc">
+            <text x="415" y="102" text-anchor="middle" fill="#fef08a">Nguyên tử vàng</text>
+            <line x1="485" y1="100" x2="555" y2="128" stroke="#fef08a" stroke-width="2"/>
+
+            <text x="345" y="498" text-anchor="middle" fill="#86efac">Chùm hạt α</text>
+
+            <text x="775" y="498" text-anchor="middle" fill="#fca5a5">Hạt nhân (+)</text>
+            <line x1="720" y1="485" x2="672" y2="438" stroke="#fca5a5" stroke-width="2"/>
+          </g>
+        </g>
+
+        <!-- ==================== PHÂN HÌNH 3: PHÓNG TO 1 NGUYÊN TỬ ==================== -->
+        <g id="scene-3" class="scene-group" opacity="0" style="pointer-events:none;">
+          <g transform="translate(600, 300)">
+            <!-- Translucent atomic sphere -->
+            <circle r="215" fill="rgba(226, 232, 240, 0.08)" stroke="rgba(148,163,184,0.45)" stroke-width="2" stroke-dasharray="6,6"/>
+
+            <!-- Elliptical electron orbits -->
+            <g fill="none" stroke="rgba(203, 213, 225, 0.45)" stroke-width="1.8">
+              <ellipse rx="205" ry="70" transform="rotate(0)"/>
+              <ellipse rx="205" ry="70" transform="rotate(36)"/>
+              <ellipse rx="205" ry="70" transform="rotate(72)"/>
+              <ellipse rx="205" ry="70" transform="rotate(108)"/>
+              <ellipse rx="205" ry="70" transform="rotate(144)"/>
+            </g>
+
+            <!-- Dynamic Electrons Layer -->
+            <g id="s3-electrons"></g>
+
+            <!-- Detailed Nucleus (Proton + Neutron cluster) -->
+            <g id="s3-nucleus"></g>
+
+            <!-- Dynamic Random Alpha Particles Layer -->
+            <g id="s3-particles" filter="url(#glowGreen)"></g>
+
+            <!-- Callout Labels Scene 3 -->
+            <g font-size="16" font-weight="700" fill="#f8fafc">
+              <!-- electron -->
+              <text x="235" y="-175" text-anchor="start" fill="#93c5fd">electron (-)</text>
+              <line x1="228" y1="-178" x2="155" y2="-135" stroke="#93c5fd" stroke-width="2"/>
+              <!-- neutron -->
+              <text x="-235" y="18" text-anchor="end" fill="#60a5fa">neutron (0)</text>
+              <line x1="-226" y1="14" x2="-38" y2="8" stroke="#60a5fa" stroke-width="2"/>
+              <!-- proton -->
+              <text x="235" y="18" text-anchor="start" fill="#f87171">proton (+)</text>
+              <line x1="226" y1="14" x2="38" y2="8" stroke="#f87171" stroke-width="2"/>
+              <!-- Caption -->
+              <text x="0" y="248" text-anchor="middle" fill="#fde68a" font-size="14">
+                Bắn ngẫu nhiên hạt α vào 1 nguyên tử vàng (phần lớn là khoảng trống)
+              </text>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ==================== 3. HAI THẺ HUD NỔI HAI BÊN (Glassmorphism) ==================== -->
+    <div id="hud-container" class="pointer-events-none lg:absolute lg:inset-0 z-20 flex flex-col lg:flex-row justify-between items-stretch lg:items-start p-3 gap-3 transition-opacity duration-300">
+      <!-- Left HUD Card -->
+      <aside class="hud-card pointer-events-auto w-full lg:w-[270px] rounded-2xl p-3.5 flex flex-col gap-2.5 lg:max-h-[calc(100%-12px)]">
+        <div class="flex items-center gap-2 border-b border-slate-600/60 pb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h3 class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">Dụng cụ thí nghiệm</h3>
+        </div>
+        <ul class="text-xs space-y-1.5 text-slate-200 font-medium">
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Nguồn phát hạt α (Poloni / Radi)</span></li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Hộp chì & khe hẹp chuẩn trực</span></li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Lá vàng mỏng (~0,4 µm)</span></li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Màn huỳnh quang phủ ZnS</span></li>
+        </ul>
+        <div class="border-t border-slate-600/60 pt-2 flex flex-col flex-1 min-h-0">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1">Giải thích hiện tượng</h4>
+          <div id="hud-explanation" class="text-[11.5px] leading-relaxed text-slate-300 custom-scroll overflow-y-auto pr-1 max-h-[140px] lg:max-h-[185px]">
+            Chùm hạt α (mang điện tích dương +2e) đi qua khe hẹp bắn vào lá vàng mỏng. Kết quả cho thấy:
+            <br/>• Hầu hết hạt α <strong>xuyên thẳng</strong> → Nguyên tử có cấu tạo rỗng.
+            <br/>• Một số ít hạt bị <strong>lệch góc</strong> → Bị lực đẩy tĩnh điện khi đi gần hạt nhân dương.
+            <br/>• Rất ít hạt (~1/8000) <strong>bật ngược trở lại</strong> → Khối lượng và điện tích dương tập trung ở hạt nhân rất nhỏ tại tâm.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right HUD Card -->
+      <aside class="hud-card pointer-events-auto w-full lg:w-[270px] rounded-2xl p-3.5 flex flex-col gap-2.5 lg:max-h-[calc(100%-12px)]">
+        <div class="flex items-center gap-2 border-b border-slate-600/60 pb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h3 class="text-xs font-extrabold tracking-wider text-emerald-300 uppercase">Thông số đo lường & Đồ thị</h3>
+        </div>
+
+        <!-- 3 Digital Metric Boxes -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-1.5 text-center">
+            <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Xuyên thẳng</div>
+            <div id="stat-straight" class="text-sm font-black text-emerald-400 tabular-nums">0</div>
+          </div>
+          <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-1.5 text-center">
+            <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Lệch góc</div>
+            <div id="stat-deflect" class="text-sm font-black text-amber-400 tabular-nums">0</div>
+          </div>
+          <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-1.5 text-center">
+            <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Bật ngược</div>
+            <div id="stat-back" class="text-sm font-black text-rose-400 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <!-- Live SVG Bar Chart -->
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl p-2 flex flex-col gap-1">
+          <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+            <span>Phân bố góc tán xạ θ</span>
+            <span id="stat-total" class="text-slate-200">Tổng: 0</span>
+          </div>
+          <svg id="live-chart" viewBox="0 0 220 96" class="w-full h-[96px]">
+            <!-- Axis -->
+            <line x1="18" y1="78" x2="210" y2="78" stroke="#475569" stroke-width="1.2"/>
+            <!-- Bars -->
+            <rect id="bar-straight" x="34" y="78" width="38" height="0" rx="3" fill="#22c55e"/>
+            <rect id="bar-deflect" x="92" y="78" width="38" height="0" rx="3" fill="#f59e0b"/>
+            <rect id="bar-back" x="150" y="78" width="38" height="0" rx="3" fill="#ef4444"/>
+            <!-- Percentage labels -->
+            <text id="lbl-straight" x="53" y="73" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">0%</text>
+            <text id="lbl-deflect" x="111" y="73" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">0%</text>
+            <text id="lbl-back" x="169" y="73" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">0%</text>
+            <!-- Category labels -->
+            <text x="53" y="90" text-anchor="middle" fill="#94a3b8" font-size="8.5">~0°</text>
+            <text x="111" y="90" text-anchor="middle" fill="#94a3b8" font-size="8.5">10°–90°</text>
+            <text x="169" y="90" text-anchor="middle" fill="#94a3b8" font-size="8.5">&gt;90°</text>
+          </svg>
+        </div>
+
+        <div class="text-[10.5px] text-slate-400 text-center bg-slate-900/50 rounded-lg py-1 px-2 border border-slate-700/60">
+          Lực đẩy Coulomb: <span class="text-amber-300 font-mono font-semibold">F = k·(2e·Ze)/r²</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== 4. THANH DOCK ĐIỀU KHIỂN DƯỚI ĐÁY ==================== -->
+  <footer class="w-full shrink-0 bg-[#162330] border-t border-slate-700/90 px-3 sm:px-5 py-2.5 z-30 shadow-2xl">
+    <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5">
+      <!-- Left: Playback Controls -->
+      <div class="flex items-center gap-2 flex-wrap justify-center">
+        <button id="btn-play" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold tracking-wide shadow transition flex items-center gap-1.5">
+          <span>▶</span> BẮT ĐẦU
+        </button>
+        <button id="btn-pause" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs font-extrabold tracking-wide shadow transition flex items-center gap-1.5">
+          <span>⏸</span> TẠM DỪNG
+        </button>
+        <button id="btn-reset" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-95 text-white text-xs font-extrabold tracking-wide shadow transition flex items-center gap-1.5">
+          <span>↻</span> THIẾT LẬP LẠI
+        </button>
+      </div>
+
+      <!-- Center: 3 Scene Tabs + Speed Slider -->
+      <div class="flex flex-col sm:flex-row items-center gap-2.5">
+        <div class="flex items-center bg-[#0f1924] p-1 rounded-xl border border-slate-700/80 gap-1">
+          <button data-scene="1" class="scene-tab px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition bg-amber-500 text-slate-950 shadow">
+            1. Mô hình thí nghiệm
+          </button>
+          <button data-scene="2" class="scene-tab px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition text-slate-300 hover:bg-slate-800">
+            2. Cận cảnh lá vàng
+          </button>
+          <button data-scene="3" class="scene-tab px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition text-slate-300 hover:bg-slate-800">
+            3. Phóng to 1 nguyên tử
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-300 font-semibold">
+          <span>Tốc độ:</span>
+          <input id="speed-slider" type="range" min="0.4" max="2.2" step="0.2" value="1" class="w-24" />
+          <span id="speed-val" class="w-8 text-amber-300 font-mono">1.0x</span>
+        </div>
+      </div>
+
+      <!-- Right: Toggle HUD -->
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-hud" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+          <span>🎛️</span> Hiện thông số
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIC MÔ PHỎNG VẬT LÝ (requestAnimationFrame) ==================== -->
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, v);
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      // Application State
+      let currentScene = 1;
+      let isPlaying = true;
+      let speed = 1.0;
+      let hudVisible = true;
+
+      let stats = { straight: 0, deflect: 0, back: 0 };
+      let particles = [];
+      let flashes = [];
+      let spawnTimer = 0;
+      let electrons = [];
+
+      // DOM References
+      const sceneGroups = {
+        1: document.getElementById("scene-1"),
+        2: document.getElementById("scene-2"),
+        3: document.getElementById("scene-3"),
+      };
+      const s1ParticlesLayer = document.getElementById("s1-particles");
+      const s1FlashesLayer = document.getElementById("s1-flashes");
+      const s2AtomsLayer = document.getElementById("s2-atoms");
+      const s2ParticlesLayer = document.getElementById("s2-particles");
+      const s3ElectronsLayer = document.getElementById("s3-electrons");
+      const s3NucleusLayer = document.getElementById("s3-nucleus");
+      const s3ParticlesLayer = document.getElementById("s3-particles");
+
+      const statStraight = document.getElementById("stat-straight");
+      const statDeflect = document.getElementById("stat-deflect");
+      const statBack = document.getElementById("stat-back");
+      const statTotal = document.getElementById("stat-total");
+      const barStraight = document.getElementById("bar-straight");
+      const barDeflect = document.getElementById("bar-deflect");
+      const barBack = document.getElementById("bar-back");
+      const lblStraight = document.getElementById("lbl-straight");
+      const lblDeflect = document.getElementById("lbl-deflect");
+      const lblBack = document.getElementById("lbl-back");
+      const hudExplanation = document.getElementById("hud-explanation");
+
+      // Explanations per scene
+      const explanations = {
+        1: `Chùm hạt α (mang điện tích dương +2e) đi qua khe hẹp bắn vào lá vàng mỏng. Kết quả cho thấy:
+            <br/>• Hầu hết hạt α <strong>xuyên thẳng</strong> → Nguyên tử có cấu tạo rỗng.
+            <br/>• Một số ít hạt bị <strong>lệch góc</strong> → Bị lực đẩy tĩnh điện khi đi gần hạt nhân dương.
+            <br/>• Rất ít hạt <strong>bật ngược trở lại</strong> → Khối lượng và điện tích dương tập trung ở hạt nhân rất nhỏ tại tâm.`,
+        2: `Cận cảnh cấu trúc <strong>2 lớp nguyên tử vàng</strong> xếp xen kẽ. Phần lớn thể tích nguyên tử là khoảng trống (màu vàng nhạt), hạt nhân tích điện dương (chấm đỏ) rất nhỏ ở tâm.
+            <br/>• Hạt α đi xa hạt nhân → bay thẳng.
+            <br/>• Hạt α sượt qua gần hạt nhân → bị lệch hướng.
+            <br/>• Hạt α va chạm trực diện hạt nhân → bật ngược trở lại.`,
+        3: `Phóng to <strong>1 nguyên tử vàng</strong> theo mô hình hành tinh nguyên tử Rutherford: ở tâm là hạt nhân gồm <strong>proton (+)</strong> và <strong>neutron (0)</strong>; xung quanh là các <strong>electron (-)</strong> chuyển động trên quỹ đạo elip.
+            <br/>Khi bắn ngẫu nhiên hạt α vào nguyên tử, xác suất đi trúng hoặc sượt qua hạt nhân rất nhỏ so với khoảng trống.`,
+      };
+
+      // Build static geometry for Scene 2 (Gold lattice)
+      function buildScene2Atoms() {
+        s2AtomsLayer.innerHTML = "";
+        const col1X = 595, col2X = 668;
+        const rowYs = [150, 222, 294, 366, 438];
+        rowYs.forEach((y) => {
+          [col1X, col2X].forEach((x, idx) => {
+            const ay = idx === 1 ? y + 36 : y;
+            if (ay > 475) return;
+            const g = el("g", { transform: `translate(${x}, ${ay})` }, s2AtomsLayer);
+            el("circle", { r: 34, fill: "url(#atomCloud)", stroke: "rgba(250,204,21,0.5)", "stroke-width": 1.2 }, g);
+            el("circle", { r: 7.5, fill: "url(#nucleusGlow)", stroke: "#fee2e2", "stroke-width": 1 }, g);
+          });
+        });
+      }
+
+      // Build static nucleus + dynamic electrons for Scene 3
+      function buildScene3Atom() {
+        s3NucleusLayer.innerHTML = "";
+        s3ElectronsLayer.innerHTML = "";
+        electrons = [];
+
+        // Clustered nucleons (proton red, neutron blue)
+        const nucleons = [
+          [-14, -8, true], [0, -14, false], [14, -8, true],
+          [-18, 6, false], [-5, 0, true], [9, 2, false], [18, 9, true],
+          [-10, 16, true], [5, 16, false], [0, 7, true],
+          [-8, -18, false], [10, -17, true], [-2, -2, false]
+        ];
+        nucleons.forEach(([nx, ny, isProton]) => {
+          el("circle", {
+            cx: nx, cy: ny, r: 9.5,
+            fill: isProton ? "url(#protonGrad)" : "url(#neutronGrad)",
+            stroke: isProton ? "#fecaca" : "#bfdbfe",
+            "stroke-width": 0.9
+          }, s3NucleusLayer);
+        });
+
+        // 5 Electrons on tilted elliptical orbits
+        const angles = [0, 36, 72, 108, 144];
+        angles.forEach((deg, idx) => {
+          const node = el("circle", { r: 5.5, fill: "#38bdf8", stroke: "#e0f2fe", "stroke-width": 1.2 }, s3ElectronsLayer);
+          electrons.push({
+            node,
+            deg: (deg * Math.PI) / 180,
+            phase: idx * 1.25,
+            omega: 1.4 + idx * 0.22,
+          });
+        });
+      }
+
+      // Update HUD counters and bar chart
+      function updateHUD() {
+        const total = stats.straight + stats.deflect + stats.back;
+        statStraight.textContent = stats.straight;
+        statDeflect.textContent = stats.deflect;
+        statBack.textContent = stats.back;
+        statTotal.textContent = `Tổng: ${total}`;
+
+        const pS = total ? Math.round((stats.straight / total) * 100) : 0;
+        const pD = total ? Math.round((stats.deflect / total) * 100) : 0;
+        const pB = total ? Math.round((stats.back / total) * 100) : 0;
+
+        const maxH = 58;
+        const hS = (pS / 100) * maxH;
+        const hD = (pD / 100) * maxH;
+        const hB = (pB / 100) * maxH;
+
+        barStraight.setAttribute("y", 78 - hS);
+        barStraight.setAttribute("height", hS);
+        lblStraight.setAttribute("y", 73 - hS);
+        lblStraight.textContent = `${pS}%`;
+
+        barDeflect.setAttribute("y", 78 - hD);
+        barDeflect.setAttribute("height", hD);
+        lblDeflect.setAttribute("y", 73 - hD);
+        lblDeflect.textContent = `${pD}%`;
+
+        barBack.setAttribute("y", 78 - hB);
+        barBack.setAttribute("height", hB);
+        lblBack.setAttribute("y", 73 - hB);
+        lblBack.textContent = `${pB}%`;
+      }
+
+      // Switch active scene
+      function setScene(sceneNum) {
+        currentScene = sceneNum;
+        clearParticles();
+        Object.entries(sceneGroups).forEach(([k, node]) => {
+          const active = Number(k) === sceneNum;
+          node.style.opacity = active ? "1" : "0";
+          node.style.pointerEvents = active ? "auto" : "none";
+        });
+        document.querySelectorAll(".scene-tab").forEach((btn) => {
+          const active = Number(btn.dataset.scene) === sceneNum;
+          btn.className = active
+            ? "scene-tab px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition bg-amber-500 text-slate-950 shadow"
+            : "scene-tab px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition text-slate-300 hover:bg-slate-800";
+        });
+        hudExplanation.innerHTML = explanations[sceneNum];
+      }
+
+      function clearParticles() {
+        particles = [];
+        flashes = [];
+        s1ParticlesLayer.innerHTML = "";
+        s1FlashesLayer.innerHTML = "";
+        s2ParticlesLayer.innerHTML = "";
+        s3ParticlesLayer.innerHTML = "";
+      }
+
+      // Spawn a fluorescent flash on Scene 1 screen
+      function addFlash(x, y, color) {
+        const node = el("circle", { cx: x, cy: y, r: 9, fill: color, opacity: 0.95, filter: "url(#glowWhite)" }, s1FlashesLayer);
+        flashes.push({ node, life: 1.0 });
+      }
+
+      // Spawn alpha particle depending on active scene
+      function spawnParticle() {
+        const r = Math.random();
+        let type = "straight";
+        if (r > 0.88) type = "back";
+        else if (r > 0.65) type = "deflect";
+
+        if (currentScene === 1) {
+          // Exact collinear path: Source(372,459) -> Slit(495,390) -> Gap -> Foil(645,305)
+          const p = {
+            scene: 1, type, t: 0,
+            x: 372, y: 459,
+            startX: 372, startY: 459,
+            foilX: 645, foilY: 305,
+            targetX: 805, targetY: 295,
+            node: el("circle", { cx: 372, cy: 459, r: 4, fill: "#4ade80" }, s1ParticlesLayer),
+            trail: el("line", { x1: 372, y1: 459, x2: 372, y2: 459, stroke: "#22c55e", "stroke-width": 2.5, opacity: 0.7 }, s1ParticlesLayer),
+          };
+          if (type === "straight") {
+            // Hits inner surface of back-right fluorescent screen
+            p.targetX = 805 + (Math.random() - 0.5) * 14;
+            p.targetY = 278 + (Math.random() - 0.5) * 26;
+          } else if (type === "deflect") {
+            // Hits inner surface of back arc (left or right)
+            if (Math.random() > 0.45) {
+              p.targetX = 720 + Math.random() * 65;
+              p.targetY = 232 + Math.random() * 38;
+            } else {
+              p.targetX = 530 + Math.random() * 45;
+              p.targetY = 240 + Math.random() * 35;
+            }
+          } else {
+            // Bounces back to inner left arc of fluorescent screen
+            p.targetX = 482 + Math.random() * 16;
+            p.targetY = 285 + Math.random() * 32;
+          }
+          particles.push(p);
+        } else if (currentScene === 2) {
+          let sy = 125 + Math.random() * 340;
+          if (type === "back") sy = 294; // exact hit on middle gold nucleus (595, 294)
+          else if (type === "deflect") sy = Math.random() > 0.5 ? 210 : 458; // grazing upper/lower nucleus
+
+          const node = el("circle", { cx: 285, cy: sy, r: 4.5, fill: "#4ade80" }, s2ParticlesLayer);
+          particles.push({
+            scene: 2, type,
+            x: 285, y: sy,
+            vx: 250, vy: 0,
+            bounced: false,
+            node,
+          });
+        } else if (currentScene === 3) {
+          // Local coordinates centered at nucleus (0,0)
+          let sy = (Math.random() - 0.5) * 320;
+          if (type === "back") sy = (Math.random() - 0.5) * 16;
+          else if (type === "deflect") sy = (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 30);
+
+          const node = el("circle", { cx: -280, cy: sy, r: 4.5, fill: "#4ade80" }, s3ParticlesLayer);
+          particles.push({
+            scene: 3, type,
+            x: -280, y: sy,
+            vx: 240, vy: 0,
+            bounced: false,
+            node,
+          });
+        }
+      }
+
+      // Main animation loop
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05) * speed;
+        lastTime = now;
+
+        // Animate electrons in Scene 3 continuously
+        if (currentScene === 3 && isPlaying) {
+          electrons.forEach((e) => {
+            e.phase += e.omega * dt;
+            const lx = Math.cos(e.phase) * 205;
+            const ly = Math.sin(e.phase) * 70;
+            const rx = lx * Math.cos(e.deg) - ly * Math.sin(e.deg);
+            const ry = lx * Math.sin(e.deg) + ly * Math.cos(e.deg);
+            e.node.setAttribute("cx", rx);
+            e.node.setAttribute("cy", ry);
+          });
+        }
+
+        if (isPlaying) {
+          spawnTimer += dt;
+          if (spawnTimer > 0.36) {
+            spawnTimer = 0;
+            spawnParticle();
+          }
+
+          // Update flashes
+          for (let i = flashes.length - 1; i >= 0; i--) {
+            const f = flashes[i];
+            f.life -= dt * 1.4;
+            if (f.life <= 0) {
+              f.node.remove();
+              flashes.splice(i, 1);
+            } else {
+              f.node.setAttribute("opacity", f.life);
+              f.node.setAttribute("r", 9 + (1 - f.life) * 8);
+            }
+          }
+
+          // Update particles
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            if (p.scene === 1) {
+              p.t += dt * 0.9;
+              if (p.t < 0.55) {
+                const u = p.t / 0.55;
+                p.x = p.startX + (p.foilX - p.startX) * u;
+                p.y = p.startY + (p.foilY - p.startY) * u;
+              } else {
+                const u = Math.min((p.t - 0.55) / 0.45, 1);
+                p.x = p.foilX + (p.targetX - p.foilX) * u;
+                p.y = p.foilY + (p.targetY - p.foilY) * u;
+              }
+              p.node.setAttribute("cx", p.x);
+              p.node.setAttribute("cy", p.y);
+              p.trail.setAttribute("x1", p.x - (p.t < 0.55 ? 24 : 18));
+              p.trail.setAttribute("y1", p.y + (p.t < 0.55 ? 12 : 0));
+              p.trail.setAttribute("x2", p.x);
+              p.trail.setAttribute("y2", p.y);
+
+              if (p.t >= 1.0) {
+                const color = p.type === "straight" ? "#86efac" : p.type === "deflect" ? "#fde047" : "#fca5a5";
+                addFlash(p.targetX, p.targetY, color);
+                stats[p.type]++;
+                updateHUD();
+                p.node.remove();
+                p.trail.remove();
+                particles.splice(i, 1);
+              }
+            } else if (p.scene === 2) {
+              if (!p.bounced) {
+                if (p.type === "back" && p.x >= 588) {
+                  // Direct bounce off middle nucleus (595, 294)
+                  p.bounced = true;
+                  p.vx = -210;
+                  p.vy = 115;
+                  p.node.setAttribute("fill", "#f87171");
+                } else if (p.type === "deflect") {
+                  if (p.y < 300 && p.x >= 595) {
+                    // Grazing upper nucleus (595, 222) -> deflect up-right
+                    p.bounced = true;
+                    p.vx = 180;
+                    p.vy = -190;
+                    p.node.setAttribute("fill", "#fbbf24");
+                  } else if (p.y >= 300 && p.x >= 668) {
+                    // Grazing lower nucleus in column 2 (668, 474) -> deflect down-right
+                    p.bounced = true;
+                    p.vx = 185;
+                    p.vy = 95;
+                    p.node.setAttribute("fill", "#fbbf24");
+                  }
+                }
+              }
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.node.setAttribute("cx", p.x);
+              p.node.setAttribute("cy", p.y);
+
+              if (p.x > 910 || p.x < 260 || p.y < 75 || p.y > 520) {
+                stats[p.type]++;
+                updateHUD();
+                p.node.remove();
+                particles.splice(i, 1);
+              }
+            } else if (p.scene === 3) {
+              const dist = Math.hypot(p.x, p.y);
+              if (!p.bounced && dist < 48 && p.x > -45 && p.x < 20) {
+                p.bounced = true;
+                if (p.type === "deflect") {
+                  p.vx = 190;
+                  p.vy = p.y >= 0 ? 150 : -150;
+                  p.node.setAttribute("fill", "#fbbf24");
+                } else if (p.type === "back") {
+                  p.vx = -205;
+                  p.vy = (Math.random() - 0.5) * 90;
+                  p.node.setAttribute("fill", "#f87171");
+                }
+              }
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.node.setAttribute("cx", p.x);
+              p.node.setAttribute("cy", p.y);
+
+              if (Math.abs(p.x) > 300 || Math.abs(p.y) > 220) {
+                stats[p.type]++;
+                updateHUD();
+                p.node.remove();
+                particles.splice(i, 1);
+              }
+            }
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Event Listeners
+      document.getElementById("btn-play").addEventListener("click", () => { isPlaying = true; });
+      document.getElementById("btn-pause").addEventListener("click", () => { isPlaying = false; });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        stats = { straight: 0, deflect: 0, back: 0 };
+        clearParticles();
+        updateHUD();
+      });
+
+      document.querySelectorAll(".scene-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setScene(Number(btn.dataset.scene)));
+      });
+
+      const speedSlider = document.getElementById("speed-slider");
+      const speedVal = document.getElementById("speed-val");
+      speedSlider.addEventListener("input", () => {
+        speed = parseFloat(speedSlider.value);
+        speedVal.textContent = `${speed.toFixed(1)}x`;
+      });
+
+      const hudContainer = document.getElementById("hud-container");
+      document.getElementById("btn-toggle-hud").addEventListener("click", () => {
+        hudVisible = !hudVisible;
+        hudContainer.style.opacity = hudVisible ? "1" : "0";
+        hudContainer.style.pointerEvents = hudVisible ? "none" : "none";
+      });
+
+      // Initialize
+      buildScene2Atoms();
+      buildScene3Atom();
+      updateHUD();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
