@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261217-102700';
+const CACHE_VERSION = 'ebook-html-20261217-184245';
 
 const CORE_ASSETS = [
   './',
@@ -50,18 +50,17 @@ const VENDOR_FONTS = [
 
 const LESSON_PAGES = [
   './chuong1/01_cautructhe.html',
-  './chuong1/02_Tocdobayhoi.html',
-  './chuong1/03_vongtuanhoan.html',
-  './chuong1/04_noinagthanhconang.html',
-  './chuong1/05_conang_noinang.html',
-  './chuong1/06_docodottrong.html',
-  './chuong1/07_truyennhietnang.html',
-  './chuong1/08_thangnhietdo.html',
-  './chuong1/09_donhietdungrieng.html',
+  './chuong1/02_chuyenthe.html',
+  './chuong1/03_Tocdobayhoi.html',
+  './chuong1/04_vongtuanhoan.html',
+  './chuong1/05_noinagthanhconang.html',
+  './chuong1/06_conang_noinang.html',
+  './chuong1/07_docodottrong.html',
+  './chuong1/08_truyennhietnang.html',
+  './chuong1/09_thangnhietdo.html',
   './chuong1/10_do%20nhiet%20nong%20chay%20rieng.html',
-  './chuong1/11_vongtuanhoan.html',
+  './chuong1/11_donhietdungrieng.html',
   './chuong1/12_nhiethoahoirieng.html',
-  './chuong1/13_chuyenthe.html',
   './chuong2/1_chuyendonghatkhoi.html',
   './chuong2/2_mophongdlboyle.html',
   './chuong2/3_bongtrongkhikem.html',
@@ -88,7 +87,11 @@ const LESSON_PAGES = [
   './chuong3/15_pindinamo.html',
   './chuong3/16_nam-cham-roi-ong-dong.html',
   './chuong4/1_thinghiemrederpho.html',
-  './chuong4/2_cautaohatnhan.html'
+  './chuong4/2_cautaohatnhan.html',
+  './chuong4/3_phanunghatnhan.html',
+  './chuong4/4_l%C6%B0chatnhan.html',
+  './chuong4/5_lophanungphanhach.html',
+  './chuong4/6_phanunghatnha.html'
 ];
 
 // Ánh xạ CDN bên ngoài sang bản cục bộ để chạy 100% Offline
