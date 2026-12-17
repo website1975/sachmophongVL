@@ -8,7 +8,7 @@ window.DEFAULT_EBOOKS = [
     "isDefault": true,
     "title": "Vật Lí 12 — Sách Mô Phỏng Thí Nghiệm",
     "subtitle": "Bộ thí nghiệm tương tác trực quan 2D & 3D theo chương trình GDPT mới",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: Tác giả : GV Hà Văn Thạnh cùng sự trợ giúp AI",
     "edition": "Phiên bản Tương tác • Online & Offline",
     "coverTheme": "amber-navy",
     "chapters": [
