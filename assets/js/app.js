@@ -1107,9 +1107,13 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Silent fail if blocked
-      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {
+          // Silent fail if blocked
+        });
     }
   }
 
