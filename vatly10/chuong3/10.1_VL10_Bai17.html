@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chương 3: Động Lực Học - Định Luật II Newton</title>
+    <!-- Tailwind CSS -->
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for telemetry numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #152536;
+            --panel-bg: rgba(29, 49, 71, 0.85);
+            --panel-border: rgba(86, 134, 178, 0.35);
+            --accent-yellow: #f4b942;
+            --accent-cyan: #2dd4bf;
+            --accent-blue: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Header slanted shapes matching reference image */
+        .header-banner {
+            background: linear-gradient(90deg, #214e9a 0%, #2575b8 48%, #34b5a6 100%);
+            clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+        }
+
+        .header-right-top {
+            background: #e2eef7;
+            clip-path: polygon(28px 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        @media (max-width: 1024px) {
+            .header-banner {
+                clip-path: none;
+            }
+            .header-right-top {
+                clip-path: none;
+            }
+        }
+
+        /* Glassmorphic lab panels */
+        .lab-panel {
+            background: var(--panel-bg);
+            border: 1.5px solid var(--panel-border);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Custom scrollbar for left panel */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(45, 212, 191, 0.45);
+            border-radius: 10px;
+        }
+
+        /* Custom Range Slider matching the yellow thumb in the image */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #2c4a6b;
+            outline: none;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f4b942;
+            border: 2px solid #fff;
+            box-shadow: 0 0 8px rgba(244, 185, 66, 0.7);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].lab-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f4b942;
+            border: 2px solid #fff;
+            box-shadow: 0 0 8px rgba(244, 185, 66, 0.7);
+            cursor: pointer;
+        }
+
+        /* Center monitor glow */
+        .monitor-frame {
+            background: linear-gradient(180deg, #162638 0%, #101d2c 100%);
+            border: 2px solid #3c6588;
+            box-shadow: 0 0 25px rgba(45, 212, 191, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col justify-between overflow-hidden">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="w-full bg-[#132942] border-b border-sky-400/20 shadow-xl sticky top-0 z-40">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 relative">
+            
+            <!-- Left Main Banner (Logo overlapping 1/2 + Chapter Title) -->
+            <div class="lg:col-span-8 flex flex-col relative">
+                <!-- Overlapping Emblem Badge (chồng lên 1/2 giữa hàng 1 và hàng 2) -->
+                <div class="hidden sm:block absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-14 h-16 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+                    <svg viewBox="0 0 100 110" class="w-full h-full">
+                        <!-- Shield Outline -->
+                        <path d="M50 3 L92 16 V55 C92 80 73 98 50 107 C27 98 8 80 8 55 V16 Z" fill="#13263d" stroke="#f4b942" stroke-width="5"/>
+                        <path d="M50 8 L86 20 V55 C86 76 69 92 50 100 C31 92 14 76 14 55 V20 Z" fill="#1b3452" stroke="#f4b942" stroke-width="1.5" stroke-opacity="0.6"/>
+                        <!-- Top text -->
+                        <text x="50" y="24" text-anchor="middle" fill="#f4b942" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">BẢO TÀNG VẬT LÍ</text>
+                        <!-- Atom Icon -->
+                        <g transform="translate(50, 56)" stroke="#f4b942" stroke-width="2.5" fill="none">
+                            <ellipse rx="22" ry="8" transform="rotate(0)"/>
+                            <ellipse rx="22" ry="8" transform="rotate(60)"/>
+                            <ellipse rx="22" ry="8" transform="rotate(120)"/>
+                            <circle r="4.5" fill="#f4b942"/>
+                        </g>
+                        <!-- Bottom text -->
+                        <text x="50" y="88" text-anchor="middle" fill="#e2e8f0" font-size="6.8" font-weight="700">MÔ PHỎNG</text>
+                        <text x="50" y="95" text-anchor="middle" fill="#e2e8f0" font-size="6.8" font-weight="700">THÍ NGHIỆM</text>
+                    </svg>
+                </div>
+
+                <!-- Row 1: Chapter Title Banner -->
+                <div class="header-banner pl-4 sm:pl-[84px] pr-8 py-1.5 flex items-center relative z-10">
+                    <h1 class="text-white font-extrabold text-base sm:text-xl md:text-2xl lg:text-[24px] tracking-wide uppercase leading-tight truncate sm:whitespace-normal drop-shadow-sm">
+                        CHƯƠNG 3: ĐỘNG LỰC HỌC - CÁC LỰC TRONG TỰ NHIÊN
+                    </h1>
+                </div>
+
+                <!-- Row 2: Subtitle bar (gọn gàng, sát hàng 1) -->
+                <div class="pl-4 sm:pl-[84px] pr-4 py-1 bg-[#12263d] text-slate-200 text-xs sm:text-[13px] font-medium tracking-wide leading-tight">
+                    Sách mô phỏng thí nghiệm - Vật lí 10
+                </div>
+            </div>
+
+            <!-- Right Wing (Course tag + Experiment Title) -->
+            <div class="lg:col-span-4 flex flex-col justify-center bg-[#12263d] lg:-ml-7">
+                <div class="header-right-top px-4 lg:pl-10 py-1 text-center lg:text-right text-[#132942] font-bold text-[11px] sm:text-xs tracking-wider uppercase leading-tight">
+                    VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </div>
+                <div class="px-4 lg:pl-10 py-1 text-center lg:text-right">
+                    <h2 class="text-white font-bold text-sm sm:text-base md:text-[17px] tracking-tight leading-tight">
+                        Thí nghiệm Định luật II Newton &amp; Đo lực ma sát
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 min-h-0 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-2 lg:py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-stretch overflow-y-auto lg:overflow-hidden">
+
+        <!-- LEFT PANEL: DỤNG CỤ THÍ NGHIỆM -->
+        <aside class="lg:col-span-3 lab-panel rounded-2xl p-3 flex flex-col min-h-0 h-full overflow-hidden">
+            <div class="flex items-center justify-between border-b border-sky-300/20 pb-2 mb-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+                    <h3 class="text-[#f4b942] font-bold text-sm sm:text-base tracking-wide uppercase">
+                        DỤNG CỤ THÍ NGHIỆM
+                    </h3>
+                </div>
+                <span class="text-[11px] font-mono-num text-slate-400 font-semibold">LAB-10</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scroll pr-1 space-y-2.5">
+                <!-- Item 1 -->
+                <div class="bg-[#1b324a]/80 border border-sky-300/15 rounded-xl p-2.5 flex items-start gap-2.5 hover:border-teal-400/40 transition">
+                    <span class="text-teal-400 font-bold mt-0.5">✓</span>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-snug">
+                        <strong class="text-white">Xe trượt &amp; băng đệm khí</strong> (khối lượng m₁)
+                    </p>
+                </div>
+                <!-- Item 2 -->
+                <div class="bg-[#1b324a]/80 border border-sky-300/15 rounded-xl p-2.5 flex items-start gap-2.5 hover:border-teal-400/40 transition">
+                    <span class="text-teal-400 font-bold mt-0.5">✓</span>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-snug">
+                        <strong class="text-white">Ròng rọc</strong> cố định &amp; <strong class="text-white">dây nối</strong> nhẹ
+                    </p>
+                </div>
+                <!-- Item 3 -->
+                <div class="bg-[#1b324a]/80 border border-sky-300/15 rounded-xl p-2.5 flex items-start gap-2.5 hover:border-teal-400/40 transition">
+                    <span class="text-teal-400 font-bold mt-0.5">✓</span>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-snug">
+                        <strong class="text-white">Hộp quả cân</strong> gia tải (m₁, m₂)
+                    </p>
+                </div>
+                <!-- Item 4 -->
+                <div class="bg-[#1b324a]/80 border border-sky-300/15 rounded-xl p-2.5 flex items-start gap-2.5 hover:border-teal-400/40 transition">
+                    <span class="text-teal-400 font-bold mt-0.5">✓</span>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-snug">
+                        <strong class="text-white">Cảm biến quang điện</strong> đo thời gian Δt
+                    </p>
+                </div>
+                <!-- Item 5 -->
+                <div class="bg-[#1b324a]/80 border border-sky-300/15 rounded-xl p-2.5 flex items-start gap-2.5 hover:border-teal-400/40 transition">
+                    <span class="text-teal-400 font-bold mt-0.5">✓</span>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-snug">
+                        <strong class="text-white">Đệm khí</strong> giảm thiểu ma sát
+                    </p>
+                </div>
+
+                <!-- Scrollable Explanation Card -->
+                <div class="bg-[#1d3e52]/90 border border-teal-400/30 rounded-xl p-3 mt-3">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-teal-300 font-bold text-xs uppercase tracking-wide">Giải thích hiện tượng</span>
+                        <span class="text-[10px] text-slate-300 bg-slate-800/70 px-2 py-0.5 rounded-full">Cuộn để đọc</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        Khi thả tay, trọng lực <strong>P = m₂·g</strong> của quả cân treo truyền qua dây nối nhẹ tạo ra lực kéo <strong>F<sub>kéo</sub></strong> tác dụng lên xe trượt. 
+                        Gia tốc của hệ tuân theo Định luật II Newton:
+                    </p>
+                    <p class="font-mono-num text-center text-[#f4b942] font-bold text-xs my-2 bg-slate-900/50 py-1.5 rounded-lg">
+                        a = (m₂·g - μ·m₁·g) / (m₁ + m₂)
+                    </p>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Cảm biến quang điện đo chính xác khoảng thời gian <strong>Δt</strong> khi lá chắn trên xe đi qua cổng, từ đó xác định vận tốc tức thời và gia tốc thực nghiệm.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER STAGE: SIMULATION MONITOR -->
+        <section class="lg:col-span-6 flex flex-col justify-center min-h-0">
+            <div class="monitor-frame rounded-2xl p-2 sm:p-3 relative w-full max-h-full flex flex-col justify-center">
+                <!-- Canvas Container -->
+                <div id="canvasWrapper" class="w-full aspect-[16/10] max-h-[calc(100vh-190px)] relative rounded-xl overflow-hidden bg-[#132233]">
+                    <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- Floating Top-Right Mini Graph Overlay (s(t) & v(t)) -->
+                    <div class="hidden sm:block absolute top-3 right-3 w-40 bg-[#15283d]/90 border border-sky-400/30 rounded-xl p-2 shadow-lg backdrop-blur-sm">
+                        <div class="text-[11px] font-semibold text-slate-200 text-center mb-1">Đồ thị s(t) &amp; v(t)</div>
+                        <canvas id="miniGraphCanvas" width="144" height="72" class="w-full h-auto block"></canvas>
+                    </div>
+                </div>
+            </div>
+            <!-- Monitor Stand Illusion -->
+            <div class="mx-auto w-2/5 h-3 bg-[#1e354d] border-x border-b border-sky-400/20 rounded-b-xl shadow-md"></div>
+            <div class="mx-auto w-3/5 h-2 bg-gradient-to-r from-transparent via-teal-400/30 to-transparent rounded-full mt-1"></div>
+        </section>
+
+        <!-- RIGHT PANEL: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+        <aside class="lg:col-span-3 lab-panel rounded-2xl p-3 flex flex-col justify-between min-h-0 h-full overflow-hidden">
+            <div>
+                <div class="flex items-center justify-between border-b border-sky-300/20 pb-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]"></span>
+                        <h3 class="text-teal-300 font-bold text-sm sm:text-base tracking-wide uppercase">
+                            THÔNG SỐ ĐO LƯỜNG &amp; ĐỒ THỊ
+                        </h3>
+                    </div>
+                </div>
+                <div class="text-right text-[11px] font-mono-num text-slate-400 -mt-3 mb-3">LAB-10 DATA</div>
+
+                <!-- Telemetry Rows -->
+                <div class="space-y-3.5 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+                        <span class="text-slate-300 font-medium">KHỐI LƯỢNG XE (m₁)</span>
+                        <span id="readM1" class="font-mono-num font-bold text-teal-300 text-base">500 g</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+                        <span class="text-slate-300 font-medium">LỰC KÉO (F = m₂·g)</span>
+                        <span id="readForce" class="font-mono-num font-bold text-[#f4b942] text-base">0.49 N</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+                        <span class="text-slate-300 font-medium">GIA TỐC THỰC NGHIỆM (a)</span>
+                        <span id="readAccel" class="font-mono-num font-bold text-[#f4b942] text-base">0.45 m/s²</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+                        <span class="text-slate-300 font-medium">VẬN TỐC TỨC THỜI (v)</span>
+                        <span id="readVel" class="font-mono-num font-bold text-teal-300 text-base">0.00 m/s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Photogate time + Live v(t) thumbnail -->
+            <div class="mt-4 pt-3 border-t border-sky-300/20 flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs text-slate-300 font-medium uppercase">THỜI GIAN QUA CỔNG (Δt)</div>
+                    <div id="readGateDt" class="font-mono-num font-bold text-[#f4b942] text-xl mt-1">0.00 s</div>
+                </div>
+                <div class="w-28 h-20 bg-[#142537] border border-sky-400/25 rounded-lg p-1 shrink-0">
+                    <canvas id="sideGraphCanvas" width="104" height="72" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== BOTTOM CONTROL DOCK ==================== -->
+    <footer class="w-full bg-[#12263d]/95 border-t border-sky-400/25 px-3 sm:px-4 py-2 shrink-0 shadow-[0_-8px_25px_rgba(0,0,0,0.4)]">
+        <div class="max-w-[1600px] mx-auto flex flex-nowrap items-center justify-between gap-2 sm:gap-3 overflow-x-auto">
+            
+            <!-- Playback Buttons (compact) -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnStart" class="px-3 py-1.5 rounded-lg bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-900/40 active:scale-95 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                    <span>▶</span> BẮT ĐẦU
+                </button>
+                <button id="btnPause" class="px-3 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white font-bold text-xs shadow-md shadow-amber-900/40 active:scale-95 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                    <span>⏸</span> DỪNG
+                </button>
+                <button id="btnReset" class="px-2.5 py-1.5 rounded-lg bg-[#243b55] hover:bg-[#2f4b6c] border border-sky-300/30 text-slate-100 font-bold text-xs active:scale-95 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                    <span>↻</span> ĐẶT LẠI
+                </button>
+            </div>
+
+            <!-- Parameter Sliders (single row) -->
+            <div class="flex-1 flex flex-nowrap items-center gap-3 sm:gap-4 min-w-[340px] px-1">
+                <!-- m1 slider -->
+                <div class="flex-1 flex flex-col gap-0.5">
+                    <div class="flex justify-between text-[11px] font-semibold whitespace-nowrap">
+                        <span class="text-slate-200">m₁:</span>
+                        <span id="labelM1" class="text-[#f4b942] font-mono-num">[ 500 g ]</span>
+                    </div>
+                    <input type="range" id="sliderM1" class="lab-slider" min="200" max="1000" step="50" value="500">
+                </div>
+                <!-- m2 slider -->
+                <div class="flex-1 flex flex-col gap-0.5">
+                    <div class="flex justify-between text-[11px] font-semibold whitespace-nowrap">
+                        <span class="text-slate-200">m₂:</span>
+                        <span id="labelM2" class="text-[#f4b942] font-mono-num">[ 50 g ]</span>
+                    </div>
+                    <input type="range" id="sliderM2" class="lab-slider" min="20" max="300" step="10" value="50">
+                </div>
+                <!-- mu slider -->
+                <div class="flex-1 flex flex-col gap-0.5">
+                    <div class="flex justify-between text-[11px] font-semibold whitespace-nowrap">
+                        <span class="text-slate-200">μ:</span>
+                        <span id="labelMu" class="text-[#f4b942] font-mono-num">[ 0.05 ]</span>
+                    </div>
+                    <input type="range" id="sliderMu" class="lab-slider" min="0" max="0.25" step="0.01" value="0.05">
+                </div>
+            </div>
+
+            <!-- Utility Buttons (compact) -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnReport" class="px-2.5 py-1.5 rounded-lg bg-[#1f3650] hover:bg-[#2a4768] border border-sky-300/30 text-slate-100 font-semibold text-xs transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                    📄 BÁO CÁO
+                </button>
+                <button id="btnInfo" class="px-2.5 py-1.5 rounded-lg bg-[#1f3650] hover:bg-[#2a4768] border border-sky-300/30 text-slate-100 font-semibold text-xs transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                    🧮 THÔNG SỐ
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL DIALOG (Report / Formulas) ==================== -->
+    <div id="infoModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="lab-panel rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-teal-400/40">
+            <div class="flex items-center justify-between border-b border-sky-300/20 pb-3 mb-4">
+                <h3 id="modalTitle" class="text-lg font-bold text-[#f4b942]">Báo cáo thí nghiệm</h3>
+                <button id="btnCloseModal" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+            <div id="modalBody" class="text-sm text-slate-200 space-y-3 leading-relaxed"></div>
+            <div class="mt-5 flex justify-end">
+                <button id="btnOkModal" class="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm cursor-pointer">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIMULATION SCRIPT ==================== -->
+    <script>
+        // Physics constants
+        const g = 9.81; // m/s^2
+        const GATE_X_RATIO = 0.62; // Position of photogate along the track
+        const CART_START_X_RATIO = 0.14;
+        const CART_END_X_RATIO = 0.80;
+        const TRACK_LENGTH_METERS = 1.2; // Virtual physical length of track
+
+        // State
+        let state = {
+            m1: 0.5, // kg
+            m2: 0.05, // kg
+            mu: 0.05,
+            x: 0, // meters along track
+            v: 0, // m/s
+            a: 0, // m/s^2
+            t: 0, // seconds
+            running: false,
+            gatePassed: false,
+            gateDt: 0,
+            history: [] // {t, x, v}
+        };
+
+        // DOM references
+        const simCanvas = document.getElementById('simCanvas');
+        const ctx = simCanvas.getContext('2d');
+        const miniGraphCanvas = document.getElementById('miniGraphCanvas');
+        const miniCtx = miniGraphCanvas.getContext('2d');
+        const sideGraphCanvas = document.getElementById('sideGraphCanvas');
+        const sideCtx = sideGraphCanvas.getContext('2d');
+
+        const sliderM1 = document.getElementById('sliderM1');
+        const sliderM2 = document.getElementById('sliderM2');
+        const sliderMu = document.getElementById('sliderMu');
+
+        const labelM1 = document.getElementById('labelM1');
+        const labelM2 = document.getElementById('labelM2');
+        const labelMu = document.getElementById('labelMu');
+
+        const readM1 = document.getElementById('readM1');
+        const readForce = document.getElementById('readForce');
+        const readAccel = document.getElementById('readAccel');
+        const readVel = document.getElementById('readVel');
+        const readGateDt = document.getElementById('readGateDt');
+
+        // Calculate theoretical physics values
+        function computePhysics() {
+            const F_pull = state.m2 * g;
+            const F_fric = state.mu * state.m1 * g;
+            let accel = (F_pull - F_fric) / (state.m1 + state.m2);
+            if (accel < 0) accel = 0; // Cart stays still if static friction exceeds pull
+            state.a = accel;
+            return { F_pull, F_fric, accel };
+        }
+
+        // Update UI readouts
+        function updateReadouts() {
+            const { F_pull, accel } = computePhysics();
+            labelM1.textContent = `[ ${Math.round(state.m1 * 1000)} g ]`;
+            labelM2.textContent = `[ ${Math.round(state.m2 * 1000)} g ]`;
+            labelMu.textContent = `[ ${state.mu.toFixed(2)} ]`;
+
+            readM1.textContent = `${Math.round(state.m1 * 1000)} g`;
+            readForce.textContent = `${F_pull.toFixed(2)} N`;
+            readAccel.textContent = `${accel.toFixed(2)} m/s²`;
+            readVel.textContent = `${state.v.toFixed(2)} m/s`;
+            readGateDt.textContent = `${state.gateDt.toFixed(2)} s`;
+        }
+
+        // Resize main canvas responsively
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            simCanvas.width = rect.width * dpr;
+            simCanvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawScene(rect.width, rect.height);
+        }
+
+        // Draw arrow helper for force vectors
+        function drawVector(x, y, dx, dy, color, label) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + dx, y + dy);
+            ctx.stroke();
+
+            // Arrowhead
+            const angle = Math.atan2(dy, dx);
+            const headLen = 8;
+            ctx.beginPath();
+            ctx.moveTo(x + dx, y + dy);
+            ctx.lineTo(x + dx - headLen * Math.cos(angle - Math.PI / 6), y + dy - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x + dx - headLen * Math.cos(angle + Math.PI / 6), y + dy - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x + dx * 0.55, y + dy - 8);
+            }
+            ctx.restore();
+        }
+
+        // Draw the entire physics apparatus
+        function drawScene(W, H) {
+            ctx.clearRect(0, 0, W, H);
+
+            // Subtle radial spotlight
+            const grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, W * 0.7);
+            grad.addColorStop(0, '#1f3854');
+            grad.addColorStop(1, '#101d2c');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Geometry coordinates
+            const tableY = H * 0.68;
+            const trackY = tableY - 26;
+            const trackStartX = W * 0.08;
+            const trackEndX = W * 0.84;
+            const trackLenPx = trackEndX - trackStartX;
+
+            // Table top & legs
+            ctx.fillStyle = '#334e68';
+            ctx.fillRect(W * 0.04, tableY, W * 0.82, 16);
+            ctx.fillStyle = '#243b53';
+            ctx.fillRect(W * 0.07, tableY + 16, 18, H - tableY);
+            ctx.fillRect(W * 0.79, tableY + 16, 18, H - tableY);
+
+            // Air track ruler strip on table
+            ctx.fillStyle = '#d9a441';
+            ctx.fillRect(W * 0.22, tableY + 2, W * 0.42, 10);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 20; i++) {
+                const rx = W * 0.22 + (W * 0.42) * (i / 20);
+                ctx.beginPath();
+                ctx.moveTo(rx, tableY + 2);
+                ctx.lineTo(rx, tableY + (i % 5 === 0 ? 11 : 7));
+                ctx.stroke();
+            }
+
+            // Air track body
+            ctx.fillStyle = '#b0c4d8';
+            ctx.fillRect(trackStartX, trackY, trackLenPx, 20);
+            ctx.fillStyle = '#7f99b2';
+            ctx.fillRect(trackStartX, trackY + 14, trackLenPx, 6);
+
+            // Air holes dots
+            ctx.fillStyle = '#334e68';
+            for (let rx = trackStartX + 18; rx < trackEndX - 10; rx += 22) {
+                ctx.beginPath();
+                ctx.arc(rx, trackY + 7, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Photogate Sensor at GATE_X_RATIO
+            const gateX = trackStartX + trackLenPx * GATE_X_RATIO;
+            ctx.fillStyle = state.gatePassed ? '#2dd4bf' : '#64748b';
+            ctx.fillRect(gateX - 10, trackY - 62, 20, 62);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(gateX - 6, trackY - 54, 12, 16);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(gateX - 4, trackY - 50, 8, 8);
+            // Photogate label
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('2. Cổng quang điện', gateX, trackY - 76);
+            ctx.fillText('đo Δt', gateX, trackY - 64);
+
+            // Pulley on right end
+            const pulleyX = trackEndX + 16;
+            const pulleyY = trackY - 8;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(trackEndX, trackY + 6);
+            ctx.lineTo(pulleyX, pulleyY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(pulleyX, pulleyY, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Cart position based on state.x
+            const cartStartPx = trackStartX + trackLenPx * CART_START_X_RATIO;
+            const cartEndPx = trackStartX + trackLenPx * CART_END_X_RATIO;
+            const progress = Math.min(1, state.x / TRACK_LENGTH_METERS);
+            const cartX = cartStartPx + (cartEndPx - cartStartPx) * progress;
+            const cartY = trackY - 24;
+            const cartW = 68;
+            const cartH = 24;
+
+            // String from cart to pulley and down to hanging mass
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cartX + cartW, cartY + 8);
+            ctx.lineTo(pulleyX, pulleyY - 11);
+            ctx.stroke();
+
+            const hangX = pulleyX + 11;
+            const hangY = pulleyY + 35 + progress * 90;
+            ctx.beginPath();
+            ctx.moveTo(hangX, pulleyY);
+            ctx.lineTo(hangX, hangY);
+            ctx.stroke();
+
+            // Hanging weight m2
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(hangX - 11, hangY, 22, 26);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(hangX - 9, hangY + 2, 6, 22);
+            ctx.strokeStyle = '#475569';
+            ctx.strokeRect(hangX - 11, hangY, 22, 26);
+
+            // Label for hanging mass
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`3. Quả cân treo`, hangX, hangY + 42);
+            ctx.fillText(`m₂ = ${Math.round(state.m2 * 1000)} g`, hangX, hangY + 55);
+
+            // Draw Cart
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.roundRect(cartX, cartY, cartW, cartH, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Additional weight block on top of cart
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.roundRect(cartX + 20, cartY - 16, 26, 16, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.stroke();
+
+            // Label for cart
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`1. Xe trượt`, cartX + cartW / 2, cartY - 52);
+            ctx.fillText(`m₁ = ${Math.round(state.m1 * 1000)} g`, cartX + cartW / 2, cartY - 38);
+
+            // Force Vectors on Cart
+            const { F_pull, F_fric } = computePhysics();
+            const pullLen = Math.min(75, 25 + F_pull * 28);
+            const fricLen = Math.min(60, F_fric > 0 ? 18 + F_fric * 30 : 0);
+
+            drawVector(cartX + cartW, cartY + 8, pullLen, 0, '#f4b942', 'F_kéo');
+            if (state.mu > 0) {
+                drawVector(cartX, cartY + 12, -fricLen, 0, '#fb923c', 'F_ms');
+            }
+
+            // Force Vectors on Hanging Mass
+            drawVector(hangX, hangY + 26, 0, 28, '#f4b942', '');
+            ctx.fillStyle = '#f4b942';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('P', hangX + 14, hangY + 46);
+        }
+
+        // Draw graphs
+        function drawGraphs() {
+            // Mini overlay graph: s(t) & v(t)
+            const mw = miniGraphCanvas.width;
+            const mh = miniGraphCanvas.height;
+            miniCtx.clearRect(0, 0, mw, mh);
+
+            // Axes
+            miniCtx.strokeStyle = '#475569';
+            miniCtx.lineWidth = 1;
+            miniCtx.beginPath();
+            miniCtx.moveTo(10, mh - 12);
+            miniCtx.lineTo(mw - 8, mh - 12);
+            miniCtx.moveTo(10, 8);
+            miniCtx.lineTo(10, mh - 12);
+            miniCtx.stroke();
+
+            // Plot curves from history
+            if (state.history.length > 1) {
+                const maxT = Math.max(2, state.t);
+                // s(t) curve in teal
+                miniCtx.strokeStyle = '#2dd4bf';
+                miniCtx.lineWidth = 2;
+                miniCtx.beginPath();
+                state.history.forEach((pt, idx) => {
+                    const gx = 10 + (pt.t / maxT) * (mw - 20);
+                    const gy = (mh - 12) - (pt.x / TRACK_LENGTH_METERS) * (mh - 24);
+                    if (idx === 0) miniCtx.moveTo(gx, gy);
+                    else miniCtx.lineTo(gx, gy);
+                });
+                miniCtx.stroke();
+
+                // v(t) line in sky blue
+                miniCtx.strokeStyle = '#38bdf8';
+                miniCtx.lineWidth = 1.6;
+                miniCtx.beginPath();
+                state.history.forEach((pt, idx) => {
+                    const gx = 10 + (pt.t / maxT) * (mw - 20);
+                    const gy = (mh - 12) - Math.min(1, pt.v / 3) * (mh - 24);
+                    if (idx === 0) miniCtx.moveTo(gx, gy);
+                    else miniCtx.lineTo(gx, gy);
+                });
+                miniCtx.stroke();
+            }
+
+            // Side panel v(t) graph
+            const sw = sideGraphCanvas.width;
+            const sh = sideGraphCanvas.height;
+            sideCtx.clearRect(0, 0, sw, sh);
+            sideCtx.strokeStyle = '#475569';
+            sideCtx.lineWidth = 1;
+            sideCtx.beginPath();
+            sideCtx.moveTo(12, sh - 12);
+            sideCtx.lineTo(sw - 6, sh - 12);
+            sideCtx.moveTo(12, 8);
+            sideCtx.lineTo(12, sh - 12);
+            sideCtx.stroke();
+
+            sideCtx.fillStyle = '#94a3b8';
+            sideCtx.font = '9px Inter, sans-serif';
+            sideCtx.fillText('v', 3, 14);
+            sideCtx.fillText('t', sw - 8, sh - 3);
+
+            if (state.history.length > 1) {
+                const maxT = Math.max(2, state.t);
+                sideCtx.strokeStyle = '#38bdf8';
+                sideCtx.lineWidth = 2;
+                sideCtx.beginPath();
+                state.history.forEach((pt, idx) => {
+                    const gx = 12 + (pt.t / maxT) * (sw - 20);
+                    const gy = (sh - 12) - Math.min(1, pt.v / 3) * (sh - 24);
+                    if (idx === 0) sideCtx.moveTo(gx, gy);
+                    else sideCtx.lineTo(gx, gy);
+                });
+                sideCtx.stroke();
+            }
+        }
+
+        // Animation Loop
+        let lastTime = null;
+        function animate(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            if (state.running) {
+                computePhysics();
+                state.t += dt;
+                state.v += state.a * dt;
+                state.x += state.v * dt;
+
+                // Check photogate passage (~0.62 of track)
+                const gatePosMeters = TRACK_LENGTH_METERS * 0.62;
+                if (!state.gatePassed && state.x >= gatePosMeters) {
+                    state.gatePassed = true;
+                    // Simulated photogate beam interruption for a 0.05m flag
+                    state.gateDt = state.v > 0 ? 0.05 / state.v : 0;
+                }
+
+                state.history.push({ t: state.t, x: state.x, v: state.v });
+
+                if (state.x >= TRACK_LENGTH_METERS) {
+                    state.x = TRACK_LENGTH_METERS;
+                    state.running = false;
+                }
+                updateReadouts();
+            }
+
+            const wrapper = document.getElementById('canvasWrapper');
+            const rect = wrapper.getBoundingClientRect();
+            drawScene(rect.width, rect.height);
+            drawGraphs();
+
+            requestAnimationFrame(animate);
+        }
+
+        // Controls event listeners
+        document.getElementById('btnStart').addEventListener('click', () => {
+            if (state.x >= TRACK_LENGTH_METERS) resetSim();
+            state.running = true;
+        });
+
+        document.getElementById('btnPause').addEventListener('click', () => {
+            state.running = false;
+        });
+
+        function resetSim() {
+            state.running = false;
+            state.x = 0;
+            state.v = 0;
+            state.t = 0;
+            state.gatePassed = false;
+            state.gateDt = 0;
+            state.history = [{ t: 0, x: 0, v: 0 }];
+            updateReadouts();
+        }
+        document.getElementById('btnReset').addEventListener('click', resetSim);
+
+        sliderM1.addEventListener('input', (e) => {
+            state.m1 = parseFloat(e.target.value) / 1000;
+            resetSim();
+        });
+        sliderM2.addEventListener('input', (e) => {
+            state.m2 = parseFloat(e.target.value) / 1000;
+            resetSim();
+        });
+        sliderMu.addEventListener('input', (e) => {
+            state.mu = parseFloat(e.target.value);
+            resetSim();
+        });
+
+        // Modal logic
+        const infoModal = document.getElementById('infoModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        function openModal(title, htmlContent) {
+            modalTitle.textContent = title;
+            modalBody.innerHTML = htmlContent;
+            infoModal.classList.remove('hidden');
+        }
+        function closeModal() {
+            infoModal.classList.add('hidden');
+        }
+
+        document.getElementById('btnReport').addEventListener('click', () => {
+            const { F_pull, F_fric, accel } = computePhysics();
+            openModal('Báo cáo kết quả đo', `
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-sky-400/20 space-y-2 font-mono-num text-xs sm:text-sm">
+                    <p>• Khối lượng xe (m₁): <span class="text-teal-300 font-bold">${Math.round(state.m1 * 1000)} g</span></p>
+                    <p>• Khối lượng treo (m₂): <span class="text-teal-300 font-bold">${Math.round(state.m2 * 1000)} g</span></p>
+                    <p>• Lực kéo (F_kéo = m₂·g): <span class="text-[#f4b942] font-bold">${F_pull.toFixed(3)} N</span></p>
+                    <p>• Lực ma sát trượt (F_ms): <span class="text-orange-400 font-bold">${F_fric.toFixed(3)} N</span></p>
+                    <p>• Gia tốc hệ (a): <span class="text-[#f4b942] font-bold">${accel.toFixed(3)} m/s²</span></p>
+                    <p>• Thời gian qua cổng (Δt): <span class="text-sky-300 font-bold">${state.gateDt.toFixed(3)} s</span></p>
+                </div>
+                <p class="text-xs text-slate-300">Nhận xét: Khi tăng khối lượng m₂ hoặc giảm hệ số ma sát μ, gia tốc của xe trượt tăng rõ rệt, phù hợp với Định luật II Newton.</p>
+            `);
+        });
+
+        document.getElementById('btnInfo').addEventListener('click', () => {
+            openModal('Công thức & Thông số lí thuyết', `
+                <p>Hệ hai vật (xe trượt m₁ trên mặt phẳng ngang và quả cân treo m₂ nối qua ròng rọc nhẹ, dây không dãn):</p>
+                <div class="bg-slate-900/60 p-3 rounded-xl text-center font-mono-num text-[#f4b942] font-bold space-y-1.5">
+                    <div>P₂ = m₂ · g</div>
+                    <div>F_ms = μ · m₁ · g</div>
+                    <div>a = (P₂ - F_ms) / (m₁ + m₂)</div>
+                </div>
+                <p class="text-xs text-slate-300">Gia tốc trọng trường lấy chuẩn <strong>g = 9.81 m/s²</strong>.</p>
+            `);
+        });
+
+        document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+        document.getElementById('btnOkModal').addEventListener('click', closeModal);
+
+        // Init
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resetSim();
+            resizeCanvas();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
