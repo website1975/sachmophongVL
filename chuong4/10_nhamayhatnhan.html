@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Nguyên lý Nhà máy Điện Hạt nhân - Vật lí 12</title>
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #f8fafc;
+        }
+
+        /* Ruy-băng vát chéo Header */
+        .header-ribbon {
+            background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+            clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+            filter: drop-shadow(4px 0 6px rgba(0, 0, 0, 0.25));
+        }
+
+        /* Nền sân khấu thí nghiệm (Lab Stage) */
+        .lab-wall {
+            background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+            position: relative;
+        }
+        .lab-wall-grid {
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+        .lab-table {
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+            box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.25), 0 -4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Hiệu ứng dòng chảy trong ống */
+        .flow-line {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 12 18;
+            animation: flowAnim var(--flow-speed, 2s) linear infinite;
+        }
+
+        .flow-line-reverse {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 12 18;
+            animation: flowAnimReverse var(--flow-speed, 2s) linear infinite;
+        }
+
+        @keyframes flowAnim {
+            from { stroke-dashoffset: 30; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes flowAnimReverse {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 30; }
+        }
+
+        /* Hiệu ứng quay cho Tua bin và Bơm */
+        .spin-element {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: spin var(--spin-speed, 2s) linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hiệu ứng phát sáng lò phản ứng */
+        .reactor-glow {
+            animation: pulseGlow var(--glow-speed, 2s) ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { filter: drop-shadow(0 0 6px #ec4899); opacity: 0.85; }
+            to { filter: drop-shadow(0 0 18px #f43f5e); opacity: 1; }
+        }
+
+        /* Hiệu ứng khói tháp làm mát */
+        .steam-puff {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: riseUp var(--steam-speed, 4s) ease-out infinite;
+        }
+
+        @keyframes riseUp {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            20% { opacity: 0.55; }
+            80% { opacity: 0.25; }
+            100% { transform: translateY(-70px) scale(2.2); opacity: 0; }
+        }
+
+        /* Hiệu ứng tia điện */
+        .electric-spark {
+            stroke-dasharray: 6 10;
+            animation: flowAnim var(--electric-speed, 0.8s) linear infinite;
+        }
+
+        /* Tương tác khi hover bộ phận */
+        .component-group {
+            cursor: pointer;
+            transition: filter 0.25s ease, opacity 0.25s ease;
+        }
+
+        .component-group:hover {
+            filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.9)) brightness(1.1);
+        }
+
+        .paused .flow-line,
+        .paused .flow-line-reverse,
+        .paused .spin-element,
+        .paused .steam-puff,
+        .paused .electric-spark,
+        .paused .reactor-glow {
+            animation-play-state: paused !important;
+        }
+
+        /* Tùy chỉnh thanh trượt tông vàng cam */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #fef3c7;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden flex flex-col justify-between bg-[#162330]">
+
+    <!-- ==================== HEADER CỐ ĐỊNH (~78px) ==================== -->
+    <header class="w-full h-auto lg:h-[82px] bg-[#162330] border-b border-slate-700/80 relative z-40 flex flex-col lg:flex-row shrink-0 shadow-xl">
+        <!-- Cột trái (~62%) -->
+        <div class="relative z-20 w-full lg:w-[62%] flex flex-col justify-between">
+            <!-- Dải ruy-băng vàng cam vát chéo phủ sang cột phải -->
+            <div class="header-ribbon relative z-20 h-[54px] w-full lg:w-[calc(100%+32px)] flex items-center pl-20 sm:pl-24 pr-10 lg:pr-14">
+                <h1 class="text-white font-extrabold text-base sm:text-xl lg:text-2xl tracking-wide uppercase drop-shadow-sm truncate">
+                    CHƯƠNG 4: VẬT LÝ HẠT NHÂN
+                </h1>
+            </div>
+            <!-- Nhãn phụ ngay dưới ruy-băng -->
+            <div class="h-[28px] flex items-center pl-20 sm:pl-24 pr-4 bg-[#1d2e3f]/90 text-[11px] sm:text-xs font-medium text-slate-300 border-t border-slate-700/50">
+                Sách mô phỏng thí nghiệm - Vật lí 12
+            </div>
+
+            <!-- Huy hiệu hình khiên viền vàng góc trên trái -->
+            <div class="absolute left-3 top-1.5 z-50 w-[64px] h-[72px] drop-shadow-lg pointer-events-none">
+                <svg viewBox="0 0 100 112" class="w-full h-full">
+                    <path d="M50 4 L92 18 L92 56 C92 84 72 99 50 108 C28 99 8 84 8 56 L8 18 Z" fill="#162330" stroke="#fbbf24" stroke-width="4.5"/>
+                    <path d="M50 10 L86 22 L86 55 C86 79 69 92 50 100 C31 92 14 79 14 55 L14 22 Z" fill="none" stroke="#fde68a" stroke-width="1.2" opacity="0.6"/>
+                    <text x="50" y="27" fill="#fde68a" font-size="8.2" font-weight="700" text-anchor="middle">NỀN TẢNG VẬT LÍ</text>
+                    <!-- Biểu tượng nguyên tử -->
+                    <g transform="translate(50,55)">
+                        <ellipse cx="0" cy="0" rx="22" ry="8" fill="none" stroke="#fbbf24" stroke-width="2" transform="rotate(0)"/>
+                        <ellipse cx="0" cy="0" rx="22" ry="8" fill="none" stroke="#fbbf24" stroke-width="2" transform="rotate(60)"/>
+                        <ellipse cx="0" cy="0" rx="22" ry="8" fill="none" stroke="#fbbf24" stroke-width="2" transform="rotate(120)"/>
+                        <circle cx="0" cy="0" r="4.5" fill="#fde047"/>
+                        <circle cx="22" cy="0" r="2.2" fill="#fde68a"/>
+                        <circle cx="-11" cy="19" r="2.2" fill="#fde68a"/>
+                    </g>
+                    <text x="50" y="83" fill="#fef3c7" font-size="7.2" font-weight="700" text-anchor="middle">MÔ PHỎNG</text>
+                    <text x="50" y="92" fill="#fef3c7" font-size="7.2" font-weight="700" text-anchor="middle">THÍ NGHIỆM</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Cột phải (~38%) -->
+        <div class="relative z-10 w-full lg:w-[38%] flex flex-col justify-between bg-[#162330]">
+            <!-- Thanh ngang vàng nhạt góc trên phải -->
+            <div class="h-[32px] bg-[#fde68a] flex items-center justify-center px-4 lg:pl-10 shadow-inner">
+                <span class="text-[#162330] font-extrabold text-[11px] sm:text-xs tracking-wider uppercase">
+                    VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                </span>
+            </div>
+            <!-- Vùng tối bên dưới hiển thị tên bài thí nghiệm -->
+            <div class="flex-1 min-h-[46px] flex items-center justify-center px-3 bg-[#162330]">
+                <h2 class="text-white font-extrabold text-base sm:text-lg lg:text-xl tracking-tight text-center drop-shadow">
+                    NHÀ MÁY ĐIỆN HẠT NHÂN
+                </h2>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SÂN KHẤU THÍ NGHIỆM (LAB STAGE) ==================== -->
+    <main id="simulation-container" class="flex-1 relative flex flex-col overflow-hidden">
+        <!-- Mảng tường phòng thí nghiệm (62% chiều cao) -->
+        <div class="lab-wall lab-wall-grid flex-1 w-full relative flex items-center justify-center px-2 sm:px-6 pt-3 pb-2 overflow-hidden">
+            
+            <!-- Chú thích màu sắc nhỏ gọn góc trên trái -->
+            <div class="absolute top-3 left-3 z-20 hidden md:flex flex-wrap gap-2.5 bg-[#162330]/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-amber-400/30 text-[11px] shadow-lg">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> Nhiệt độ cao</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span> Hơi áp suất cao</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Nước làm mát</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Nước ấm ra</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Điện năng</div>
+            </div>
+
+            <!-- Gợi ý tương tác góc trên phải -->
+            <div class="absolute top-3 right-3 z-20 hidden sm:flex items-center gap-2 bg-[#162330]/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-600/60 text-[11px] text-amber-200">
+                <span>💡 Di chuột vào từng bộ phận để xem thông tin chi tiết</span>
+            </div>
+
+            <!-- SVG Sơ đồ nhà máy -->
+            <svg id="plant-svg" viewBox="0 0 1100 610" class="w-full h-full max-h-[72vh] select-none z-10 drop-shadow-2xl">
+                <defs>
+                    <linearGradient id="reactorGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#9d174d"/>
+                        <stop offset="50%" stop-color="#db2777"/>
+                        <stop offset="100%" stop-color="#be185d"/>
+                    </linearGradient>
+
+                    <linearGradient id="steamGenWater" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f8fafc"/>
+                        <stop offset="45%" stop-color="#cbd5e1"/>
+                        <stop offset="46%" stop-color="#3b82f6"/>
+                        <stop offset="100%" stop-color="#1e40af"/>
+                    </linearGradient>
+
+                    <linearGradient id="condenserWater" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#e2e8f0"/>
+                        <stop offset="35%" stop-color="#94a3b8"/>
+                        <stop offset="36%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#0369a1"/>
+                    </linearGradient>
+
+                    <linearGradient id="coolingTowerGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#475569"/>
+                        <stop offset="35%" stop-color="#94a3b8"/>
+                        <stop offset="70%" stop-color="#64748b"/>
+                        <stop offset="100%" stop-color="#334155"/>
+                    </linearGradient>
+
+                    <linearGradient id="coilHotToCold" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ec4899"/>
+                        <stop offset="50%" stop-color="#a855f7"/>
+                        <stop offset="100%" stop-color="#3b82f6"/>
+                    </linearGradient>
+
+                    <linearGradient id="coilColdToWarm" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#818cf8"/>
+                    </linearGradient>
+
+                    <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#0ea5e9"/>
+                        <stop offset="100%" stop-color="#0284c7"/>
+                    </linearGradient>
+
+                    <linearGradient id="genGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fde047"/>
+                        <stop offset="100%" stop-color="#eab308"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- ==================== SÔNG / HỒ NƯỚC ==================== -->
+                <g class="component-group" data-info="river">
+                    <path d="M 940 210 C 980 180, 1060 190, 1070 250 C 1080 300, 1020 330, 1040 380 C 1060 430, 990 480, 940 440 C 890 400, 960 360, 930 310 C 900 260, 900 240, 940 210 Z" fill="url(#riverGrad)" stroke="#7dd3fc" stroke-width="2.5" opacity="0.95"/>
+                    <text x="995" y="315" fill="#f0f9ff" font-size="16" font-weight="700" text-anchor="middle">Sông, hồ</text>
+                    <text x="995" y="335" fill="#f0f9ff" font-size="16" font-weight="700" text-anchor="middle">nước</text>
+                </g>
+
+                <!-- ==================== ĐƯỜNG ỐNG NỀN ==================== -->
+                <!-- Ống Chu trình 1: Nóng -->
+                <path d="M 165 340 L 210 340 L 210 240 L 255 240" fill="none" stroke="#334155" stroke-width="22" stroke-linejoin="round"/>
+                <path d="M 165 340 L 210 340 L 210 240 L 255 240" fill="none" stroke="#be185d" stroke-width="16" stroke-linejoin="round"/>
+                <path class="flow-line" d="M 165 340 L 210 340 L 210 240 L 255 240" stroke="#fbcfe8" stroke-width="4" style="--flow-speed: var(--speed-primary);"/>
+
+                <!-- Ống Chu trình 1: Mát -->
+                <path d="M 255 415 L 165 415" fill="none" stroke="#334155" stroke-width="22"/>
+                <path d="M 255 415 L 165 415" fill="none" stroke="#2563eb" stroke-width="16"/>
+                <path class="flow-line" d="M 255 415 L 165 415" stroke="#93c5fd" stroke-width="4" style="--flow-speed: var(--speed-primary);"/>
+
+                <!-- Ống Chu trình 2: Hơi áp suất cao -->
+                <path d="M 310 155 L 310 120 L 495 120 L 495 155" fill="none" stroke="#334155" stroke-width="24" stroke-linejoin="round"/>
+                <path d="M 310 155 L 310 120 L 495 120 L 495 155" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linejoin="round"/>
+                <path class="flow-line" d="M 310 155 L 310 120 L 495 120 L 495 155" stroke="#64748b" stroke-width="4" style="--flow-speed: var(--speed-secondary);"/>
+
+                <!-- Ống Chu trình 2: Hơi áp suất thấp -->
+                <path d="M 555 215 L 555 265" fill="none" stroke="#334155" stroke-width="24"/>
+                <path d="M 555 215 L 555 265" fill="none" stroke="#cbd5e1" stroke-width="18"/>
+                <path class="flow-line" d="M 555 215 L 555 265" stroke="#64748b" stroke-width="4" style="--flow-speed: var(--speed-secondary);"/>
+
+                <!-- Ống Chu trình 2: Nước ngưng tụ -->
+                <path d="M 555 480 L 555 510 L 310 510 L 310 475" fill="none" stroke="#334155" stroke-width="22" stroke-linejoin="round"/>
+                <path d="M 555 480 L 555 510 L 310 510 L 310 475" fill="none" stroke="#38bdf8" stroke-width="16" stroke-linejoin="round"/>
+                <path class="flow-line" d="M 555 480 L 555 510 L 310 510 L 310 475" stroke="#e0f2fe" stroke-width="4" style="--flow-speed: var(--speed-secondary);"/>
+
+                <!-- Ống Hệ thống làm mát: Đường ra -->
+                <path d="M 605 335 L 775 335 L 775 180 L 835 180" fill="none" stroke="#1e293b" stroke-width="20" stroke-linejoin="round"/>
+                <path d="M 605 335 L 775 335 L 775 180 L 835 180" fill="none" stroke="#6366f1" stroke-width="14" stroke-linejoin="round"/>
+                <path class="flow-line" d="M 605 335 L 775 335 L 775 180 L 835 180" stroke="#c7d2fe" stroke-width="3.5" style="--flow-speed: var(--speed-cooling);"/>
+
+                <!-- Nhánh nước ấm ra sông -->
+                <path d="M 775 215 L 860 215 L 930 250" fill="none" stroke="#1e293b" stroke-width="16" stroke-linejoin="round"/>
+                <path d="M 775 215 L 860 215 L 930 250" fill="none" stroke="#6366f1" stroke-width="10" stroke-linejoin="round"/>
+                <path class="flow-line" d="M 775 215 L 860 215 L 930 250" stroke="#c7d2fe" stroke-width="3" style="--flow-speed: var(--speed-cooling);"/>
+
+                <!-- Ống Hệ thống làm mát: Đường vào -->
+                <path d="M 945 360 L 885 415 L 605 415" fill="none" stroke="#1e293b" stroke-width="20" stroke-linejoin="round"/>
+                <path d="M 945 360 L 885 415 L 605 415" fill="none" stroke="#0284c7" stroke-width="14" stroke-linejoin="round"/>
+                <path class="flow-line" d="M 945 360 L 885 415 L 605 415" stroke="#bae6fd" stroke-width="3.5" style="--flow-speed: var(--speed-cooling);"/>
+
+                <!-- Nhánh nước mát từ Tháp xuống -->
+                <path d="M 855 260 L 855 415" fill="none" stroke="#1e293b" stroke-width="16"/>
+                <path d="M 855 260 L 855 415" fill="none" stroke="#0284c7" stroke-width="10"/>
+                <path class="flow-line" d="M 855 260 L 855 415" stroke="#bae6fd" stroke-width="3" style="--flow-speed: var(--speed-cooling);"/>
+
+                <!-- ==================== LÒ PHẢN ỨNG ==================== -->
+                <g class="component-group" data-info="reactor">
+                    <rect x="40" y="290" width="130" height="205" rx="65" fill="url(#reactorGrad)" stroke="#fbcfe8" stroke-width="3"/>
+                    <rect x="75" y="345" width="60" height="90" rx="8" fill="#4c0519" stroke="#f472b6" stroke-width="2"/>
+                    <g class="reactor-glow" style="--glow-speed: var(--speed-glow);">
+                        <rect x="83" y="355" width="6" height="70" rx="3" fill="#fda4af"/>
+                        <rect x="95" y="355" width="6" height="70" rx="3" fill="#f43f5e"/>
+                        <rect x="107" y="355" width="6" height="70" rx="3" fill="#fda4af"/>
+                        <rect x="119" y="355" width="6" height="70" rx="3" fill="#f43f5e"/>
+                    </g>
+                    <text x="105" y="525" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle">Lò phản ứng</text>
+                </g>
+
+                <!-- ==================== BỘ PHẬN SINH HƠI ==================== -->
+                <g class="component-group" data-info="steam_generator">
+                    <rect x="250" y="150" width="120" height="330" rx="60" fill="url(#steamGenWater)" stroke="#cbd5e1" stroke-width="3"/>
+                    <path d="M 255 240 L 340 240 C 350 240, 350 260, 340 260 L 280 260 C 270 260, 270 280, 280 280 L 340 280 C 350 280, 350 300, 340 300 L 280 300 C 270 300, 270 320, 280 320 L 340 320 C 350 320, 350 340, 340 340 L 280 340 C 270 340, 270 360, 280 360 L 340 360 C 350 360, 350 380, 340 380 L 280 380 C 270 380, 270 400, 280 400 L 340 400 C 350 400, 350 415, 340 415 L 255 415" 
+                          fill="none" stroke="url(#coilHotToCold)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path class="flow-line" d="M 255 240 L 340 240 C 350 240, 350 260, 340 260 L 280 260 C 270 260, 270 280, 280 280 L 340 280 C 350 280, 350 300, 340 300 L 280 300 C 270 300, 270 320, 280 320 L 340 320 C 350 320, 350 340, 340 340 L 280 340 C 270 340, 270 360, 280 360 L 340 360 C 350 360, 350 380, 340 380 L 280 380 C 270 380, 270 400, 280 400 L 340 400 C 350 400, 350 415, 340 415 L 255 415"
+                          stroke="#ffffff" stroke-width="3" style="--flow-speed: var(--speed-primary);"/>
+                    <text x="385" y="255" fill="#f1f5f9" font-size="14" font-weight="600">Bộ phận</text>
+                    <text x="385" y="275" fill="#f1f5f9" font-size="14" font-weight="600">sinh hơi</text>
+                </g>
+
+                <!-- ==================== BƠM CHU TRÌNH 1 ==================== -->
+                <g class="component-group" data-info="pump1">
+                    <circle cx="200" cy="415" r="20" fill="#1e293b" stroke="#93c5fd" stroke-width="3"/>
+                    <g class="spin-element" style="--spin-speed: var(--speed-pump);">
+                        <line x1="200" y1="402" x2="200" y2="428" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="187" y1="415" x2="213" y2="415" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <text x="200" y="388" fill="#bae6fd" font-size="13" font-weight="600" text-anchor="middle">Bơm</text>
+                </g>
+
+                <!-- ==================== BƠM CHU TRÌNH 2 ==================== -->
+                <g class="component-group" data-info="pump2">
+                    <circle cx="435" cy="510" r="20" fill="#1e293b" stroke="#7dd3fc" stroke-width="3"/>
+                    <g class="spin-element" style="--spin-speed: var(--speed-pump);">
+                        <line x1="435" y1="497" x2="435" y2="523" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="422" y1="510" x2="448" y2="510" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                </g>
+
+                <!-- ==================== TUA BIN & MÁY PHÁT ĐIỆN ==================== -->
+                <g class="component-group" data-info="turbine">
+                    <path d="M 465 155 L 595 135 L 595 235 L 465 215 Z" fill="#334155" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>
+                    <g class="spin-element" style="--spin-speed: var(--speed-turbine);">
+                        <circle cx="530" cy="185" r="24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+                        <path d="M 530 161 L 530 209 M 506 185 L 554 185" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <text x="530" y="122" fill="#f1f5f9" font-size="14" font-weight="600" text-anchor="middle">Tua bin</text>
+                </g>
+
+                <rect x="595" y="179" width="55" height="12" fill="#94a3b8"/>
+
+                <g class="component-group" data-info="generator">
+                    <rect x="645" y="125" width="130" height="115" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+                    <rect x="670" y="155" width="80" height="60" rx="8" fill="url(#genGrad)" stroke="#fef08a" stroke-width="2"/>
+                    <g class="spin-element" style="--spin-speed: var(--speed-turbine);">
+                        <circle cx="710" cy="185" r="14" fill="#854d0e"/>
+                        <line x1="710" y1="171" x2="710" y2="199" stroke="#fef08a" stroke-width="3"/>
+                    </g>
+                    <text x="710" y="146" fill="#fde047" font-size="13" font-weight="700" text-anchor="middle">Máy phát điện</text>
+                </g>
+
+                <!-- ==================== BỘ NGƯNG TỤ HƠI ==================== -->
+                <g class="component-group" data-info="condenser">
+                    <rect x="495" y="265" width="120" height="215" rx="50" fill="url(#condenserWater)" stroke="#cbd5e1" stroke-width="3"/>
+                    <path d="M 605 335 L 525 335 C 515 335, 515 355, 525 355 L 585 355 C 595 355, 595 375, 585 375 L 525 375 C 515 375, 515 395, 525 395 L 585 395 C 595 395, 595 415, 585 415 L 605 415"
+                          fill="none" stroke="url(#coilColdToWarm)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path class="flow-line-reverse" d="M 605 335 L 525 335 C 515 335, 515 355, 525 355 L 585 355 C 595 355, 595 375, 585 375 L 525 375 C 515 375, 515 395, 525 395 L 585 395 C 595 395, 595 415, 585 415 L 605 415"
+                          stroke="#e0f2fe" stroke-width="3" style="--flow-speed: var(--speed-cooling);"/>
+                    <text x="485" y="365" fill="#f1f5f9" font-size="14" font-weight="600" text-anchor="end">Bộ ngưng</text>
+                    <text x="485" y="385" fill="#f1f5f9" font-size="14" font-weight="600" text-anchor="end">tụ hơi</text>
+                </g>
+
+                <!-- ==================== THÁP LÀM MÁT ==================== -->
+                <g class="component-group" data-info="cooling_tower">
+                    <circle class="steam-puff" cx="855" cy="95" r="18" fill="#e2e8f0" style="animation-delay: 0s; --steam-speed: var(--speed-steam);"/>
+                    <circle class="steam-puff" cx="868" cy="90" r="22" fill="#f8fafc" style="animation-delay: 1.2s; --steam-speed: var(--speed-steam);"/>
+                    <circle class="steam-puff" cx="845" cy="92" r="16" fill="#cbd5e1" style="animation-delay: 2.4s; --steam-speed: var(--speed-steam);"/>
+                    <circle class="steam-puff" cx="858" cy="88" r="20" fill="#e2e8f0" style="animation-delay: 3.1s; --steam-speed: var(--speed-steam);"/>
+
+                    <path d="M 795 105 C 805 150, 800 185, 780 220 L 850 220 C 830 185, 825 150, 835 105 Z" fill="#475569" stroke="#334155" stroke-width="2" opacity="0.8"/>
+                    <path d="M 825 95 C 838 160, 830 215, 805 265 L 915 265 C 890 215, 882 160, 895 95 Z" fill="url(#coolingTowerGrad)" stroke="#cbd5e1" stroke-width="2"/>
+                    <ellipse cx="860" cy="95" rx="35" ry="7" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                    <text x="955" y="135" fill="#f8fafc" font-size="14" font-weight="700">Tháp làm mát</text>
+                </g>
+
+                <!-- ==================== ĐƯỜNG DÂY ĐIỆN NĂNG ==================== -->
+                <g class="component-group" data-info="grid">
+                    <path d="M 650 100 L 665 35 L 680 100 M 654 70 L 676 70 M 645 50 L 685 50" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <path d="M 720 100 L 735 35 L 750 100 M 724 70 L 746 70 M 715 50 L 755 50" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+                    <path d="M 710 125 L 710 85 L 665 50 L 735 50 L 820 40" fill="none" stroke="#713f12" stroke-width="4"/>
+                    <path class="electric-spark" d="M 710 125 L 710 85 L 665 50 L 735 50 L 820 40" fill="none" stroke="#fde047" stroke-width="3" style="--electric-speed: var(--speed-electric);"/>
+                    <text x="615" y="65" fill="#fde047" font-size="14" font-weight="700" text-anchor="end">Điện năng</text>
+                </g>
+
+                <!-- ==================== CHÚ THÍCH TRỰC QUAN ==================== -->
+                <text x="405" y="100" fill="#e2e8f0" font-size="13" font-weight="500" text-anchor="middle">Hơi (áp suất cao)</text>
+                <text x="630" y="255" fill="#cbd5e1" font-size="12" font-weight="500">Hơi (áp suất thấp)</text>
+                <text x="195" y="220" fill="#fbcfe8" font-size="11" font-weight="500" text-anchor="middle">Chất tải nhiệt (nóng)</text>
+                <text x="200" y="452" fill="#93c5fd" font-size="11" font-weight="500" text-anchor="middle">Chất tải nhiệt (mát)</text>
+                <text x="360" y="540" fill="#7dd3fc" font-size="12" font-weight="500" text-anchor="middle">Nước (áp suất cao)</text>
+                <text x="515" y="540" fill="#7dd3fc" font-size="12" font-weight="500" text-anchor="middle">Nước (áp suất thấp)</text>
+                <text x="695" y="320" fill="#a5b4fc" font-size="12" font-weight="500" text-anchor="middle">Đường ra nước làm mát</text>
+                <text x="720" y="438" fill="#7dd3fc" font-size="12" font-weight="500" text-anchor="middle">Đường vào nước làm mát</text>
+
+                <!-- Dấu ngoặc Chu trình 1 & 2 -->
+                <path d="M 45 562 L 45 572 L 300 572 L 300 562" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <text x="172" y="594" fill="#fde68a" font-size="14" font-weight="600" text-anchor="middle">Chu trình thứ nhất</text>
+
+                <path d="M 315 562 L 315 572 L 620 572 L 620 562" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <text x="467" y="594" fill="#fde68a" font-size="14" font-weight="600" text-anchor="middle">Chu trình thứ hai</text>
+            </svg>
+        </div>
+
+        <!-- Mặt bàn thí nghiệm sáng bóng phía dưới -->
+        <div class="lab-table h-4 sm:h-5 w-full shrink-0 border-t border-slate-300/60"></div>
+
+        <!-- Tooltip nổi khi di chuột vào bộ phận -->
+        <div id="info-tooltip" class="pointer-events-none fixed z-50 w-72 sm:w-80 bg-[#162330]/95 backdrop-blur-md border border-amber-400/60 rounded-2xl p-4 shadow-2xl shadow-black/60 opacity-0 transition-opacity duration-200 hidden">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 id="tooltip-title" class="text-base font-bold text-amber-400">Tên bộ phận</h3>
+                <span id="tooltip-badge" class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-amber-200 border border-amber-500/40">Hệ thống</span>
+            </div>
+            <p id="tooltip-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-3">
+                Mô tả chi tiết...
+            </p>
+            <div id="tooltip-stats" class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700/80 text-[11px]">
+                <!-- Render bằng JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== THANH DOCK ĐIỀU KHIỂN DƯỚI ĐÁY ==================== -->
+    <footer class="w-full bg-[#162330] border-t border-slate-700/80 px-4 py-2.5 shrink-0 z-40 shadow-[0_-8px_24px_rgba(0,0,0,0.4)]">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
+            
+            <!-- Bên trái: 3 nút bấm theo chuẩn Master Prompt -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-center">
+                <button id="btn-start" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-lg shadow-emerald-900/40 transition cursor-pointer">
+                    <span>▶ BẮT ĐẦU</span>
+                </button>
+                <button id="btn-pause" class="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold text-xs px-4 py-2 rounded-xl border border-slate-600 transition cursor-pointer">
+                    <span>⏸ TẠM DỪNG</span>
+                </button>
+                <button id="btn-reset" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs px-4 py-2 rounded-xl border border-amber-500/30 transition cursor-pointer">
+                    <span>↻ THIẾT LẬP LẠI</span>
+                </button>
+            </div>
+
+            <!-- Ở giữa: Thanh trượt điều chỉnh công suất -->
+            <div class="flex-1 w-full max-w-md flex flex-col gap-1 px-2">
+                <div class="flex justify-between text-[11px]">
+                    <label for="power-slider" class="font-semibold text-slate-300">Công suất Lò phản ứng</label>
+                    <span id="power-label" class="font-bold text-amber-400">100%</span>
+                </div>
+                <input id="power-slider" type="range" min="10" max="150" value="100" step="5" class="w-full">
+            </div>
+
+            <!-- Bên phải: Thông số nhanh trực quan -->
+            <div class="flex items-center gap-3 bg-[#0f1924] px-4 py-1.5 rounded-xl border border-slate-700/70 text-[11px]">
+                <div class="text-center">
+                    <span class="text-slate-400 block text-[9px] uppercase">Công suất</span>
+                    <span id="stat-power" class="font-bold text-amber-400">1000 MW</span>
+                </div>
+                <div class="h-6 w-px bg-slate-700"></div>
+                <div class="text-center">
+                    <span class="text-slate-400 block text-[9px] uppercase">Nhiệt độ lõi</span>
+                    <span id="stat-temp" class="font-bold text-pink-400">320 °C</span>
+                </div>
+                <div class="h-6 w-px bg-slate-700"></div>
+                <div class="text-center">
+                    <span class="text-slate-400 block text-[9px] uppercase">Tốc độ Tua bin</span>
+                    <span id="stat-rpm" class="font-bold text-sky-400">3000 RPM</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dữ liệu thông tin chi tiết cho từng bộ phận
+        const componentData = {
+            reactor: {
+                title: "Lò phản ứng hạt nhân",
+                badge: "Chu trình 1",
+                desc: "Nơi diễn ra phản ứng phân hạch dây chuyền có kiểm soát của các thanh nhiên liệu (như Uranium-235), giải phóng một lượng nhiệt năng khổng lồ để làm nóng chất tải nhiệt.",
+                stats: [
+                    { label: "Nhiệt độ lõi", value: "320 °C", color: "text-pink-400" },
+                    { label: "Áp suất", value: "15.5 MPa", color: "text-rose-400" }
+                ]
+            },
+            steam_generator: {
+                title: "Bộ phận sinh hơi",
+                badge: "Trao đổi nhiệt",
+                desc: "Nhận nhiệt từ chất tải nhiệt nóng (chu trình 1) chạy qua hệ thống ống xoắn để đun sôi nước của chu trình 2, biến nước thành hơi nước áp suất cao. Hai dòng chất lỏng hoàn toàn không trộn lẫn vào nhau.",
+                stats: [
+                    { label: "Hơi đầu ra", value: "~285 °C", color: "text-slate-200" },
+                    { label: "Cơ chế", value: "Ống xoắn kín", color: "text-sky-400" }
+                ]
+            },
+            pump1: {
+                title: "Bơm tuần hoàn (Chu trình 1)",
+                badge: "Chu trình 1",
+                desc: "Bơm cưỡng bức chất tải nhiệt (đã hạ nhiệt sau khi qua bộ sinh hơi) quay trở lại lò phản ứng để tiếp tục nhận nhiệt.",
+                stats: [
+                    { label: "Lưu lượng", value: "Rất lớn", color: "text-blue-400" },
+                    { label: "Vai trò", value: "Làm mát lõi", color: "text-sky-400" }
+                ]
+            },
+            pump2: {
+                title: "Bơm cấp nước (Chu trình 2)",
+                badge: "Chu trình 2",
+                desc: "Tăng áp suất cho nước ngưng tụ từ bộ ngưng tụ và bơm quay trở lại bộ phận sinh hơi để tạo thành một vòng tuần hoàn khép kín.",
+                stats: [
+                    { label: "Trạng thái", value: "Nước lỏng", color: "text-cyan-400" },
+                    { label: "Áp suất", value: "Áp suất cao", color: "text-sky-400" }
+                ]
+            },
+            turbine: {
+                title: "Tua bin hơi",
+                badge: "Chuyển hóa năng lượng",
+                desc: "Hơi nước áp suất cao thổi vào các cánh quạt của tua bin làm trục quay với tốc độ cao. Nhiệt năng và áp suất của hơi nước được chuyển hóa thành cơ năng (động năng quay).",
+                stats: [
+                    { label: "Tốc độ quay", value: "3000 RPM", color: "text-sky-400" },
+                    { label: "Đầu ra", value: "Hơi áp thấp", color: "text-slate-300" }
+                ]
+            },
+            generator: {
+                title: "Máy phát điện",
+                badge: "Phát điện",
+                desc: "Được nối đồng trục với tua bin. Khi trục quay, nam châm điện quay bên trong các cuộn dây dẫn, chuyển hóa cơ năng thành điện năng nhờ hiện tượng cảm ứng điện từ.",
+                stats: [
+                    { label: "Công suất", value: "1000 MW", color: "text-amber-400" },
+                    { label: "Tần số", value: "50 Hz", color: "text-yellow-300" }
+                ]
+            },
+            condenser: {
+                title: "Bộ ngưng tụ hơi",
+                badge: "Chu trình 2",
+                desc: "Hơi nước áp suất thấp sau khi ra khỏi tua bin sẽ tiếp xúc với hệ thống ống chứa nước làm mát lạnh, giải phóng nhiệt và ngưng tụ trở lại thành nước lỏng.",
+                stats: [
+                    { label: "Quá trình", value: "Hơi → Lỏng", color: "text-sky-400" },
+                    { label: "Nguồn lạnh", value: "Sông / Tháp", color: "text-cyan-300" }
+                ]
+            },
+            cooling_tower: {
+                title: "Tháp làm mát",
+                badge: "Hệ thống làm mát",
+                desc: "Nước nóng từ bộ ngưng tụ được phun từ trên cao xuống trong tháp. Luồng không khí mát đối lưu đi lên sẽ làm bay hơi một phần nước, lấy đi nhiệt lượng giúp nước mát lại trước khi quay về chu trình.",
+                stats: [
+                    { label: "Khói trắng", value: "Hơi nước sạch", color: "text-slate-200" },
+                    { label: "Giảm nhiệt", value: "~10 - 15 °C", color: "text-indigo-300" }
+                ]
+            },
+            river: {
+                title: "Sông, hồ nước",
+                badge: "Nguồn nước tự nhiên",
+                desc: "Cung cấp nguồn nước làm mát liên tục cho nhà máy thông qua đường ống dẫn vào bộ ngưng tụ và tiếp nhận phần nước đã được làm nguội qua tháp làm mát.",
+                stats: [
+                    { label: "Loại nước", value: "Nước ngọt", color: "text-sky-400" },
+                    { label: "An toàn", value: "Không phóng xạ", color: "text-emerald-400" }
+                ]
+            },
+            grid: {
+                title: "Hệ thống truyền tải điện năng",
+                badge: "Lưới điện",
+                desc: "Điện năng từ máy phát được nâng lên điện áp cao qua trạm biến áp và truyền đi xa trên các đường dây cao thế để phục vụ sinh hoạt và sản xuất.",
+                stats: [
+                    { label: "Hiệu điện thế", value: "220kV - 500kV", color: "text-amber-400" },
+                    { label: "Trạng thái", value: "Đang truyền tải", color: "text-emerald-400" }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const simContainer = document.getElementById('simulation-container');
+        const tooltip = document.getElementById('info-tooltip');
+        const tooltipTitle = document.getElementById('tooltip-title');
+        const tooltipBadge = document.getElementById('tooltip-badge');
+        const tooltipDesc = document.getElementById('tooltip-desc');
+        const tooltipStats = document.getElementById('tooltip-stats');
+
+        const btnStart = document.getElementById('btn-start');
+        const btnPause = document.getElementById('btn-pause');
+        const btnReset = document.getElementById('btn-reset');
+        const powerSlider = document.getElementById('power-slider');
+        const powerLabel = document.getElementById('power-label');
+
+        const statPower = document.getElementById('stat-power');
+        const statTemp = document.getElementById('stat-temp');
+        const statRpm = document.getElementById('stat-rpm');
+
+        // Hàm cập nhật tốc độ animation và thông số
+        function updateSimulationSpeed(powerPercent) {
+            const factor = 100 / powerPercent;
+
+            document.documentElement.style.setProperty('--speed-primary', `${(1.8 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-secondary', `${(1.4 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-cooling', `${(2.2 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-turbine', `${(1.2 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-pump', `${(1.5 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-steam', `${(4.0 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-electric', `${(0.7 * factor).toFixed(2)}s`);
+            document.documentElement.style.setProperty('--speed-glow', `${(1.6 * factor).toFixed(2)}s`);
+
+            powerLabel.textContent = `${powerPercent}%`;
+            statPower.textContent = `${Math.round(10 * powerPercent)} MW`;
+            statTemp.textContent = `${Math.round(220 + powerPercent)} °C`;
+            statRpm.textContent = `${Math.round(30 * powerPercent)} RPM`;
+        }
+
+        // Sự kiện thanh trượt & nút bấm Dock
+        powerSlider.addEventListener('input', (e) => {
+            updateSimulationSpeed(Number(e.target.value));
+        });
+
+        btnStart.addEventListener('click', () => {
+            simContainer.classList.remove('paused');
+        });
+
+        btnPause.addEventListener('click', () => {
+            simContainer.classList.add('paused');
+        });
+
+        btnReset.addEventListener('click', () => {
+            powerSlider.value = 100;
+            updateSimulationSpeed(100);
+            simContainer.classList.remove('paused');
+        });
+
+        // Xử lý Hover / Di chuột hiển thị Tooltip
+        const components = document.querySelectorAll('.component-group');
+
+        components.forEach(comp => {
+            comp.addEventListener('mouseenter', (e) => {
+                const key = comp.getAttribute('data-info');
+                const data = componentData[key];
+                if (!data) return;
+
+                tooltipTitle.textContent = data.title;
+                tooltipBadge.textContent = data.badge;
+                tooltipDesc.textContent = data.desc;
+
+                tooltipStats.innerHTML = data.stats.map(s => `
+                    <div class="bg-[#0f1924] rounded-lg px-2.5 py-1.5 border border-slate-700/60">
+                        <span class="text-slate-400 block text-[10px]">${s.label}</span>
+                        <span class="font-bold ${s.color}">${s.value}</span>
+                    </div>
+                `).join('');
+
+                tooltip.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    tooltip.style.opacity = '1';
+                });
+                moveTooltip(e);
+            });
+
+            comp.addEventListener('mousemove', moveTooltip);
+
+            comp.addEventListener('mouseleave', () => {
+                tooltip.style.opacity = '0';
+                setTimeout(() => {
+                    if (tooltip.style.opacity === '0') {
+                        tooltip.classList.add('hidden');
+                    }
+                }, 200);
+            });
+        });
+
+        function moveTooltip(e) {
+            const pad = 18;
+            const rect = tooltip.getBoundingClientRect();
+            let left = e.clientX + pad;
+            let top = e.clientY + pad;
+
+            if (left + rect.width > window.innerWidth - 16) {
+                left = e.clientX - rect.width - pad;
+            }
+            if (top + rect.height > window.innerHeight - 16) {
+                top = e.clientY - rect.height - pad;
+            }
+
+            tooltip.style.left = `${Math.max(12, left)}px`;
+            tooltip.style.top = `${Math.max(12, top)}px`;
+        }
+
+        // Khởi tạo giá trị ban đầu
+        updateSimulationSpeed(100);
+    </script>
+</body>
+</html>

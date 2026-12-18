@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buồng sương nghiên cứu phóng xạ - Vật lí 12</title>
+    <script src="../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #162330;
+            color: #e2e8f0;
+        }
+        /* Thanh cuộn tùy chỉnh cho khung giải thích */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 25, 36, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 4px;
+        }
+        /* Lưới kỹ thuật trên tường phòng thí nghiệm */
+        .lab-grid {
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        /* Mặt kính tối của buồng sương */
+        #chamberCanvas {
+            background: radial-gradient(circle at center, #131c28 0%, #090e15 70%, #05080c 100%);
+            cursor: crosshair;
+        }
+        /* Glassmorphism cho 2 thẻ HUD */
+        .hud-card {
+            background: rgba(24, 38, 53, 0.86);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        /* Tùy chỉnh thanh trượt */
+        input[type="range"] {
+            accent-color: #fbbf24;
+        }
+        /* Dải ruy-băng vát chéo ở Header */
+        .header-ribbon {
+            clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col overflow-x-hidden overflow-y-auto lg:overflow-hidden select-none">
+
+    <!-- 1. HEADER CỐ ĐỊNH (~78px, nền #162330) -->
+    <header class="relative w-full h-auto lg:h-[78px] bg-[#162330] border-b border-slate-700/80 shrink-0 z-30 flex flex-col lg:block overflow-hidden">
+        
+        <!-- Huy hiệu khiên viền vàng góc trên trái -->
+        <div class="hidden lg:flex items-center justify-center w-[76px] shrink-0 absolute left-3 top-1 z-40">
+            <svg viewBox="0 0 80 92" class="w-[66px] h-[76px] drop-shadow-xl">
+                <defs>
+                    <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fde68a"/>
+                        <stop offset="50%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#b45309"/>
+                    </linearGradient>
+                </defs>
+                <!-- Hình khiên -->
+                <path d="M40 3 L74 16 L70 62 L40 89 L10 62 L6 16 Z" fill="#162b40" stroke="url(#shieldGold)" stroke-width="3.5"/>
+                <path d="M40 7 L70 18.5 L66.5 60 L40 84.5 L13.5 60 L10 18.5 Z" fill="none" stroke="#fde68a" stroke-width="0.8" opacity="0.6"/>
+                <!-- Chữ trên -->
+                <text x="40" y="21" text-anchor="middle" fill="#fde68a" font-size="6.2" font-weight="800" letter-spacing="0.3">NỀN TẢNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử -->
+                <g transform="translate(40, 44)">
+                    <circle cx="0" cy="0" r="4.5" fill="url(#shieldGold)"/>
+                    <ellipse cx="0" cy="0" rx="16" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+                    <ellipse cx="0" cy="0" rx="16" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(60)"/>
+                    <ellipse cx="0" cy="0" rx="16" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(-60)"/>
+                    <circle cx="15" cy="0" r="2" fill="#fde68a"/>
+                    <circle cx="-7.5" cy="13" r="2" fill="#fde68a"/>
+                    <circle cx="-7.5" cy="-13" r="2" fill="#fde68a"/>
+                </g>
+                <!-- Chữ dưới -->
+                <text x="40" y="67" text-anchor="middle" fill="#ffffff" font-size="6" font-weight="700">MÔ PHỎNG</text>
+                <text x="40" y="75" text-anchor="middle" fill="#fde68a" font-size="6" font-weight="700">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+
+        <!-- Lớp nền bên phải: Thanh vàng nhạt + Tên bài thí nghiệm (chiếm 100% để dải ruy-băng đè vát chéo lên mượt mà) -->
+        <div class="w-full h-full flex flex-col justify-between bg-[#162330]">
+            <!-- Thanh vàng nhạt trên cùng -->
+            <div class="bg-[#fde68a] text-[#0f172a] h-[26px] flex items-center justify-end pr-4 sm:pr-8 pl-4 font-extrabold text-[10px] sm:text-xs tracking-wider uppercase shadow-sm">
+                <span class="w-full lg:w-[38%] text-center">VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM</span>
+            </div>
+            <!-- Vùng tên thí nghiệm bên phải & nhãn phụ bên trái -->
+            <div class="flex-1 flex flex-col lg:flex-row items-center">
+                <div class="hidden lg:flex w-[62%] h-full bg-[#1e3144] pl-[96px] pr-4 items-center border-t border-amber-300/20">
+                    <span class="text-xs font-medium text-slate-200 tracking-wide">
+                        Sách mô phỏng thí nghiệm - Vật lí 12
+                    </span>
+                </div>
+                <div class="w-full lg:w-[38%] py-1.5 lg:py-0 flex items-center justify-center px-3">
+                    <h2 class="text-white font-bold text-sm sm:text-base lg:text-lg tracking-tight text-center drop-shadow">
+                        Buồng sương nghiên cứu phóng xạ
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lớp trên bên trái (~64%): Dải ruy-băng vàng cam vát chéo phủ liền mạch sang dãy màu 2 -->
+        <div class="w-full lg:w-[64%] lg:absolute lg:top-0 lg:left-0 z-20">
+            <div class="header-ribbon bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] py-2 lg:py-0 lg:h-[52px] pl-4 lg:pl-[96px] pr-10 flex items-center shadow-xl">
+                <h1 class="text-white font-extrabold text-base sm:text-xl lg:text-2xl tracking-wide uppercase drop-shadow-sm truncate">
+                    CHƯƠNG 4: VẬT LÝ HẠT NHÂN
+                </h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) -->
+    <main class="flex-1 relative flex flex-col lg:block overflow-hidden min-h-[540px] lg:min-h-0">
+        
+        <!-- Nền chia 2 mảng: Tường kỹ thuật (62%) + Mặt bàn thí nghiệm (38%) -->
+        <div class="absolute inset-0 pointer-events-none z-0">
+            <!-- Tường phòng thí nghiệm -->
+            <div class="h-[62%] w-full bg-gradient-to-b from-[#1b2a38] to-[#263849] lab-grid border-b border-slate-500/40 relative">
+                <!-- Ánh sáng phòng thí nghiệm mờ -->
+                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(56,189,248,0.08)_0%,_transparent_65%)]"></div>
+            </div>
+            <!-- Mặt bàn thí nghiệm sáng bóng -->
+            <div class="h-[38%] w-full bg-gradient-to-b from-[#94a3b8] via-[#7c8da3] to-[#64748b] relative">
+                <div class="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-white/30 to-transparent"></div>
+            </div>
+        </div>
+
+        <!-- MÔ HÌNH BUỒNG SƯƠNG TRUNG TÂM -->
+        <div class="relative z-10 w-full h-full flex items-center justify-center px-3 py-4 lg:p-0">
+            <div class="relative w-full max-w-[660px] lg:max-w-[580px] xl:max-w-[680px] flex flex-col items-center">
+                
+                <!-- Khung buồng sương (Vỏ kim loại + Kính quan sát) -->
+                <div class="w-full aspect-[16/10] max-h-[380px] rounded-2xl p-2.5 bg-gradient-to-b from-slate-600 via-slate-800 to-slate-900 border-2 border-slate-400/70 shadow-[0_25px_50px_rgba(0,0,0,0.65)] relative flex flex-col">
+                    <!-- Thanh đèn LED chiếu sáng cạnh trên -->
+                    <div class="absolute top-1 left-12 right-12 h-1.5 rounded-full bg-sky-200/80 shadow-[0_0_12px_rgba(186,230,253,0.9)] z-20 pointer-events-none"></div>
+                    
+                    <!-- Vùng Canvas mô phỏng vệt sương -->
+                    <div class="flex-1 w-full rounded-xl overflow-hidden border border-slate-600/80 relative">
+                        <canvas id="chamberCanvas" class="w-full h-full block"></canvas>
+
+                        <!-- Chú thích trực tiếp trên buồng sương -->
+                        <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-1.5 bg-slate-950/70 border border-slate-700/80 px-2.5 py-1 rounded-md text-[10px] text-sky-300 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                            Hơi cồn siêu bão hòa (-26°C)
+                        </div>
+                        <div class="absolute bottom-2 right-2.5 pointer-events-none text-[10px] text-slate-400 bg-slate-950/60 px-2 py-0.5 rounded">
+                            Nhấp vào kính để dời mẫu quặng
+                        </div>
+                    </div>
+
+                    <!-- Đế làm lạnh (Đá khô / Peltier) -->
+                    <div class="h-5 mt-1.5 rounded-b-lg bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 border-t border-slate-500/40 flex items-center justify-between px-4 text-[9px] text-slate-300 font-semibold tracking-wider uppercase">
+                        <span>ĐẾ LÀM LẠNH (-26°C)</span>
+                        <span id="chamberStatusText" class="text-emerald-400">● ĐANG HOẠT ĐỘNG</span>
+                    </div>
+                </div>
+
+                <!-- Đổ bóng buồng sương xuống mặt bàn -->
+                <div class="w-[90%] h-5 bg-black/40 rounded-[100%] blur-md -mt-2 pointer-events-none"></div>
+
+                <!-- Đường chỉ dẫn chú thích SVG phía dưới buồng -->
+                <div class="hidden sm:flex items-center justify-center gap-6 mt-1 text-[11px] font-semibold text-slate-900 bg-white/60 backdrop-blur-sm px-4 py-1 rounded-full shadow border border-white/50">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-white border border-slate-400"></span> Tia α: Dày, thẳng</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 rounded-full bg-sky-600"></span> Tia β: Mảnh, cong</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 rounded-full bg-indigo-600"></span> Tia vũ trụ (Muon)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. HAI THẺ HUD NỔI BÁN TRONG SUỐT (GLASSMORPHISM) -->
+        <div id="hudContainer" class="relative lg:static z-20 flex flex-col lg:block gap-3 px-3 pb-4 lg:p-0 transition-opacity duration-300">
+            
+            <!-- Thẻ Trái: DỤNG CỤ THÍ NGHIỆM -->
+            <aside class="hud-card rounded-2xl p-4 w-full lg:w-[270px] xl:w-[290px] lg:absolute lg:top-4 lg:left-4 flex flex-col max-h-[340px] lg:max-h-[calc(100%-32px)]">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 border-b border-slate-600/60 pb-2 mb-2.5 flex items-center gap-2">
+                    <span>🧰</span> DỤNG CỤ THÍ NGHIỆM
+                </h3>
+                <ul class="space-y-1.5 text-xs text-slate-200 mb-3 shrink-0">
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Buồng kính kín chứa hơi cồn</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Đế làm lạnh sâu (-26°C)</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Nguồn phóng xạ (Quặng Uranium)</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Nam châm điện tạo từ trường B</span></li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span>Đèn LED chiếu xiên làm nổi vệt</span></li>
+                </ul>
+
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5 shrink-0">Giải thích hiện tượng</h4>
+                <div class="custom-scroll overflow-y-auto pr-1.5 text-[11.5px] leading-relaxed text-slate-300 space-y-2 bg-[#0f1924]/70 rounded-lg p-2.5 border border-slate-700/60 flex-1">
+                    <p>
+                        Khi các hạt mang điện (<strong>α, β, Muon</strong>) bay qua vùng hơi cồn siêu bão hòa, chúng làm <strong>ion hóa</strong> các phân tử khí dọc đường đi.
+                    </p>
+                    <p>
+                        Hơi cồn ngưng tụ quanh các ion này tạo thành <strong>các vệt sương trắng</strong> nhìn thấy được.
+                    </p>
+                    <p>
+                        • <strong>Tia Alpha (α):</strong> Điện tích +2e, khối lượng lớn → vệt rất dày, thẳng, ít bị lệch trong từ trường.
+                    </p>
+                    <p>
+                        • <strong>Tia Beta (β):</strong> Electron (-e), khối lượng rất nhỏ → vệt mảnh, bị uốn cong mạnh bởi lực Lorentz.
+                    </p>
+                    <p>
+                        • <strong>Tia Gamma (γ):</strong> Không mang điện → <em>không tạo vệt trực tiếp</em> trong buồng sương.
+                    </p>
+                </div>
+            </aside>
+
+            <!-- Thẻ Phải: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+            <aside class="hud-card rounded-2xl p-4 w-full lg:w-[270px] xl:w-[290px] lg:absolute lg:top-4 lg:right-4 flex flex-col gap-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 border-b border-slate-600/60 pb-2 flex items-center gap-2">
+                    <span>📊</span> THÔNG SỐ & ĐỒ THỊ
+                </h3>
+
+                <!-- 3 ô thông số kỹ thuật số nền #0f1924 -->
+                <div class="grid grid-cols-1 gap-2">
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Số vệt đang hiện</span>
+                        <span id="trackCountVal" class="text-base font-extrabold text-emerald-400 font-mono">0</span>
+                    </div>
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Từ trường (B)</span>
+                        <span id="magBadgeVal" class="text-base font-extrabold text-amber-400 font-mono">0.0 T</span>
+                    </div>
+                    <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Cường độ phát</span>
+                        <span id="rateBadgeVal" class="text-base font-extrabold text-sky-400 font-mono">70 Bq</span>
+                    </div>
+                </div>
+
+                <!-- Đồ thị SVG biến thiên theo thời gian thực -->
+                <div class="bg-[#0f1924] border border-slate-700/80 rounded-xl p-2.5 flex flex-col gap-1.5">
+                    <div class="flex justify-between items-center text-[10px] text-slate-400">
+                        <span class="font-semibold text-slate-300">Mật độ ion hóa theo thời gian</span>
+                        <span>(số vệt/s)</span>
+                    </div>
+                    <svg id="liveChart" viewBox="0 0 220 90" class="w-full h-[90px] overflow-visible">
+                        <!-- Lưới đồ thị -->
+                        <line x1="0" y1="22" x2="220" y2="22" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+                        <line x1="0" y1="45" x2="220" y2="45" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+                        <line x1="0" y1="68" x2="220" y2="68" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+                        <!-- Vùng tô màu dưới đường cong -->
+                        <path id="chartArea" d="" fill="rgba(56, 189, 248, 0.16)"/>
+                        <!-- Đường đồ thị chính -->
+                        <path id="chartLine" d="" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- 4. THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY (1 HÀNG GỌN GÀNG) -->
+    <footer class="bg-[#111c27] border-t border-slate-700/80 px-2.5 sm:px-4 py-2 shrink-0 z-30 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 overflow-x-auto">
+        
+        <!-- Bên trái: 3 nút Bắt đầu / Tạm dừng / Thiết lập lại -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="startBtn" class="px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow transition flex items-center gap-1 whitespace-nowrap">
+                <span>▶</span> BẮT ĐẦU
+            </button>
+            <button id="pauseBtn" class="px-2.5 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-bold shadow transition flex items-center gap-1 whitespace-nowrap">
+                <span>⏸</span> TẠM DỪNG
+            </button>
+            <button id="resetBtn" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold transition flex items-center gap-1 whitespace-nowrap">
+                <span>↻</span> ĐẶT LẠI
+            </button>
+        </div>
+
+        <!-- Ở giữa: Các Tab chọn nguồn phát + Thanh trượt điều chỉnh -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <!-- Tabs chế độ tia -->
+            <div class="flex items-center bg-[#0b131b] p-0.5 rounded-md border border-slate-700/80">
+                <button data-mode="mixed" class="mode-tab px-2 py-1 rounded text-[10.5px] font-bold bg-amber-500 text-slate-950 transition whitespace-nowrap">Hỗn hợp</button>
+                <button data-mode="alpha" class="mode-tab px-2 py-1 rounded text-[10.5px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Tia α</button>
+                <button data-mode="beta" class="mode-tab px-2 py-1 rounded text-[10.5px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Tia β</button>
+                <button data-mode="cosmic" class="mode-tab px-2 py-1 rounded text-[10.5px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Vũ trụ</button>
+            </div>
+
+            <!-- Thanh trượt cường độ -->
+            <div class="flex items-center gap-1.5 text-[10.5px]">
+                <span class="text-slate-300 font-medium whitespace-nowrap">Cường độ:</span>
+                <input id="rateSlider" type="range" min="1" max="10" value="7" class="w-16 sm:w-20 h-1.5">
+            </div>
+
+            <!-- Thanh trượt từ trường -->
+            <div class="flex items-center gap-1.5 text-[10.5px]">
+                <span class="text-slate-300 font-medium whitespace-nowrap">Từ trường B:</span>
+                <input id="magSlider" type="range" min="-10" max="10" value="0" step="1" class="w-16 sm:w-20 h-1.5">
+            </div>
+        </div>
+
+        <!-- Bên phải: Nút xung mạnh & Ẩn/Hiện thông số HUD -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="burstBtn" class="px-2.5 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shadow transition whitespace-nowrap">
+                💥 Phát xung
+            </button>
+            <button id="toggleHudBtn" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1">
+                <span>🎛️</span> <span id="hudBtnText">Ẩn thông số</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // --- THIẾT LẬP CANVAS & TRẠNG THÁI ---
+        const canvas = document.getElementById('chamberCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = 0, height = 0;
+        let sourcePos = { x: 0, y: 0 };
+        let isRunning = true;
+        let currentMode = 'mixed';
+        let tracks = [];
+        let ambientMist = [];
+
+        // Dữ liệu biểu đồ thời gian thực
+        const maxHistory = 36;
+        let chartHistory = new Array(maxHistory).fill(0);
+        let chartTimer = 0;
+
+        // Phần tử UI
+        const rateSlider = document.getElementById('rateSlider');
+        const magSlider = document.getElementById('magSlider');
+        const trackCountVal = document.getElementById('trackCountVal');
+        const magBadgeVal = document.getElementById('magBadgeVal');
+        const rateBadgeVal = document.getElementById('rateBadgeVal');
+        const chamberStatusText = document.getElementById('chamberStatusText');
+        const chartLine = document.getElementById('chartLine');
+        const chartArea = document.getElementById('chartArea');
+        const hudContainer = document.getElementById('hudContainer');
+        const hudBtnText = document.getElementById('hudBtnText');
+
+        let hudVisible = true;
+
+        // Điều chỉnh kích thước Canvas theo khung chứa
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            width = rect.width;
+            height = rect.height;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (sourcePos.x === 0 && sourcePos.y === 0) {
+                sourcePos.x = width / 2;
+                sourcePos.y = height / 2;
+            } else {
+                sourcePos.x = Math.min(Math.max(sourcePos.x, 30), width - 30);
+                sourcePos.y = Math.min(Math.max(sourcePos.y, 30), height - 30);
+            }
+            initAmbientMist();
+        }
+
+        function initAmbientMist() {
+            ambientMist = [];
+            for (let i = 0; i < 110; i++) {
+                ambientMist.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.3 + 0.3,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    alpha: Math.random() * 0.22 + 0.05
+                });
+            }
+        }
+
+        // Lớp mô phỏng vệt sương của hạt phóng xạ
+        class RadiationTrack {
+            constructor(type, startX, startY, angle) {
+                this.type = type;
+                this.x = startX;
+                this.y = startY;
+                this.angle = angle;
+                this.points = [{ x: startX, y: startY, w: 0 }];
+                this.life = 1.0;
+                this.done = false;
+                this.traveled = 0;
+
+                if (type === 'alpha') {
+                    this.speed = 6 + Math.random() * 4;
+                    this.maxLen = (Math.min(width, height) * 0.28) + Math.random() * (Math.min(width, height) * 0.24);
+                    this.baseWidth = 3.0 + Math.random() * 2.4;
+                    this.wobble = 0.028;
+                    this.charge = 2;
+                    this.fadeRate = 0.009;
+                } else if (type === 'beta') {
+                    this.speed = 9 + Math.random() * 5;
+                    this.maxLen = (Math.min(width, height) * 0.45) + Math.random() * 90;
+                    this.baseWidth = 1.1 + Math.random() * 0.8;
+                    this.wobble = 0.14;
+                    this.charge = -1;
+                    this.fadeRate = 0.013;
+                } else { // cosmic (muon)
+                    this.speed = 15 + Math.random() * 6;
+                    this.maxLen = Math.max(width, height) * 1.4;
+                    this.baseWidth = 1.4 + Math.random() * 0.7;
+                    this.wobble = 0.01;
+                    this.charge = 0.2;
+                    this.fadeRate = 0.016;
+                }
+            }
+
+            update(magneticField) {
+                if (!this.done) {
+                    const steps = 2;
+                    for (let i = 0; i < steps; i++) {
+                        if (this.done) break;
+                        let magTurn = 0;
+                        if (magneticField !== 0) {
+                            if (this.type === 'alpha') magTurn = magneticField * 0.0025 * this.charge;
+                            else if (this.type === 'beta') magTurn = magneticField * 0.015 * this.charge;
+                            else magTurn = magneticField * 0.0012 * this.charge;
+                        }
+                        this.angle += magTurn + (Math.random() - 0.5) * this.wobble;
+                        const stepDist = this.speed / steps;
+                        this.x += Math.cos(this.angle) * stepDist;
+                        this.y += Math.sin(this.angle) * stepDist;
+                        this.traveled += stepDist;
+
+                        const progress = Math.min(this.traveled / this.maxLen, 1);
+                        let w = this.type === 'alpha'
+                            ? this.baseWidth * (0.4 + Math.sin(progress * Math.PI) * 0.85)
+                            : this.baseWidth * (1 - progress * 0.35);
+
+                        this.points.push({ x: this.x, y: this.y, w });
+
+                        if (this.traveled >= this.maxLen || this.x < -20 || this.x > width + 20 || this.y < -20 || this.y > height + 20) {
+                            this.done = true;
+                        }
+                    }
+                } else {
+                    this.life -= this.fadeRate;
+                }
+            }
+
+            draw(ctx) {
+                if (this.points.length < 2 || this.life <= 0) return;
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(this.points[0].x, this.points[0].y);
+                for (let i = 1; i < this.points.length; i++) {
+                    ctx.lineTo(this.points[i].x, this.points[i].y);
+                }
+
+                if (this.type === 'alpha') {
+                    ctx.strokeStyle = `rgba(215, 232, 245, ${this.life * 0.25})`;
+                    ctx.lineWidth = this.baseWidth * 3.5;
+                    ctx.stroke();
+                    ctx.strokeStyle = `rgba(245, 250, 255, ${this.life * 0.85})`;
+                    ctx.lineWidth = this.baseWidth * 1.3;
+                    ctx.stroke();
+                } else if (this.type === 'beta') {
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${this.life * 0.22})`;
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                    ctx.strokeStyle = `rgba(224, 242, 254, ${this.life * 0.85})`;
+                    ctx.lineWidth = this.baseWidth;
+                    ctx.stroke();
+                } else {
+                    ctx.strokeStyle = `rgba(199, 210, 254, ${this.life * 0.72})`;
+                    ctx.lineWidth = this.baseWidth;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        // Vẽ mẫu quặng phóng xạ
+        function drawSourceRock(ctx, x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, 30);
+            grad.addColorStop(0, 'rgba(248, 250, 252, 0.55)');
+            grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, 30, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-10, -5); ctx.lineTo(-3, -10); ctx.lineTo(8, -8);
+            ctx.lineTo(11, 2); ctx.lineTo(6, 10); ctx.lineTo(-7, 8); ctx.lineTo(-12, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function spawnParticle() {
+            let type = currentMode;
+            if (currentMode === 'mixed') {
+                const r = Math.random();
+                type = r < 0.7 ? 'alpha' : r < 0.93 ? 'beta' : 'cosmic';
+            }
+            if (type === 'cosmic') {
+                const edge = Math.floor(Math.random() * 4);
+                let sx = 0, sy = 0, ang = 0;
+                if (edge === 0) { sx = Math.random() * width; sy = -10; ang = Math.PI * 0.25 + Math.random() * Math.PI * 0.5; }
+                else if (edge === 1) { sx = width + 10; sy = Math.random() * height; ang = Math.PI * 0.75 + Math.random() * Math.PI * 0.5; }
+                else if (edge === 2) { sx = Math.random() * width; sy = height + 10; ang = -Math.PI * 0.75 + Math.random() * Math.PI * 0.5; }
+                else { sx = -10; sy = Math.random() * height; ang = -Math.PI * 0.25 + Math.random() * Math.PI * 0.5; }
+                tracks.push(new RadiationTrack('cosmic', sx, sy, ang));
+            } else {
+                tracks.push(new RadiationTrack(type, sourcePos.x, sourcePos.y, Math.random() * Math.PI * 2));
+            }
+        }
+
+        function triggerBurst(count = 26) {
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+                const type = (i % 5 === 0) ? 'beta' : 'alpha';
+                tracks.push(new RadiationTrack(type, sourcePos.x, sourcePos.y, angle));
+            }
+        }
+
+        // Cập nhật đồ thị SVG thời gian thực
+        function updateChart(val) {
+            chartHistory.push(val);
+            if (chartHistory.length > maxHistory) chartHistory.shift();
+
+            const w = 220, h = 88;
+            const maxVal = Math.max(40, ...chartHistory);
+            const pts = chartHistory.map((v, i) => {
+                const x = (i / (maxHistory - 1)) * w;
+                const y = h - (v / maxVal) * (h - 6) - 2;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+            const lineD = 'M' + pts.join(' L');
+            chartLine.setAttribute('d', lineD);
+            chartArea.setAttribute('d', `${lineD} L${w},${h} L0,${h} Z`);
+        }
+
+        function animate() {
+            if (isRunning) {
+                ctx.clearRect(0, 0, width, height);
+
+                // Sương nền
+                ctx.fillStyle = '#e2e8f0';
+                for (let m of ambientMist) {
+                    m.x += m.vx; m.y += m.vy;
+                    if (m.x < 0) m.x = width; if (m.x > width) m.x = 0;
+                    if (m.y < 0) m.y = height; if (m.y > height) m.y = 0;
+                    ctx.globalAlpha = m.alpha;
+                    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+
+                const rate = parseInt(rateSlider.value, 10);
+                if (Math.random() < rate * 0.08) spawnParticle();
+
+                const magField = parseInt(magSlider.value, 10) / 5;
+                for (let i = tracks.length - 1; i >= 0; i--) {
+                    tracks[i].update(magField);
+                    tracks[i].draw(ctx);
+                    if (tracks[i].life <= 0) tracks.splice(i, 1);
+                }
+
+                if (currentMode !== 'cosmic') drawSourceRock(ctx, sourcePos.x, sourcePos.y);
+
+                trackCountVal.textContent = tracks.length;
+                chartTimer++;
+                if (chartTimer % 8 === 0) updateChart(tracks.length);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // --- SỰ KIỆN TƯƠNG TÁC ---
+        window.addEventListener('resize', resizeCanvas);
+
+        canvas.addEventListener('click', (e) => {
+            if (currentMode === 'cosmic') return;
+            const rect = canvas.getBoundingClientRect();
+            sourcePos.x = e.clientX - rect.left;
+            sourcePos.y = e.clientY - rect.top;
+            triggerBurst(12);
+        });
+
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-tab').forEach(b => {
+                    b.classList.remove('bg-amber-500', 'text-slate-950', 'font-bold');
+                    b.classList.add('text-slate-300', 'font-semibold');
+                });
+                btn.classList.add('bg-amber-500', 'text-slate-950', 'font-bold');
+                btn.classList.remove('text-slate-300', 'font-semibold');
+                currentMode = btn.dataset.mode;
+                if (currentMode === 'mixed' || currentMode === 'alpha') triggerBurst(16);
+            });
+        });
+
+        rateSlider.addEventListener('input', () => {
+            rateBadgeVal.textContent = (parseInt(rateSlider.value, 10) * 10) + ' Bq';
+        });
+
+        magSlider.addEventListener('input', () => {
+            magBadgeVal.textContent = (parseInt(magSlider.value, 10) / 5).toFixed(1) + ' T';
+        });
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            isRunning = true;
+            chamberStatusText.textContent = '● ĐANG HOẠT ĐỘNG';
+            chamberStatusText.className = 'text-emerald-400';
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            isRunning = false;
+            chamberStatusText.textContent = '● TẠM DỪNG';
+            chamberStatusText.className = 'text-amber-400';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            tracks = [];
+            sourcePos = { x: width / 2, y: height / 2 };
+            rateSlider.value = 7;
+            magSlider.value = 0;
+            rateBadgeVal.textContent = '70 Bq';
+            magBadgeVal.textContent = '0.0 T';
+            chartHistory.fill(0);
+            updateChart(0);
+            isRunning = true;
+            chamberStatusText.textContent = '● ĐANG HOẠT ĐỘNG';
+            chamberStatusText.className = 'text-emerald-400';
+            triggerBurst(28);
+        });
+
+        document.getElementById('burstBtn').addEventListener('click', () => {
+            isRunning = true;
+            chamberStatusText.textContent = '● ĐANG HOẠT ĐỘNG';
+            chamberStatusText.className = 'text-emerald-400';
+            triggerBurst(30);
+        });
+
+        document.getElementById('toggleHudBtn').addEventListener('click', () => {
+            hudVisible = !hudVisible;
+            hudContainer.style.display = hudVisible ? '' : 'none';
+            hudBtnText.textContent = hudVisible ? 'Ẩn thông số' : 'Hiện thông số';
+        });
+
+        window.onload = function() {
+            resizeCanvas();
+            triggerBurst(30);
+            animate();
+        };
+    </script>
+</body>
+</html>
