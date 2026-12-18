@@ -295,6 +295,30 @@ window.DEFAULT_EBOOKS = [
         "chapterId": "chuong4",
         "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
         "src": "chuong4/6_phanunghatnha.html"
+      },
+      {
+        "id": "chuong4-07",
+        "chapterId": "chuong4",
+        "title": "Mô phỏng Phản ứng Phân hạch & Lò Phản ứng Hạt nhân - Vật lí 12",
+        "src": "chuong4/7_lophanungphanhach.html"
+      },
+      {
+        "id": "chuong4-08",
+        "chapterId": "chuong4",
+        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
+        "src": "chuong4/8_phanunghatnha.html"
+      },
+      {
+        "id": "chuong4-09",
+        "chapterId": "chuong4",
+        "title": "Buồng sương nghiên cứu phóng xạ - Vật lí 12",
+        "src": "chuong4/9_buongsuong.html"
+      },
+      {
+        "id": "chuong4-10",
+        "chapterId": "chuong4",
+        "title": "Mô phỏng Nguyên lý Nhà máy Điện Hạt nhân - Vật lí 12",
+        "src": "chuong4/10_nhamayhatnhan.html"
       }
     ]
   }
