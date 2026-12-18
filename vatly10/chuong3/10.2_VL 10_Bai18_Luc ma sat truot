@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Nghiêm Vinh Quang_CNT HP">
+    <title>Đặc điểm của lực ma sát trượt</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 880px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* --- HEADER: TIÊU ĐỀ + TÁC GIẢ SANG LỀ TRÁI, NÚT GÓC PHẢI --- */
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            min-height: 38px;
+            gap: 15px;
+        }
+        .header-bar h2 {
+            margin: 0;
+            color: #1a365d;
+            font-size: 20px;
+            text-align: left;
+        }
+        .author {
+            color: #e53e3e;
+            font-size: 15px;
+            font-weight: bold;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+        .btn-fullscreen {
+            background-color: #4a5568;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn-fullscreen:hover {
+            background-color: #2d3748;
+        }
+        .btn-fullscreen:active {
+            transform: scale(0.96);
+        }
+
+        @media (max-width: 768px) {
+            .header-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .author {
+                white-space: normal;
+                display: block;
+                margin-left: 0;
+                margin-top: 4px;
+            }
+        }
+
+        canvas {
+            background-color: #e2e8f0;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            display: block;
+            margin: 0 auto 15px auto;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-start { background-color: #48bb78; color: white; }
+        .btn-pause { background-color: #ed8936; color: white; }
+        .btn-record { background-color: #805ad5; color: white; }
+        .btn-record:hover { background-color: #6b46c1; }
+        .btn-reset-state { background-color: #3182ce; color: white; }
+        .btn-reset-state:hover { background-color: #2b6cb0; }
+        .btn-reset-all { background-color: #e53e3e; color: white; }
+        .btn-reset-all:hover { background-color: #c53030; }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2d3748;
+            font-size: 14px;
+        }
+        input[type="range"], select {
+            padding: 5px;
+            font-size: 15px;
+        }
+        .results {
+            margin-top: 15px;
+            padding: 12px 15px;
+            background-color: #ebf8ff;
+            border-left: 5px solid #3182ce;
+            border-radius: 4px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .results span {
+            font-weight: bold;
+            color: #c53030;
+        }
+
+        /* --- STYLING CHO CÁC BẢNG DỮ LIỆU --- */
+        .table-container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .table-card {
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .table-card h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background-color: white;
+            font-size: 14px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #cbd5e0;
+        }
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        th {
+            font-weight: bold;
+        }
+        .sub-val {
+            font-size: 12px;
+            font-weight: normal;
+        }
+        tbody tr:hover td {
+            filter: brightness(0.97);
+        }
+
+        /* --- STYLING CHO NÚT VÀ KHỐI KẾT LUẬN --- */
+        .conclusion-wrapper {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .btn-conclusion {
+            background-color: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: all 0.2s ease;
+        }
+        .btn-conclusion:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+        }
+        .btn-conclusion:active {
+            transform: scale(0.97);
+        }
+        .conclusion-box {
+            display: none;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1.5;
+            border-left: 4px solid;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bảng 1: Màu Xanh Lam Nhẹ */
+        .table-blue {
+            border-color: #bae6fd;
+            background-color: #f0f9ff;
+        }
+        .table-blue h3 { color: #0369a1; }
+        .table-blue table { border-color: #bae6fd; }
+        .table-blue th { background-color: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+        .table-blue td { border-color: #e0f2fe; }
+        .table-blue tbody tr:nth-child(even) td { background-color: #f8fafc; }
+        .table-blue .avg-cell { background-color: #bae6fd; color: #075985; font-weight: bold; }
+        .table-blue .btn-conclusion { border-color: #7dd3fc; color: #0284c7; }
+        .table-blue .conclusion-box {
+            background-color: #e0f2fe;
+            border-left-color: #0284c7;
+            color: #0c4a6e;
+        }
+
+        /* Bảng 2: Màu Tím Nhẹ */
+        .table-purple {
+            border-color: #e9d5ff;
+            background-color: #faf5ff;
+        }
+        .table-purple h3 { color: #6b21a8; }
+        .table-purple table { border-color: #e9d5ff; }
+        .table-purple th { background-color: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+        .table-purple td { border-color: #f3e8ff; }
+        .table-purple tbody tr:nth-child(even) td { background-color: #fdf4ff; }
+        .table-purple .avg-cell { background-color: #e9d5ff; color: #581c87; font-weight: bold; }
+        .table-purple .btn-conclusion { border-color: #d8b4fe; color: #7e22ce; }
+        .table-purple .conclusion-box {
+            background-color: #f3e8ff;
+            border-left-color: #7e22ce;
+            color: #4a044e;
+        }
+
+        /* Bảng 3: Màu Vàng Cam Nhẹ */
+        .table-amber {
+            border-color: #fde68a;
+            background-color: #fffbeb;
+        }
+        .table-amber h3 { color: #b45309; }
+        .table-amber table { border-color: #fde68a; }
+        .table-amber th { background-color: #fef3c7; color: #92400e; border-color: #fde68a; }
+        .table-amber td { border-color: #fef3c7; }
+        .table-amber tbody tr:nth-child(even) td { background-color: #fffdf5; }
+        .table-amber .avg-cell { background-color: #fde68a; color: #78350f; font-weight: bold; }
+        .table-amber .btn-conclusion { border-color: #fcd34d; color: #b45309; }
+        .table-amber .conclusion-box {
+            background-color: #fef3c7;
+            border-left-color: #d97706;
+            color: #78350f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-bar">
+        <h2>Đặc điểm của lực ma sát trượt <span class="author">- Tác giả: Nghiêm Vinh Quang_CNT HP</span></h2>
+        <button id="btnFullscreen" class="btn-fullscreen" title="Toàn màn hình">⛶ Toàn màn hình</button>
+    </div>
+    
+    <canvas id="simCanvas" width="840" height="225"></canvas>
+
+    <div class="action-buttons">
+        <button id="btnToggle" class="btn btn-start">Khởi động</button>
+        <button id="btnRecord" class="btn btn-record">Ghi số liệu</button>
+        <button id="btnResetState" class="btn btn-reset-state">Đặt lại</button>
+        <button id="btnResetAll" class="btn btn-reset-all">Reset toàn bộ</button>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="surface">1. Bề mặt tiếp xúc:</label>
+            <select id="surface">
+                <option value="0.2">Kính</option>
+                <option value="0.4" selected>Gỗ nhẵn</option>
+                <option value="0.5">Gỗ nhám</option>
+                <option value="0.7">Cao su</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="mass">2. Khối lượng: <span id="massVal">1,00</span> kg</label>
+            <input type="range" id="mass" min="0.05" max="4.5" value="1" step="0.05">
+        </div>
+
+        <div class="control-group">
+            <label for="area">3. Diện tích tiếp xúc:</label>
+            <select id="area">
+                <option value="large">Lớn</option>
+                <option value="small">Nhỏ</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="pressureLevel">4. Mức áp lực (Bảng 2):</label>
+            <select id="pressureLevel">
+                <option value="1">Mức 1</option>
+                <option value="2">Mức 2</option>
+                <option value="3">Mức 3</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="results">
+        <p style="margin: 0;">➤ Trọng lượng P = N = mg = <span id="normalForce">9,80 N</span></p>
+    </div>
+
+    <div class="table-container">
+        <!-- Bảng 1 -->
+        <div class="table-card table-blue">
+            <h3>Bảng 1: Lực ma sát trượt theo diện tích tiếp xúc</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Diện tích mặt tiếp xúc</th>
+                        <th>Lần 1 (N)</th>
+                        <th>Lần 2 (N)</th>
+                        <th>Lần 3 (N)</th>
+                        <th>Giá trị trung bình (N)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Lớn</strong></td>
+                        <td id="t1-large-0">-</td>
+                        <td id="t1-large-1">-</td>
+                        <td id="t1-large-2">-</td>
+                        <td id="t1-large-avg" class="avg-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nhỏ</strong></td>
+                        <td id="t1-small-0">-</td>
+                        <td id="t1-small-1">-</td>
+                        <td id="t1-small-2">-</td>
+                        <td id="t1-small-avg" class="avg-cell">-</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="conclusion-wrapper">
+                <button class="btn-conclusion" onclick="toggleConclusion('conc-1')">Kết luận</button>
+                <div id="conc-1" class="conclusion-box">
+                    <strong>📌 Kết luận 1:</strong> Độ lớn của lực ma sát trượt <strong>không phụ thuộc vào diện tích tiếp xúc</strong> của vật.
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng 2 -->
+        <div class="table-card table-purple">
+            <h3>Bảng 2: Lực ma sát trượt theo áp lực (Q = N = P)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mức áp lực (N)</th>
+                        <th>Lần 1 (N)</th>
+                        <th>Lần 2 (N)</th>
+                        <th>Lần 3 (N)</th>
+                        <th>Giá trị trung bình (N)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Mức 1</strong><br><span id="p-level-1-val" class="sub-val">(Chưa ghi)</span></td>
+                        <td id="t2-1-0">-</td>
+                        <td id="t2-1-1">-</td>
+                        <td id="t2-1-2">-</td>
+                        <td id="t2-1-avg" class="avg-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mức 2</strong><br><span id="p-level-2-val" class="sub-val">(Chưa ghi)</span></td>
+                        <td id="t2-2-0">-</td>
+                        <td id="t2-2-1">-</td>
+                        <td id="t2-2-2">-</td>
+                        <td id="t2-2-avg" class="avg-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mức 3</strong><br><span id="p-level-3-val" class="sub-val">(Chưa ghi)</span></td>
+                        <td id="t2-3-0">-</td>
+                        <td id="t2-3-1">-</td>
+                        <td id="t2-3-2">-</td>
+                        <td id="t2-3-avg" class="avg-cell">-</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="conclusion-wrapper">
+                <button class="btn-conclusion" onclick="toggleConclusion('conc-2')">Kết luận</button>
+                <div id="conc-2" class="conclusion-box">
+                    <strong>📌 Kết luận 2:</strong> Độ lớn của lực ma sát trượt <strong>tỉ lệ thuận với độ lớn của áp lực</strong> (khi áp lực vuông góc lên mặt tiếp xúc tăng bao nhiêu lần thì lực ma sát trượt tăng bấy nhiêu lần).
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng 3 -->
+        <div class="table-card table-amber">
+            <h3>Bảng 3: Lực ma sát trượt theo loại vật liệu bề mặt</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bề mặt tiếp xúc</th>
+                        <th>Lần 1 (N)</th>
+                        <th>Lần 2 (N)</th>
+                        <th>Lần 3 (N)</th>
+                        <th>Giá trị trung bình (N)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Kính</strong> (µ = 0.2)</td>
+                        <td id="t3-0.2-0">-</td>
+                        <td id="t3-0.2-1">-</td>
+                        <td id="t3-0.2-2">-</td>
+                        <td id="t3-0.2-avg" class="avg-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gỗ nhẵn</strong> (µ = 0.4)</td>
+                        <td id="t3-0.4-0">-</td>
+                        <td id="t3-0.4-1">-</td>
+                        <td id="t3-0.4-2">-</td>
+                        <td id="t3-0.4-avg" class="avg-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gỗ nhám</strong> (µ = 0.5)</td>
+                        <td id="t3-0.5-0">-</td>
+                        <td id="t3-0.5-1">-</td>
+                        <td id="t3-0.5-2">-</td>
+                        <td id="t3-0.5-avg" class="avg-cell">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cao su</strong> (µ = 0.7)</td>
+                        <td id="t3-0.7-0">-</td>
+                        <td id="t3-0.7-1">-</td>
+                        <td id="t3-0.7-2">-</td>
+                        <td id="t3-0.7-avg" class="avg-cell">-</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="conclusion-wrapper">
+                <button class="btn-conclusion" onclick="toggleConclusion('conc-3')">Kết luận</button>
+                <div id="conc-3" class="conclusion-box">
+                    <strong>📌 Kết luận 3:</strong> Độ lớn của lực ma sát trượt <strong>phụ thuộc vào bản chất vật liệu và tình trạng của hai bề mặt tiếp xúc</strong> (bề mặt càng gồ ghề, nhám thì hệ số ma sát và lực ma sát trượt càng lớn).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- XỬ LÝ TOÀN MÀN HÌNH ---
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    
+    function toggleFullscreen() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) {
+                document.documentElement.webkitRequestFullscreen();
+            }
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        }
+    }
+
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+
+    function updateFullscreenBtn() {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            btnFullscreen.innerHTML = '🗗 Thu nhỏ';
+            btnFullscreen.title = 'Thoát toàn màn hình';
+        } else {
+            btnFullscreen.innerHTML = '⛶ Toàn màn hình';
+            btnFullscreen.title = 'Toàn màn hình';
+        }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+
+    function toggleConclusion(id) {
+        const box = document.getElementById(id);
+        if (!box) return;
+        const isHidden = (box.style.display === 'none' || box.style.display === '');
+        box.style.display = isHidden ? 'block' : 'none';
+    }
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const surfaceSelect = document.getElementById('surface');
+    const massInput = document.getElementById('mass');
+    const areaSelect = document.getElementById('area');
+    const pressureSelect = document.getElementById('pressureLevel');
+    
+    const massValDisplay = document.getElementById('massVal');
+    const normalForceDisplay = document.getElementById('normalForce');
+
+    const btnToggle = document.getElementById('btnToggle');
+    const btnRecord = document.getElementById('btnRecord');
+    const btnResetState = document.getElementById('btnResetState');
+    const btnResetAll = document.getElementById('btnResetAll');
+
+    const g = 9.8; 
+    
+    // Tọa độ tĩnh cho khung hình
+    const groundY = 180; 
+    const postX = 832; // Dịch thanh màu nâu sát mép phải khung hình (canvas width = 840, thanh rộng 8px)
+    const sensorW = 140; 
+    const blockX = 280; 
+    
+    let boardOffsetX = 0; 
+
+    let isRunning = false; 
+    let isForceActive = false; 
+    let lastTime = performance.now();
+    let currentMeasuredFmst = 0; 
+    let lastFluctuationTime = 0; 
+
+    let table1Data = { large: [], small: [] };
+    let table2Data = { '1': [], '2': [], '3': [] };
+    let table2P = { '1': null, '2': null, '3': null };
+    let table3Data = { '0.2': [], '0.4': [], '0.5': [], '0.7': [] };
+
+    function formatN(num) {
+        return num.toFixed(2).replace('.', ',') + ' N';
+    }
+
+    function refreshMeasurement() {
+        const mu = parseFloat(surfaceSelect.value);
+        const mass = parseFloat(massInput.value);
+        const theoreticalFmst = mu * mass * g;
+        
+        const randomNoise = (Math.random() * 0.01 - 0.005);
+        currentMeasuredFmst = theoreticalFmst * (1 + randomNoise);
+    }
+
+    function updateTablesUI() {
+        ['large', 'small'].forEach(key => {
+            const arr = table1Data[key];
+            for (let i = 0; i < 3; i++) {
+                const cell = document.getElementById(`t1-${key}-${i}`);
+                if (cell) cell.innerText = arr[i] !== undefined ? formatN(arr[i]) : '-';
+            }
+            const avgCell = document.getElementById(`t1-${key}-avg`);
+            if (avgCell) {
+                if (arr.length === 3) {
+                    const avg = arr.reduce((a, b) => a + b, 0) / 3;
+                    avgCell.innerText = formatN(avg);
+                } else {
+                    avgCell.innerText = '-';
+                }
+            }
+        });
+
+        ['1', '2', '3'].forEach(key => {
+            const arr = table2Data[key];
+            const pVal = table2P[key];
+            const pValSpan = document.getElementById(`p-level-${key}-val`);
+            
+            if (pValSpan) {
+                pValSpan.innerText = pVal !== null ? `(P = ${formatN(pVal)})` : '(Chưa ghi)';
+            }
+
+            for (let i = 0; i < 3; i++) {
+                const cell = document.getElementById(`t2-${key}-${i}`);
+                if (cell) cell.innerText = arr[i] !== undefined ? formatN(arr[i]) : '-';
+            }
+            const avgCell = document.getElementById(`t2-${key}-avg`);
+            if (avgCell) {
+                if (arr.length === 3) {
+                    const avg = arr.reduce((a, b) => a + b, 0) / 3;
+                    avgCell.innerText = formatN(avg);
+                } else {
+                    avgCell.innerText = '-';
+                }
+            }
+        });
+
+        ['0.2', '0.4', '0.5', '0.7'].forEach(key => {
+            const arr = table3Data[key];
+            for (let i = 0; i < 3; i++) {
+                const cell = document.getElementById(`t3-${key}-${i}`);
+                if (cell) cell.innerText = arr[i] !== undefined ? formatN(arr[i]) : '-';
+            }
+            const avgCell = document.getElementById(`t3-${key}-avg`);
+            if (avgCell) {
+                if (arr.length === 3) {
+                    const avg = arr.reduce((a, b) => a + b, 0) / 3;
+                    avgCell.innerText = formatN(avg);
+                } else {
+                    avgCell.innerText = '-';
+                }
+            }
+        });
+    }
+
+    btnRecord.addEventListener('click', () => {
+        const areaKey = areaSelect.value;
+        const surfaceKey = surfaceSelect.value;
+        const pKey = pressureSelect.value;
+        const currentP = parseFloat(massInput.value) * g;
+        
+        const valToRecord = isForceActive ? currentMeasuredFmst : 0;
+
+        if (table1Data[areaKey].length < 3) table1Data[areaKey].push(valToRecord);
+        if (table3Data[surfaceKey].length < 3) table3Data[surfaceKey].push(valToRecord);
+        
+        if (table2Data[pKey].length < 3) {
+            table2Data[pKey].push(valToRecord);
+            table2P[pKey] = currentP; 
+        }
+
+        updateTablesUI();
+    });
+
+    btnToggle.addEventListener('click', () => {
+        isRunning = !isRunning;
+        lastTime = performance.now();
+        if (isRunning) {
+            isForceActive = true;
+            if (currentMeasuredFmst === 0) refreshMeasurement();
+            
+            btnToggle.innerText = "Tạm dừng";
+            btnToggle.className = "btn btn-pause";
+        } else {
+            btnToggle.innerText = "Khởi động";
+            btnToggle.className = "btn btn-start";
+        }
+    });
+
+    btnResetState.addEventListener('click', () => {
+        isRunning = false;
+        isForceActive = false; 
+        currentMeasuredFmst = 0;
+        boardOffsetX = 0;
+        
+        btnToggle.innerText = "Khởi động";
+        btnToggle.className = "btn btn-start";
+    });
+
+    btnResetAll.addEventListener('click', () => {
+        isRunning = false;
+        isForceActive = false;
+        currentMeasuredFmst = 0;
+        boardOffsetX = 0;
+        
+        btnToggle.innerText = "Khởi động";
+        btnToggle.className = "btn btn-start";
+        
+        surfaceSelect.value = "0.4";
+        massInput.value = "1";
+        areaSelect.value = "large";
+        pressureSelect.value = "1";
+        
+        table1Data = { large: [], small: [] };
+        table2Data = { '1': [], '2': [], '3': [] };
+        table2P = { '1': null, '2': null, '3': null };
+        table3Data = { '0.2': [], '0.4': [], '0.5': [], '0.7': [] };
+        
+        for (let i = 1; i <= 3; i++) {
+            const b = document.getElementById(`conc-${i}`);
+            if (b) b.style.display = 'none';
+        }
+
+        updateTablesUI();
+        updateCurrentReadings();
+        
+        lastTime = performance.now();
+    });
+
+    function updateCurrentReadings() {
+        const mass = parseFloat(massInput.value);
+        const N = mass * g;
+        normalForceDisplay.innerText = formatN(N);
+        if (isForceActive) refreshMeasurement();
+    }
+
+    [surfaceSelect, massInput, areaSelect, pressureSelect].forEach(elem => {
+        elem.addEventListener('input', updateCurrentReadings);
+    });
+
+    function drawArrow(ctx, fromx, fromy, tox, toy, color, text, textOffsetX, textOffsetY) {
+        if (Math.abs(tox - fromx) < 1 && Math.abs(toy - fromy) < 1) return; 
+
+        const headlen = 8; 
+        const dx = tox - fromx;
+        const dy = toy - fromy;
+        const angle = Math.atan2(dy, dx);
+        
+        ctx.beginPath();
+        ctx.moveTo(fromx, fromy);
+        ctx.lineTo(tox, toy);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(tox, toy);
+        ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+        ctx.lineTo(tox, toy);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.fillStyle = color;
+        ctx.font = "bold 13px Arial";
+        ctx.fillText(text, tox + textOffsetX, toy + textOffsetY);
+    }
+
+    function animate(timestamp) {
+        let dt = (timestamp - lastTime) / 1000;
+        if (dt > 0.1) dt = 0.1;
+        lastTime = timestamp;
+        
+        if (isRunning && (timestamp - lastFluctuationTime > 300)) {
+            refreshMeasurement();
+            lastFluctuationTime = timestamp;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const mu = parseFloat(surfaceSelect.value);
+        const mass = parseFloat(massInput.value);
+        const isLargeArea = areaSelect.value === 'large';
+        
+        massValDisplay.innerText = mass.toFixed(2).replace('.', ',');
+
+        const N = mass * g;
+        const maxFriction = mu * N; 
+        
+        if (isRunning) {
+            boardOffsetX -= 120 * dt; 
+        }
+
+        const baseSize = 40 + mass * 5; 
+        const blockW = baseSize * 3.75; 
+        const baseH = baseSize * 0.8;
+        
+        let blockH;
+        if (isLargeArea) {
+            blockH = baseH * 0.75; 
+        } else {
+            blockH = baseH * 1.25; 
+        }
+        
+        const boardH = 10;
+        const blockY = groundY - boardH - blockH;
+
+        const anchorBlockX = blockX + blockW;
+        const anchorBlockY = blockY + blockH / 2;
+
+        const sensorH = 40;
+        const sensorX = postX - sensorW;
+        const anchorSensorX = sensorX;
+        const anchorSensorY = anchorBlockY; 
+        const sensorY = anchorSensorY - sensorH / 2;
+
+        // --- VẼ KHUNG CẢNH ---
+        ctx.fillStyle = '#fdfbf7';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = '#bcaaa4'; 
+        ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+        let boardColor = '#d4a373'; 
+        let surfaceName = 'Tấm gỗ';
+        
+        if (mu === 0.2) {
+            boardColor = '#bbf7d0';      
+            surfaceName = 'Tấm kính';
+        } else if (mu === 0.4) {
+            boardColor = '#d4a373'; 
+            surfaceName = 'Tấm gỗ nhẵn';
+        } else if (mu === 0.5) {
+            boardColor = '#a0522d'; 
+            surfaceName = 'Tấm gỗ nhám';
+        } else if (mu === 0.7) {
+            boardColor = '#7f8c8d'; 
+            surfaceName = 'Tấm cao su';
+        }
+
+        ctx.fillStyle = boardColor;
+        ctx.fillRect(0, groundY - boardH, canvas.width, boardH);
+        ctx.strokeStyle = '#8b5a2b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0, groundY - boardH, canvas.width, boardH);
+
+        ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+        ctx.lineWidth = 2;
+        let startTick = boardOffsetX % 40;
+        for (let x = startTick; x < canvas.width; x += 40) {
+            if (x > 0) {
+                ctx.beginPath();
+                ctx.moveTo(x, groundY - boardH);
+                ctx.lineTo(x - 6, groundY);
+                ctx.stroke();
+            }
+        }
+
+        ctx.fillStyle = 'black';
+        ctx.font = 'bold 13px Arial';
+        ctx.fillText(surfaceName, 410, groundY + 30);
+        
+        ctx.beginPath();
+        ctx.moveTo(435, groundY + 15);
+        ctx.lineTo(410, groundY - 5);
+        ctx.strokeStyle = 'black';
+        ctx.stroke();
+
+        // Thanh đứng màu nâu gắn cảm biến lực (ở sát mép phải)
+        ctx.fillStyle = '#3e2723';
+        ctx.fillRect(postX, 40, 8, canvas.height - 40);
+
+        ctx.fillStyle = '#0277bd'; 
+        ctx.fillRect(sensorX, sensorY, sensorW, sensorH);
+        
+        ctx.fillStyle = 'black';
+        ctx.font = 'bold 12px Arial';
+        ctx.fillText('CẢM BIẾN LỰC KTS', sensorX + 8, sensorY - 6);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sensorX + 15, sensorY + 6, sensorW - 30, sensorH - 12);
+        
+        ctx.fillStyle = '#00695c';
+        ctx.font = 'bold 16px Courier New';
+        let displayForceText = isForceActive ? formatN(currentMeasuredFmst) : "0,00 N";
+        ctx.fillText(displayForceText, sensorX + 22, sensorY + 24);
+
+        ctx.beginPath();
+        ctx.arc(anchorSensorX, anchorSensorY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000080';
+        ctx.fill();
+
+        ctx.fillStyle = '#deb887'; 
+        ctx.fillRect(blockX, blockY, blockW, blockH);
+        ctx.strokeStyle = '#8b4513'; 
+        ctx.lineWidth = 2;
+        ctx.strokeRect(blockX, blockY, blockW, blockH);
+
+        ctx.beginPath();
+        ctx.arc(anchorBlockX, anchorBlockY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000080';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(anchorBlockX, anchorBlockY);
+        ctx.lineTo(anchorSensorX, anchorSensorY);
+        ctx.strokeStyle = '#000080';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const centerX = blockX + blockW / 2;
+        const centerY = blockY + blockH / 2;
+        const vScale = 1.8; 
+
+        drawArrow(ctx, centerX, centerY, centerX, centerY + (N * vScale), "#800080", "P", -15, 12); 
+        drawArrow(ctx, centerX, centerY, centerX, centerY - (N * vScale), "#008000", "N", -15, -6); 
+        
+        if (isForceActive) {
+            drawArrow(ctx, centerX, groundY - boardH, centerX - (maxFriction * vScale * 2), groundY - boardH, "red", "F_mst", -45, -6); 
+        }
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'black';
+        ctx.fill();
+
+        requestAnimationFrame(animate);
+    }
+
+    updateCurrentReadings();
+    requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
