@@ -287,9 +287,9 @@
 
         <!-- Floating Energy Banner when absorbed -->
         <g id="energy-callout" opacity="0" transform="translate(450, 110)">
-          <rect x="-125" y="-22" width="250" height="38" rx="19" fill="rgba(217, 119, 6, 0.92)" stroke="#fef08a" stroke-width="2" />
-          <text id="energy-callout-text" x="0" y="2" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">
-            TOẢ NĂNG LƯỢNG: +7.07 MeV
+          <rect x="-175" y="-22" width="350" height="38" rx="19" fill="rgba(217, 119, 6, 0.94)" stroke="#fef08a" stroke-width="2" />
+          <text id="energy-callout-text" x="0" y="2" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">
+            TOẢ: +0.00 MeV  |  TỔNG W_lk: 0.00 MeV
           </text>
         </g>
       </svg>
@@ -378,7 +378,7 @@
         <div class="flex-1 min-h-[120px] bg-[#0f1924] border border-slate-700/80 rounded-xl p-2 flex flex-col">
           <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
             <span class="font-bold text-slate-300">Biểu đồ năng lượng toả ra (MeV)</span>
-            <span id="metric-distance" class="text-amber-300 font-mono">r = 3.2 fm</span>
+            <span id="metric-last-e" class="text-amber-300 font-mono font-bold">Vừa toả: +0.00 MeV</span>
           </div>
           <svg id="chart-svg" viewBox="0 0 240 100" class="w-full h-full flex-1">
             <!-- Axes -->
@@ -398,7 +398,7 @@
         </div>
 
         <div class="text-[10.5px] text-slate-300 bg-slate-900/60 border border-slate-700/70 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
-          <span>Tổng nuclôn trong hạt nhân:</span>
+          <span id="metric-distance" class="text-sky-300 font-mono">r = 3.20 fm</span>
           <span id="metric-a" class="font-bold text-white font-mono">A = 4 (2p, 2n)</span>
         </div>
       </aside>
@@ -488,6 +488,48 @@
       let chartHistory = new Array(50).fill(0);
       let currentEnergyPulse = 0;
       let hudVisible = true;
+      let prevTotalWLK = 0;
+      let lastStepEnergy = 0;
+
+      // Real-time approximate mass defect & binding energy calculator based on actual (builtP, builtN)
+      function getNucleusPhysics(p, n) {
+        const A = p + n;
+        if (A <= 1) return { dm: 0, wlk: 0, wlkr: 0 };
+
+        // Exact textbook values for the 4 featured nuclei and common intermediate states
+        const key = `${p}-${n}`;
+        const exactMap = {
+          '1-1': { dm: 0.0024, wlk: 2.22 },   // 2H
+          '2-0': { dm: 0.0012, wlk: 1.12 },   // pp (weak/unstable)
+          '2-1': { dm: 0.0083, wlk: 7.72 },   // 3He
+          '1-2': { dm: 0.0091, wlk: 8.48 },   // 3H
+          '2-2': { dm: 0.0304, wlk: 28.30 },  // 4He
+          '3-2': { dm: 0.0282, wlk: 26.30 },  // 5Li
+          '3-3': { dm: 0.0343, wlk: 31.99 },  // 6Li
+          '3-4': { dm: 0.0421, wlk: 39.24 },  // 7Li
+          '4-3': { dm: 0.0404, wlk: 37.60 },  // 7Be
+          '6-6': { dm: 0.0989, wlk: 92.16 }   // 12C
+        };
+
+        if (exactMap[key]) {
+          const { dm, wlk } = exactMap[key];
+          return { dm, wlk, wlkr: wlk / A };
+        }
+
+        // Fallback: interpolate smoothly around the selected target nucleus or semi-empirical formula
+        const base = NUCLEI[currentKey];
+        const targetA = base.z + base.n;
+        let wlk;
+        if (A === targetA && p === base.z) {
+          wlk = base.wlk;
+        } else {
+          // Semi-empirical-inspired progressive binding energy (MeV) so every added nucleon changes the readout
+          const avgPerNucleon = base.wlk / targetA;
+          wlk = Math.max(0.5, (A - 1) * avgPerNucleon * 1.12 - Math.abs(p - n) * 0.45);
+        }
+        const dm = wlk / 931.5;
+        return { dm, wlk, wlkr: wlk / A };
+      }
 
       // Build ordered nucleon assembly sequence for each target nucleus
       function createAssemblyQueue(key) {
@@ -546,6 +588,7 @@
       const metricWLKR = document.getElementById('metric-wlkr');
       const metricA = document.getElementById('metric-a');
       const metricDistance = document.getElementById('metric-distance');
+      const metricLastE = document.getElementById('metric-last-e');
       const statusBadge = document.getElementById('status-badge');
       const chartPath = document.getElementById('chart-path');
       const chartArea = document.getElementById('chart-area');
@@ -622,14 +665,11 @@
 
         const targetTotal = base.z + base.n;
         const currentTotal = totalP + totalN;
-        const progressRatio = currentTotal <= 1 ? 0 : Math.min(1, (currentTotal - 1) / Math.max(1, targetTotal - 1));
-        const curDM = base.dm * progressRatio;
-        const curWLK = base.wlk * progressRatio;
-        const curWLKR = currentTotal > 1 ? curWLK / currentTotal : 0;
+        const { dm: curDM, wlk: curWLK, wlkr: curWLKR } = getNucleusPhysics(totalP, totalN);
 
         const stepInfo = currentTotal < targetTotal
           ? ` • Đang tạo thành (${currentTotal}/${targetTotal} nuclôn)`
-          : ` • Hoàn chỉnh!`;
+          : (currentTotal === targetTotal ? ` • Hoàn chỉnh!` : ` • Vượt cấu trúc chuẩn (+${currentTotal - targetTotal})`);
         nucleusLabel.textContent = `Hạt nhân ${base.name}${stepInfo} • ${totalP}p + ${totalN}n`;
         metricDM.textContent = `${curDM.toFixed(4)} u`;
         metricWLK.textContent = `${curWLK.toFixed(2)} MeV`;
@@ -646,14 +686,15 @@
       }
 
       // Spawn energy release effect (shockwaves + gamma photons)
-      function triggerEnergyRelease() {
-        const base = NUCLEI[currentKey];
-        const targetTotal = base.z + base.n;
-        const perStepEnergy = base.wlk / Math.max(1, targetTotal - 1);
-        const energyGain = Math.max(1.1, perStepEnergy);
+      function triggerEnergyRelease(stepEnergy, totalWLK) {
+        const energyGain = Math.max(0.2, stepEnergy);
+        lastStepEnergy = energyGain;
         currentEnergyPulse = energyGain;
         energyCalloutTimer = 110;
-        energyCalloutText.textContent = `TOẢ NĂNG LƯỢNG: +${energyGain.toFixed(2)} MeV`;
+        energyCalloutText.textContent = `TOẢ: +${energyGain.toFixed(2)} MeV  |  TỔNG W_lk: ${totalWLK.toFixed(2)} MeV`;
+        if (metricLastE) {
+          metricLastE.textContent = `Vừa toả: +${energyGain.toFixed(2)} MeV`;
+        }
 
         statusBadge.textContent = 'Toả năng lượng!';
         statusBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-300 font-semibold border border-amber-400/50';
@@ -749,9 +790,16 @@
           if (distPx < 30) {
             freeAbsorbed = true;
             forceVectorGroup.setAttribute('opacity', '0');
+
+            // Compute binding energy before and after absorbing the nucleon
+            const beforePhys = getNucleusPhysics(builtP, builtN);
             if (freeType === 'p') builtP++;
             else builtN++;
-            triggerEnergyRelease();
+            const afterPhys = getNucleusPhysics(builtP, builtN);
+            const deltaE = Math.max(0.45, afterPhys.wlk - beforePhys.wlk);
+            prevTotalWLK = afterPhys.wlk;
+
+            triggerEnergyRelease(deltaE, afterPhys.wlk);
 
             if (autoAssemblyMode && isPlaying) {
               assemblyIndex++;
@@ -832,6 +880,8 @@
         autoAssemblyMode = true;
         builtP = 1;
         builtN = 0;
+        prevTotalWLK = 0;
+        lastStepEnergy = 0;
         assemblyQueue = createAssemblyQueue(currentKey);
         assemblyIndex = 0;
         freeAbsorbed = false;
@@ -849,6 +899,9 @@
         shockwaves = [];
         particles = [];
         energyCalloutTimer = 0;
+        if (metricLastE) {
+          metricLastE.textContent = 'Vừa toả: +0.00 MeV';
+        }
         statusBadge.textContent = 'Chờ tương tác';
         statusBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-semibold border border-sky-500/40';
       }

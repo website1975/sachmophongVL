@@ -850,7 +850,7 @@
 
     // Vòng lặp hoạt ảnh chính
     function animate() {
-      if (isRunning) {
+      if (isRunning && expActiveTab === 'reactor') {
         frameCount++;
         stepPhysics();
         renderParticles();
@@ -975,11 +975,25 @@
     function switchTab(tab) {
       expActiveTab = tab;
       if (tab === 'reactor') {
+        // Dừng hiệu ứng ở tab bùng nổ khi quay lại tab lò phản ứng
+        expRunning = false;
         tabReactorView.classList.remove('hidden');
         tabExplosionView.classList.add('hidden');
         tabBtnReactor.className = 'px-2.5 py-1 rounded-md bg-amber-500 text-slate-900 text-xs font-extrabold transition cursor-pointer';
         tabBtnExplosion.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white text-xs font-bold transition cursor-pointer';
+        // Khôi phục trạng thái chạy và thanh cảnh báo của lò phản ứng
+        isRunning = true;
+        liveBadge.textContent = 'LIVE';
+        liveBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        updateUI();
       } else {
+        // Tạm dừng hoàn toàn lò phản ứng & ẩn cảnh báo/viền đỏ khi sang tab bùng nổ
+        isRunning = false;
+        alertBanner.classList.add('hidden');
+        labStage.classList.remove('critical-alert');
+        liveBadge.textContent = 'PAUSED';
+        liveBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
         tabReactorView.classList.add('hidden');
         tabExplosionView.classList.remove('hidden');
         tabBtnExplosion.className = 'px-2.5 py-1 rounded-md bg-rose-600 text-white text-xs font-extrabold transition cursor-pointer';
