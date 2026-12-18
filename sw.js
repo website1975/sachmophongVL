@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261218-195314';
+const CACHE_VERSION = 'ebook-html-20261219-065230';
 
 const CORE_ASSETS = [
   './',
@@ -95,7 +95,8 @@ const LESSON_PAGES = [
   './chuong4/7_lophanungphanhach.html',
   './chuong4/8_phanunghatnha.html',
   './chuong4/9_buongsuong.html',
-  './chuong4/10_nhamayhatnhan.html',
+  './chuong4/10_tiaphongxa.html',
+  './chuong4/11_nhamayhatnhan.html',
   './vatly10/chuong3/10.1_VL10_Bai17.html',
   './vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html'
 ];
