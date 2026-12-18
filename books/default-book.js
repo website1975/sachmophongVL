@@ -349,7 +349,7 @@ window.DEFAULT_EBOOKS = [
         "id": "book-vatly10-p002",
         "chapterId": "book-vatly10-ch1",
         "title": "Đặc điểm của lực ma sát trượt",
-        "src": "vatly10/chuong3/10.2_VL 10_Bai18_Luc ma sat truot.html"
+        "src": "vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html"
       }
     ]
   }
