@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261217-184245';
+const CACHE_VERSION = 'ebook-html-20261218-084836';
 
 const CORE_ASSETS = [
   './',
@@ -91,7 +91,11 @@ const LESSON_PAGES = [
   './chuong4/3_phanunghatnhan.html',
   './chuong4/4_l%C6%B0chatnhan.html',
   './chuong4/5_lophanungphanhach.html',
-  './chuong4/6_phanunghatnha.html'
+  './chuong4/6_phanunghatnha.html',
+  './chuong4/7_lophanungphanhach.html',
+  './chuong4/8_phanunghatnha.html',
+  './chuong4/9_buongsuong.html',
+  './chuong4/10_nhamayhatnhan.html'
 ];
 
 // Ánh xạ CDN bên ngoài sang bản cục bộ để chạy 100% Offline
