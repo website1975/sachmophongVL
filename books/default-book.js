@@ -195,6 +195,12 @@ window.DEFAULT_EBOOKS = [
         "src": "chuong3/5_mayphatkhungquay.html"
       },
       {
+        "id": "chuong3-06",
+        "chapterId": "chuong3",
+        "title": "Vật Lí 12 • Máy Phát Điện Xoay Chiều Khung Quay",
+        "src": "chuong3/6_mayphatkhungquay_1.html"
+      },
+      {
         "id": "chuong3-07",
         "chapterId": "chuong3",
         "title": "Nguyên Lý Hoạt Động Của Micro Điện Động - Vật Lí 12",
@@ -311,8 +317,14 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "chuong4-10",
         "chapterId": "chuong4",
+        "title": "Mô phỏng Vật lí 12 - Tính chất & Quy luật phóng xạ",
+        "src": "chuong4/10_tiaphongxa.html"
+      },
+      {
+        "id": "chuong4-11",
+        "chapterId": "chuong4",
         "title": "Mô phỏng Nguyên lý Nhà máy Điện Hạt nhân - Vật lí 12",
-        "src": "chuong4/10_nhamayhatnhan.html"
+        "src": "chuong4/11_nhamayhatnhan.html"
       }
     ]
   },
