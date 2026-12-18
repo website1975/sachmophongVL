@@ -195,12 +195,6 @@ window.DEFAULT_EBOOKS = [
         "src": "chuong3/5_mayphatkhungquay.html"
       },
       {
-        "id": "chuong3-06",
-        "chapterId": "chuong3",
-        "title": "Vật Lí 12 • Máy Phát Điện Xoay Chiều Khung Quay",
-        "src": "chuong3/6_mayphatkhungquay_1.html"
-      },
-      {
         "id": "chuong3-07",
         "chapterId": "chuong3",
         "title": "Nguyên Lý Hoạt Động Của Micro Điện Động - Vật Lí 12",
