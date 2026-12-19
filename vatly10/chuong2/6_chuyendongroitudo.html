@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Thí Nghiệm Rơi Tự Do - Bảo Tàng Vật Lí</title>
+    <!-- Tailwind CSS -->
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-blueprint: #152536;
+            --header-dark: #132942;
+            --accent-amber: #f4b942;
+            --accent-teal: #2dd4bf;
+            --accent-sky: #38bdf8;
+            --panel-bg: rgba(29, 49, 71, 0.85);
+            --panel-border: rgba(86, 134, 178, 0.35);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-blueprint);
+            background-image:
+                linear-gradient(to right, rgba(86, 134, 178, 0.09) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(86, 134, 178, 0.09) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Header vát chéo đặc trưng */
+        .header-banner-grad {
+            background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+
+        .header-right-light {
+            background-color: #e2eef7;
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(86, 134, 178, 0.55);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(244, 185, 66, 0.7);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f4b942;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(244, 185, 66, 0.6);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type="range"].lab-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f4b942;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(244, 185, 66, 0.6);
+        }
+
+        /* Tab button active state */
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: linear-gradient(90deg, rgba(37, 117, 184, 0.9), rgba(45, 212, 191, 0.35));
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Monitor stand shadow */
+        .monitor-bezel {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid rgba(100, 148, 194, 0.45);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col select-none">
+
+    <!-- ==================== HEADER VÁT CHÉO ĐẶC TRƯNG ==================== -->
+    <header class="relative w-full bg-[#132942] border-b border-sky-400/25 shrink-0 z-20">
+        <!-- Logo khiên SVG đặt nổi chồng 1/2 giữa hàng 1 và hàng 2 -->
+        <div class="absolute left-3 top-1/2 -translate-y-1/2 z-30 pointer-events-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+            <svg width="60" height="68" viewBox="0 0 80 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Viền ngoài khiên -->
+                <path d="M40 3L75 15V43C75 64 59 80 40 87C21 80 5 64 5 43V15L40 3Z" fill="#132942" stroke="#f4b942" stroke-width="4"/>
+                <path d="M40 8L70 18.5V42.5C70 60.5 56 74.5 40 81C24 74.5 10 60.5 10 42.5V18.5L40 8Z" fill="#1b3556" stroke="#f4b942" stroke-width="1.2" stroke-opacity="0.6"/>
+                <!-- Chữ nhỏ phía trên -->
+                <text x="40" y="21" text-anchor="middle" fill="#f4b942" font-family="Inter, sans-serif" font-weight="800" font-size="6.2" letter-spacing="0.4">BẢO TÀNG VẬT LÍ</text>
+                <!-- Hình nguyên tử vàng -->
+                <g transform="translate(40, 44)">
+                    <ellipse rx="18" ry="6.5" stroke="#f4b942" stroke-width="2" transform="rotate(0)"/>
+                    <ellipse rx="18" ry="6.5" stroke="#f4b942" stroke-width="2" transform="rotate(60)"/>
+                    <ellipse rx="18" ry="6.5" stroke="#f4b942" stroke-width="2" transform="rotate(120)"/>
+                    <circle r="4.2" fill="#f4b942"/>
+                    <circle cx="15" cy="0" r="1.8" fill="#ffffff"/>
+                    <circle cx="-8" cy="13" r="1.8" fill="#38bdf8"/>
+                    <circle cx="-8" cy="-13" r="1.8" fill="#2dd4bf"/>
+                </g>
+                <!-- Chữ nhỏ phía dưới -->
+                <text x="40" y="69" text-anchor="middle" fill="#e2eef7" font-family="Inter, sans-serif" font-weight="700" font-size="5.4">MÔ PHỎNG</text>
+                <text x="40" y="75.5" text-anchor="middle" fill="#e2eef7" font-family="Inter, sans-serif" font-weight="700" font-size="5.4">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+
+        <div class="grid grid-cols-12 w-full relative">
+            <!-- Bên trái: 8 cột (nổi lên trên để vát nghiêng che dải màu 2) -->
+            <div class="col-span-8 flex flex-col justify-start relative z-10">
+                <!-- Hàng 1: Banner vát chéo -->
+                <div class="header-banner-grad py-2 pl-[84px] pr-10 flex items-center -mr-7">
+                    <h1 class="text-white font-extrabold text-base md:text-lg lg:text-xl tracking-wide uppercase leading-tight truncate">
+                        CHƯƠNG 2: ĐỘNG HỌC – SỰ RƠI TỰ DO
+                    </h1>
+                </div>
+                <!-- Hàng 2: Dòng phụ sát ngay dưới hàng 1 -->
+                <div class="py-1 pl-[84px] pr-4 flex items-center gap-3">
+                    <span class="text-[11px] md:text-xs font-medium text-sky-200/90 tracking-wide">
+                        Sách mô phỏng thí nghiệm - Vật lí 10
+                    </span>
+                    <span class="hidden sm:inline-block text-sky-400/40">|</span>
+                    <!-- Bộ chuyển 3 TAB tích hợp gọn gàng -->
+                    <div class="flex items-center gap-1.5" role="tablist">
+                        <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn active px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-sky-400/35 text-sky-100 bg-slate-800/60 cursor-pointer">
+                            1. Hai Ống Newton
+                        </button>
+                        <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-sky-400/35 text-sky-100 bg-slate-800/60 cursor-pointer">
+                            2. Khảo Sát Rơi Tự Do
+                        </button>
+                        <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-sky-400/35 text-sky-100 bg-slate-800/60 cursor-pointer">
+                            3. Các Hành Tinh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bên phải: 4 cột (mép trên sát cạnh trên khung, bị dải 1 che phần vát trái) -->
+            <div class="col-span-4 flex flex-col justify-start relative z-0">
+                <!-- Hàng 1: Nền sáng vát chéo sát mép trên -->
+                <div class="header-right-light py-1 pl-10 pr-4 flex items-center justify-end">
+                    <span class="text-[#132942] font-bold text-[10px] md:text-xs tracking-wider uppercase truncate">
+                        VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                    </span>
+                </div>
+                <!-- Hàng 2: Nền tối tên thí nghiệm -->
+                <div class="py-1 pl-4 pr-4 flex items-center justify-end">
+                    <span id="header-exp-name" class="text-white/95 font-semibold text-xs md:text-sm truncate">
+                        Thí nghiệm ống Newton (Không khí vs Chân không)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KHÔNG GIAN LÀM VIỆC 3 CỘT ==================== -->
+    <main class="flex-1 min-h-0 p-2.5 md:p-3 grid grid-cols-12 gap-2.5 md:gap-3 overflow-hidden">
+
+        <!-- CỘT TRÁI (3 cột): DỤNG CỤ & GIẢI THÍCH -->
+        <aside class="col-span-12 lg:col-span-3 flex flex-col gap-2.5 min-h-0">
+            <!-- Dụng cụ thí nghiệm -->
+            <section class="glass-panel rounded-2xl p-3 flex flex-col shrink-0">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-[#f4b942] flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#f4b942] inline-block"></span>
+                        DỤNG CỤ THÍ NGHIỆM
+                    </h2>
+                    <span id="lab-code" class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                        LAB-01
+                    </span>
+                </div>
+                <div id="equipment-list" class="grid grid-cols-1 gap-1.5 text-[11px]">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Giải thích hiện tượng -->
+            <section class="glass-panel rounded-2xl p-3 flex-1 min-h-0 flex flex-col">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf] mb-2 flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="explain-title">GIẢI THÍCH HIỆN TƯỢNG</span>
+                </h2>
+                <div id="explain-content" class="flex-1 overflow-y-auto custom-scroll pr-1.5 text-xs leading-relaxed text-slate-200/95 space-y-2">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+        </aside>
+
+        <!-- CỘT GIỮA (6 cột): MÀN HÌNH MÔ PHỎNG MONITOR -->
+        <section class="col-span-12 lg:col-span-6 flex flex-col min-h-0">
+            <div class="flex-1 min-h-0 monitor-bezel rounded-2xl p-2 flex flex-col relative">
+                <!-- Đèn LED nhỏ trên khung màn hình -->
+                <div class="flex items-center justify-between px-2 pb-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="monitor-label" class="font-mono-num text-[10px] text-slate-300 tracking-wider uppercase">
+                            SIM-ENGINE • ỐNG NEWTON (H = 2.0m)
+                        </span>
+                    </div>
+                    <div id="sim-status-badge" class="font-mono-num text-[10px] px-2 py-0.5 rounded-full bg-slate-800/90 text-amber-300 border border-amber-400/30">
+                        SẴN SÀNG
+                    </div>
+                </div>
+
+                <!-- Canvas container -->
+                <div class="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-[#0c1927] border border-sky-400/20">
+                    <canvas id="simCanvas" class="block w-full h-full"></canvas>
+
+                    <!-- Mini status overlay cho Tab 2 -->
+                    <div id="mini-overlay-badge" class="hidden absolute top-2.5 right-2.5 glass-panel rounded-lg px-2.5 py-1.5 pointer-events-none">
+                        <div class="text-[9px] text-sky-300 uppercase font-semibold tracking-wider">Gia tốc đo được</div>
+                        <div class="font-mono-num text-sm font-bold text-[#f4b942]" id="overlay-g-val">g = 9.81 m/s²</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Chân đế giả lập -->
+            <div class="flex flex-col items-center shrink-0">
+                <div class="w-24 h-2 bg-gradient-to-b from-slate-700 to-slate-800 border-x border-slate-500/40"></div>
+                <div class="w-44 h-1.5 rounded-b-lg bg-gradient-to-b from-slate-600 to-slate-900 shadow-lg"></div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+        <aside class="col-span-12 lg:col-span-3 flex flex-col gap-2.5 min-h-0">
+            <!-- Thông số Real-time -->
+            <section class="glass-panel rounded-2xl p-3 shrink-0 flex flex-col">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[#38bdf8] mb-2 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    THÔNG SỐ ĐO LƯỜNG
+                </h2>
+                <div id="metrics-panel" class="space-y-1.5">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Đồ thị / Bảng số liệu -->
+            <section class="glass-panel rounded-2xl p-3 flex-1 min-h-0 flex flex-col">
+                <div class="flex items-center justify-between mb-1.5 shrink-0">
+                    <h2 id="graph-title" class="text-xs font-bold uppercase tracking-wider text-[#f4b942]">
+                        ĐỒ THỊ SO SÁNH v(t)
+                    </h2>
+                    <span id="graph-subtitle" class="font-mono-num text-[10px] text-slate-400">m/s – s</span>
+                </div>
+                <div class="relative flex-1 min-h-0 w-full rounded-xl bg-[#0e1b2a] border border-sky-400/20 overflow-hidden">
+                    <canvas id="graphCanvas" class="block w-full h-full"></canvas>
+                </div>
+                <!-- Bảng ghi nhanh vị trí đã được chuyển vào modal BÁO CÁO để dành trọn không gian cho đồ thị -->
+            </section>
+        </aside>
+    </main>
+
+    <!-- ==================== THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG DUY NHẤT) ==================== -->
+    <footer class="px-3 pb-2.5 shrink-0 z-20">
+        <div class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-3 flex-nowrap overflow-x-auto custom-scroll">
+            <!-- Cụm trái: 3 nút điều khiển -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-start" onclick="startSim()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer flex items-center gap-1 transition">
+                    <span>▶</span> BẮT ĐẦU
+                </button>
+                <button id="btn-pause" onclick="pauseSim()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow cursor-pointer flex items-center gap-1 transition">
+                    <span>⏸</span> DỪNG
+                </button>
+                <button id="btn-reset" onclick="resetSim()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-600 hover:bg-slate-500 text-white shadow cursor-pointer flex items-center gap-1 transition">
+                    <span>↻</span> ĐẶT LẠI
+                </button>
+            </div>
+
+            <!-- Cụm giữa: Các thanh trượt / chọn nhanh theo từng Tab -->
+            <div id="controls-center" class="flex items-center gap-4 flex-1 justify-center min-w-0">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Cụm phải: 2 nút mở modal -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openModal('report')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600/80 hover:bg-sky-500 text-white border border-sky-400/40 cursor-pointer flex items-center gap-1 transition">
+                    <span>📄</span> BÁO CÁO
+                </button>
+                <button onclick="openModal('theory')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/40 cursor-pointer flex items-center gap-1 transition">
+                    <span>🧮</span> THÔNG SỐ
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL POPUP (BÁO CÁO / THÔNG SỐ) ==================== -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeModal(event)">
+        <div class="glass-panel rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-sky-400/40" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-600/50 pb-2.5 mb-3">
+                <h3 id="modal-title" class="text-sm font-bold uppercase tracking-wider text-[#f4b942]">BÁO CÁO THÍ NGHIỆM</h3>
+                <button onclick="hideModal()" class="w-7 h-7 rounded-lg bg-slate-700/70 hover:bg-rose-500 text-white text-sm font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="modal-body" class="text-xs leading-relaxed text-slate-200 max-h-[65vh] overflow-y-auto custom-scroll space-y-3">
+                <!-- Populated by JS -->
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button onclick="hideModal()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ============================================================
+        // CẤU HÌNH DỮ LIỆU HÀNH TINH & TRẠNG THÁI MÔ PHỎNG
+        // ============================================================
+        const PLANETS = [
+            { id: 'moon',    name: 'Mặt Trăng', g: 1.62,  colorTop: '#1e293b', colorBot: '#475569', ground: '#94a3b8', accent: '#e2e8f0', desc: 'Lực hấp dẫn chỉ bằng 1/6 Trái Đất. Phi hành gia có thể nhảy cao gấp 6 lần.' },
+            { id: 'mercury', name: 'Sao Thủy',  g: 3.70,  colorTop: '#1c1917', colorBot: '#57534e', ground: '#a8a29e', accent: '#d6d3d1', desc: 'Hành tinh nhỏ nhất, gần Mặt Trời nhất, hầu như không có khí quyển.' },
+            { id: 'mars',    name: 'Sao Hỏa',   g: 3.72,  colorTop: '#451a03', colorBot: '#9a3412', ground: '#c2410c', accent: '#fdba74', desc: 'Hành tinh Đỏ với gia tốc rơi tự do ~38% so với Trái Đất.' },
+            { id: 'venus',   name: 'Sao Kim',   g: 8.87,  colorTop: '#422006', colorBot: '#a16207', ground: '#ca8a04', accent: '#fde047', desc: 'Kích thước gần bằng Trái Đất nên gia tốc rơi gần tương đương.' },
+            { id: 'saturn',  name: 'Sao Thổ',   g: 10.44, colorTop: '#2e1065', colorBot: '#713f12', ground: '#eab308', accent: '#fef08a', desc: 'Hành tinh khí khổng lồ với vành đai băng rực rỡ, g lớn hơn Trái Đất nhẹ.' },
+            { id: 'jupiter', name: 'Sao Mộc',   g: 24.79, colorTop: '#3b0764', colorBot: '#9a3412', ground: '#b45309', accent: '#fed7aa', desc: 'Hành tinh lớn nhất Hệ Mặt Trời, trọng lực mạnh gấp ~2.53 lần Trái Đất!' }
+        ];
+
+        const state = {
+            tab: 1, // 1: Newton Tubes, 2: Strobe Free Fall, 3: Planets
+            running: false,
+            finished: false,
+            t: 0,
+            lastFrameTime: 0,
+            // Tham số vật lí có thể chỉnh
+            tubeHeight: 2.0,     // mét (Tab 1)
+            airDrag: 2.2,        // hệ số cản không khí cho lông vũ (Tab 1)
+            surveyHeight: 5.0,   // mét (Tab 2)
+            strobeDt: 0.2,       // khoảng thời gian chụp ảnh hoạt nghiệm (s) (Tab 2)
+            planetHeight: 10.0,  // mét (Tab 3)
+            selectedPlanetId: 'moon',
+            gEarth: 9.81,
+
+            // Vị trí thực tế (y tính từ đỉnh = 0 xuống đáy = H)
+            t1: { ballAir: 0, featherAir: 0, ballVac: 0, featherVac: 0,
+                  vBallAir: 0, vFeatherAir: 0, vVac: 0,
+                  tEndBallAir: null, tEndFeatherAir: null, tEndVac: null,
+                  history: [] },
+            t2: { y: 0, v: 0, marks: [], nextMarkT: 0, history: [], tEnd: null },
+            t3: { yEarth: 0, yPlanet: 0, vEarth: 0, vPlanet: 0, tEndEarth: null, tEndPlanet: null, history: [] }
+        };
+
+        // Khởi tạo các phân tử khí chuyển động hỗn loạn cho Ống 1 (tọa độ chuẩn hóa 0..1)
+        const airParticles = Array.from({ length: 42 }, (_, i) => ({
+            x: 0.08 + ((i * 37) % 84) / 100,
+            y: 0.05 + ((i * 53) % 90) / 100,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.28,
+            r: 1.6 + (i % 3) * 0.85,
+            alpha: 0.35 + (i % 4) * 0.12
+        }));
+
+        const simCanvas = document.getElementById('simCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        // ============================================================
+        // RESIZE CANVAS TỰ ĐỘNG THEO CONTAINER
+        // ============================================================
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            const simRect = simCanvas.parentElement.getBoundingClientRect();
+            simCanvas.width = Math.max(1, simRect.width * dpr);
+            simCanvas.height = Math.max(1, simRect.height * dpr);
+            simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const gRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = Math.max(1, gRect.width * dpr);
+            graphCanvas.height = Math.max(1, gRect.height * dpr);
+            graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            render();
+        }
+        window.addEventListener('resize', resizeCanvases);
+
+        // ============================================================
+        // CHUYỂN TAB & CẬP NHẬT GIAO DIỆN
+        // ============================================================
+        function switchTab(tabNum) {
+            state.tab = tabNum;
+            pauseSim();
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`tab-btn-${i}`).classList.toggle('active', i === tabNum);
+            }
+            updateTabUI();
+            resetSim();
+        }
+
+        function updateTabUI() {
+            const expName = document.getElementById('header-exp-name');
+            const labCode = document.getElementById('lab-code');
+            const monitorLabel = document.getElementById('monitor-label');
+            const eqList = document.getElementById('equipment-list');
+            const explainTitle = document.getElementById('explain-title');
+            const explainContent = document.getElementById('explain-content');
+            const controlsCenter = document.getElementById('controls-center');
+            const graphTitle = document.getElementById('graph-title');
+            const graphSub = document.getElementById('graph-subtitle');
+            const miniOverlay = document.getElementById('mini-overlay-badge');
+
+            if (state.tab === 1) {
+                expName.textContent = 'Thí nghiệm ống Newton (Không khí vs Chân không)';
+                labCode.textContent = 'LAB-01';
+                monitorLabel.textContent = `SIM-ENGINE • ỐNG NEWTON (H = ${state.tubeHeight.toFixed(1)}m)`;
+                miniOverlay.classList.add('hidden');
+                graphTitle.textContent = 'ĐỒ THỊ SO SÁNH v(t)';
+                graphSub.textContent = 'Vận tốc – Thời gian';
+
+                eqList.innerHTML = [
+                    'Ống thủy tinh 1 (1 đầu kín, 1 đầu hở – có không khí)',
+                    'Ống thủy tinh 2 (2 đầu kín – đã rút hết chân không)',
+                    'Viên bi chì nặng (m = 100g) & Lông vũ nhẹ (m = 0.5g)',
+                    'Cảm biến thời gian rơi ở đáy ống'
+                ].map(item => `
+                    <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-600/40 rounded-lg px-2 py-1.5">
+                        <span class="text-emerald-400 font-bold text-xs">✓</span>
+                        <span class="text-slate-200 leading-tight">${item}</span>
+                    </div>
+                `).join('');
+
+                explainTitle.textContent = 'GIẢI THÍCH HIỆN TƯỢNG';
+                explainContent.innerHTML = `
+                    <p><strong class="text-[#f4b942]">• Ống 1 (có không khí):</strong> Ngoài trọng lực, vật còn chịu <em>lực cản không khí</em>. Với viên bi nặng, lực cản rất nhỏ so với trọng lượng nên rơi nhanh xuống đáy trước. Với chiếc lông vũ nhẹ có diện tích tiếp xúc lớn, lực cản đáng kể nên rơi chậm và lơ lửng hơn.</p>
+                    <p><strong class="text-[#2dd4bf]">• Ống 2 (chân không):</strong> Đã hút sạch không khí nên lực cản bằng 0. Mọi vật chỉ chịu duy nhất trọng lực, vì vậy viên bi nặng và lông vũ <strong>rơi xuống đáy cùng một lúc</strong>!</p>
+                    <div class="p-2 rounded-lg bg-sky-900/35 border border-sky-400/30 font-mono-num text-[11px] text-sky-200">
+                        Kết luận: Sự rơi nhanh hay chậm trong không khí là do lực cản của không khí, KHÔNG phải do khối lượng!
+                    </div>
+                `;
+
+                controlsCenter.innerHTML = `
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="text-[11px] text-sky-200 font-semibold">Chiều cao H:</span>
+                        <input type="range" class="lab-slider w-24" min="1.0" max="5.0" step="0.5" value="${state.tubeHeight}"
+                               oninput="state.tubeHeight=parseFloat(this.value); document.getElementById('lbl-h1').textContent=this.value+'m'; resetSim();">
+                        <span id="lbl-h1" class="font-mono-num text-xs text-[#f4b942] w-8">${state.tubeHeight.toFixed(1)}m</span>
+                    </div>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="text-[11px] text-sky-200 font-semibold">Cản KK (lông):</span>
+                        <input type="range" class="lab-slider w-24" min="1.0" max="4.5" step="0.1" value="${state.airDrag}"
+                               oninput="state.airDrag=parseFloat(this.value); document.getElementById('lbl-drag').textContent=this.value; resetSim();">
+                        <span id="lbl-drag" class="font-mono-num text-xs text-[#2dd4bf] w-7">${state.airDrag.toFixed(1)}</span>
+                    </div>
+                `;
+            } else if (state.tab === 2) {
+                expName.textContent = 'Khảo sát chuyển động rơi tự do (Hoạt nghiệm)';
+                labCode.textContent = 'LAB-02';
+                monitorLabel.textContent = `SIM-ENGINE • CHỤP ẢNH HOẠT NGHIỆM (Δt = ${state.strobeDt}s)`;
+                miniOverlay.classList.remove('hidden');
+                graphTitle.textContent = 'ĐỒ THỊ VẬN TỐC v(t)';
+                graphSub.textContent = 'v = g·t (tuyến tính)';
+
+                eqList.innerHTML = [
+                    'Ống chân không có thước đo chia vạch cm/m',
+                    'Vật nặng thả từ trạng thái nghỉ (v₀ = 0)',
+                    'Đèn chớp hoạt nghiệm đánh dấu sau mỗi Δt',
+                    'Bộ ghi quãng đường s và vận tốc tức thời v'
+                ].map(item => `
+                    <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-600/40 rounded-lg px-2 py-1.5">
+                        <span class="text-emerald-400 font-bold text-xs">✓</span>
+                        <span class="text-slate-200 leading-tight">${item}</span>
+                    </div>
+                `).join('');
+
+                explainTitle.textContent = 'KIẾN THỨC TRỌNG TÂM';
+                explainContent.innerHTML = `
+                    <p>Khi vật rơi tự do trong chân không, các vệt đánh dấu sau những khoảng thời gian bằng nhau <span class="font-mono-num text-[#f4b942]">Δt</span> ngày càng <strong>dãn rộng</strong> ra.</p>
+                    <p><strong class="text-[#2dd4bf]">Tính chất chuyển động:</strong><br/>
+                    • Phương thẳng đứng, chiều từ trên xuống.<br/>
+                    • Là chuyển động <strong>thẳng nhanh dần đều</strong>.<br/>
+                    • Mọi vật rơi với gia tốc không đổi <span class="font-mono-num text-[#f4b942]">g ≈ 9.81 m/s²</span>.</p>
+                    <div class="p-2 rounded-lg bg-sky-900/35 border border-sky-400/30 font-mono-num text-[11px] text-sky-200 space-y-1">
+                        <div>v = g · t</div>
+                        <div>s = ½ · g · t²</div>
+                        <div>Δs₂ - Δs₁ = g · (Δt)²</div>
+                    </div>
+                `;
+
+                controlsCenter.innerHTML = `
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="text-[11px] text-sky-200 font-semibold">Độ cao H:</span>
+                        <input type="range" class="lab-slider w-20" min="3" max="10" step="1" value="${state.surveyHeight}"
+                               oninput="state.surveyHeight=parseFloat(this.value); document.getElementById('lbl-h2').textContent=this.value+'m'; resetSim();">
+                        <span id="lbl-h2" class="font-mono-num text-xs text-[#f4b942] w-7">${state.surveyHeight}m</span>
+                    </div>
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                        <span class="text-[11px] text-sky-200 font-semibold">Δt chớp:</span>
+                        <input type="range" class="lab-slider w-20" min="0.1" max="0.3" step="0.05" value="${state.strobeDt}"
+                               oninput="state.strobeDt=parseFloat(this.value); document.getElementById('lbl-dt').textContent=this.value+'s'; resetSim();">
+                        <span id="lbl-dt" class="font-mono-num text-xs text-[#2dd4bf] w-9">${state.strobeDt.toFixed(2)}s</span>
+                    </div>
+                `;
+            } else {
+                const p = getSelectedPlanet();
+                expName.textContent = `So sánh rơi tự do: Trái Đất vs ${p.name}`;
+                labCode.textContent = 'LAB-03';
+                monitorLabel.textContent = `SIM-ENGINE • SO SÁNH TRÁI ĐẤT (9.81) VS ${p.name.toUpperCase()} (${p.g})`;
+                miniOverlay.classList.add('hidden');
+                graphTitle.textContent = 'ĐỒ THỊ VẬN TỐC v(t)';
+                graphSub.textContent = 'v = g·t (so sánh độ dốc)';
+
+                eqList.innerHTML = [
+                    'Buồng mô phỏng khí hậu & bề mặt hành tinh',
+                    'Hai quả cầu chuẩn giống hệt nhau (m = 1kg)',
+                    'Thả đồng thời từ độ cao H trong chân không',
+                    'Đồng hồ đo thời gian chạm đất từng hành tinh'
+                ].map(item => `
+                    <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-600/40 rounded-lg px-2 py-1.5">
+                        <span class="text-emerald-400 font-bold text-xs">✓</span>
+                        <span class="text-slate-200 leading-tight">${item}</span>
+                    </div>
+                `).join('');
+
+                explainTitle.textContent = `ĐẶC ĐIỂM TRÊN ${p.name.toUpperCase()}`;
+                explainContent.innerHTML = `
+                    <p><strong class="text-[#f4b942]">Gia tốc rơi tự do:</strong><br/>
+                    • Trái Đất: <span class="font-mono-num text-[#38bdf8]">g = 9.81 m/s²</span><br/>
+                    • ${p.name}: <span class="font-mono-num text-[#f4b942]">g = ${p.g.toFixed(2)} m/s²</span></p>
+                    <p>${p.desc}</p>
+                    <div class="p-2 rounded-lg bg-sky-900/35 border border-sky-400/30 font-mono-num text-[11px] text-sky-200">
+                        Tỉ lệ trọng lực: ${(p.g / 9.81).toFixed(2)}× so với Trái Đất.<br/>
+                        Thời gian rơi tỉ lệ nghịch với √g.
+                    </div>
+                `;
+
+                controlsCenter.innerHTML = `
+                    <div class="flex items-center gap-1.5 flex-nowrap">
+                        <span class="text-[11px] text-sky-200 font-semibold mr-1 whitespace-nowrap">Chọn:</span>
+                        ${PLANETS.map(pl => `
+                            <button onclick="selectPlanet('${pl.id}')" class="px-2 py-1 rounded-md text-[10px] font-bold cursor-pointer border transition ${pl.id === state.selectedPlanetId ? 'bg-[#f4b942] text-slate-900 border-white shadow' : 'bg-slate-800 text-slate-200 border-slate-600 hover:border-sky-400'}">
+                                ${pl.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="flex items-center gap-1.5 whitespace-nowrap ml-2">
+                        <span class="text-[11px] text-sky-200 font-semibold">H:</span>
+                        <input type="range" class="lab-slider w-16" min="5" max="20" step="1" value="${state.planetHeight}"
+                               oninput="state.planetHeight=parseFloat(this.value); document.getElementById('lbl-h3').textContent=this.value+'m'; resetSim();">
+                        <span id="lbl-h3" class="font-mono-num text-xs text-[#f4b942] w-7">${state.planetHeight}m</span>
+                    </div>
+                `;
+            }
+            updateMetricsPanel();
+        }
+
+        function getSelectedPlanet() {
+            return PLANETS.find(p => p.id === state.selectedPlanetId) || PLANETS[0];
+        }
+
+        function selectPlanet(id) {
+            state.selectedPlanetId = id;
+            updateTabUI();
+            resetSim();
+        }
+
+        // ============================================================
+        // ĐIỀU KHIỂN CHẠY / DỪNG / ĐẶT LẠI
+        // ============================================================
+        function startSim() {
+            if (state.finished) resetSim();
+            state.running = true;
+            state.lastFrameTime = performance.now();
+            document.getElementById('sim-status-badge').textContent = 'ĐANG RƠI...';
+            document.getElementById('sim-status-badge').className = 'font-mono-num text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/80 text-emerald-300 border border-emerald-400/40';
+        }
+
+        function pauseSim() {
+            state.running = false;
+            if (!state.finished) {
+                document.getElementById('sim-status-badge').textContent = state.t > 0 ? 'TẠM DỪNG' : 'SẴN SÀNG';
+                document.getElementById('sim-status-badge').className = 'font-mono-num text-[10px] px-2 py-0.5 rounded-full bg-slate-800/90 text-amber-300 border border-amber-400/30';
+            }
+        }
+
+        function resetSim() {
+            state.running = false;
+            state.finished = false;
+            state.t = 0;
+
+            state.t1 = { ballAir: 0, featherAir: 0, ballVac: 0, featherVac: 0,
+                         vBallAir: 0, vFeatherAir: 0, vVac: 0,
+                         tEndBallAir: null, tEndFeatherAir: null, tEndVac: null, history: [] };
+
+            state.t2 = { y: 0, v: 0, marks: [{ t: 0, y: 0, v: 0, ds: 0 }], nextMarkT: state.strobeDt, history: [], tEnd: null };
+            state.t3 = { yEarth: 0, yPlanet: 0, vEarth: 0, vPlanet: 0, tEndEarth: null, tEndPlanet: null, history: [] };
+
+            document.getElementById('sim-status-badge').textContent = 'SẴN SÀNG';
+            document.getElementById('sim-status-badge').className = 'font-mono-num text-[10px] px-2 py-0.5 rounded-full bg-slate-800/90 text-amber-300 border border-amber-400/30';
+
+            updateMetricsPanel();
+            render();
+        }
+
+        // ============================================================
+        // CẬP NHẬT VẬT LÍ (EULER NHỎ MƯỢT)
+        // ============================================================
+        function stepPhysics(dt) {
+            if (!state.running || state.finished) return;
+            state.t += dt;
+            const g = state.gEarth;
+
+            if (state.tab === 1) {
+                const H = state.tubeHeight;
+                const d = state.t1;
+
+                // Ống 1: có không khí
+                if (d.tEndBallAir === null) {
+                    const aBall = g - 0.12 * d.vBallAir; // lực cản nhỏ
+                    d.vBallAir += aBall * dt;
+                    d.ballAir += d.vBallAir * dt;
+                    if (d.ballAir >= H) { d.ballAir = H; d.tEndBallAir = state.t; }
+                }
+                if (d.tEndFeatherAir === null) {
+                    const aFeather = g - state.airDrag * d.vFeatherAir; // lực cản lớn
+                    d.vFeatherAir = Math.max(0, d.vFeatherAir + aFeather * dt);
+                    d.featherAir += d.vFeatherAir * dt;
+                    if (d.featherAir >= H) { d.featherAir = H; d.tEndFeatherAir = state.t; }
+                }
+                // Ống 2: chân không
+                if (d.tEndVac === null) {
+                    d.vVac = g * state.t;
+                    d.ballVac = 0.5 * g * state.t * state.t;
+                    d.featherVac = d.ballVac;
+                    if (d.ballVac >= H) {
+                        d.ballVac = H; d.featherVac = H;
+                        d.tEndVac = Math.sqrt(2 * H / g);
+                        d.vVac = g * d.tEndVac;
+                    }
+                }
+                d.history.push({ t: state.t, vVac: d.vVac, vBallAir: d.vBallAir, vFeatherAir: d.vFeatherAir, sVac: d.ballVac, sBallAir: d.ballAir, sFeatherAir: d.featherAir });
+
+                if (d.tEndBallAir !== null && d.tEndFeatherAir !== null && d.tEndVac !== null) {
+                    state.finished = true;
+                    state.running = false;
+                }
+            } else if (state.tab === 2) {
+                const H = state.surveyHeight;
+                const d = state.t2;
+                d.v = g * state.t;
+                d.y = 0.5 * g * state.t * state.t;
+
+                if (state.t >= d.nextMarkT && d.y < H) {
+                    const markT = d.nextMarkT;
+                    const markY = 0.5 * g * markT * markT;
+                    const markV = g * markT;
+                    const prevY = d.marks[d.marks.length - 1].y;
+                    d.marks.push({ t: markT, y: markY, v: markV, ds: markY - prevY });
+                    d.nextMarkT += state.strobeDt;
+                }
+
+                d.history.push({ t: state.t, v: d.v, y: d.y });
+
+                if (d.y >= H) {
+                    d.y = H;
+                    d.tEnd = Math.sqrt(2 * H / g);
+                    d.v = g * d.tEnd;
+                    state.finished = true;
+                    state.running = false;
+                }
+            } else if (state.tab === 3) {
+                const H = state.planetHeight;
+                const p = getSelectedPlanet();
+                const d = state.t3;
+
+                if (d.tEndEarth === null) {
+                    d.vEarth = g * state.t;
+                    d.yEarth = 0.5 * g * state.t * state.t;
+                    if (d.yEarth >= H) {
+                        d.yEarth = H;
+                        d.tEndEarth = Math.sqrt(2 * H / g);
+                        d.vEarth = g * d.tEndEarth;
+                    }
+                }
+                if (d.tEndPlanet === null) {
+                    d.vPlanet = p.g * state.t;
+                    d.yPlanet = 0.5 * p.g * state.t * state.t;
+                    if (d.yPlanet >= H) {
+                        d.yPlanet = H;
+                        d.tEndPlanet = Math.sqrt(2 * H / p.g);
+                        d.vPlanet = p.g * d.tEndPlanet;
+                    }
+                }
+                d.history.push({ t: state.t, yEarth: d.yEarth, yPlanet: d.yPlanet, vEarth: d.vEarth, vPlanet: d.vPlanet });
+
+                if (d.tEndEarth !== null && d.tEndPlanet !== null) {
+                    state.finished = true;
+                    state.running = false;
+                }
+            }
+
+            if (state.finished) {
+                document.getElementById('sim-status-badge').textContent = 'HOÀN TẤT';
+                document.getElementById('sim-status-badge').className = 'font-mono-num text-[10px] px-2 py-0.5 rounded-full bg-sky-900/90 text-sky-300 border border-sky-400/50';
+            }
+            updateMetricsPanel();
+        }
+
+        // ============================================================
+        // CẬP NHẬT BẢNG THÔNG SỐ BÊN PHẢI
+        // ============================================================
+        function updateMetricsPanel() {
+            const panel = document.getElementById('metrics-panel');
+            if (state.tab === 1) {
+                const d = state.t1;
+                panel.innerHTML = `
+                    ${metricRow('Thời gian t', `${state.t.toFixed(2)} s`, '#f4b942')}
+                    ${metricRow('Bi chì (Ống 1 – KK)', d.tEndBallAir ? `${d.tEndBallAir.toFixed(2)} s` : `${d.ballAir.toFixed(2)} m`, '#38bdf8')}
+                    ${metricRow('Lông vũ (Ống 1 – KK)', d.tEndFeatherAir ? `${d.tEndFeatherAir.toFixed(2)} s` : `${d.featherAir.toFixed(2)} m`, '#fb923c')}
+                    ${metricRow('Cả 2 vật (Ống 2 – CK)', d.tEndVac ? `${d.tEndVac.toFixed(2)} s ✓` : `${d.ballVac.toFixed(2)} m`, '#2dd4bf')}
+                `;
+            } else if (state.tab === 2) {
+                const d = state.t2;
+                panel.innerHTML = `
+                    ${metricRow('Thời gian rơi t', `${state.t.toFixed(2)} s`, '#f4b942')}
+                    ${metricRow('Quãng đường s', `${d.y.toFixed(2)} m`, '#38bdf8')}
+                    ${metricRow('Vận tốc tức thời v', `${d.v.toFixed(2)} m/s`, '#2dd4bf')}
+                    ${metricRow('Số vệt hoạt nghiệm', `${d.marks.length} điểm`, '#e2e8f0')}
+                `;
+            } else {
+                const d = state.t3;
+                const p = getSelectedPlanet();
+                panel.innerHTML = `
+                    ${metricRow('Thời gian t', `${state.t.toFixed(2)} s`, '#f4b942')}
+                    ${metricRow('Trái Đất (9.81 m/s²)', d.tEndEarth ? `Chạm: ${d.tEndEarth.toFixed(2)} s` : `s = ${d.yEarth.toFixed(2)} m`, '#38bdf8')}
+                    ${metricRow(`${p.name} (${p.g} m/s²)`, d.tEndPlanet ? `Chạm: ${d.tEndPlanet.toFixed(2)} s` : `s = ${d.yPlanet.toFixed(2)} m`, '#2dd4bf')}
+                    ${metricRow('Vận tốc Trái Đất', `${d.vEarth.toFixed(2)} m/s`, '#e2e8f0')}
+                    ${metricRow(`Vận tốc ${p.name}`, `${d.vPlanet.toFixed(2)} m/s`, '#fdba74')}
+                `;
+            }
+        }
+
+        function metricRow(label, value, color) {
+            return `
+                <div class="flex items-center justify-between bg-slate-800/65 border border-slate-600/40 rounded-lg px-2.5 py-1.5">
+                    <span class="text-[11px] text-slate-300">${label}</span>
+                    <span class="font-mono-num text-xs font-bold" style="color:${color}">${value}</span>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // VẼ MÔ PHỎNG CANVAS CHÍNH
+        // ============================================================
+        function render() {
+            const w = simCanvas.parentElement.clientWidth;
+            const h = simCanvas.parentElement.clientHeight;
+            simCtx.clearRect(0, 0, w, h);
+
+            if (state.tab === 1) drawTab1(simCtx, w, h);
+            else if (state.tab === 2) drawTab2(simCtx, w, h);
+            else drawTab3(simCtx, w, h);
+
+            drawGraph();
+        }
+
+        // Vẽ chiếc lông vũ đẹp mắt bằng SVG-like path trên Canvas
+        function drawFeather(ctx, x, y, scale = 1, sway = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(sway);
+            ctx.scale(scale, scale);
+
+            // Thân lông
+            ctx.beginPath();
+            ctx.moveTo(-14, 4);
+            ctx.quadraticCurveTo(0, -1, 16, -2);
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Phần tơ lông màu trắng - xanh nhạt
+            ctx.beginPath();
+            ctx.moveTo(-10, 2);
+            ctx.bezierCurveTo(-6, -10, 8, -11, 16, -2);
+            ctx.bezierCurveTo(8, 7, -6, 9, -10, 2);
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
+            ctx.fill();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Vẽ viên bi chì kim loại 3D
+        function drawBall(ctx, x, y, r = 9, color = '#60a5fa') {
+            const grad = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, color);
+            grad.addColorStop(1, '#0f172a');
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+        }
+
+        // ---------- TAB 1: HAI ỐNG NEWTON ----------
+        function drawTab1(ctx, w, h) {
+            const padTop = 44;
+            const padBot = 46;
+            const tubeH = h - padTop - padBot;
+            const tubeW = Math.min(126, w * 0.24);
+            const gap = Math.min(72, w * 0.12);
+            const x1 = w / 2 - gap / 2 - tubeW;
+            const x2 = w / 2 + gap / 2;
+
+            // Vẽ bệ đỡ phòng thí nghiệm phía dưới
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(20, padTop + tubeH, w - 40, 12);
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(20, padTop + tubeH, w - 40, 2);
+
+            // Vẽ 2 ống thủy tinh
+            const drawTube = (x, title, isVacuum) => {
+                // Nền trong ống
+                const bgGrad = ctx.createLinearGradient(x, 0, x + tubeW, 0);
+                bgGrad.addColorStop(0, isVacuum ? 'rgba(15, 23, 42, 0.7)' : 'rgba(56, 189, 248, 0.14)');
+                bgGrad.addColorStop(0.3, isVacuum ? 'rgba(30, 41, 59, 0.45)' : 'rgba(186, 230, 253, 0.18)');
+                bgGrad.addColorStop(1, isVacuum ? 'rgba(15, 23, 42, 0.75)' : 'rgba(56, 189, 248, 0.10)');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(x, padTop, tubeW, tubeH);
+
+                // Phản chiếu ánh sáng dọc thành ống
+                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                ctx.fillRect(x + 8, padTop, 6, tubeH);
+
+                // Viền thủy tinh
+                ctx.strokeStyle = isVacuum ? 'rgba(45, 212, 191, 0.75)' : 'rgba(148, 163, 184, 0.75)';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x, padTop, tubeW, tubeH);
+
+                // Nắp ống: Ống 1 đầu trên HỞ, Ống 2 hai đầu KÍN
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(x - 4, padTop + tubeH - 4, tubeW + 8, 8); // đáy luôn kín
+                if (isVacuum) {
+                    // Nắp kín trên có van hút chân không
+                    ctx.fillStyle = '#0f766e';
+                    ctx.fillRect(x - 4, padTop - 8, tubeW + 8, 10);
+                    ctx.strokeStyle = '#2dd4bf';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(x - 4, padTop - 8, tubeW + 8, 10);
+                    ctx.fillStyle = '#f4b942';
+                    ctx.fillRect(x + tubeW / 2 - 5, padTop - 15, 10, 7);
+                } else {
+                    // Đầu hở: chỉ vẽ vành miệng ống
+                    ctx.fillStyle = 'rgba(186, 230, 253, 0.6)';
+                    ctx.fillRect(x - 4, padTop - 2, tubeW + 8, 4);
+                    // Các phân tử khí chuyển động hỗn loạn bên trong ống 1
+                    airParticles.forEach(p => {
+                        const px = x + 6 + p.x * (tubeW - 12);
+                        const py = padTop + 8 + p.y * (tubeH - 16);
+                        // Quầng sáng nhẹ quanh phân tử khí
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.r * 2.1, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(125, 211, 252, ${p.alpha * 0.22})`;
+                        ctx.fill();
+                        // Nhân phân tử khí
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(224, 242, 254, ${p.alpha})`;
+                        ctx.fill();
+                    });
+                }
+
+                // Nhãn tiêu đề trên ống
+                ctx.fillStyle = isVacuum ? '#2dd4bf' : '#f4b942';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, x + tubeW / 2, padTop - 22);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px JetBrains Mono, monospace';
+                ctx.fillText(isVacuum ? '2 đầu kín • CHÂN KHÔNG' : '1 đầu hở • CÓ KHÔNG KHÍ', x + tubeW / 2, padTop + tubeH + 28);
+            };
+
+            drawTube(x1, 'ỐNG THỦY TINH 1', false);
+            drawTube(x2, 'ỐNG THỦY TINH 2', true);
+
+            // Tính tọa độ rơi
+            const H = state.tubeHeight;
+            const travel = tubeH - 26;
+            const yTop = padTop + 14;
+
+            // Vẽ 2 vật trong Ống 1 (không khí)
+            const yBall1 = yTop + (state.t1.ballAir / H) * travel;
+            const yFea1  = yTop + (state.t1.featherAir / H) * travel;
+            const sway1  = (state.running && !state.t1.tEndFeatherAir) ? Math.sin(state.t * 7) * 0.22 : 0;
+            const swayX1 = (state.running && !state.t1.tEndFeatherAir) ? Math.cos(state.t * 4.5) * 6 : 0;
+            drawBall(ctx, x1 + tubeW * 0.3, yBall1, 9, '#94a3b8');
+            drawFeather(ctx, x1 + tubeW * 0.72 + swayX1, yFea1, 1.0, sway1);
+
+            // Vẽ 2 vật trong Ống 2 (chân không)
+            const yBall2 = yTop + (state.t1.ballVac / H) * travel;
+            const yFea2  = yTop + (state.t1.featherVac / H) * travel;
+            drawBall(ctx, x2 + tubeW * 0.3, yBall2, 9, '#2dd4bf');
+            drawFeather(ctx, x2 + tubeW * 0.72, yFea2, 1.0, 0);
+
+            // Đường gióng ngang so sánh độ cao khi đang rơi ở Ống 2
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(x2 + 10, yBall2);
+            ctx.lineTo(x2 + tubeW - 10, yBall2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // ---------- TAB 2: KHẢO SÁT RƠI TỰ DO (HOẠT NGHIỆM) ----------
+        function drawTab2(ctx, w, h) {
+            const padTop = 36;
+            const padBot = 36;
+            const tubeH = h - padTop - padBot;
+            const tubeW = 140;
+            const x = w / 2 - tubeW / 2;
+            const H = state.surveyHeight;
+            const travel = tubeH - 22;
+            const yTop = padTop + 12;
+
+            // Vẽ thước đo độ cao bên trái ống
+            ctx.strokeStyle = '#64748b';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            for (let m = 0; m <= H; m++) {
+                const yy = yTop + (m / H) * travel;
+                ctx.beginPath();
+                ctx.moveTo(x - 12, yy);
+                ctx.lineTo(x - 2, yy);
+                ctx.stroke();
+                ctx.fillText(`${m}m`, x - 16, yy + 3);
+            }
+
+            // Vẽ ống chân không
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+            ctx.fillRect(x, padTop, tubeW, tubeH);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, padTop, tubeW, tubeH);
+
+            // Vẽ các vệt đánh dấu hoạt nghiệm
+            state.t2.marks.forEach((m, idx) => {
+                const my = yTop + (m.y / H) * travel;
+                // Dòng kẻ mờ đánh dấu
+                ctx.strokeStyle = 'rgba(244, 185, 66, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x + 8, my);
+                ctx.lineTo(x + tubeW - 8, my);
+                ctx.stroke();
+
+                // Bóng mờ quả cầu
+                ctx.beginPath();
+                ctx.arc(x + tubeW / 2, my, 7, 0, Math.PI * 2);
+                ctx.fillStyle = idx === 0 ? 'rgba(244, 185, 66, 0.6)' : 'rgba(45, 212, 191, 0.45)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.stroke();
+
+                // Chú thích bên phải ống
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '10px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`t=${m.t.toFixed(2)}s  s=${m.y.toFixed(2)}m`, x + tubeW + 10, my + 3);
+            });
+
+            // Quả cầu hiện tại
+            const cy = yTop + (state.t2.y / H) * travel;
+            drawBall(ctx, x + tubeW / 2, cy, 9, '#f4b942');
+
+            // Đế ống
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(x - 10, padTop + tubeH, tubeW + 20, 8);
+        }
+
+        // ---------- TAB 3: SO SÁNH CÁC HÀNH TINH ----------
+        function drawTab3(ctx, w, h) {
+            const p = getSelectedPlanet();
+            const halfW = w / 2;
+            const groundH = 44;
+            const topY = 48;
+            const groundY = h - groundH;
+            const travel = groundY - topY - 12;
+            const H = state.planetHeight;
+
+            // --- Nửa trái: TRÁI ĐẤT ---
+            const gEarth = ctx.createLinearGradient(0, 0, 0, groundY);
+            gEarth.addColorStop(0, '#0c4a6e');
+            gEarth.addColorStop(1, '#0284c7');
+            ctx.fillStyle = gEarth;
+            ctx.fillRect(0, 0, halfW, groundY);
+
+            // Mặt đất xanh lá Trái Đất
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(0, groundY, halfW, groundH);
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(0, groundY, halfW, 5);
+
+            // --- Nửa phải: HÀNH TINH ĐƯỢC CHỌN ---
+            const gPlanet = ctx.createLinearGradient(halfW, 0, halfW, groundY);
+            gPlanet.addColorStop(0, p.colorTop);
+            gPlanet.addColorStop(1, p.colorBot);
+            ctx.fillStyle = gPlanet;
+            ctx.fillRect(halfW, 0, halfW, groundY);
+
+            // Mặt đất hành tinh
+            ctx.fillStyle = p.ground;
+            ctx.fillRect(halfW, groundY, halfW, groundH);
+            ctx.fillStyle = p.accent;
+            ctx.fillRect(halfW, groundY, halfW, 4);
+
+            // Sao lấp lánh nền hành tinh
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            for (let i = 0; i < 16; i++) {
+                const sx = halfW + 18 + ((i * 37) % (halfW - 36));
+                const sy = 16 + ((i * 23) % (groundY - 50));
+                ctx.beginPath();
+                ctx.arc(sx, sy, (i % 3 === 0) ? 1.8 : 1.0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Vách ngăn giữa
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(halfW, 0);
+            ctx.lineTo(halfW, h);
+            ctx.stroke();
+
+            // Tiêu đề
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('TRÁI ĐẤT', halfW / 2, 24);
+            ctx.fillText(p.name.toUpperCase(), halfW + halfW / 2, 24);
+
+            ctx.font = '11px JetBrains Mono, monospace';
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillText(`g = 9.81 m/s²`, halfW / 2, 40);
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText(`g = ${p.g.toFixed(2)} m/s²`, halfW + halfW / 2, 40);
+
+            // Vẽ 2 quả cầu chuẩn đang rơi
+            const ye = topY + (state.t3.yEarth / H) * travel;
+            const yp = topY + (state.t3.yPlanet / H) * travel;
+            drawBall(ctx, halfW / 2, ye, 12, '#38bdf8');
+            drawBall(ctx, halfW + halfW / 2, yp, 12, '#f4b942');
+
+            // Hiển thị thời gian rơi dưới mặt đất
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.fillStyle = '#ffffff';
+            if (state.t3.tEndEarth !== null) {
+                ctx.fillText(`⏱ ${state.t3.tEndEarth.toFixed(2)} s`, halfW / 2, groundY + 26);
+            }
+            if (state.t3.tEndPlanet !== null) {
+                ctx.fillText(`⏱ ${state.t3.tEndPlanet.toFixed(2)} s`, halfW + halfW / 2, groundY + 26);
+            }
+        }
+
+        // ============================================================
+        // VẼ ĐỒ THỊ BÊN PHẢI
+        // ============================================================
+        function drawGraph() {
+            const w = graphCanvas.parentElement.clientWidth;
+            const h = graphCanvas.parentElement.clientHeight;
+            const ctx = graphCtx;
+            ctx.clearRect(0, 0, w, h);
+
+            const pad = { l: 32, r: 12, t: 14, b: 22 };
+            const gw = Math.max(10, w - pad.l - pad.r);
+            const gh = Math.max(10, h - pad.t - pad.b);
+
+            // Trục tọa độ
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.l, pad.t);
+            ctx.lineTo(pad.l, pad.t + gh);
+            ctx.lineTo(pad.l + gw, pad.t + gh);
+            ctx.stroke();
+
+            const plotLine = (data, getX, getY, maxX, maxY, color) => {
+                if (data.length < 2) return;
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                data.forEach((pt, i) => {
+                    const px = pad.l + (getX(pt) / maxX) * gw;
+                    const py = pad.t + gh - (getY(pt) / maxY) * gh;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+            };
+
+            if (state.tab === 1) {
+                const maxT = Math.max(1.5, state.t + 0.1);
+                const maxV = Math.max(7, state.gEarth * Math.sqrt(2 * state.tubeHeight / state.gEarth) * 1.1);
+                plotLine(state.t1.history, p => p.t, p => p.vVac, maxT, maxV, '#2dd4bf');
+                plotLine(state.t1.history, p => p.t, p => p.vBallAir, maxT, maxV, '#38bdf8');
+                plotLine(state.t1.history, p => p.t, p => p.vFeatherAir, maxT, maxV, '#fb923c');
+            } else if (state.tab === 2) {
+                const maxT = Math.max(1.0, Math.sqrt(2 * state.surveyHeight / state.gEarth) * 1.05);
+                const maxV = Math.max(8, state.gEarth * maxT);
+                plotLine(state.t2.history, p => p.t, p => p.v, maxT, maxV, '#f4b942');
+            } else {
+                const p = getSelectedPlanet();
+                const maxT = Math.max(2.0, Math.sqrt(2 * state.planetHeight / Math.min(state.gEarth, p.g)) * 1.05);
+                const maxV = Math.max(10, Math.max(state.gEarth, p.g) * Math.sqrt(2 * state.planetHeight / Math.max(state.gEarth, p.g)) * 1.15);
+                plotLine(state.t3.history, pt => pt.t, pt => pt.vEarth, maxT, maxV, '#38bdf8');
+                plotLine(state.t3.history, pt => pt.t, pt => pt.vPlanet, maxT, maxV, '#f4b942');
+            }
+        }
+
+        // Vẽ đồ thị quãng đường s(t) trong modal Báo cáo (dùng chung cho cả 3 tab)
+        function drawReportDistanceGraph() {
+            const canvas = document.getElementById('reportDistanceCanvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(1, rect.width * dpr);
+            canvas.height = Math.max(1, rect.height * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const pad = { l: 38, r: 16, t: 18, b: 26 };
+            const gw = Math.max(10, w - pad.l - pad.r);
+            const gh = Math.max(10, h - pad.t - pad.b);
+
+            // Lưới ngang mờ
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const gy = pad.t + gh - (i / 4) * gh;
+                ctx.beginPath();
+                ctx.moveTo(pad.l, gy);
+                ctx.lineTo(pad.l + gw, gy);
+                ctx.stroke();
+            }
+
+            // Trục tọa độ
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+            ctx.beginPath();
+            ctx.moveTo(pad.l, pad.t);
+            ctx.lineTo(pad.l, pad.t + gh);
+            ctx.lineTo(pad.l + gw, pad.t + gh);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.fillText('s (m)', pad.l + 4, pad.t + 8);
+            ctx.fillText('t (s)', pad.l + gw - 28, pad.t + gh - 6);
+
+            const plotLine = (data, getX, getY, maxX, maxY, color) => {
+                if (!data || data.length < 2) return;
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                data.forEach((pt, i) => {
+                    const px = pad.l + (getX(pt) / maxX) * gw;
+                    const py = pad.t + gh - (getY(pt) / maxY) * gh;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+            };
+
+            if (state.tab === 1) {
+                const maxT = Math.max(1.5, state.t + 0.1);
+                const maxS = state.tubeHeight;
+                plotLine(state.t1.history, p => p.t, p => p.sVac ?? 0, maxT, maxS, '#2dd4bf');
+                plotLine(state.t1.history, p => p.t, p => p.sBallAir ?? 0, maxT, maxS, '#38bdf8');
+                plotLine(state.t1.history, p => p.t, p => p.sFeatherAir ?? 0, maxT, maxS, '#fb923c');
+            } else if (state.tab === 2) {
+                const maxT = Math.max(1.0, Math.sqrt(2 * state.surveyHeight / state.gEarth) * 1.05);
+                const maxS = state.surveyHeight;
+                plotLine(state.t2.history, p => p.t, p => p.y, maxT, maxS, '#f4b942');
+            } else {
+                const p = getSelectedPlanet();
+                const maxT = Math.max(2.0, Math.sqrt(2 * state.planetHeight / Math.min(state.gEarth, p.g)) * 1.05);
+                const maxS = state.planetHeight;
+                plotLine(state.t3.history, pt => pt.t, pt => pt.yEarth, maxT, maxS, '#38bdf8');
+                plotLine(state.t3.history, pt => pt.t, pt => pt.yPlanet, maxT, maxS, '#f4b942');
+            }
+        }
+
+        // ============================================================
+        // MODAL BÁO CÁO & THÔNG SỐ
+        // ============================================================
+        function openModal(type) {
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            if (type === 'report') {
+                title.textContent = '📄 BÁO CÁO KẾT QUẢ THÍ NGHIỆM';
+                const reportGraphBlock = `
+                    <div class="mt-3 p-2.5 rounded-xl bg-slate-900/75 border border-sky-400/30">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#f4b942]">Đồ thị quãng đường s(t)</span>
+                            <span class="font-mono-num text-[10px] text-slate-400">m – s</span>
+                        </div>
+                        <canvas id="reportDistanceCanvas" class="w-full h-36 block rounded-lg bg-[#0e1b2a] border border-slate-700/60"></canvas>
+                    </div>
+                `;
+                if (state.tab === 1) {
+                    body.innerHTML = `
+                        <p><strong>Thí nghiệm 1:</strong> So sánh sự rơi trong không khí (Ống 1) và trong chân không (Ống 2) từ độ cao <span class="font-mono-num text-[#f4b942]">H = ${state.tubeHeight.toFixed(1)} m</span>.</p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Bi chì (Ống 1): <span class="font-mono-num text-sky-300">${state.t1.tEndBallAir ? state.t1.tEndBallAir.toFixed(2)+' s' : 'Chưa hoàn tất'}</span></li>
+                            <li>Lông vũ (Ống 1): <span class="font-mono-num text-orange-300">${state.t1.tEndFeatherAir ? state.t1.tEndFeatherAir.toFixed(2)+' s' : 'Chưa hoàn tất'}</span></li>
+                            <li>Cả hai vật (Ống 2 – chân không): <span class="font-mono-num text-[#2dd4bf]">${state.t1.tEndVac ? state.t1.tEndVac.toFixed(2)+' s' : 'Chưa hoàn tất'}</span></li>
+                        </ul>
+                        ${reportGraphBlock}
+                        <p class="text-emerald-300 font-semibold mt-2">→ Kết luận: Nếu loại bỏ được lực cản của không khí, mọi vật nặng nhẹ đều rơi xuống như nhau.</p>
+                    `;
+                } else if (state.tab === 2) {
+                    const rows = state.t2.marks.map((m, idx) => `
+                        <tr class="hover:bg-sky-900/25">
+                            <td class="py-1 font-semibold text-sky-300">${idx}</td>
+                            <td class="py-1">${m.t.toFixed(2)}</td>
+                            <td class="py-1">${m.y.toFixed(2)}</td>
+                            <td class="py-1 text-[#f4b942]">+${m.ds.toFixed(2)}</td>
+                            <td class="py-1 text-[#2dd4bf]">${m.v.toFixed(2)}</td>
+                        </tr>
+                    `).join('');
+                    body.innerHTML = `
+                        <p><strong>Thí nghiệm 2:</strong> Khảo sát rơi tự do từ độ cao <span class="font-mono-num text-[#f4b942]">H = ${state.surveyHeight} m</span>.</p>
+                        <p>Đã ghi nhận <strong>${state.t2.marks.length}</strong> vệt hoạt nghiệm với chu kì <span class="font-mono-num text-[#2dd4bf]">Δt = ${state.strobeDt.toFixed(2)} s</span>.</p>
+                        <div class="rounded-xl border border-sky-400/30 bg-slate-900/70 overflow-hidden mt-2">
+                            <table class="w-full text-center font-mono-num text-[11px]">
+                                <thead class="bg-sky-900/60 text-sky-200">
+                                    <tr>
+                                        <th class="py-1.5">Lần</th>
+                                        <th>t (s)</th>
+                                        <th>s (m)</th>
+                                        <th>Δs (m)</th>
+                                        <th>v (m/s)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-700/50 text-slate-200">
+                                    ${rows}
+                                </tbody>
+                            </table>
+                        </div>
+                        ${reportGraphBlock}
+                        <p class="text-emerald-300 font-semibold mt-2">→ Quãng đường tăng theo hàm bậc 2 của thời gian (s = ½·g·t²), vận tốc tăng tuyến tính (v = g·t).</p>
+                    `;
+                } else {
+                    const p = getSelectedPlanet();
+                    body.innerHTML = `
+                        <p><strong>Thí nghiệm 3:</strong> So sánh rơi tự do từ độ cao <span class="font-mono-num text-[#f4b942]">H = ${state.planetHeight} m</span>.</p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Trái Đất (g = 9.81 m/s²): <span class="font-mono-num text-sky-300">${state.t3.tEndEarth ? state.t3.tEndEarth.toFixed(2)+' s' : 'Chưa chạm đất'}</span></li>
+                            <li>${p.name} (g = ${p.g} m/s²): <span class="font-mono-num text-[#2dd4bf]">${state.t3.tEndPlanet ? state.t3.tEndPlanet.toFixed(2)+' s' : 'Chưa chạm đất'}</span></li>
+                        </ul>
+                        ${reportGraphBlock}
+                    `;
+                }
+            } else {
+                title.textContent = '🧮 CÔNG THỨC & THÔNG SỐ LÍ THUYẾT';
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono-num">
+                        <div class="p-2.5 rounded-xl bg-slate-800/80 border border-sky-400/30">
+                            <div class="text-sky-300 font-bold mb-1">Vận tốc tức thời</div>
+                            <div class="text-base text-[#f4b942]">v = g · t</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-800/80 border border-sky-400/30">
+                            <div class="text-sky-300 font-bold mb-1">Quãng đường rơi</div>
+                            <div class="text-base text-[#f4b942]">s = ½ · g · t²</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-800/80 border border-sky-400/30">
+                            <div class="text-sky-300 font-bold mb-1">Thời gian chạm đất</div>
+                            <div class="text-base text-[#2dd4bf]">t = √(2H / g)</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-800/80 border border-sky-400/30">
+                            <div class="text-sky-300 font-bold mb-1">Hệ thức độc lập</div>
+                            <div class="text-base text-[#2dd4bf]">v² = 2 · g · s</div>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            if (type === 'report') {
+                requestAnimationFrame(drawReportDistanceGraph);
+            }
+        }
+
+        function hideModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function closeModal(e) {
+            if (e.target.id === 'modal-overlay') hideModal();
+        }
+
+        // ============================================================
+        // VÒNG LẶP ANIMATION CHÍNH
+        // ============================================================
+        function animate(now) {
+            // Luôn cập nhật chuyển động hỗn loạn của các phân tử khí ở Tab 1
+            if (state.tab === 1) {
+                const dtGas = 0.016;
+                for (let i = 0; i < airParticles.length; i++) {
+                    const p = airParticles[i];
+                    p.x += p.vx * dtGas;
+                    p.y += p.vy * dtGas;
+                    if (p.x < 0.02) { p.x = 0.02; p.vx = Math.abs(p.vx); }
+                    if (p.x > 0.98) { p.x = 0.98; p.vx = -Math.abs(p.vx); }
+                    if (p.y < 0.02) { p.y = 0.02; p.vy = Math.abs(p.vy); }
+                    if (p.y > 0.98) { p.y = 0.98; p.vy = -Math.abs(p.vy); }
+                }
+            }
+
+            if (state.running) {
+                const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+                state.lastFrameTime = now;
+                stepPhysics(dt);
+                render();
+            } else if (state.tab === 1) {
+                render();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            updateTabUI();
+            resizeCanvases();
+            resetSim();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

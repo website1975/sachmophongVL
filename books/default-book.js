@@ -332,8 +332,8 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 6 bài mô phỏng / trang HTML",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
+    "subtitle": "Thư mục vatly10 • 8 bài mô phỏng / trang HTML",
+       "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -361,7 +361,7 @@ window.DEFAULT_EBOOKS = [
         "id": "book-vatly10-p002",
         "chapterId": "book-vatly10-ch1",
         "title": "Mô phỏng Tốc độ và Vận tốc",
-        "src": "vatly10/chuong2/1_phanbietrocdovavantoc.html"
+        "src": "vatly10/chuong2/2_phanbietrocdovavantoc.html"
       },
       {
         "id": "book-vatly10-p003",
@@ -377,12 +377,24 @@ window.DEFAULT_EBOOKS = [
       },
       {
         "id": "book-vatly10-p005",
-        "chapterId": "book-vatly10-ch2",
-        "title": "Định Luật II Newton",
-        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+        "chapterId": "book-vatly10-ch1",
+        "title": "Mô Phỏng Chuyển Động Biến Đổi Đều",
+        "src": "vatly10/chuong2/5_biendoideu.html"
       },
       {
         "id": "book-vatly10-p006",
+        "chapterId": "book-vatly10-ch1",
+        "title": "Mô Phỏng Thí Nghiệm Rơi Tự Do",
+        "src": "vatly10/chuong2/6_chuyendongroitudo.html"
+      },
+      {
+        "id": "book-vatly10-p007",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Động Lực Học - Định Luật II Newton",
+        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+      },
+      {
+        "id": "book-vatly10-p008",
         "chapterId": "book-vatly10-ch2",
         "title": "Đặc điểm của lực ma sát trượt",
         "src": "vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html"

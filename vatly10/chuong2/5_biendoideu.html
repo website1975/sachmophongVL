@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảo Tàng Vật Lí - Mô Phỏng Chuyển Động Biến Đổi Đều</title>
+  <!-- Tailwind CSS -->
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-blueprint: #152536;
+      --accent-amber: #f4b942;
+      --accent-teal: #2dd4bf;
+      --accent-blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-blueprint);
+      background-image:
+        linear-gradient(rgba(86, 134, 178, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(86, 134, 178, 0.1) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2eef7;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Glassmorphism panel */
+    .glass-panel {
+      background: rgba(29, 49, 71, 0.85);
+      border: 1px solid rgba(86, 134, 178, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Header Slanted Polygons */
+    .banner-left-clip {
+      background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+    }
+
+    .banner-right-clip {
+      background-color: #e2eef7;
+      clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%);
+      margin-left: -24px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(15, 29, 46, 0.9);
+      border: 1px solid rgba(86, 134, 178, 0.45);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.6);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.6);
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(19, 41, 66, 0.5);
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(86, 134, 178, 0.55);
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    /* Tab Active Glow */
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(37, 117, 184, 0.9), rgba(52, 181, 166, 0.85));
+      color: #ffffff;
+      border-color: #2dd4bf;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.3);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ==================== HEADER (BẢO TÀNG VẬT LÍ) ==================== -->
+  <header class="relative w-full bg-[#132942] border-b border-[#2c527a] shadow-lg shrink-0 z-20">
+    <!-- Floating Shield Logo -->
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 z-30 pointer-events-none">
+      <svg width="64" height="72" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg">
+        <!-- Shield Base -->
+        <path d="M50 4 L92 18 V54 C92 80 72 99 50 108 C28 99 8 80 8 54 V18 Z" fill="#132942" stroke="#f4b942" stroke-width="4.5"/>
+        <path d="M50 10 L86 22 V53 C86 75 68 92 50 101 C32 92 14 75 14 53 V22 Z" fill="#1c3b5e" stroke="#f4b942" stroke-width="1.2" opacity="0.9"/>
+        <!-- Top text -->
+        <text x="50" y="25" text-anchor="middle" fill="#f4b942" font-size="8.2" font-weight="800" font-family="Inter, sans-serif">BẢO TÀNG VẬT LÍ</text>
+        <!-- Atom Graphic -->
+        <g transform="translate(50, 56)">
+          <circle cx="0" cy="0" r="5" fill="#f4b942"/>
+          <ellipse cx="0" cy="0" rx="22" ry="8.5" fill="none" stroke="#f4b942" stroke-width="2.4" transform="rotate(0)"/>
+          <ellipse cx="0" cy="0" rx="22" ry="8.5" fill="none" stroke="#f4b942" stroke-width="2.4" transform="rotate(60)"/>
+          <ellipse cx="0" cy="0" rx="22" ry="8.5" fill="none" stroke="#f4b942" stroke-width="2.4" transform="rotate(120)"/>
+        </g>
+        <!-- Bottom text -->
+        <text x="50" y="88" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="700" font-family="Inter, sans-serif">MÔ PHỎNG</text>
+        <text x="50" y="96" text-anchor="middle" fill="#f4b942" font-size="7" font-weight="800" font-family="Inter, sans-serif">THÍ NGHIỆM</text>
+      </svg>
+    </div>
+
+    <!-- 12-column Header Grid -->
+    <div class="grid grid-cols-12 w-full">
+      <!-- Left 8 columns -->
+      <div class="col-span-12 md:col-span-8 flex flex-col">
+        <div class="banner-left-clip pl-[84px] pr-10 py-1.5 flex items-center">
+          <h1 class="text-white font-extrabold text-sm sm:text-base lg:text-lg tracking-wide uppercase leading-tight truncate">
+            CHƯƠNG 2: ĐỘNG HỌC - CHUYỂN ĐỘNG BIẾN ĐỔI ĐỀU
+          </h1>
+        </div>
+        <div class="pl-[84px] pr-4 py-1 flex items-center justify-between gap-2">
+          <p class="text-[11px] sm:text-xs text-[#c5dcf0] font-medium truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10
+          </p>
+          <!-- 3 Main Tabs integrated cleanly right below banner -->
+          <nav class="flex items-center gap-1.5" aria-label="Chọn mô phỏng">
+            <button data-tab="car" class="tab-btn active px-2.5 py-0.5 rounded-md text-[11px] font-semibold border border-[#3c6894] bg-[#1a334e] text-[#cfe4f7] hover:text-white cursor-pointer">
+              1. Ô tô nhanh dần đều
+            </button>
+            <button data-tab="runner" class="tab-btn px-2.5 py-0.5 rounded-md text-[11px] font-semibold border border-[#3c6894] bg-[#1a334e] text-[#cfe4f7] hover:text-white cursor-pointer">
+              2. VĐV chậm dần đều
+            </button>
+            <button data-tab="rabbit" class="tab-btn px-2.5 py-0.5 rounded-md text-[11px] font-semibold border border-[#3c6894] bg-[#1a334e] text-[#cfe4f7] hover:text-white cursor-pointer">
+              3. Bài tập: Thỏ & Đồ thị v-t
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right 4 columns -->
+      <div class="hidden md:flex md:col-span-4 flex-col">
+        <div class="banner-right-clip pl-8 pr-4 py-1.5 flex items-center justify-end">
+          <span class="text-[#132942] font-bold text-[11px] tracking-wider uppercase truncate">
+            VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <div class="px-4 py-1 flex items-center justify-end">
+          <span id="header-exp-title" class="text-[#f4b942] font-bold text-xs sm:text-[13px] truncate">
+            Mô phỏng ô tô chuyển động nhanh dần đều
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE (3 COLUMNS) ==================== -->
+  <main class="flex-1 min-h-0 p-2.5 sm:p-3 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 overflow-hidden">
+
+    <!-- LEFT COLUMN (3 cols): Apparatus & Theory Explanation -->
+    <aside class="lg:col-span-3 flex flex-col gap-2.5 min-h-0 overflow-hidden">
+      <!-- Lab Equipment Card -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[#f4b942] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+            Dụng cụ thí nghiệm
+          </h2>
+          <span id="lab-code" class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-[#132942] text-[#2dd4bf] border border-[#2dd4bf]/30">LAB-02A</span>
+        </div>
+        <ul id="equipment-list" class="space-y-1.5 text-xs">
+          <!-- Filled by JS -->
+        </ul>
+      </div>
+
+      <!-- Theory / Phenomenon Explanation (Scrollable) -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col flex-1 min-h-0">
+        <h2 class="text-[#38bdf8] font-bold text-xs uppercase tracking-wider mb-2 shrink-0 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="explanation-title">Giải thích hiện tượng</span>
+        </h2>
+        <div id="explanation-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1.5 space-y-2 text-xs text-[#cfe0ef] leading-relaxed">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER COLUMN (6 cols): Simulation Monitor -->
+    <section class="lg:col-span-6 flex flex-col min-h-0">
+      <div class="flex-1 min-h-0 glass-panel rounded-2xl p-2.5 flex flex-col shadow-2xl border border-[#3e6a96]/60">
+        <!-- Monitor Top Bezel -->
+        <div class="flex items-center justify-between px-2 pb-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+            <span id="stage-label" class="ml-2 text-[11px] font-mono-num text-[#9ab9d6]">STAGE :: CAR_ACCELERATION</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono-num">
+            <span id="status-badge" class="px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-200 border border-slate-500/40">Sẵn sàng</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvas-wrapper" class="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-[#0e1c2b] border border-[#2c527a]">
+          <canvas id="simCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Overlay Timer & Velocity Badge (top-right inside monitor) -->
+          <div class="absolute top-2.5 right-2.5 bg-[#0f1f30]/85 backdrop-blur border border-[#3d6a96]/60 rounded-lg px-2.5 py-1.5 flex items-center gap-3 pointer-events-none">
+            <div>
+              <div class="text-[9px] uppercase text-[#88adc9] font-semibold">Thời gian <span class="normal-case font-mono-num">t</span></div>
+              <div id="overlay-t" class="font-mono-num text-sm font-bold text-[#f4b942]">0.00 s</div>
+            </div>
+            <div class="w-px h-6 bg-[#3d6a96]/50"></div>
+            <div>
+              <div class="text-[9px] uppercase text-[#88adc9] font-semibold">Vận tốc <span class="normal-case font-mono-num">v</span></div>
+              <div id="overlay-v" class="font-mono-num text-sm font-bold text-[#2dd4bf]">0.00 m/s</div>
+            </div>
+          </div>
+
+          <!-- Toggle Ghost Trails button (for Tabs 1 & 2) -->
+          <div id="stage-options" class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+            <label class="flex items-center gap-1.5 bg-[#0f1f30]/85 border border-[#3d6a96]/60 rounded-lg px-2 py-1 text-[10px] text-[#cfe4f7] cursor-pointer hover:border-[#2dd4bf]">
+              <input id="toggle-trails" type="checkbox" checked class="accent-[#2dd4bf] w-3 h-3" />
+              <span>Hiện lưu vết Δt</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Monitor Stand Illusion -->
+        <div class="flex flex-col items-center pt-1.5 shrink-0">
+          <div class="w-24 h-1.5 rounded-t bg-gradient-to-b from-[#3d6185] to-[#1d334a]"></div>
+          <div class="w-40 h-1 rounded-full bg-[#243d57] border border-[#3e648a]/40"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (3 cols): Real-time Measurements & Graphs -->
+    <aside class="lg:col-span-3 flex flex-col gap-2.5 min-h-0 overflow-hidden">
+      <!-- Real-time Metrics -->
+      <div class="glass-panel rounded-2xl p-3 shrink-0">
+        <h2 class="text-[#2dd4bf] font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Thông số đo lường
+        </h2>
+        <div class="grid grid-cols-2 gap-1.5 font-mono-num">
+          <div class="bg-[#132942]/80 rounded-lg px-2 py-1.5 border border-[#2c527a]/60">
+            <div class="text-[9px] text-[#88adc9] font-sans uppercase">Vận tốc <span class="normal-case font-mono-num">v</span></div>
+            <div id="metric-v" class="text-sm font-bold text-[#2dd4bf]">0.00 m/s</div>
+          </div>
+          <div class="bg-[#132942]/80 rounded-lg px-2 py-1.5 border border-[#2c527a]/60">
+            <div class="text-[9px] text-[#88adc9] font-sans uppercase">Gia tốc <span class="normal-case font-mono-num">a</span></div>
+            <div id="metric-a" class="text-sm font-bold text-[#f4b942]">0.00 m/s²</div>
+          </div>
+          <div class="bg-[#132942]/80 rounded-lg px-2 py-1.5 border border-[#2c527a]/60">
+            <div class="text-[9px] text-[#88adc9] font-sans uppercase">Độ dịch chuyển <span class="normal-case font-mono-num">d</span></div>
+            <div id="metric-d" class="text-sm font-bold text-[#38bdf8]">0.00 m</div>
+          </div>
+          <div class="bg-[#132942]/80 rounded-lg px-2 py-1.5 border border-[#2c527a]/60">
+            <div class="text-[9px] text-[#88adc9] font-sans uppercase">Quãng đường <span class="normal-case font-mono-num">s</span></div>
+            <div id="metric-s" class="text-sm font-bold text-[#a78bfa]">0.00 m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphs Container -->
+      <div class="glass-panel rounded-2xl p-3 flex-1 min-h-0 flex flex-col gap-2">
+        <!-- v-t Graph -->
+        <div class="flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-[#2dd4bf]">Đồ thị vận tốc v(t)</span>
+            <span class="text-[10px] font-mono-num text-[#88adc9]">(m/s - s)</span>
+          </div>
+          <div class="flex-1 min-h-0 rounded-lg overflow-hidden bg-[#0e1c2b] border border-[#2c527a]">
+            <canvas id="graphVT" class="block w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- d-t Graph (Tabs 1 & 2) OR Exercise Quiz Box (Tab 3) -->
+        <div id="second-panel-dt" class="flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-[#38bdf8]">Đồ thị độ dịch chuyển d(t)</span>
+            <span class="text-[10px] font-mono-num text-[#88adc9]">(m - s)</span>
+          </div>
+          <div class="flex-1 min-h-0 rounded-lg overflow-hidden bg-[#0e1c2b] border border-[#2c527a]">
+            <canvas id="graphDT" class="block w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- Exercise Check Panel (Visible only in Tab 3) -->
+        <div id="rabbit-quiz-panel" class="hidden flex-1 min-h-0 flex flex-col overflow-y-auto custom-scroll pr-1">
+          <div class="text-[11px] font-bold text-[#f4b942] mb-1">Câu hỏi b) Quãng đường & Độ dịch chuyển</div>
+          <p class="text-[10px] text-[#b9d4ec] mb-2">Chọn mốc thời gian để xem nhanh hoặc tự tính rồi kiểm tra:</p>
+          <div class="grid grid-cols-4 gap-1 mb-2">
+            <button data-jump="2" class="rabbit-jump-btn px-1 py-1 rounded bg-[#1a334e] hover:bg-[#2575b8] text-[10px] font-mono-num font-bold border border-[#3c6894] cursor-pointer">t=2s</button>
+            <button data-jump="4" class="rabbit-jump-btn px-1 py-1 rounded bg-[#1a334e] hover:bg-[#2575b8] text-[10px] font-mono-num font-bold border border-[#3c6894] cursor-pointer">t=4s</button>
+            <button data-jump="7" class="rabbit-jump-btn px-1 py-1 rounded bg-[#1a334e] hover:bg-[#2575b8] text-[10px] font-mono-num font-bold border border-[#3c6894] cursor-pointer">t=7s</button>
+            <button data-jump="10" class="rabbit-jump-btn px-1 py-1 rounded bg-[#1a334e] hover:bg-[#2575b8] text-[10px] font-mono-num font-bold border border-[#3c6894] cursor-pointer">t=10s</button>
+          </div>
+          <div class="bg-[#132942]/85 border border-[#2c527a] rounded-lg p-2 space-y-1 text-[10.5px] font-mono-num">
+            <div class="flex justify-between"><span class="text-[#88adc9]">Sau 2s:</span><span class="text-[#2dd4bf]">s = 2 m, d = 2 m</span></div>
+            <div class="flex justify-between"><span class="text-[#88adc9]">Sau 4s:</span><span class="text-[#2dd4bf]">s = 6 m, d = 6 m</span></div>
+            <div class="flex justify-between"><span class="text-[#88adc9]">Sau 7s:</span><span class="text-[#2dd4bf]">s = 10.5 m, d = 10.5 m</span></div>
+            <div class="flex justify-between"><span class="text-[#88adc9]">Sau 10s:</span><span class="text-[#f4b942]">s = 12 m, d = 9 m</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== BOTTOM CONTROL BAR (1 SINGLE ROW) ==================== -->
+  <footer class="w-full shrink-0 bg-[#132942] border-t border-[#2c527a] px-3 py-2 flex items-center justify-between gap-3 flex-nowrap overflow-x-auto custom-scroll">
+    <!-- Left Cluster: Playback Buttons -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-start" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer flex items-center gap-1 transition">
+        ▶ BẮT ĐẦU
+      </button>
+      <button id="btn-pause" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-[#132942] shadow cursor-pointer flex items-center gap-1 transition">
+        ⏸ DỪNG
+      </button>
+      <button id="btn-reset" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-600 hover:bg-slate-500 text-white shadow cursor-pointer flex items-center gap-1 transition">
+        ↻ ĐẶT LẠI
+      </button>
+    </div>
+
+    <!-- Middle Cluster: Dynamic Sliders -->
+    <div id="sliders-container" class="flex items-center gap-4 shrink-0 px-2">
+      <!-- v0 Slider -->
+      <div class="flex items-center gap-2">
+        <label for="slider-v0" class="text-xs font-semibold text-[#cfe4f7] whitespace-nowrap">v₀:</label>
+        <input id="slider-v0" type="range" min="0" max="10" step="0.5" value="0" class="w-24" />
+        <span id="val-v0" class="font-mono-num text-xs font-bold text-[#f4b942] w-14 text-right">0.0 m/s</span>
+      </div>
+      <!-- a Slider -->
+      <div class="flex items-center gap-2">
+        <label for="slider-a" class="text-xs font-semibold text-[#cfe4f7] whitespace-nowrap">a:</label>
+        <input id="slider-a" type="range" min="0.5" max="5" step="0.5" value="2" class="w-24" />
+        <span id="val-a" class="font-mono-num text-xs font-bold text-[#f4b942] w-16 text-right">2.0 m/s²</span>
+      </div>
+      <!-- dt Slider -->
+      <div class="flex items-center gap-2">
+        <label for="slider-dt" class="text-xs font-semibold text-[#cfe4f7] whitespace-nowrap">Δt ghi vết:</label>
+        <input id="slider-dt" type="range" min="0.5" max="2" step="0.5" value="1" class="w-20" />
+        <span id="val-dt" class="font-mono-num text-xs font-bold text-[#2dd4bf] w-10 text-right">1.0 s</span>
+      </div>
+    </div>
+
+    <!-- Rabbit Slider (shown only in Tab 3) -->
+    <div id="rabbit-slider-container" class="hidden items-center gap-3 shrink-0 px-2">
+      <span class="text-xs font-semibold text-[#cfe4f7] whitespace-nowrap">Kéo thời gian t:</span>
+      <input id="slider-rabbit-t" type="range" min="0" max="10" step="0.05" value="0" class="w-48" />
+      <span id="val-rabbit-t" class="font-mono-num text-xs font-bold text-[#f4b942] w-12">0.00 s</span>
+    </div>
+
+    <!-- Right Cluster: Report & Formula Modals -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-report" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1f4269] hover:bg-[#2a588a] text-[#e2eef7] border border-[#3e6a96] cursor-pointer transition">
+        📄 BÁO CÁO
+      </button>
+      <button id="btn-formulas" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1f4269] hover:bg-[#2a588a] text-[#f4b942] border border-[#f4b942]/40 cursor-pointer transition">
+        🧮 THÔNG SỐ
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL POPUP (REPORT / FORMULAS) ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-[#3e6a96] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-[#132942] border-b border-[#2c527a]">
+        <h3 id="modal-title" class="text-sm font-bold text-[#f4b942] uppercase tracking-wider">Báo cáo kết quả đo</h3>
+        <button id="modal-close" class="w-7 h-7 rounded-lg bg-[#1d3b5a] hover:bg-rose-600 text-white font-bold flex items-center justify-center cursor-pointer transition">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto custom-scroll text-xs sm:text-sm text-[#dbeaf7] space-y-3">
+        <!-- Dynamic Content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIMULATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- DOM Elements ----------
+      const simCanvas = document.getElementById('simCanvas');
+      const simCtx = simCanvas.getContext('2d');
+      const vtCanvas = document.getElementById('graphVT');
+      const vtCtx = vtCanvas.getContext('2d');
+      const dtCanvas = document.getElementById('graphDT');
+      const dtCtx = dtCanvas.getContext('2d');
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const headerExpTitle = document.getElementById('header-exp-title');
+      const labCodeEl = document.getElementById('lab-code');
+      const equipmentListEl = document.getElementById('equipment-list');
+      const explanationTitleEl = document.getElementById('explanation-title');
+      const explanationContentEl = document.getElementById('explanation-content');
+      const stageLabelEl = document.getElementById('stage-label');
+      const statusBadgeEl = document.getElementById('status-badge');
+      const stageOptionsEl = document.getElementById('stage-options');
+      const toggleTrailsEl = document.getElementById('toggle-trails');
+
+      const overlayT = document.getElementById('overlay-t');
+      const overlayV = document.getElementById('overlay-v');
+      const metricV = document.getElementById('metric-v');
+      const metricA = document.getElementById('metric-a');
+      const metricD = document.getElementById('metric-d');
+      const metricS = document.getElementById('metric-s');
+
+      const slidersContainer = document.getElementById('sliders-container');
+      const rabbitSliderContainer = document.getElementById('rabbit-slider-container');
+      const sliderV0 = document.getElementById('slider-v0');
+      const sliderA = document.getElementById('slider-a');
+      const sliderDT = document.getElementById('slider-dt');
+      const valV0 = document.getElementById('val-v0');
+      const valA = document.getElementById('val-a');
+      const valDT = document.getElementById('val-dt');
+      const sliderRabbitT = document.getElementById('slider-rabbit-t');
+      const valRabbitT = document.getElementById('val-rabbit-t');
+
+      const secondPanelDT = document.getElementById('second-panel-dt');
+      const rabbitQuizPanel = document.getElementById('rabbit-quiz-panel');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnPause = document.getElementById('btn-pause');
+      const btnReset = document.getElementById('btn-reset');
+      const btnReport = document.getElementById('btn-report');
+      const btnFormulas = document.getElementById('btn-formulas');
+
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const modalClose = document.getElementById('modal-close');
+
+      // ---------- Simulation State ----------
+      const state = {
+        tab: 'car', // 'car' | 'runner' | 'rabbit'
+        running: false,
+        t: 0,
+        lastTimestamp: 0,
+        maxTime: 5,
+        // Kinematic parameters
+        v0: 0,
+        a: 2,
+        dtStep: 1.0,
+        // Real-time values
+        v: 0,
+        d: 0,
+        s: 0,
+        wheelAngle: 0,
+        runPhase: 0,
+        // History & Ghost Trails
+        records: [],       // [{ t, v, d, s }]
+        nextTrailT: 0,
+        graphPoints: [],   // [{ t, v, d }]
+        showTrails: true
+      };
+
+      // Tab Configurations
+      const TAB_CONFIG = {
+        car: {
+          headerTitle: 'Mô phỏng ô tô chuyển động nhanh dần đều',
+          labCode: 'LAB-02A',
+          stageLabel: 'STAGE :: CAR_ACCELERATION',
+          maxTime: 5.0,
+          v0: { min: 0, max: 6, step: 0.5, val: 0 },
+          a: { min: 0.5, max: 4, step: 0.5, val: 2 },
+          equipment: [
+            'Xe ô tô mô hình có cảm biến bánh xe',
+            'Cột đèn tín hiệu giao thông (mốc t = 0)',
+            'Đường ray chia vạch khoảng cách (mét)',
+            'Bộ ghi vết vị trí theo chu kì Δt'
+          ],
+          explanationTitle: 'Giải thích hiện tượng (Nhanh dần đều)',
+          explanationHTML: `
+            <p><strong class="text-[#f4b942]">Đặc điểm:</strong> Ô tô bắt đầu chuyển động khi đèn xanh bật sáng. Vận tốc tăng đều theo thời gian nên gia tốc <span class="font-mono-num text-[#2dd4bf]">a &gt; 0</span> (cùng chiều với <span class="font-mono-num">v</span>).</p>
+            <p><strong class="text-[#38bdf8]">Quy luật quãng đường:</strong> Quan sát các <span class="text-white font-semibold">vệt mờ lưu vết</span> sau mỗi khoảng thời gian <span class="font-mono-num">Δt</span> bằng nhau, ta thấy khoảng cách giữa hai vệt liên tiếp <span class="text-[#f4b942] font-semibold">ngày càng dãn rộng</span> vì xe chạy ngày càng nhanh.</p>
+            <div class="bg-[#132942] rounded-lg p-2 border border-[#2c527a] font-mono-num text-[11px] space-y-1">
+              <div class="text-[#f4b942] font-semibold">a = (v - v₀) / t = const</div>
+              <div>v = v₀ + a·t</div>
+              <div>d = v₀·t + ½·a·t²</div>
+            </div>
+          `
+        },
+        runner: {
+          headerTitle: 'Mô phỏng VĐV điền kinh chậm dần đều',
+          labCode: 'LAB-02B',
+          stageLabel: 'STAGE :: RUNNER_DECELERATION',
+          maxTime: 6.0,
+          v0: { min: 3, max: 10, step: 0.5, val: 6 },
+          a: { min: -4, max: -0.5, step: 0.5, val: -2 },
+          equipment: [
+            'Vận động viên chạy bộ (cảm biến tốc độ)',
+            'Đường chạy điền kinh chuẩn hoá (mét)',
+            'Camera chụp hoạt nghiệm lưu vết Δt',
+            'Đồng hồ bấm giờ kỹ thuật số'
+          ],
+          explanationTitle: 'Giải thích hiện tượng (Chậm dần đều)',
+          explanationHTML: `
+            <p><strong class="text-[#f4b942]">Đặc điểm:</strong> Vận động viên đang chạy với vận tốc ban đầu <span class="font-mono-num text-[#2dd4bf]">v₀ &gt; 0</span> rồi giảm tốc độ đều đặn cho tới khi dừng hẳn (<span class="font-mono-num">v = 0</span>). Gia tốc <span class="font-mono-num text-rose-400">a &lt; 0</span> (ngược chiều với <span class="font-mono-num">v</span>).</p>
+            <p><strong class="text-[#38bdf8]">Quy luật quãng đường:</strong> Quan sát các hình ảnh lưu vết sau mỗi <span class="font-mono-num">Δt</span>, khoảng cách giữa các vị trí <span class="text-[#f4b942] font-semibold">ngày càng thu hẹp lại</span>.</p>
+            <div class="bg-[#132942] rounded-lg p-2 border border-[#2c527a] font-mono-num text-[11px] space-y-1">
+              <div class="text-[#f4b942] font-semibold">a = (v - v₀) / t = const (&lt; 0)</div>
+              <div>v = v₀ + a·t (với a &lt; 0)</div>
+              <div>Thời gian dừng: t = -v₀ / a</div>
+            </div>
+          `
+        },
+        rabbit: {
+          headerTitle: 'Bài tập củng cố: Thỏ di chuyển theo đồ thị v-t',
+          labCode: 'LAB-02C',
+          stageLabel: 'STAGE :: RABBIT_VT_GRAPH',
+          maxTime: 10.0,
+          equipment: [
+            'Đường chạy thẳng có gốc toạ độ O (0 m)',
+            'Đồ thị vận tốc - thời gian chuẩn (0 → 10 s)',
+            'Con thỏ di chuyển tự động theo hàm v(t)',
+            'Thước đo độ dịch chuyển d & quãng đường s'
+          ],
+          explanationTitle: 'Phân tích chuyển động của chú thỏ',
+          explanationHTML: `
+            <p class="font-semibold text-[#f4b942]">Dựa vào đồ thị v - t (0s → 10s):</p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><span class="font-mono-num text-[#2dd4bf]">0 → 2s:</span> Chuyển động đều (<span class="font-mono-num">v = 1 m/s</span>).</li>
+              <li><span class="font-mono-num text-[#2dd4bf]">2 → 4s:</span> Nhanh dần đều (<span class="font-mono-num">a = +1 m/s²</span>).</li>
+              <li><span class="font-mono-num text-[#2dd4bf]">4 → 7s:</span> Chậm dần đều (<span class="font-mono-num">a = -1 m/s²</span>).</li>
+              <li><span class="font-mono-num text-[#2dd4bf]">7 → 8s:</span> Đứng yên (<span class="font-mono-num">v = 0</span>).</li>
+              <li><span class="font-mono-num text-rose-400">8 → 9s:</span> Chậm/Nhanh dần đều ngược chiều (<span class="font-mono-num">a = -1 m/s²</span>).</li>
+              <li><span class="font-mono-num text-rose-400">9 → 10s:</span> Chuyển động đều ngược chiều (<span class="font-mono-num">v = -1 m/s</span>).</li>
+            </ul>
+            <p class="text-[11px] text-[#9ec4e4] pt-1">💡 Diện tích hình phẳng dưới đồ thị v-t cho biết độ dịch chuyển d.</p>
+          `
+        }
+      };
+
+      // Exact piecewise physics for Tab 3 (Rabbit following v-t graph from image_be0f60.png)
+      function evalRabbit(t) {
+        t = Math.max(0, Math.min(10, t));
+        let v = 0, a = 0, d = 0, s = 0;
+
+        // Segment 1: 0..2s, v = 1, a = 0
+        if (t <= 2) {
+          v = 1; a = 0; d = t; s = t;
+          return { v, a, d, s };
+        }
+        d = 2; s = 2;
+
+        // Segment 2: 2..4s, v from 1 to 3 (a = +1)
+        if (t <= 4) {
+          const dt = t - 2;
+          v = 1 + dt;
+          a = 1;
+          const inc = 1 * dt + 0.5 * 1 * dt * dt;
+          d += inc; s += inc;
+          return { v, a, d, s };
+        }
+        d += 4; s += 4; // 6m
+
+        // Segment 3: 4..7s, v from 3 to 0 (a = -1)
+        if (t <= 7) {
+          const dt = t - 4;
+          v = 3 - dt;
+          a = -1;
+          const inc = 3 * dt - 0.5 * 1 * dt * dt;
+          d += inc; s += inc;
+          return { v, a, d, s };
+        }
+        d += 4.5; s += 4.5; // 10.5m
+
+        // Segment 4: 7..8s, v = 0 (rest)
+        if (t <= 8) {
+          return { v: 0, a: 0, d, s };
+        }
+
+        // Segment 5: 8..9s, v from 0 to -1 (a = -1, backwards)
+        if (t <= 9) {
+          const dt = t - 8;
+          v = -dt;
+          a = -1;
+          const dec = 0.5 * dt * dt;
+          d -= dec; s += dec;
+          return { v, a, d, s };
+        }
+        d -= 0.5; s += 0.5; // d=10, s=11
+
+        // Segment 6: 9..10s, v = -1 (constant backwards)
+        const dt = t - 9;
+        v = -1; a = 0;
+        d -= dt; s += dt;
+        return { v, a, d, s };
+      }
+
+      // ---------- Resize Canvases Properly ----------
+      function resizeCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: rect.width, height: rect.height };
+      }
+
+      function handleResize() {
+        resizeCanvas(simCanvas);
+        resizeCanvas(vtCanvas);
+        resizeCanvas(dtCanvas);
+        renderAll();
+      }
+      window.addEventListener('resize', handleResize);
+
+      // ---------- Switch Tab ----------
+      function switchTab(tabId) {
+        state.tab = tabId;
+        state.running = false;
+        tabButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+
+        const cfg = TAB_CONFIG[tabId];
+        headerExpTitle.textContent = cfg.headerTitle;
+        labCodeEl.textContent = cfg.labCode;
+        stageLabelEl.textContent = cfg.stageLabel;
+        state.maxTime = cfg.maxTime;
+
+        // Render equipment list
+        equipmentListEl.innerHTML = cfg.equipment.map(item => `
+          <li class="flex items-start gap-2 bg-[#132942]/70 rounded-lg px-2 py-1.5 border border-[#2c527a]/40">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span class="text-[#d6e6f5] leading-snug">${item}</span>
+          </li>
+        `).join('');
+
+        // Render explanation
+        explanationTitleEl.textContent = cfg.explanationTitle;
+        explanationContentEl.innerHTML = cfg.explanationHTML;
+
+        if (tabId === 'rabbit') {
+          slidersContainer.classList.add('hidden');
+          rabbitSliderContainer.classList.remove('hidden');
+          rabbitSliderContainer.classList.add('flex');
+          stageOptionsEl.classList.add('hidden');
+          secondPanelDT.classList.add('hidden');
+          rabbitQuizPanel.classList.remove('hidden');
+          rabbitQuizPanel.classList.add('flex');
+        } else {
+          slidersContainer.classList.remove('hidden');
+          rabbitSliderContainer.classList.add('hidden');
+          rabbitSliderContainer.classList.remove('flex');
+          stageOptionsEl.classList.remove('hidden');
+          secondPanelDT.classList.remove('hidden');
+          rabbitQuizPanel.classList.add('hidden');
+          rabbitQuizPanel.classList.remove('flex');
+
+          // Configure sliders
+          sliderV0.min = cfg.v0.min;
+          sliderV0.max = cfg.v0.max;
+          sliderV0.step = cfg.v0.step;
+          sliderV0.value = cfg.v0.val;
+          state.v0 = cfg.v0.val;
+
+          sliderA.min = cfg.a.min;
+          sliderA.max = cfg.a.max;
+          sliderA.step = cfg.a.step;
+          sliderA.value = cfg.a.val;
+          state.a = cfg.a.val;
+          updateSliderLabels();
+        }
+
+        resetSimulation();
+        handleResize();
+      }
+
+      function updateSliderLabels() {
+        valV0.textContent = `${state.v0.toFixed(1)} m/s`;
+        valA.textContent = `${state.a.toFixed(1)} m/s²`;
+        valDT.textContent = `${state.dtStep.toFixed(1)} s`;
+      }
+
+      // ---------- Reset ----------
+      function resetSimulation() {
+        state.running = false;
+        state.t = 0;
+        state.wheelAngle = 0;
+        state.runPhase = 0;
+        state.records = [];
+        state.graphPoints = [];
+        state.nextTrailT = 0;
+        sliderRabbitT.value = 0;
+        valRabbitT.textContent = '0.00 s';
+
+        if (state.tab === 'rabbit') {
+          const r = evalRabbit(0);
+          state.v = r.v; state.a = r.a; state.d = r.d; state.s = r.s;
+          state.graphPoints.push({ t: 0, v: r.v, d: r.d });
+        } else {
+          state.v = state.v0;
+          state.d = 0;
+          state.s = 0;
+          state.records.push({ t: 0, v: state.v0, d: 0, s: 0 });
+          state.nextTrailT = state.dtStep;
+          state.graphPoints.push({ t: 0, v: state.v0, d: 0 });
+        }
+
+        setStatus('Sẵn sàng', 'bg-slate-700/80 text-slate-200 border-slate-500/40');
+        updateReadouts();
+        renderAll();
+      }
+
+      function setStatus(text, classes) {
+        statusBadgeEl.textContent = text;
+        statusBadgeEl.className = `px-2 py-0.5 rounded-full border ${classes}`;
+      }
+
+      function updateReadouts() {
+        overlayT.textContent = `${state.t.toFixed(2)} s`;
+        overlayV.textContent = `${state.v.toFixed(2)} m/s`;
+        metricV.textContent = `${state.v.toFixed(2)} m/s`;
+        metricA.textContent = `${state.a.toFixed(2)} m/s²`;
+        metricD.textContent = `${state.d.toFixed(2)} m`;
+        metricS.textContent = `${state.s.toFixed(2)} m`;
+      }
+
+      // ---------- Drawing Helpers ----------
+      function drawCarSprite(ctx, x, y, wheelAngle, v, alpha = 1, scale = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // Speed wind lines behind car
+        if (v > 0.2 && alpha > 0.7) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 2;
+          const numLines = Math.min(4, Math.ceil(v / 2.5));
+          for (let i = 0; i < numLines; i++) {
+            const ly = -16 - i * 8;
+            const len = 14 + (v * 3) + (i % 2) * 8;
+            ctx.beginPath();
+            ctx.moveTo(-40, ly);
+            ctx.lineTo(-40 - len, ly);
+            ctx.stroke();
+          }
+        }
+
+        // Car body shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 38, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lower chassis
+        ctx.fillStyle = '#2575b8';
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-36, -12);
+        ctx.lineTo(-36, -24);
+        ctx.lineTo(-22, -26);
+        ctx.lineTo(-10, -40);
+        ctx.lineTo(14, -40);
+        ctx.lineTo(25, -26);
+        ctx.lineTo(36, -22);
+        ctx.lineTo(38, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Windows
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.moveTo(-18, -26);
+        ctx.lineTo(-9, -37);
+        ctx.lineTo(1, -37);
+        ctx.lineTo(1, -26);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(4, -37);
+        ctx.lineTo(12, -37);
+        ctx.lineTo(21, -26);
+        ctx.lineTo(4, -26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Headlight
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(34, -21, 4, 5);
+
+        // Wheels
+        [-22, 22].forEach(wx => {
+          ctx.save();
+          ctx.translate(wx, -11);
+          ctx.rotate(wheelAngle);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f4b942';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          // Wheel spokes
+          ctx.strokeStyle = '#132942';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-5.5, 0); ctx.lineTo(5.5, 0);
+          ctx.moveTo(0, -5.5); ctx.lineTo(0, 5.5);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawTrafficLight(ctx, x, groundY, isGreen) {
+        ctx.save();
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x - 3, groundY - 98, 6, 98);
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x - 10, groundY - 122, 20, 46, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Red
+        ctx.fillStyle = !isGreen ? '#ef4444' : '#450a0a';
+        ctx.beginPath(); ctx.arc(x, groundY - 112, 5, 0, Math.PI * 2); ctx.fill();
+        // Yellow
+        ctx.fillStyle = '#422006';
+        ctx.beginPath(); ctx.arc(x, groundY - 99, 5, 0, Math.PI * 2); ctx.fill();
+        // Green
+        ctx.fillStyle = isGreen ? '#22c55e' : '#052e16';
+        if (isGreen) { ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 10; }
+        ctx.beginPath(); ctx.arc(x, groundY - 86, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRunnerSprite(ctx, x, y, phase, v, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        const swing = v > 0.15 ? Math.sin(phase) : 0;
+        const bob = v > 0.15 ? Math.abs(Math.cos(phase)) * 4 : 0;
+        const lean = v > 0.15 ? 0.18 : 0;
+
+        // Wind line
+        if (v > 0.5 && alpha > 0.7) {
+          ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-22, -36);
+          ctx.lineTo(-22 - v * 3, -36);
+          ctx.stroke();
+        }
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(0, -bob);
+        ctx.rotate(lean);
+
+        // Legs
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = '#fb7185';
+        // Back leg
+        ctx.beginPath();
+        ctx.moveTo(0, -26);
+        ctx.lineTo(-swing * 12, -13);
+        ctx.lineTo(-swing * 18, -2);
+        ctx.stroke();
+        // Front leg
+        ctx.beginPath();
+        ctx.moveTo(0, -26);
+        ctx.lineTo(swing * 12, -13);
+        ctx.lineTo(swing * 16, -2);
+        ctx.stroke();
+
+        // Torso
+        ctx.strokeStyle = '#f4b942';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, -26);
+        ctx.lineTo(0, -48);
+        ctx.stroke();
+
+        // Arms
+        ctx.strokeStyle = '#fcd34d';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, -45);
+        ctx.lineTo(-swing * 13, -31);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -45);
+        ctx.lineTo(swing * 13, -31);
+        ctx.stroke();
+
+        // Head
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -58, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(-2, -60, 6.5, Math.PI, Math.PI * 1.9);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawRabbitSprite(ctx, x, y, v, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+        const dir = v < -0.05 ? -1 : 1;
+        const hop = Math.abs(v) > 0.05 ? Math.abs(Math.sin(phase)) * 10 : 0;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(0, -hop);
+        ctx.scale(dir, 1);
+
+        // Tail
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(-16, -16, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Back leg (thigh & foot)
+        const legSwing = Math.abs(v) > 0.05 ? Math.sin(phase) * 5 : 0;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(-8 - legSwing * 0.6, -7, 8, 5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.ellipse(-4 - legSwing * 0.8, -2, 8.5, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Body
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, -16, 17, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Front leg
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(7 + legSwing * 0.6, -9, 6, 9, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.ellipse(11 + legSwing * 0.6, -2, 4.5, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(14, -27, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ears
+        ctx.beginPath();
+        ctx.ellipse(10, -44, 4, 12, -0.2, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(16, -43, 3.8, 11, 0.15, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.ellipse(10, -44, 1.8, 7, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye & Nose
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(18, -28, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(23.5, -25, 2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+      }
+
+      // ---------- Render Main Stage ----------
+      function renderStage() {
+        const w = simCanvas.clientWidth;
+        const h = simCanvas.clientHeight;
+        if (!w || !h) return;
+
+        simCtx.clearRect(0, 0, w, h);
+
+        // Background Sky Gradient
+        const sky = simCtx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#0d1b2a');
+        sky.addColorStop(1, '#1b3654');
+        simCtx.fillStyle = sky;
+        simCtx.fillRect(0, 0, w, h);
+
+        const groundY = h - 68;
+        const marginLeft = 65;
+        const trackW = Math.max(200, w - marginLeft - 55);
+
+        // Road surface
+        simCtx.fillStyle = '#1e293b';
+        simCtx.fillRect(0, groundY, w, h - groundY);
+        simCtx.fillStyle = '#334155';
+        simCtx.fillRect(0, groundY, w, 4);
+
+        if (state.tab === 'rabbit') {
+          // Rabbit Track: d from 0 to 12 meters
+          const maxDist = 12;
+          const pxPerM = trackW / maxDist;
+
+          // Meter Ruler
+          simCtx.font = '11px JetBrains Mono, monospace';
+          simCtx.textAlign = 'center';
+          for (let m = 0; m <= maxDist; m++) {
+            const mx = marginLeft + m * pxPerM;
+            simCtx.strokeStyle = m === 0 ? '#f4b942' : 'rgba(148, 163, 184, 0.35)';
+            simCtx.lineWidth = m === 0 ? 2.5 : 1;
+            simCtx.beginPath();
+            simCtx.moveTo(mx, groundY);
+            simCtx.lineTo(mx, groundY + (m % 2 === 0 ? 12 : 6));
+            simCtx.stroke();
+
+            if (m % 1 === 0) {
+              simCtx.fillStyle = m === 0 ? '#f4b942' : '#94a3b8';
+              simCtx.fillText(`${m}m`, mx, groundY + 26);
+            }
+          }
+
+          // Displacement Vector Arrow from 0 to current d
+          const rabX = marginLeft + state.d * pxPerM;
+          if (state.d > 0.05) {
+            simCtx.strokeStyle = '#38bdf8';
+            simCtx.lineWidth = 3;
+            simCtx.beginPath();
+            simCtx.moveTo(marginLeft, groundY + 42);
+            simCtx.lineTo(rabX, groundY + 42);
+            simCtx.stroke();
+            simCtx.fillStyle = '#38bdf8';
+            simCtx.fillText(`d = ${state.d.toFixed(2)} m`, (marginLeft + rabX) / 2, groundY + 57);
+          }
+
+          // Draw Rabbit
+          drawRabbitSprite(simCtx, rabX, groundY, state.v, state.runPhase);
+          // Floating velocity tag above rabbit
+          simCtx.fillStyle = '#132942';
+          simCtx.strokeStyle = state.v < 0 ? '#fb7185' : '#2dd4bf';
+          simCtx.lineWidth = 1.5;
+          simCtx.beginPath();
+          simCtx.roundRect(rabX - 38, groundY - 82, 76, 22, 6);
+          simCtx.fill();
+          simCtx.stroke();
+          simCtx.fillStyle = state.v < 0 ? '#fb7185' : '#2dd4bf';
+          simCtx.font = 'bold 11px JetBrains Mono, monospace';
+          simCtx.fillText(`${state.v.toFixed(2)} m/s`, rabX, groundY - 67);
+          return;
+        }
+
+        // Tabs 1 & 2 (Car / Runner)
+        const maxDist = state.tab === 'car'
+          ? Math.max(25, state.v0 * state.maxTime + 0.5 * state.a * state.maxTime * state.maxTime)
+          : Math.max(12, Math.abs(state.v0 * state.v0 / (2 * state.a)) + 2);
+        const pxPerM = trackW / maxDist;
+
+        // Dashed road markings
+        simCtx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+        simCtx.setLineDash([12, 12]);
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.moveTo(0, groundY + 24);
+        simCtx.lineTo(w, groundY + 24);
+        simCtx.stroke();
+        simCtx.setLineDash([]);
+
+        // Distance scale ticks
+        const stepM = maxDist > 40 ? 10 : maxDist > 18 ? 5 : 2;
+        simCtx.font = '10px JetBrains Mono, monospace';
+        simCtx.textAlign = 'center';
+        for (let m = 0; m <= maxDist; m += stepM) {
+          const mx = marginLeft + m * pxPerM;
+          simCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+          simCtx.beginPath();
+          simCtx.moveTo(mx, groundY);
+          simCtx.lineTo(mx, groundY + 8);
+          simCtx.stroke();
+          simCtx.fillStyle = '#94a3b8';
+          simCtx.fillText(`${m}m`, mx, groundY + 20);
+        }
+
+        // Traffic light for Car
+        if (state.tab === 'car') {
+          drawTrafficLight(simCtx, marginLeft + 46, groundY, state.running || state.t > 0);
+        }
+
+        // Draw Ghost Trails (Stroboscopic captures)
+        if (state.showTrails && state.records.length > 0) {
+          state.records.forEach((rec, idx) => {
+            // Skip last if basically overlapping current sprite
+            const tx = marginLeft + rec.d * pxPerM;
+            const isCurrent = Math.abs(rec.t - state.t) < 0.05 && idx === state.records.length - 1;
+            if (!isCurrent) {
+              if (state.tab === 'car') {
+                drawCarSprite(simCtx, tx, groundY, rec.d * 0.4, rec.v, 0.3, 1);
+              } else {
+                drawRunnerSprite(simCtx, tx, groundY, rec.d * 1.4, rec.v, 0.32);
+              }
+            }
+            // Time & Speed marker below track
+            simCtx.fillStyle = '#f4b942';
+            simCtx.font = 'bold 10px JetBrains Mono, monospace';
+            simCtx.fillText(`t=${rec.t.toFixed(1)}s`, tx, groundY + 42);
+            simCtx.fillStyle = '#2dd4bf';
+            simCtx.font = '10px JetBrains Mono, monospace';
+            simCtx.fillText(`${rec.v.toFixed(1)} m/s`, tx, groundY + 55);
+
+            // Vertical dashed guide line
+            simCtx.strokeStyle = 'rgba(244, 185, 66, 0.35)';
+            simCtx.setLineDash([3, 3]);
+            simCtx.beginPath();
+            simCtx.moveTo(tx, groundY - 5);
+            simCtx.lineTo(tx, groundY + 30);
+            simCtx.stroke();
+            simCtx.setLineDash([]);
+          });
+        }
+
+        // Draw Active Object
+        const curX = marginLeft + state.d * pxPerM;
+        if (state.tab === 'car') {
+          drawCarSprite(simCtx, curX, groundY, state.wheelAngle, state.v, 1, 1);
+        } else {
+          drawRunnerSprite(simCtx, curX, groundY, state.runPhase, state.v, 1);
+        }
+      }
+
+      // ---------- Render Graphs ----------
+      function renderVTGraph() {
+        const w = vtCanvas.clientWidth;
+        const h = vtCanvas.clientHeight;
+        if (!w || !h) return;
+        vtCtx.clearRect(0, 0, w, h);
+
+        const padL = 34, padR = 14, padT = 14, padB = 22;
+        const gw = w - padL - padR;
+        const gh = h - padT - padB;
+
+        const maxT = state.maxTime;
+        let minV = 0, maxV = 10;
+        if (state.tab === 'rabbit') {
+          minV = -1.5; maxV = 3.5;
+        } else if (state.tab === 'car') {
+          maxV = Math.max(10, Math.ceil((state.v0 + state.a * maxT) / 2) * 2);
+        } else {
+          maxV = Math.max(6, Math.ceil(state.v0 + 1));
+        }
+
+        const toX = t => padL + (t / maxT) * gw;
+        const toY = v => padT + ((maxV - v) / (maxV - minV)) * gh;
+
+        // Grid
+        vtCtx.strokeStyle = 'rgba(86, 134, 178, 0.2)';
+        vtCtx.lineWidth = 1;
+        const zeroY = toY(0);
+        for (let i = 0; i <= 4; i++) {
+          const gy = padT + (gh / 4) * i;
+          vtCtx.beginPath(); vtCtx.moveTo(padL, gy); vtCtx.lineTo(w - padR, gy); vtCtx.stroke();
+        }
+
+        // Axes
+        vtCtx.strokeStyle = '#64748b';
+        vtCtx.lineWidth = 1.5;
+        vtCtx.beginPath();
+        vtCtx.moveTo(padL, padT); vtCtx.lineTo(padL, h - padB);
+        vtCtx.moveTo(padL, zeroY); vtCtx.lineTo(w - padR, zeroY);
+        vtCtx.stroke();
+
+        // Labels
+        vtCtx.fillStyle = '#94a3b8';
+        vtCtx.font = '9px JetBrains Mono, monospace';
+        vtCtx.textAlign = 'right';
+        vtCtx.fillText(maxV.toFixed(0), padL - 4, padT + 4);
+        vtCtx.fillText('0', padL - 4, zeroY + 3);
+        if (minV < 0) vtCtx.fillText(minV.toFixed(1), padL - 4, h - padB);
+        vtCtx.textAlign = 'center';
+        vtCtx.fillText(`${maxT}s`, w - padR - 6, h - 6);
+
+        // Background reference line for Rabbit
+        if (state.tab === 'rabbit') {
+          vtCtx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+          vtCtx.lineWidth = 2;
+          vtCtx.beginPath();
+          [[0,1],[2,1],[4,3],[7,0],[8,0],[9,-1],[10,-1]].forEach(([t,v], i) => {
+            if (i === 0) vtCtx.moveTo(toX(t), toY(v));
+            else vtCtx.lineTo(toX(t), toY(v));
+          });
+          vtCtx.stroke();
+        }
+
+        // Live plotted curve
+        if (state.graphPoints.length > 0) {
+          // Fill area under curve
+          vtCtx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+          vtCtx.beginPath();
+          vtCtx.moveTo(toX(state.graphPoints[0].t), zeroY);
+          state.graphPoints.forEach(pt => vtCtx.lineTo(toX(pt.t), toY(pt.v)));
+          const last = state.graphPoints[state.graphPoints.length - 1];
+          vtCtx.lineTo(toX(last.t), zeroY);
+          vtCtx.closePath();
+          vtCtx.fill();
+
+          // Curve stroke
+          vtCtx.strokeStyle = '#2dd4bf';
+          vtCtx.lineWidth = 2.5;
+          vtCtx.beginPath();
+          state.graphPoints.forEach((pt, i) => {
+            if (i === 0) vtCtx.moveTo(toX(pt.t), toY(pt.v));
+            else vtCtx.lineTo(toX(pt.t), toY(pt.v));
+          });
+          vtCtx.stroke();
+
+          // Current point dot
+          vtCtx.fillStyle = '#f4b942';
+          vtCtx.beginPath();
+          vtCtx.arc(toX(last.t), toY(last.v), 4, 0, Math.PI * 2);
+          vtCtx.fill();
+        }
+      }
+
+      function renderDTGraph() {
+        if (state.tab === 'rabbit') return;
+        const w = dtCanvas.clientWidth;
+        const h = dtCanvas.clientHeight;
+        if (!w || !h) return;
+        dtCtx.clearRect(0, 0, w, h);
+
+        const padL = 34, padR = 14, padT = 14, padB = 22;
+        const gw = w - padL - padR;
+        const gh = h - padT - padB;
+
+        const maxT = state.maxTime;
+        const maxD = state.tab === 'car'
+          ? Math.max(25, state.v0 * maxT + 0.5 * state.a * maxT * maxT)
+          : Math.max(12, Math.abs(state.v0 * state.v0 / (2 * state.a)) + 2);
+
+        const toX = t => padL + (t / maxT) * gw;
+        const toY = d => padT + ((maxD - d) / maxD) * gh;
+
+        // Grid
+        dtCtx.strokeStyle = 'rgba(86, 134, 178, 0.2)';
+        dtCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const gy = padT + (gh / 4) * i;
+          dtCtx.beginPath(); dtCtx.moveTo(padL, gy); dtCtx.lineTo(w - padR, gy); dtCtx.stroke();
+        }
+
+        // Axes
+        dtCtx.strokeStyle = '#64748b';
+        dtCtx.lineWidth = 1.5;
+        dtCtx.beginPath();
+        dtCtx.moveTo(padL, padT); dtCtx.lineTo(padL, h - padB);
+        dtCtx.moveTo(padL, h - padB); dtCtx.lineTo(w - padR, h - padB);
+        dtCtx.stroke();
+
+        // Labels
+        dtCtx.fillStyle = '#94a3b8';
+        dtCtx.font = '9px JetBrains Mono, monospace';
+        dtCtx.textAlign = 'right';
+        dtCtx.fillText(Math.round(maxD), padL - 4, padT + 4);
+        dtCtx.fillText('0', padL - 4, h - padB + 3);
+        dtCtx.textAlign = 'center';
+        dtCtx.fillText(`${maxT}s`, w - padR - 6, h - 6);
+
+        if (state.graphPoints.length > 0) {
+          dtCtx.strokeStyle = '#38bdf8';
+          dtCtx.lineWidth = 2.5;
+          dtCtx.beginPath();
+          state.graphPoints.forEach((pt, i) => {
+            if (i === 0) dtCtx.moveTo(toX(pt.t), toY(pt.d));
+            else dtCtx.lineTo(toX(pt.t), toY(pt.d));
+          });
+          dtCtx.stroke();
+
+          const last = state.graphPoints[state.graphPoints.length - 1];
+          dtCtx.fillStyle = '#f4b942';
+          dtCtx.beginPath();
+          dtCtx.arc(toX(last.t), toY(last.d), 4, 0, Math.PI * 2);
+          dtCtx.fill();
+        }
+      }
+
+      function renderAll() {
+        renderStage();
+        renderVTGraph();
+        renderDTGraph();
+      }
+
+      // ---------- Animation Loop ----------
+      function tick(timestamp) {
+        if (state.running) {
+          if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+          const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+          state.lastTimestamp = timestamp;
+
+          state.t += dt;
+
+          if (state.tab === 'rabbit') {
+            if (state.t >= state.maxTime) {
+              state.t = state.maxTime;
+              state.running = false;
+              setStatus('Hoàn thành', 'bg-emerald-600/80 text-white border-emerald-400/50');
+            }
+            const r = evalRabbit(state.t);
+            state.v = r.v; state.a = r.a; state.d = r.d; state.s = r.s;
+            state.runPhase += Math.abs(r.v) * dt * 8;
+            state.graphPoints.push({ t: state.t, v: r.v, d: r.d });
+            sliderRabbitT.value = state.t;
+            valRabbitT.textContent = `${state.t.toFixed(2)} s`;
+          } else {
+            let vNow = state.v0 + state.a * state.t;
+            // Stop runner when velocity reaches 0
+            if (state.tab === 'runner' && vNow <= 0) {
+              state.t = -state.v0 / state.a;
+              vNow = 0;
+              state.running = false;
+              setStatus('Đã dừng hẳn', 'bg-emerald-600/80 text-white border-emerald-400/50');
+            } else if (state.t >= state.maxTime) {
+              state.t = state.maxTime;
+              vNow = state.v0 + state.a * state.t;
+              state.running = false;
+              setStatus('Hoàn thành', 'bg-emerald-600/80 text-white border-emerald-400/50');
+            }
+
+            state.v = vNow;
+            state.d = state.v0 * state.t + 0.5 * state.a * state.t * state.t;
+            state.s = state.d;
+            state.wheelAngle += state.v * dt * 1.4;
+            state.runPhase += state.v * dt * 3.5;
+
+            state.graphPoints.push({ t: state.t, v: state.v, d: state.d });
+
+            // Record stroboscopic trail snapshot
+            if (state.t >= state.nextTrailT - 0.001 || !state.running) {
+              if (state.records.length === 0 || state.t - state.records[state.records.length - 1].t >= state.dtStep * 0.6) {
+                state.records.push({ t: state.t, v: state.v, d: state.d, s: state.s });
+              }
+              state.nextTrailT += state.dtStep;
+            }
+          }
+
+          updateReadouts();
+          renderAll();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ---------- Event Listeners ----------
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      btnStart.addEventListener('click', () => {
+        if (state.t >= state.maxTime || (state.tab === 'runner' && state.v <= 0 && state.t > 0)) {
+          resetSimulation();
+        }
+        state.running = true;
+        state.lastTimestamp = 0;
+        setStatus('Đang chạy...', 'bg-emerald-600/80 text-white border-emerald-400/60');
+      });
+
+      btnPause.addEventListener('click', () => {
+        state.running = false;
+        setStatus('Tạm dừng', 'bg-amber-500/80 text-[#132942] border-amber-300/60');
+      });
+
+      btnReset.addEventListener('click', resetSimulation);
+
+      toggleTrailsEl.addEventListener('change', (e) => {
+        state.showTrails = e.target.checked;
+        renderAll();
+      });
+
+      [sliderV0, sliderA, sliderDT].forEach(sl => {
+        sl.addEventListener('input', () => {
+          state.v0 = parseFloat(sliderV0.value);
+          state.a = parseFloat(sliderA.value);
+          state.dtStep = parseFloat(sliderDT.value);
+          updateSliderLabels();
+          resetSimulation();
+        });
+      });
+
+      function jumpRabbitTo(targetT) {
+        state.running = false;
+        state.t = targetT;
+        sliderRabbitT.value = targetT;
+        valRabbitT.textContent = `${targetT.toFixed(2)} s`;
+        state.graphPoints = [];
+        const steps = Math.max(1, Math.ceil(targetT / 0.05));
+        for (let i = 0; i <= steps; i++) {
+          const ti = (targetT * i) / steps;
+          const ri = evalRabbit(ti);
+          state.graphPoints.push({ t: ti, v: ri.v, d: ri.d });
+        }
+        const r = evalRabbit(targetT);
+        state.v = r.v; state.a = r.a; state.d = r.d; state.s = r.s;
+        state.runPhase = targetT * 8;
+        setStatus(`Mốc t = ${targetT.toFixed(1)}s`, 'bg-sky-600/80 text-white border-sky-400/50');
+        updateReadouts();
+        renderAll();
+      }
+
+      sliderRabbitT.addEventListener('input', (e) => {
+        jumpRabbitTo(parseFloat(e.target.value));
+      });
+
+      document.querySelectorAll('.rabbit-jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => jumpRabbitTo(parseFloat(btn.dataset.jump)));
+      });
+
+      // Modals
+      function openModal(title, html) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalBackdrop.classList.remove('hidden');
+      }
+      modalClose.addEventListener('click', () => modalBackdrop.classList.add('hidden'));
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) modalBackdrop.classList.add('hidden');
+      });
+
+      btnReport.addEventListener('click', () => {
+        const rows = state.tab === 'rabbit'
+          ? [0, 2, 4, 7, 8, 9, 10].map(t => {
+              const r = evalRabbit(t);
+              return `<tr class="border-b border-[#2c527a]/60">
+                <td class="py-1.5 px-2">${t.toFixed(1)}</td>
+                <td class="py-1.5 px-2 text-[#2dd4bf]">${r.v.toFixed(2)}</td>
+                <td class="py-1.5 px-2 text-[#f4b942]">${r.a.toFixed(2)}</td>
+                <td class="py-1.5 px-2 text-[#38bdf8]">${r.d.toFixed(2)}</td>
+                <td class="py-1.5 px-2 text-[#a78bfa]">${r.s.toFixed(2)}</td>
+              </tr>`;
+            }).join('')
+          : state.records.map(r => `<tr class="border-b border-[#2c527a]/60">
+              <td class="py-1.5 px-2">${r.t.toFixed(2)}</td>
+              <td class="py-1.5 px-2 text-[#2dd4bf]">${r.v.toFixed(2)}</td>
+              <td class="py-1.5 px-2 text-[#f4b942]">${state.a.toFixed(2)}</td>
+              <td class="py-1.5 px-2 text-[#38bdf8]">${r.d.toFixed(2)}</td>
+              <td class="py-1.5 px-2 text-[#a78bfa]">${r.s.toFixed(2)}</td>
+            </tr>`).join('');
+
+        openModal('📄 Báo cáo số liệu thí nghiệm', `
+          <p class="text-[#b9d4ec]">Bảng ghi nhận các đại lượng theo từng mốc thời gian của thí nghiệm hiện tại:</p>
+          <div class="overflow-x-auto rounded-xl border border-[#2c527a]">
+            <table class="w-full text-left font-mono-num text-xs">
+              <thead class="bg-[#132942] text-[#f4b942]">
+                <tr>
+                  <th class="py-2 px-2">t (s)</th>
+                  <th class="py-2 px-2">v (m/s)</th>
+                  <th class="py-2 px-2">a (m/s²)</th>
+                  <th class="py-2 px-2">d (m)</th>
+                  <th class="py-2 px-2">s (m)</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+          ${state.tab !== 'rabbit' ? `
+          <div class="mt-3 p-3 rounded-xl bg-[#132942]/90 border border-[#f4b942]/40 text-xs space-y-1">
+            <div class="font-bold text-[#f4b942]">Kết luận từ bảng số liệu:</div>
+            <p class="text-[#d6e6f5]">Trong chuyển động thẳng biến đổi đều, gia tốc không đổi theo thời gian:</p>
+            <p class="font-mono-num text-sm text-[#2dd4bf] font-bold">a = (v - v₀) / t = ${state.a.toFixed(2)} m/s² = const</p>
+          </div>` : ''}
+        `);
+      });
+
+      btnFormulas.addEventListener('click', () => {
+        openModal('🧮 Công thức & Thông số lí thuyết', `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[#132942] p-3 rounded-xl border border-[#2c527a]">
+              <h4 class="font-bold text-[#2dd4bf] mb-1">1. Gia tốc</h4>
+              <p class="font-mono-num text-sm">a = (v - v₀) / Δt</p>
+              <p class="text-[11px] text-[#9ab9d6] mt-1">Đơn vị: m/s². Chuyển động nhanh dần đều khi a·v &gt; 0, chậm dần đều khi a·v &lt; 0.</p>
+            </div>
+            <div class="bg-[#132942] p-3 rounded-xl border border-[#2c527a]">
+              <h4 class="font-bold text-[#f4b942] mb-1">2. Vận tốc tức thời</h4>
+              <p class="font-mono-num text-sm">v = v₀ + a·t</p>
+              <p class="text-[11px] text-[#9ab9d6] mt-1">Đồ thị v(t) là một đường thẳng có hệ số góc bằng gia tốc a.</p>
+            </div>
+            <div class="bg-[#132942] p-3 rounded-xl border border-[#2c527a]">
+              <h4 class="font-bold text-[#38bdf8] mb-1">3. Độ dịch chuyển</h4>
+              <p class="font-mono-num text-sm">d = v₀·t + ½·a·t²</p>
+              <p class="text-[11px] text-[#9ab9d6] mt-1">Đồ thị d(t) là một nhánh của đường parabol.</p>
+            </div>
+            <div class="bg-[#132942] p-3 rounded-xl border border-[#2c527a]">
+              <h4 class="font-bold text-[#a78bfa] mb-1">4. Công thức độc lập thời gian</h4>
+              <p class="font-mono-num text-sm">v² - v₀² = 2·a·d</p>
+              <p class="text-[11px] text-[#9ab9d6] mt-1">Dùng để tính nhanh vận tốc, gia tốc hoặc độ dịch chuyển mà không cần biết t.</p>
+            </div>
+          </div>
+        `);
+      });
+
+      // ---------- Initialize ----------
+      window.addEventListener('load', () => {
+        switchTab('car');
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>

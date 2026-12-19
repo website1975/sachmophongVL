@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261219-161103';
+const CACHE_VERSION = 'ebook-html-20261219-234722';
 
 const CORE_ASSETS = [
   './',
@@ -98,9 +98,11 @@ const LESSON_PAGES = [
   './chuong4/10_tiaphongxa.html',
   './chuong4/11_nhamayhatnhan.html',
   './vatly10/chuong2/1_phanbietdodoivaquangduong.html',
-  './vatly10/chuong2/1_phanbietrocdovavantoc.html',
+  './vatly10/chuong2/2_phanbietrocdovavantoc.html',
   './vatly10/chuong2/3_dotocdotrungbinh.html',
   './vatly10/chuong2/4_chuyendongdeudothi.html',
+  './vatly10/chuong2/5_biendoideu.html',
+  './vatly10/chuong2/6_chuyendongroitudo.html',
   './vatly10/chuong3/10.1_VL10_Bai17.html',
   './vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html'
 ];
