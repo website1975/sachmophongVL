@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thí nghiệm Đo Tốc Độ Trung Bình | Bảo Tàng Vật Lí</title>
+  <!-- Tailwind CSS -->
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navyDark: '#132942',
+            blueprint: '#152536',
+            panelBg: 'rgba(29, 49, 71, 0.85)',
+            amberAccent: '#f4b942',
+            tealAccent: '#2dd4bf',
+            skyAccent: '#38bdf8',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Nền xanh đen kiểu bản vẽ kỹ thuật có lưới ô vuông mờ 28px */
+    body {
+      background-color: #152536;
+      background-image:
+        linear-gradient(rgba(86, 134, 178, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(86, 134, 178, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2eef7;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Hiệu ứng Glassmorphism cho các panel */
+    .glass-panel {
+      background: rgba(29, 49, 71, 0.85);
+      border: 1px solid rgba(86, 134, 178, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Banner vát chéo đặc trưng ở Header */
+    .clip-banner-left {
+      clip-path: polygon(0 0, 100% 0, 96.5% 100%, 0% 100%);
+    }
+    .clip-banner-right {
+      clip-path: polygon(4% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    /* Custom Scrollbar gọn đẹp */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(19, 41, 66, 0.5);
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(86, 134, 178, 0.6);
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #f4b942;
+    }
+
+    /* Tùy chỉnh thanh trượt (Range Slider) - nút tròn màu vàng viền trắng */
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(19, 41, 66, 0.9);
+      border: 1px solid rgba(86, 134, 178, 0.45);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 6px rgba(244, 185, 66, 0.7);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].custom-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 6px rgba(244, 185, 66, 0.7);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ==================== 1. HEADER VÁT CHÉO ĐẶC TRƯNG ==================== -->
+  <header class="relative w-full bg-[#132942] border-b border-sky-400/25 shrink-0 shadow-lg z-20">
+    <!-- Logo khiên SVG "BẢO TÀNG VẬT LÍ" đặt nổi chồng 1/2 giữa hàng 1 & hàng 2 -->
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-[62px] h-[68px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] pointer-events-none">
+      <svg viewBox="0 0 100 112" class="w-full h-full">
+        <!-- Viền khiên vàng hổ phách -->
+        <path d="M50 4 L92 18 L86 68 C82 88 50 106 50 106 C50 106 18 88 14 68 L8 18 Z"
+              fill="#132942" stroke="#f4b942" stroke-width="5" stroke-linejoin="round"/>
+        <!-- Viền trong xanh ngọc mờ -->
+        <path d="M50 11 L85 23 L80 65 C76 82 50 97 50 97 C50 97 24 82 20 65 L15 23 Z"
+              fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.5"/>
+        <!-- Chữ cong phía trên -->
+        <text x="50" y="29" text-anchor="middle" fill="#f4b942" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">BẢO TÀNG VẬT LÍ</text>
+        <!-- Biểu tượng nguyên tử vàng -->
+        <g transform="translate(50, 56)">
+          <circle cx="0" cy="0" r="4.5" fill="#f4b942"/>
+          <ellipse rx="22" ry="7.5" fill="none" stroke="#f4b942" stroke-width="2.2" transform="rotate(0)"/>
+          <ellipse rx="22" ry="7.5" fill="none" stroke="#f4b942" stroke-width="2.2" transform="rotate(60)"/>
+          <ellipse rx="22" ry="7.5" fill="none" stroke="#f4b942" stroke-width="2.2" transform="rotate(120)"/>
+        </g>
+        <!-- Chữ nhỏ phía dưới -->
+        <text x="50" y="83" text-anchor="middle" fill="#e2eef7" font-size="7" font-weight="700" font-family="Inter, sans-serif">MÔ PHỎNG</text>
+        <text x="50" y="91" text-anchor="middle" fill="#e2eef7" font-size="7" font-weight="700" font-family="Inter, sans-serif">THÍ NGHIỆM</text>
+      </svg>
+    </div>
+
+    <!-- Lưới 12 cột -->
+    <div class="grid grid-cols-12 w-full">
+      <!-- BÊN TRÁI (8 CỘT) -->
+      <div class="col-span-8 flex flex-col">
+        <!-- Hàng 1: Dải banner vát chéo -->
+        <div class="clip-banner-left pl-[84px] pr-8 py-1.5"
+             style="background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);">
+          <h1 class="text-white font-extrabold text-sm md:text-base lg:text-lg tracking-wide uppercase truncate leading-tight">
+            CHƯƠNG 2: ĐỘNG HỌC - ĐO TỐC ĐỘ CỦA VẬT CHUYỂN ĐỘNG
+          </h1>
+        </div>
+        <!-- Hàng 2: Dòng phụ sát ngay dưới hàng 1 -->
+        <div class="pl-[84px] pr-4 py-1 flex items-center gap-2">
+          <span class="text-[11px] font-medium text-sky-200/90 tracking-wide">
+            Sách mô phỏng thí nghiệm - Vật lí 10 • Bộ sách Kết nối tri thức
+          </span>
+        </div>
+      </div>
+
+      <!-- BÊN PHẢI (4 CỘT) -->
+      <div class="col-span-4 flex flex-col -ml-4">
+        <!-- Hàng 1: Nền sáng vát chéo -->
+        <div class="clip-banner-right bg-[#e2eef7] pl-7 pr-4 py-1.5 text-right flex items-center justify-end">
+          <span class="text-[#132942] font-extrabold text-[11px] md:text-xs tracking-wider uppercase truncate">
+            VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <!-- Hàng 2: Nền tối hiển thị tên thí nghiệm -->
+        <div class="pl-6 pr-4 py-1 text-right flex items-center justify-end">
+          <span class="text-amberAccent font-bold text-xs md:text-sm truncate">
+            Thí nghiệm Đo tốc độ trung bình &amp; tốc độ tức thời
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. KHÔNG GIAN LÀM VIỆC 3 CỘT CHÍNH ==================== -->
+  <main class="flex-1 min-h-0 grid grid-cols-12 gap-3 p-3 overflow-hidden">
+
+    <!-- CỘT TRÁI (3 cột): DỤNG CỤ & GIẢI THÍCH -->
+    <aside class="col-span-3 flex flex-col gap-3 min-h-0">
+      <!-- Panel Dụng cụ -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col min-h-0 flex-[1.15]">
+        <div class="flex items-center justify-between border-b border-sky-400/20 pb-2 mb-2 shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amberAccent">
+            Dụng cụ thí nghiệm
+          </h2>
+          <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            LAB-02
+          </span>
+        </div>
+
+        <ul class="space-y-1.5 overflow-y-auto custom-scroll pr-1 text-[11.5px]">
+          <li class="flex items-start gap-2 bg-[#132942]/70 px-2.5 py-1.5 rounded-lg border border-sky-400/15">
+            <span class="text-tealAccent font-bold mt-0.5">✓</span>
+            <span><strong class="text-white">(1)</strong> Đồng hồ đo thời gian hiện số (chế độ MODE A→B)</span>
+          </li>
+          <li class="flex items-start gap-2 bg-[#132942]/70 px-2.5 py-1.5 rounded-lg border border-sky-400/15">
+            <span class="text-tealAccent font-bold mt-0.5">✓</span>
+            <span><strong class="text-white">(2)</strong> Hai cổng quang điện cảm biến hồng ngoại E và F</span>
+          </li>
+          <li class="flex items-start gap-2 bg-[#132942]/70 px-2.5 py-1.5 rounded-lg border border-sky-400/15">
+            <span class="text-tealAccent font-bold mt-0.5">✓</span>
+            <span><strong class="text-white">(3)</strong> Nam châm điện giữ và thả viên bi thép tự động</span>
+          </li>
+          <li class="flex items-start gap-2 bg-[#132942]/70 px-2.5 py-1.5 rounded-lg border border-sky-400/15">
+            <span class="text-tealAccent font-bold mt-0.5">✓</span>
+            <span><strong class="text-white">(4)</strong> Máng trượt có đoạn nghiêng &amp; đoạn ngang gắn thước đo</span>
+          </li>
+          <li class="flex items-start gap-2 bg-[#132942]/70 px-2.5 py-1.5 rounded-lg border border-sky-400/15">
+            <span class="text-tealAccent font-bold mt-0.5">✓</span>
+            <span><strong class="text-white">(5)</strong> Viên bi thép (đường kính d đo bằng thước kẹp)</span>
+          </li>
+          <li class="flex items-start gap-2 bg-[#132942]/70 px-2.5 py-1.5 rounded-lg border border-sky-400/15">
+            <span class="text-tealAccent font-bold mt-0.5">✓</span>
+            <span><strong class="text-white">(6)-(7)</strong> Giá đỡ có thước đo góc &amp; thước kẹp</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Panel Giải thích hiện tượng -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col min-h-0 flex-1">
+        <div class="border-b border-sky-400/20 pb-1.5 mb-2 shrink-0 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-tealAccent"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-skyAccent">
+            Giải thích hiện tượng
+          </h2>
+        </div>
+        <div class="overflow-y-auto custom-scroll pr-1 text-[11.5px] leading-relaxed text-slate-200/90 space-y-2">
+          <p>
+            Khi ngắt điện nam châm <strong class="text-amberAccent">(3)</strong>, viên bi thép lăn xuống dốc nghiêng nhờ thành phần trọng lực song song với máng, tốc độ tăng dần đều.
+          </p>
+          <p>
+            Khi chuyển sang đoạn máng ngang, nếu bỏ qua ma sát nhỏ, bi chuyển động gần như <strong class="text-tealAccent">thẳng đều</strong> qua hai cổng quang điện <strong>E</strong> và <strong>F</strong> cách nhau một đoạn <strong>s</strong>.
+          </p>
+          <div class="bg-[#132942]/80 p-2 rounded-lg border border-sky-400/20 font-mono text-[11px]">
+            <div class="text-amberAccent font-bold">v<sub>tb</sub> = s / t<sub>EF</sub></div>
+            <div class="text-tealAccent font-bold mt-1">v<sub>E</sub> ≈ d / Δt<sub>E</sub> &nbsp;|&nbsp; v<sub>F</sub> ≈ d / Δt<sub>F</sub></div>
+          </div>
+          <p class="text-slate-300/80 text-[11px]">
+            * Lưu ý: Tăng góc nghiêng <strong>α</strong> sẽ làm tăng tốc độ bi khi xuống hết dốc, từ đó giảm thời gian <strong>t<sub>EF</sub></strong> đi qua hai cổng.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT GIỮA (6 cột): MÀN HÌNH MÔ PHỎNG MONITOR -->
+    <section class="col-span-6 flex flex-col items-center justify-center min-h-0">
+      <div class="w-full h-full flex flex-col items-center justify-center">
+        <!-- Khung viền Monitor -->
+        <div class="w-full flex-1 min-h-0 bg-[#0d1926] border-2 border-slate-500/40 rounded-2xl p-2 shadow-[0_14px_35px_rgba(0,0,0,0.55)] flex flex-col relative overflow-hidden">
+          <!-- Thanh trạng thái monitor nhỏ -->
+          <div class="flex items-center justify-between px-2 pb-1.5 text-[10px] font-mono text-slate-400 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="statusText">SẴN SÀNG</span>
+            </div>
+            <div class="text-sky-300/80">CANVAS 60 FPS • MÔ HÌNH LAB-02</div>
+          </div>
+
+          <!-- Khu vực chứa Canvas -->
+          <div id="canvasContainer" class="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-[#102033] border border-sky-400/20">
+            <canvas id="simCanvas" class="block w-full h-full"></canvas>
+
+            <!-- Mini-graph overlay góc trên phải -->
+            <div class="absolute top-2.5 right-2.5 w-40 bg-[#0d1b2a]/85 border border-sky-400/35 rounded-lg p-1.5 backdrop-blur-sm pointer-events-none">
+              <div class="flex justify-between items-center text-[9px] font-mono text-sky-300 mb-0.5">
+                <span>ĐỒ THỊ v(t)</span>
+                <span id="miniV" class="text-amberAccent font-bold">0.00 m/s</span>
+              </div>
+              <canvas id="miniGraphCanvas" width="144" height="52" class="w-full h-[52px] block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chân đế Monitor giả lập -->
+        <div class="w-24 h-3 bg-gradient-to-b from-slate-600/80 to-slate-800/90 border-x border-slate-500/40 shrink-0"></div>
+        <div class="w-44 h-2.5 rounded-t-md bg-gradient-to-b from-slate-500/80 to-slate-700/90 border border-slate-400/30 shadow-md shrink-0"></div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+    <aside class="col-span-3 flex flex-col gap-3 min-h-0">
+      <!-- Bảng thông số real-time -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col shrink-0">
+        <div class="flex items-center justify-between border-b border-sky-400/20 pb-2 mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amberAccent">
+            Thông số đo lường
+          </h2>
+          <span class="font-mono text-[10px] text-tealAccent">LIVE</span>
+        </div>
+
+        <!-- Chọn chế độ đo của đồng hồ hiện số -->
+        <div class="grid grid-cols-3 gap-1 mb-2.5 bg-[#132942]/90 p-1 rounded-lg border border-sky-400/20 text-[10px] font-bold">
+          <button id="modeAB" class="py-1 rounded bg-amberAccent text-[#132942] transition">MODE E→F</button>
+          <button id="modeE" class="py-1 rounded text-slate-300 hover:text-white transition">Tức thời E</button>
+          <button id="modeF" class="py-1 rounded text-slate-300 hover:text-white transition">Tức thời F</button>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Quãng đường <strong>s</strong> (E→F)</span>
+            <span id="valS" class="font-mono font-bold text-skyAccent">0.50 m</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Thời gian <strong>t<sub>EF</sub></strong></span>
+            <span id="valT" class="font-mono font-bold text-amberAccent">0.000 s</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-amberAccent/40">
+            <span class="text-white font-semibold">Tốc độ TB <strong>v<sub>tb</sub></strong></span>
+            <span id="valVtb" class="font-mono font-bold text-amberAccent text-sm">0.00 m/s</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Qua cổng E (Δt<sub>E</sub> / v<sub>E</sub>)</span>
+            <span id="valVe" class="font-mono font-bold text-tealAccent text-[11px]">—</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Qua cổng F (Δt<sub>F</sub> / v<sub>F</sub>)</span>
+            <span id="valVf" class="font-mono font-bold text-tealAccent text-[11px]">—</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Tốc độ tức thời <strong>v</strong></span>
+            <span id="valVnow" class="font-mono font-bold text-white">0.00 m/s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung đồ thị lớn bên phải: x(t) -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col flex-1 min-h-0">
+        <div class="flex items-center justify-between border-b border-sky-400/20 pb-1.5 mb-2 shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-skyAccent">
+            Đồ thị quãng đường s(t)
+          </h2>
+          <span class="font-mono text-[10px] text-slate-400">m / s</span>
+        </div>
+        <div class="flex-1 min-h-0 bg-[#102033] rounded-xl border border-sky-400/20 p-1.5 relative">
+          <canvas id="mainGraphCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 3. THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG) ==================== -->
+  <footer class="w-full bg-[#132942]/95 border-t border-sky-400/30 px-3 py-2 shrink-0 flex items-center justify-between gap-2 overflow-x-auto custom-scroll shadow-[0_-4px_16px_rgba(0,0,0,0.4)]">
+    <!-- Cụm trái: 3 nút điều khiển -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnStart" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white border border-emerald-400/40 shadow transition flex items-center gap-1 whitespace-nowrap">
+        <span>▶</span> BẮT ĐẦU
+      </button>
+      <button id="btnPause" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 active:scale-95 text-[#132942] border border-amber-300/60 shadow transition flex items-center gap-1 whitespace-nowrap">
+        <span>⏸</span> DỪNG
+      </button>
+      <button id="btnReset" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-600 hover:bg-slate-500 active:scale-95 text-white border border-slate-400/40 shadow transition flex items-center gap-1 whitespace-nowrap">
+        <span>↻</span> ĐẶT LẠI
+      </button>
+    </div>
+
+    <!-- Cụm giữa: Các thanh trượt nằm ngang -->
+    <div class="flex items-center justify-center gap-3 lg:gap-4 shrink-0 px-1">
+      <!-- Góc nghiêng alpha -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label for="sliderAngle" class="text-[11px] font-bold text-slate-200 whitespace-nowrap">α:</label>
+        <input id="sliderAngle" type="range" min="10" max="40" step="1" value="22" class="custom-slider w-16 xl:w-24 shrink-0" />
+        <span id="lblAngle" class="font-mono text-[11px] font-bold text-amberAccent w-8 text-right shrink-0">22°</span>
+      </div>
+      <!-- Khoảng cách s (E -> F) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label for="sliderDist" class="text-[11px] font-bold text-slate-200 whitespace-nowrap">s:</label>
+        <input id="sliderDist" type="range" min="20" max="70" step="5" value="50" class="custom-slider w-16 xl:w-24 shrink-0" />
+        <span id="lblDist" class="font-mono text-[11px] font-bold text-skyAccent w-12 text-right shrink-0">0.50m</span>
+      </div>
+      <!-- Đường kính bi d -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label for="sliderDiam" class="text-[11px] font-bold text-slate-200 whitespace-nowrap">d:</label>
+        <input id="sliderDiam" type="range" min="15" max="30" step="1" value="20" class="custom-slider w-16 xl:w-20 shrink-0" />
+        <span id="lblDiam" class="font-mono text-[11px] font-bold text-tealAccent w-12 text-right shrink-0">2.0cm</span>
+      </div>
+      <!-- Hệ số ma sát mu -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label for="sliderMu" class="text-[11px] font-bold text-slate-200 whitespace-nowrap">μ:</label>
+        <input id="sliderMu" type="range" min="0" max="0.20" step="0.01" value="0.00" class="custom-slider w-16 xl:w-20 shrink-0" />
+        <span id="lblMu" class="font-mono text-[11px] font-bold text-amberAccent w-9 text-right shrink-0">0.00</span>
+      </div>
+    </div>
+
+    <!-- Cụm phải: 2 nút mở Modal -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnReport" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600/80 hover:bg-sky-500 text-white border border-sky-400/40 shadow transition flex items-center gap-1 whitespace-nowrap">
+        <span>📄</span> BÁO CÁO
+      </button>
+      <button id="btnFormula" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/40 shadow transition flex items-center gap-1 whitespace-nowrap">
+        <span>🧮</span> THÔNG SỐ
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== 4. MODAL BÁO CÁO KẾT QUẢ ĐO ==================== -->
+  <div id="modalReport" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-2xl border border-sky-400/40 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between px-5 py-3 bg-[#132942] border-b border-sky-400/25">
+        <h3 class="text-sm font-bold text-amberAccent uppercase tracking-wider">📄 Báo cáo kết quả đo thí nghiệm</h3>
+        <button data-close="modalReport" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll text-xs">
+        <table class="w-full border-collapse font-mono text-center">
+          <thead>
+            <tr class="bg-[#132942] text-sky-300 border-b border-sky-400/30">
+              <th class="p-2">Lần đo</th>
+              <th class="p-2">Góc α</th>
+              <th class="p-2">s (m)</th>
+              <th class="p-2">t<sub>EF</sub> (s)</th>
+              <th class="p-2 text-amberAccent">v<sub>tb</sub> (m/s)</th>
+              <th class="p-2 text-tealAccent">v<sub>E</sub> (m/s)</th>
+              <th class="p-2 text-tealAccent">v<sub>F</sub> (m/s)</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody" class="divide-y divide-sky-400/15 text-slate-200">
+            <tr>
+              <td colspan="7" class="p-4 text-slate-400 font-sans italic">Chưa có dữ liệu. Hãy nhấn BẮT ĐẦU để chạy thí nghiệm!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-2.5 bg-[#132942]/80 border-t border-sky-400/20 flex justify-between items-center">
+        <button id="btnClearReport" class="text-xs text-rose-300 hover:text-rose-200 font-semibold">Xóa bảng</button>
+        <button data-close="modalReport" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MODAL CÔNG THỨC & THÔNG SỐ ==================== -->
+  <div id="modalFormula" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-lg border border-sky-400/40 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 bg-[#132942] border-b border-sky-400/25">
+        <h3 class="text-sm font-bold text-amberAccent uppercase tracking-wider">🧮 Cơ sở lí thuyết &amp; Công thức</h3>
+        <button data-close="modalFormula" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs leading-relaxed text-slate-200">
+        <div class="bg-[#132942]/80 p-3 rounded-xl border border-sky-400/20">
+          <div class="text-skyAccent font-bold mb-1">1. Tốc độ trung bình giữa hai cổng E và F</div>
+          <div class="font-mono text-amberAccent text-sm font-bold">v<sub>tb</sub> = s / t<sub>EF</sub></div>
+          <p class="text-slate-300 mt-1">Trong đó <strong>s</strong> là khoảng cách giữa hai cổng quang điện E và F (m), <strong>t<sub>EF</sub></strong> là thời gian viên bi đi từ E đến F (s).</p>
+        </div>
+        <div class="bg-[#132942]/80 p-3 rounded-xl border border-sky-400/20">
+          <div class="text-tealAccent font-bold mb-1">2. Tốc độ tức thời khi đi qua cổng quang điện</div>
+          <div class="font-mono text-tealAccent text-sm font-bold">v<sub>E</sub> = d / Δt<sub>E</sub> &nbsp;&nbsp;|&nbsp;&nbsp; v<sub>F</sub> = d / Δt<sub>F</sub></div>
+          <p class="text-slate-300 mt-1">Trong đó <strong>d</strong> là đường kính viên bi thép đo bằng thước kẹp, <strong>Δt</strong> là thời gian viên bi chắn tia hồng ngoại của cổng quang điện.</p>
+        </div>
+        <div class="bg-[#132942]/80 p-3 rounded-xl border border-sky-400/20">
+          <div class="text-skyAccent font-bold mb-1">3. Gia tốc trên đoạn dốc nghiêng (không ma sát lăn đáng kể)</div>
+          <div class="font-mono text-white text-sm font-bold">a = (5/7) · g · sin(α)</div>
+          <p class="text-slate-300 mt-1">Hệ số 5/7 xuất hiện do viên bi thép đặc lăn không trượt trên máng (có năng lượng quay). g = 9.8 m/s².</p>
+        </div>
+      </div>
+      <div class="px-5 py-2.5 bg-[#132942]/80 border-t border-sky-400/20 flex justify-end">
+        <button data-close="modalFormula" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. LOGIC MÔ PHỎNG VẬT LÍ & CANVAS ==================== -->
+  <script>
+    // Tham chiếu DOM
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('miniGraphCanvas');
+    const miniCtx = miniCanvas.getContext('2d');
+    const mainGraphCanvas = document.getElementById('mainGraphCanvas');
+    const mainGraphCtx = mainGraphCanvas.getContext('2d');
+
+    const sliderAngle = document.getElementById('sliderAngle');
+    const sliderDist = document.getElementById('sliderDist');
+    const sliderDiam = document.getElementById('sliderDiam');
+    const sliderMu = document.getElementById('sliderMu');
+
+    const lblAngle = document.getElementById('lblAngle');
+    const lblDist = document.getElementById('lblDist');
+    const lblDiam = document.getElementById('lblDiam');
+    const lblMu = document.getElementById('lblMu');
+
+    const valS = document.getElementById('valS');
+    const valT = document.getElementById('valT');
+    const valVtb = document.getElementById('valVtb');
+    const valVe = document.getElementById('valVe');
+    const valVf = document.getElementById('valVf');
+    const valVnow = document.getElementById('valVnow');
+    const miniV = document.getElementById('miniV');
+
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    // Hằng số vật lí
+    const G = 9.8; // m/s^2
+    const RAMP_LENGTH = 0.40; // Chiều dài đoạn dốc nghiêng (m)
+    const FLAT_LENGTH = 0.90; // Chiều dài đoạn ngang (m)
+    const TOTAL_LENGTH = RAMP_LENGTH + FLAT_LENGTH;
+    const GATE_E_POS = 0.10; // Vị trí cổng E trên đoạn ngang (m)
+
+    // Trạng thái thí nghiệm
+    let state = {
+      angleDeg: 22,
+      distEF: 0.50,     // m
+      ballDiam: 0.020,  // m (2.0 cm)
+      mu: 0.00,         // Hệ số ma sát lăn trên máng
+      mode: 'AB',       // 'AB' (Tốc độ TB), 'E' (Tức thời E), 'F' (Tức thời F)
+      running: false,
+      paused: false,
+      finished: false,
+      t: 0,             // Thời gian mô phỏng (s)
+      s: 0,             // Quãng đường tâm viên bi đã đi dọc máng (m)
+      v: 0,             // Tốc độ hiện tại (m/s)
+      tStartEF: null,   // Thời điểm mép trước chạm cổng E
+      tEndEF: null,     // Thời điểm mép trước chạm cổng F
+      tEnterE: null,    // Thời điểm mép trước chạm tia E
+      tExitE: null,     // Thời điểm mép sau rời tia E
+      tEnterF: null,    // Thời điểm mép trước chạm tia F
+      tExitF: null,     // Thời điểm mép sau rời tia F
+      dtE: null,        // Thời gian chắn cổng E (thực đo)
+      dtF: null,        // Thời gian chắn cổng F (thực đo)
+      blockingE: false, // Đang chắn tia hồng ngoại E
+      blockingF: false, // Đang chắn tia hồng ngoại F
+      vE: null,
+      vF: null,
+      tEF: 0,
+      vtb: 0,
+      clockDisplay: 0,  // Giá trị hiển thị trên đồng hồ LED theo MODE
+      history: [],      // Lưu mảng {t, s, v} để vẽ đồ thị
+      reports: [],      // Lưu các lần đo
+      lastFrame: 0,
+      ballRotation: 0,
+      magnetOn: true,
+    };
+
+    // Đồng bộ kích thước canvas với container
+    function resizeCanvases() {
+      const container = document.getElementById('canvasContainer');
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = container.clientWidth * dpr;
+      canvas.height = container.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const gParent = mainGraphCanvas.parentElement;
+      mainGraphCanvas.width = (gParent.clientWidth - 12) * dpr;
+      mainGraphCanvas.height = (gParent.clientHeight - 12) * dpr;
+      mainGraphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawScene();
+      drawGraphs();
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+
+    // Cập nhật thông số từ slider
+    function updateParamsFromUI() {
+      state.angleDeg = parseFloat(sliderAngle.value);
+      state.distEF = parseFloat(sliderDist.value) / 100; // cm -> m
+      state.ballDiam = parseFloat(sliderDiam.value) / 1000; // mm -> m
+      state.mu = parseFloat(sliderMu.value);
+
+      lblAngle.textContent = `${state.angleDeg}°`;
+      lblDist.textContent = `${state.distEF.toFixed(2)}m`;
+      lblDiam.textContent = `${(state.ballDiam * 100).toFixed(1)}cm`;
+      lblMu.textContent = state.mu.toFixed(2);
+      valS.textContent = `${state.distEF.toFixed(2)} m`;
+      if (!state.running && !state.paused) {
+        drawScene();
+      }
+    }
+
+    sliderAngle.addEventListener('input', () => { resetSim(); updateParamsFromUI(); });
+    sliderDist.addEventListener('input', () => { resetSim(); updateParamsFromUI(); });
+    sliderDiam.addEventListener('input', () => { resetSim(); updateParamsFromUI(); });
+    sliderMu.addEventListener('input', () => { resetSim(); updateParamsFromUI(); });
+
+    // Đặt lại mô phỏng
+    function resetSim() {
+      state.running = false;
+      state.paused = false;
+      state.finished = false;
+      state.t = 0;
+      state.s = 0;
+      state.v = 0;
+      state.tStartEF = null;
+      state.tEndEF = null;
+      state.tEnterE = null;
+      state.tExitE = null;
+      state.tEnterF = null;
+      state.tExitF = null;
+      state.dtE = null;
+      state.dtF = null;
+      state.blockingE = false;
+      state.blockingF = false;
+      state.vE = null;
+      state.vF = null;
+      state.tEF = 0;
+      state.vtb = 0;
+      state.clockDisplay = 0;
+      state.history = [{ t: 0, s: 0, v: 0 }];
+      state.ballRotation = 0;
+      state.magnetOn = true;
+
+      valT.textContent = '0.000 s';
+      valVtb.textContent = '0.00 m/s';
+      valVe.textContent = '—';
+      valVf.textContent = '—';
+      valVnow.textContent = '0.00 m/s';
+      miniV.textContent = '0.00 m/s';
+
+      statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      statusText.textContent = 'SẴN SÀNG';
+
+      drawScene();
+      drawGraphs();
+    }
+
+    // Chuyển chế độ MODE của đồng hồ
+    function setMode(newMode) {
+      state.mode = newMode;
+      const btns = { AB: document.getElementById('modeAB'), E: document.getElementById('modeE'), F: document.getElementById('modeF') };
+      Object.keys(btns).forEach(k => {
+        if (k === newMode) {
+          btns[k].className = 'py-1 rounded bg-amberAccent text-[#132942] transition';
+        } else {
+          btns[k].className = 'py-1 rounded text-slate-300 hover:text-white transition';
+        }
+      });
+      if (newMode === 'AB') state.clockDisplay = state.tEF;
+      else if (newMode === 'E') state.clockDisplay = state.dtE || 0;
+      else if (newMode === 'F') state.clockDisplay = state.dtF || 0;
+      drawScene();
+    }
+    document.getElementById('modeAB').addEventListener('click', () => setMode('AB'));
+    document.getElementById('modeE').addEventListener('click', () => setMode('E'));
+    document.getElementById('modeF').addEventListener('click', () => setMode('F'));
+
+    // Nút điều khiển
+    document.getElementById('btnStart').addEventListener('click', () => {
+      if (state.finished) resetSim();
+      state.running = true;
+      state.paused = false;
+      state.magnetOn = false;
+      state.lastFrame = performance.now();
+      statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      statusText.textContent = 'ĐANG CHẠY';
+      requestAnimationFrame(loop);
+    });
+
+    document.getElementById('btnPause').addEventListener('click', () => {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      if (state.paused) {
+        statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        statusText.textContent = 'TẠM DỪNG';
+      } else {
+        state.lastFrame = performance.now();
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = 'ĐANG CHẠY';
+        requestAnimationFrame(loop);
+      }
+    });
+
+    document.getElementById('btnReset').addEventListener('click', resetSim);
+
+    // Vòng lặp vật lí
+    function loop(now) {
+      if (!state.running || state.paused) return;
+      const realDt = Math.min((now - state.lastFrame) / 1000, 0.04);
+      state.lastFrame = now;
+
+      // Hệ số chậm nhẹ để học sinh dễ quan sát (0.65x tốc độ thực)
+      const dt = realDt * 0.65;
+      stepPhysics(dt);
+      drawScene();
+      drawGraphs();
+
+      if (state.running && !state.finished) {
+        requestAnimationFrame(loop);
+      }
+    }
+
+    function stepPhysics(dt) {
+      const alphaRad = (state.angleDeg * Math.PI) / 180;
+      // Gia tốc bi thép đặc lăn không trượt trên dốc có kể đến ma sát: a = (5/7) g (sin(alpha) - mu cos(alpha))
+      const aRamp = Math.max(0.05, (5 / 7) * G * (Math.sin(alphaRad) - state.mu * Math.cos(alphaRad)));
+      // Gia tốc hãm do ma sát trên đoạn ngang
+      const aFlat = -(5 / 7) * G * state.mu;
+
+      const prevS = state.s;
+      const prevV = state.v;
+      const prevT = state.t;
+      state.t += dt;
+
+      if (state.s < RAMP_LENGTH) {
+        state.v += aRamp * dt;
+        state.s += state.v * dt;
+      } else {
+        state.v = Math.max(0.05, state.v + aFlat * dt);
+        state.s += state.v * dt;
+      }
+
+      // Góc quay của viên bi
+      state.ballRotation += (state.v * dt) / (state.ballDiam / 2);
+
+      // Vị trí cổng E và F tính từ đầu máng nghiêng
+      const posE = RAMP_LENGTH + GATE_E_POS;
+      const posF = posE + state.distEF;
+      const r = state.ballDiam / 2;
+
+      // Mép trước (front) và mép sau (back) của viên bi
+      const prevFront = prevS + r;
+      const currFront = state.s + r;
+      const prevBack = prevS - r;
+      const currBack = state.s - r;
+
+      // Nội suy thời điểm cắt tia chính xác hơn để tránh sai số bước khung hình
+      const interpTime = (p0, p1, target) => {
+        const denom = p1 - p0;
+        if (Math.abs(denom) < 1e-9) return state.t;
+        const ratio = Math.min(1, Math.max(0, (target - p0) / denom));
+        return prevT + ratio * dt;
+      };
+
+      // --- CƠ CHẾ CỔNG E ---
+      // Mép trước chạm tia hồng ngoại E -> bắt đầu đếm
+      if (state.tEnterE === null && prevFront < posE && currFront >= posE) {
+        state.tEnterE = interpTime(prevFront, currFront, posE);
+        state.blockingE = true;
+        if (state.tStartEF === null) state.tStartEF = state.tEnterE;
+      }
+      // Đang chắn cổng E
+      if (state.tEnterE !== null && state.tExitE === null) {
+        const curDtE = Math.max(0, state.t - state.tEnterE);
+        if (state.mode === 'E') state.clockDisplay = curDtE;
+      }
+      // Mép sau rời khỏi tia hồng ngoại E -> ngưng đếm Δt_E
+      if (state.tEnterE !== null && state.tExitE === null && prevBack < posE && currBack >= posE) {
+        state.tExitE = interpTime(prevBack, currBack, posE);
+        state.blockingE = false;
+        state.dtE = Math.max(1e-4, state.tExitE - state.tEnterE);
+        state.vE = state.ballDiam / state.dtE;
+        valVe.textContent = `${state.dtE.toFixed(4)}s | ${state.vE.toFixed(2)}m/s`;
+        if (state.mode === 'E') state.clockDisplay = state.dtE;
+      }
+
+      // --- ĐẾM THỜI GIAN TRUNG BÌNH E -> F ---
+      if (state.tStartEF !== null && state.tEndEF === null) {
+        state.tEF = Math.max(0, state.t - state.tStartEF);
+        valT.textContent = `${state.tEF.toFixed(3)} s`;
+        if (state.mode === 'AB') state.clockDisplay = state.tEF;
+      }
+
+      // --- CƠ CHẾ CỔNG F ---
+      // Mép trước chạm tia hồng ngoại F -> ngưng t_EF và bắt đầu đếm Δt_F
+      if (state.tEnterF === null && prevFront < posF && currFront >= posF) {
+        state.tEnterF = interpTime(prevFront, currFront, posF);
+        state.blockingF = true;
+        if (state.tEndEF === null && state.tStartEF !== null) {
+          state.tEndEF = state.tEnterF;
+          state.tEF = Math.max(1e-4, state.tEndEF - state.tStartEF);
+          state.vtb = state.distEF / state.tEF;
+          valT.textContent = `${state.tEF.toFixed(3)} s`;
+          valVtb.textContent = `${state.vtb.toFixed(2)} m/s`;
+          if (state.mode === 'AB') state.clockDisplay = state.tEF;
+        }
+      }
+      // Đang chắn cổng F
+      if (state.tEnterF !== null && state.tExitF === null) {
+        const curDtF = Math.max(0, state.t - state.tEnterF);
+        if (state.mode === 'F') state.clockDisplay = curDtF;
+      }
+      // Mép sau rời khỏi tia hồng ngoại F -> ngưng đếm Δt_F
+      if (state.tEnterF !== null && state.tExitF === null && prevBack < posF && currBack >= posF) {
+        state.tExitF = interpTime(prevBack, currBack, posF);
+        state.blockingF = false;
+        state.dtF = Math.max(1e-4, state.tExitF - state.tEnterF);
+        state.vF = state.ballDiam / state.dtF;
+        valVf.textContent = `${state.dtF.toFixed(4)}s | ${state.vF.toFixed(2)}m/s`;
+        if (state.mode === 'F') state.clockDisplay = state.dtF;
+
+        // Lưu vào bảng báo cáo sau khi đo xong cả F
+        state.reports.push({
+          n: state.reports.length + 1,
+          angle: state.angleDeg,
+          s: state.distEF.toFixed(2),
+          tEF: state.tEF.toFixed(3),
+          vtb: state.vtb.toFixed(2),
+          vE: state.vE ? state.vE.toFixed(2) : '—',
+          vF: state.vF.toFixed(2)
+        });
+        renderReportTable();
+      }
+
+      valVnow.textContent = `${state.v.toFixed(2)} m/s`;
+      miniV.textContent = `${state.v.toFixed(2)} m/s`;
+      state.history.push({ t: state.t, s: state.s, v: state.v });
+
+      // Dừng khi bi chạm cuối máng
+      if (state.s >= TOTAL_LENGTH) {
+        state.s = TOTAL_LENGTH;
+        state.running = false;
+        state.finished = true;
+        statusDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        statusText.textContent = 'HOÀN THÀNH';
+      }
+    }
+
+    // Hàm vẽ bộ thí nghiệm trên Canvas
+    function drawScene() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // Lưới kỹ thuật mờ nền canvas
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Hệ tọa độ hiển thị
+      const padLeft = w * 0.11;
+      const padRight = w * 0.07;
+      const trackY = h * 0.56; // Cao độ máng ngang
+      const pxPerM = (w - padLeft - padRight) / TOTAL_LENGTH;
+
+      const alphaRad = (state.angleDeg * Math.PI) / 180;
+      const hingeX = padLeft + RAMP_LENGTH * pxPerM;
+      const hingeY = trackY;
+
+      const rampTopX = hingeX - RAMP_LENGTH * Math.cos(alphaRad) * pxPerM;
+      const rampTopY = hingeY - RAMP_LENGTH * Math.sin(alphaRad) * pxPerM;
+
+      const trackEndX = hingeX + FLAT_LENGTH * pxPerM;
+
+      // 1. Vẽ giá đỡ thẳng đứng bên trái (dụng cụ 6)
+      const standX = rampTopX - 18;
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(standX - 3, rampTopY - 65, 6, (h * 0.80) - (rampTopY - 65));
+      // Đế 3 chân
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(standX - 38, h * 0.78, 76, 12, 4);
+      ctx.fill(); ctx.stroke();
+
+      // Chân đỡ phải của máng ngang
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(trackEndX - 10, trackY, 10, h * 0.78 - trackY);
+      ctx.fillRect(trackEndX - 24, h * 0.78, 36, 10);
+
+      // 2. Vẽ mặt bàn thí nghiệm
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(20, h * 0.80);
+      ctx.lineTo(w - 20, h * 0.80);
+      ctx.stroke();
+
+      // 3. Thước đo góc tại bản lề
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(hingeX, hingeY, 34, Math.PI, Math.PI + alphaRad, false);
+      ctx.strokeStyle = 'rgba(244, 185, 66, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(244, 185, 66, 0.14)';
+      ctx.lineTo(hingeX, hingeY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f4b942';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText(`α=${state.angleDeg}°`, hingeX - 66, hingeY - 10);
+      ctx.restore();
+
+      // 4. Vẽ máng trượt nghiêng (4)
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rampTopX, rampTopY);
+      ctx.lineTo(hingeX, hingeY);
+      ctx.stroke();
+      ctx.strokeStyle = '#e2eef7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(rampTopX, rampTopY);
+      ctx.lineTo(hingeX, hingeY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Vẽ máng trượt ngang có vạch chia thước (4)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(hingeX, trackY - 3, FLAT_LENGTH * pxPerM, 14);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      for (let cm = 0; cm <= FLAT_LENGTH * 100; cm += 5) {
+        const tx = hingeX + (cm / 100) * pxPerM;
+        const isMajor = cm % 10 === 0;
+        ctx.beginPath();
+        ctx.moveTo(tx, trackY + 11);
+        ctx.lineTo(tx, trackY + (isMajor ? 2 : 6));
+        ctx.stroke();
+        if (isMajor && cm > 0 && cm < 90) {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 9px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${cm}`, tx, trackY + 23);
+        }
+      }
+
+      // 6. Vẽ Nam châm điện (3) ở đầu máng nghiêng
+      ctx.save();
+      ctx.translate(rampTopX, rampTopY);
+      ctx.rotate(alphaRad);
+      ctx.fillStyle = state.magnetOn ? '#dc2626' : '#334155';
+      ctx.strokeStyle = state.magnetOn ? '#fca5a5' : '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-12, -26, 20, 18, 3);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 9px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('NC', -2, -14);
+      ctx.restore();
+
+      // 7. Vẽ 2 cổng quang điện E và F (2)
+      const gateEX = hingeX + GATE_E_POS * pxPerM;
+      const gateFX = gateEX + state.distEF * pxPerM;
+      drawPhotogate(gateEX, trackY, 'E', state.blockingE, state.tExitE !== null);
+      drawPhotogate(gateFX, trackY, 'F', state.blockingF, state.tExitF !== null);
+
+      // Mũi tên khoảng cách s giữa E và F
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      const arrowY = trackY - 56;
+      ctx.beginPath();
+      ctx.moveTo(gateEX, arrowY);
+      ctx.lineTo(gateFX, arrowY);
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(`s = ${state.distEF.toFixed(2)} m`, (gateEX + gateFX) / 2, arrowY - 6);
+
+      // 8. Vẽ đồng hồ đo thời gian hiện số (1) ở phía dưới
+      const clockW = 148, clockH = 54;
+      const clockX = w / 2 - clockW / 2;
+      const clockY = h * 0.80 - clockH - 12;
+
+      // Dây nối từ E và F về đồng hồ
+      ctx.strokeStyle = 'rgba(226, 238, 247, 0.5)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(gateEX, trackY + 14);
+      ctx.quadraticCurveTo(gateEX, clockY + 10, clockX + 20, clockY + 28);
+      ctx.moveTo(gateFX, trackY + 14);
+      ctx.quadraticCurveTo(gateFX, clockY + 10, clockX + clockW - 20, clockY + 28);
+      ctx.stroke();
+
+      // Thân đồng hồ
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(clockX, clockY, clockW, clockH, 8);
+      ctx.fill(); ctx.stroke();
+
+      // Màn hình LED đỏ
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(clockX + 10, clockY + 10, clockW - 20, 26, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ff3b3b';
+      ctx.font = 'bold 17px JetBrains Mono';
+      ctx.textAlign = 'center';
+      const decimals = state.mode === 'AB' ? 3 : 4;
+      ctx.fillText(state.clockDisplay.toFixed(decimals), clockX + clockW / 2, clockY + 29);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 8px Inter';
+      const modeLabel = state.mode === 'AB' ? 'MODE E→F (s)' : (state.mode === 'E' ? 'MODE TỨC THỜI E (s)' : 'MODE TỨC THỜI F (s)');
+      ctx.fillText(modeLabel, clockX + clockW / 2, clockY + 47);
+
+      // 9. Vẽ viên bi thép (5)
+      let ballX, ballY;
+      const ballRadius = Math.max(7, (state.ballDiam / 0.02) * 8.5);
+      if (state.s <= RAMP_LENGTH) {
+        const d = state.s;
+        ballX = rampTopX + d * Math.cos(alphaRad) * pxPerM;
+        ballY = rampTopY + d * Math.sin(alphaRad) * pxPerM - ballRadius - 2;
+      } else {
+        const dFlat = state.s - RAMP_LENGTH;
+        ballX = hingeX + dFlat * pxPerM;
+        ballY = trackY - ballRadius - 2;
+      }
+
+      ctx.save();
+      ctx.translate(ballX, ballY);
+      ctx.rotate(state.ballRotation);
+      const grad = ctx.createRadialGradient(-ballRadius * 0.3, -ballRadius * 0.3, 1, 0, 0, ballRadius);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.35, '#cbd5e1');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, ballRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Vạch bán kính để thấy rõ chuyển động quay của viên bi
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(ballRadius * 0.85, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPhotogate(x, trackY, label, blocking, passed) {
+      // Cổng chữ U ngược
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = blocking ? '#f4b942' : (passed ? '#2dd4bf' : '#475569');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - 8, trackY - 38, 16, 46, 4);
+      ctx.fill(); ctx.stroke();
+
+      // Tia hồng ngoại đứng (mờ khi thông, sáng vàng khi bi đang chắn)
+      ctx.strokeStyle = blocking ? 'rgba(244, 185, 66, 0.95)' : 'rgba(239, 68, 68, 0.35)';
+      ctx.lineWidth = blocking ? 2.5 : 1;
+      ctx.setLineDash(blocking ? [] : [3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x, trackY - 26);
+      ctx.lineTo(x, trackY - 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Đèn LED cảm biến
+      ctx.fillStyle = blocking ? '#f4b942' : (passed ? '#2dd4bf' : '#ef4444');
+      ctx.beginPath();
+      ctx.arc(x, trackY - 30, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nhãn E / F
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, trackY - 43);
+    }
+
+    // Vẽ 2 đồ thị: Mini v(t) và đồ thị chính s(t)
+    function drawGraphs() {
+      // 1. Mini-graph v(t)
+      const mw = miniCanvas.width;
+      const mh = miniCanvas.height;
+      miniCtx.clearRect(0, 0, mw, mh);
+      miniCtx.strokeStyle = 'rgba(148,163,184,0.25)';
+      miniCtx.lineWidth = 1;
+      miniCtx.beginPath();
+      miniCtx.moveTo(4, mh - 4);
+      miniCtx.lineTo(mw - 4, mh - 4);
+      miniCtx.stroke();
+
+      if (state.history.length > 1) {
+        const maxT = Math.max(1.5, state.t);
+        const maxV = 2.6;
+        miniCtx.strokeStyle = '#f4b942';
+        miniCtx.lineWidth = 2;
+        miniCtx.beginPath();
+        state.history.forEach((pt, idx) => {
+          const x = 4 + (pt.t / maxT) * (mw - 8);
+          const y = mh - 4 - Math.min(1, pt.v / maxV) * (mh - 10);
+          if (idx === 0) miniCtx.moveTo(x, y);
+          else miniCtx.lineTo(x, y);
+        });
+        miniCtx.stroke();
+      }
+
+      // 2. Main graph s(t)
+      const gw = mainGraphCanvas.clientWidth;
+      const gh = mainGraphCanvas.clientHeight;
+      mainGraphCtx.clearRect(0, 0, gw, gh);
+
+      const pad = 24;
+      mainGraphCtx.strokeStyle = 'rgba(148,163,184,0.3)';
+      mainGraphCtx.lineWidth = 1;
+      // Trục tọa độ
+      mainGraphCtx.beginPath();
+      mainGraphCtx.moveTo(pad, 10);
+      mainGraphCtx.lineTo(pad, gh - pad);
+      mainGraphCtx.lineTo(gw - 10, gh - pad);
+      mainGraphCtx.stroke();
+
+      mainGraphCtx.fillStyle = '#94a3b8';
+      mainGraphCtx.font = '10px JetBrains Mono';
+      mainGraphCtx.fillText('s (m)', 4, 14);
+      mainGraphCtx.fillText('t (s)', gw - 32, gh - 7);
+
+      if (state.history.length > 1) {
+        const maxT = Math.max(1.5, state.t);
+        mainGraphCtx.strokeStyle = '#2dd4bf';
+        mainGraphCtx.lineWidth = 2.5;
+        mainGraphCtx.beginPath();
+        state.history.forEach((pt, idx) => {
+          const x = pad + (pt.t / maxT) * (gw - pad - 12);
+          const y = gh - pad - (pt.s / TOTAL_LENGTH) * (gh - pad - 14);
+          if (idx === 0) mainGraphCtx.moveTo(x, y);
+          else mainGraphCtx.lineTo(x, y);
+        });
+        mainGraphCtx.stroke();
+      }
+    }
+
+    // Xử lý Modal Báo cáo & Công thức
+    function renderReportTable() {
+      const tbody = document.getElementById('reportTableBody');
+      if (state.reports.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-slate-400 font-sans italic">Chưa có dữ liệu. Hãy nhấn BẮT ĐẦU để chạy thí nghiệm!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.reports.map(r => `
+        <tr class="hover:bg-sky-500/10">
+          <td class="p-2 font-bold">${r.n}</td>
+          <td class="p-2">${r.angle}°</td>
+          <td class="p-2">${r.s}</td>
+          <td class="p-2">${r.tEF}</td>
+          <td class="p-2 font-bold text-amberAccent">${r.vtb}</td>
+          <td class="p-2 text-tealAccent">${r.vE}</td>
+          <td class="p-2 text-tealAccent">${r.vF}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btnReport').addEventListener('click', () => {
+      document.getElementById('modalReport').classList.remove('hidden');
+      document.getElementById('modalReport').classList.add('flex');
+    });
+    document.getElementById('btnFormula').addEventListener('click', () => {
+      document.getElementById('modalFormula').classList.remove('hidden');
+      document.getElementById('modalFormula').classList.add('flex');
+    });
+    document.getElementById('btnClearReport').addEventListener('click', () => {
+      state.reports = [];
+      renderReportTable();
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-close');
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+    });
+
+    // Khởi tạo khi trang tải xong
+    window.addEventListener('load', () => {
+      updateParamsFromUI();
+      resizeCanvases();
+      resetSim();
+    });
+  </script>
+</body>
+</html>
