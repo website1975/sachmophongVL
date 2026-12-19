@@ -348,7 +348,7 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p001",
         "chapterId": "book-vatly10-ch1",
-        "title": "Mô phỏng Quãng đường và Độ dịch chuyển - Bảo Tàng Vật Lí",
+        "title": "Mô phỏng Quãng đường và Độ dịch chuyển",
         "src": "vatly10/chuong2/1_phanbietdodoivaquangduong.html"
       },
       {
