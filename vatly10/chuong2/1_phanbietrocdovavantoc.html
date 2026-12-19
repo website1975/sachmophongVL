@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Tốc độ và Vận tốc - Bảo Tàng Vật Lí</title>
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #152536;
+      background-image:
+        linear-gradient(rgba(86, 134, 178, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(86, 134, 178, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2e8f0;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Header vát chéo đặc trưng - Dải màu 1 che cạnh góc vuông trái của dải màu 2 */
+    .header-banner {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+    }
+    .header-right-top {
+      position: relative;
+      z-index: 5;
+      background: #e2eef7;
+      margin-left: -28px;
+      padding-left: 36px;
+    }
+
+    /* Glassmorphism panel */
+    .glass-panel {
+      background: rgba(29, 49, 71, 0.85);
+      border: 1px solid rgba(86, 134, 178, 0.35);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(19, 41, 66, 0.5); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(86, 134, 178, 0.6); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #f4b942; }
+
+    /* Custom range slider */
+    input[type="range"].phys-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(86, 134, 178, 0.45);
+      outline: none;
+    }
+    input[type="range"].phys-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"].phys-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    /* Khung monitor giả lập */
+    .monitor-frame {
+      background: #0d1a28;
+      border: 2px solid #355475;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.55), 0 10px 25px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col select-none">
+
+  <!-- HEADER BẢO TÀNG VẬT LÍ -->
+  <header class="relative w-full bg-[#132942] border-b border-[#5686b2]/40 shrink-0">
+    <!-- Logo khiên SVG nổi góc trái chồng 1/2 giữa hàng 1 và hàng 2 -->
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 z-20 drop-shadow-lg">
+      <svg width="56" height="62" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 2L6 12V33C6 50.5 17.5 64 32 70C46.5 64 58 50.5 58 33V12L32 2Z" fill="#132942" stroke="#f4b942" stroke-width="3.5"/>
+        <path d="M32 7L10 15.5V33C10 47.8 19.6 59.6 32 64.8C44.4 59.6 54 47.8 54 33V15.5L32 7Z" fill="#1b3a5c" stroke="#f4b942" stroke-opacity="0.35" stroke-width="1.2"/>
+        <ellipse cx="32" cy="34" rx="14" ry="5.5" stroke="#f4b942" stroke-width="2" transform="rotate(0 32 34)"/>
+        <ellipse cx="32" cy="34" rx="14" ry="5.5" stroke="#f4b942" stroke-width="2" transform="rotate(60 32 34)"/>
+        <ellipse cx="32" cy="34" rx="14" ry="5.5" stroke="#f4b942" stroke-width="2" transform="rotate(120 32 34)"/>
+        <circle cx="32" cy="34" r="3.2" fill="#f4b942"/>
+      </svg>
+    </div>
+
+    <div class="grid grid-cols-12 items-stretch">
+      <!-- Bên trái: 8 cột -->
+      <div class="col-span-8 flex flex-col">
+        <div class="header-banner pl-[84px] pr-10 py-1.5 flex items-center">
+          <h1 class="text-white font-extrabold text-sm md:text-lg tracking-wide uppercase truncate">
+            CHƯƠNG 2: ĐỘNG HỌC - TỐC ĐỘ &amp; VẬN TỐC
+          </h1>
+        </div>
+        <div class="pl-[84px] py-1 text-[11px] md:text-xs text-sky-200/90 font-medium truncate">
+          Sách mô phỏng thí nghiệm - Vật lí 10 • Bản đồ Siêu thị (A) → Bưu điện (B)
+        </div>
+      </div>
+
+      <!-- Bên phải: 4 cột -->
+      <div class="col-span-4 flex flex-col">
+        <div class="header-right-top py-1 px-4 text-right flex items-center justify-end">
+          <span class="text-[#132942] font-bold text-[10px] md:text-[11px] tracking-wider truncate">
+            VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <div class="py-1 px-4 text-right text-[#f4b942] font-semibold text-[11px] md:text-xs truncate">
+          Tốc độ trung bình • Vận tốc • Tốc độ tức thì
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KHÔNG GIAN LÀM VIỆC 3 CỘT -->
+  <main class="flex-1 min-h-0 grid grid-cols-12 gap-3 p-3 overflow-hidden">
+
+    <!-- CỘT TRÁI (3 cột): DỤNG CỤ THÍ NGHIỆM -->
+    <section class="col-span-3 glass-panel rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-1.5 mb-2 shrink-0">
+        <h2 class="text-[#f4b942] font-bold text-xs uppercase tracking-wider">DỤNG CỤ THÍ NGHIỆM</h2>
+        <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-[#2dd4bf]/15 text-[#2dd4bf] border border-[#2dd4bf]/30">LAB-02</span>
+      </div>
+
+      <div class="space-y-1.5 shrink-0 mb-2.5">
+        <button onclick="selectRoute(0)" id="btn-route-0" class="w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#2dd4bf]/15 border-[#2dd4bf]/60 text-white font-semibold">
+          <span>✅ Chạy cả 4 phương tiện</span>
+          <span class="font-mono-tech text-[10px] text-[#2dd4bf]">ALL</span>
+        </button>
+        <button onclick="selectRoute(1)" id="btn-route-1" class="w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#132942]/70 border-[#5686b2]/30 text-slate-200 hover:border-[#38bdf8]">
+          <span>🛵 1. Xe máy (Đường đen)</span>
+          <span class="font-mono-tech text-[10px] text-slate-400">680 m</span>
+        </button>
+        <button onclick="selectRoute(2)" id="btn-route-2" class="w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#132942]/70 border-[#5686b2]/30 text-slate-200 hover:border-[#38bdf8]">
+          <span>🚶 2. Đi bộ (Vòng xuyến)</span>
+          <span class="font-mono-tech text-[10px] text-sky-300">520 m</span>
+        </button>
+        <button onclick="selectRoute(3)" id="btn-route-3" class="w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#132942]/70 border-[#5686b2]/30 text-slate-200 hover:border-[#38bdf8]">
+          <span>🚗 3. Ô tô (Đường đỏ)</span>
+          <span class="font-mono-tech text-[10px] text-rose-300">840 m</span>
+        </button>
+        <button onclick="selectRoute(4)" id="btn-route-4" class="w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#f4b942]/10 border-[#f4b942]/45 text-[#f4b942] hover:bg-[#f4b942]/20">
+          <span>🚁 ★ Máy bay cánh động (s = d)</span>
+          <span class="font-mono-tech text-[10px]">400 m</span>
+        </button>
+      </div>
+
+      <!-- Khung giải thích hiện tượng (cuộn được) -->
+      <div class="flex-1 min-h-0 flex flex-col bg-[#132942]/65 border border-[#5686b2]/30 rounded-xl p-2.5">
+        <h3 class="text-[#38bdf8] font-bold text-[11px] uppercase tracking-wider mb-1 shrink-0">Giải thích hiện tượng</h3>
+        <div class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+          <p><strong class="text-white">• Quãng đường (s) &amp; Tốc độ TB:</strong> Là độ dài thực tế quỹ đạo đã đi. Tốc độ trung bình <span class="font-mono-tech text-[#38bdf8]">v_tb = s / t</span> (đại lượng vô hướng).</p>
+          <p><strong class="text-white">• Độ dịch chuyển (d) &amp; Vận tốc TB:</strong> Vectơ nối thẳng điểm đầu A đến điểm cuối B. Vận tốc trung bình <span class="font-mono-tech text-[#f4b942]">v = d / t</span> (có hướng Bắc).</p>
+          <p><strong class="text-[#f4b942]">• Trường hợp đặc biệt s = d:</strong> Máy bay cánh động bay thẳng không đổi chiều từ Siêu thị (A) đến Bưu điện (B) nên <em>quãng đường bằng độ lớn độ dịch chuyển</em> và <em>tốc độ TB bằng độ lớn vận tốc TB</em>.</p>
+          <p><strong class="text-emerald-300">• Tốc độ tức thì (v_tt):</strong> Là tốc độ tại đúng một thời điểm (đọc trên tốc kế). Xe mặt đất giảm tốc khi qua khúc cua hoặc vòng xuyến.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT GIỮA (6 cột): MÀN HÌNH MÔ PHỎNG CANVAS -->
+    <section class="col-span-6 flex flex-col min-h-0">
+      <div class="flex-1 min-h-0 monitor-frame rounded-2xl p-2 relative flex flex-col overflow-hidden">
+        <!-- Badge trạng thái đặc biệt -->
+        <div id="special-badge" class="hidden absolute top-3 left-3 z-10 bg-[#f4b942] text-[#132942] font-bold text-[10px] px-2.5 py-1 rounded-full shadow-lg">
+          ★ CHẾ ĐỘ ĐẶC BIỆT: s = d (Bay thẳng đều)
+        </div>
+        <!-- Chú thích tỉ xích -->
+        <div class="absolute bottom-3 left-3 z-10 bg-[#132942]/90 border border-[#5686b2]/40 text-sky-200 font-mono-tech text-[10px] px-2 py-0.5 rounded-lg">
+          Tỉ xích: 1 cm = <span id="badge-scale">100</span> m
+        </div>
+        <div class="flex-1 min-h-0 relative w-full h-full">
+          <canvas id="simCanvas" class="w-full h-full block rounded-xl bg-[#eef6ec]"></canvas>
+        </div>
+      </div>
+      <!-- Chân đế monitor giả lập -->
+      <div class="flex flex-col items-center shrink-0 mt-1">
+        <div class="w-24 h-2 bg-[#2a435e] rounded-b"></div>
+        <div class="w-40 h-1.5 bg-[#355475] rounded-full"></div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ (2 TAB) -->
+    <section class="col-span-3 glass-panel rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-1.5 mb-2 shrink-0">
+        <h2 class="text-[#f4b942] font-bold text-xs uppercase tracking-wider truncate">THÔNG SỐ TỐC ĐỘ &amp; VẬN TỐC</h2>
+        <span class="font-mono-tech text-[10px] text-[#38bdf8] shrink-0">REAL-TIME</span>
+      </div>
+
+      <!-- Chọn xe chung cho cả 2 tab -->
+      <div class="flex items-center justify-between gap-2 bg-[#132942]/75 border border-[#5686b2]/25 rounded-xl px-2.5 py-1.5 mb-2 shrink-0">
+        <span class="text-[11px] text-slate-300 whitespace-nowrap">Xem KQ xe:</span>
+        <select id="hud-route-select" onchange="onHudSelectChange(this.value)" class="bg-[#0f1f30] text-[#2dd4bf] font-semibold text-[11px] border border-[#5686b2]/40 rounded-lg px-1.5 py-0.5 outline-none focus:border-[#f4b942] max-w-[145px]">
+          <option value="1">1. Xe máy (Đen)</option>
+          <option value="2" selected>2. Đi bộ (Xanh)</option>
+          <option value="3">3. Ô tô (Đỏ)</option>
+          <option value="4">★ Máy bay (s = d)</option>
+        </select>
+      </div>
+
+      <!-- 2 TAB HUD -->
+      <div class="grid grid-cols-2 gap-1 bg-[#132942]/90 p-1 rounded-xl border border-[#5686b2]/30 mb-2 shrink-0">
+        <button id="tab-btn-1" onclick="switchHudTab(1)" class="py-1 px-1.5 rounded-lg text-[10px] font-bold transition bg-[#2dd4bf] text-[#132942] shadow">
+          1. Vận tốc - Tốc độ
+        </button>
+        <button id="tab-btn-2" onclick="switchHudTab(2)" class="py-1 px-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:text-white">
+          2. TB &amp; Tức thì
+        </button>
+      </div>
+
+      <!-- NỘI DUNG TAB 1: VẬN TỐC - TỐC ĐỘ -->
+      <div id="tab-panel-1" class="space-y-1.5 shrink-0 mb-2">
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#38bdf8]/35 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-sky-200">Tốc độ TB <strong>v<sub>tb</sub> = s/t</strong></span>
+          <span id="readout-speed-avg" class="font-mono-tech text-sm font-bold text-[#38bdf8]">0.0 m/s</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#f4b942]/40 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-amber-200">Vận tốc TB <strong>v = d/t</strong></span>
+          <span id="readout-vel-avg" class="font-mono-tech text-sm font-bold text-[#f4b942]">0.0 m/s</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#2dd4bf]/30 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-teal-200">Thời gian <strong>t</strong></span>
+          <span id="readout-time" class="font-mono-tech text-xs font-bold text-[#2dd4bf]">0.0 s</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#5686b2]/25 rounded-xl px-2.5 py-1">
+          <span class="text-[11px] text-slate-300">Hướng vận tốc</span>
+          <span class="font-mono-tech text-[11px] font-bold text-white">Chính Bắc (A → B)</span>
+        </div>
+      </div>
+
+      <!-- NỘI DUNG TAB 2: TỐC ĐỘ TRUNG BÌNH & TỐC ĐỘ TỨC THÌ -->
+      <div id="tab-panel-2" class="hidden space-y-1.5 shrink-0 mb-2">
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#38bdf8]/35 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-sky-200">Tốc độ TB <strong>v<sub>tb</sub></strong></span>
+          <span id="readout-tab2-avg" class="font-mono-tech text-sm font-bold text-[#38bdf8]">0.0 m/s</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-emerald-400/40 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-emerald-200">Tốc độ tức thì <strong>v<sub>tt</sub></strong></span>
+          <span id="readout-tab2-inst" class="font-mono-tech text-sm font-bold text-emerald-400">0.0 m/s</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#f4b942]/30 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-amber-200">Trạng thái chạy</span>
+          <span id="readout-tab2-state" class="font-mono-tech text-[11px] font-bold text-[#f4b942]">Đứng yên</span>
+        </div>
+
+        <div class="bg-[#2dd4bf]/10 border border-[#2dd4bf]/30 rounded-xl px-2.5 py-1 text-[10px] text-slate-200 leading-snug">
+          Tốc độ tức thì <strong>v<sub>tt</sub></strong> là tốc độ đọc trên tốc kế tại đúng thời điểm <strong>t</strong> (giảm khi vào cua/vòng xuyến).
+        </div>
+      </div>
+
+      <!-- Khung đồ thị -->
+      <div class="flex-1 min-h-0 flex flex-col bg-[#132942]/65 border border-[#5686b2]/30 rounded-xl p-2">
+        <div class="flex items-center justify-between text-[10px] text-slate-300 mb-1 shrink-0">
+          <span id="chart-title" class="font-semibold text-[#2dd4bf]">SO SÁNH TỐC ĐỘ &amp; VẬN TỐC</span>
+          <span class="font-mono-tech">(m/s)</span>
+        </div>
+        <div class="flex-1 min-h-0 relative">
+          <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG DUY NHẤT) -->
+  <footer class="bg-[#132942]/95 border-t border-[#5686b2]/40 px-3 py-2 shrink-0 flex items-center justify-between gap-3 flex-nowrap overflow-x-auto">
+    <!-- Cụm trái -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="startSim()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition whitespace-nowrap">▶ BẮT ĐẦU</button>
+      <button onclick="pauseSim()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#132942] font-bold text-xs shadow transition whitespace-nowrap">⏸ DỪNG</button>
+      <button onclick="resetSim()" class="px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white font-bold text-xs shadow transition whitespace-nowrap">↻ ĐẶT LẠI</button>
+    </div>
+
+    <!-- Cụm giữa: Thanh trượt -->
+    <div class="flex items-center gap-4 flex-1 justify-center min-w-0">
+      <label class="flex items-center gap-2 text-xs text-slate-200 whitespace-nowrap">
+        <span class="text-[#f4b942] font-semibold">Tốc độ</span>
+        <input id="slider-speed" type="range" min="0.5" max="3" step="0.1" value="1" oninput="onSpeedChange(this.value)" class="phys-slider w-20" />
+        <span id="val-speed" class="font-mono-tech text-[11px] w-8">1.0x</span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs text-slate-200 whitespace-nowrap">
+        <span class="text-[#2dd4bf] font-semibold">Tỉ xích</span>
+        <input id="slider-scale" type="range" min="50" max="200" step="10" value="100" oninput="onScaleChange(this.value)" class="phys-slider w-20" />
+        <span id="val-scale" class="font-mono-tech text-[11px] w-12">100 m</span>
+      </label>
+
+      <label class="flex items-center gap-2 text-xs text-slate-200 whitespace-nowrap">
+        <span class="text-[#38bdf8] font-semibold">Tiến trình</span>
+        <input id="slider-progress" type="range" min="0" max="100" step="1" value="0" oninput="onProgressScrub(this.value)" class="phys-slider w-28" />
+        <span id="val-progress" class="font-mono-tech text-[11px] w-9">0%</span>
+      </label>
+    </div>
+
+    <!-- Cụm phải -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openModal('report')" class="px-3 py-1.5 rounded-lg bg-[#214e9a] hover:bg-[#2575b8] text-white font-bold text-xs border border-[#5686b2]/50 transition whitespace-nowrap">📄 BÁO CÁO</button>
+      <button onclick="openModal('formula')" class="px-3 py-1.5 rounded-lg bg-[#1d3147] hover:bg-[#2a435e] text-[#f4b942] font-bold text-xs border border-[#f4b942]/40 transition whitespace-nowrap">🧮 THÔNG SỐ</button>
+    </div>
+  </footer>
+
+  <!-- MODAL POPUP -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-4 border border-[#5686b2]/50">
+      <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-2 mb-3">
+        <h3 id="modal-title" class="text-[#f4b942] font-bold text-sm uppercase tracking-wider">BÁO CÁO</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white text-lg leading-none px-2">✕</button>
+      </div>
+      <div id="modal-body" class="text-xs text-slate-200 space-y-2 leading-relaxed"></div>
+      <div class="mt-4 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-1.5 rounded-lg bg-[#2dd4bf] text-[#132942] font-bold text-xs">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const simCanvas = document.getElementById('simCanvas');
+    const ctx = simCanvas.getContext('2d');
+    const chartCanvas = document.getElementById('chartCanvas');
+    const cctx = chartCanvas.getContext('2d');
+
+    // Dữ liệu 4 lộ trình theo tỉ xích bản đồ (1 cm = 100 m mặc định)
+    const STRAIGHT_CM = 4.0;
+    const ROUTES = {
+      1: { name: '1. Xe máy', color: '#1e293b', lengthCm: 6.8, pts: [[0.48, 0.84], [0.48, 0.72], [0.27, 0.72], [0.27, 0.27], [0.48, 0.27], [0.48, 0.16]] },
+      2: {
+        name: '2. Đi bộ',
+        color: '#2563eb',
+        lengthCm: 5.2,
+        pts: [
+          [0.50, 0.84], [0.50, 0.625],
+          [0.535, 0.618], [0.565, 0.595], [0.588, 0.56], [0.598, 0.525],
+          [0.60, 0.49],
+          [0.598, 0.455], [0.588, 0.42], [0.565, 0.385], [0.535, 0.362],
+          [0.50, 0.355], [0.50, 0.16]
+        ]
+      },
+      3: {
+        name: '3. Ô tô',
+        color: '#dc2626',
+        lengthCm: 8.4,
+        pts: [[0.52, 0.84], [0.52, 0.70], [0.87, 0.70], [0.87, 0.27], [0.52, 0.27], [0.52, 0.16]]
+      },
+      4: { name: '★ Máy bay (s = d)', color: '#0d9488', lengthCm: 4.0, pts: [[0.50, 0.84], [0.50, 0.16]] }
+    };
+
+    let activeRoute = 0; // 0: chạy cả 4, 1..4: riêng từng xe
+    let hudSelectedRoute = 2; // Mặc định xem KQ người đi bộ trên HUD phải
+    let activeHudTab = 1; // 1: Vận tốc - Tốc độ, 2: TB & Tức thì
+    let isRunning = false;
+    let progress = 0;
+    let speedMultiplier = 1.0;
+    let scaleMetersPerCm = 100;
+    const BASE_DURATION_SEC = 60;
+    let rotorAngle = 0;
+    let lastTime = 0;
+    let animId = null;
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      [simCanvas, chartCanvas].forEach((cv) => {
+        const rect = cv.parentElement.getBoundingClientRect();
+        cv.width = Math.max(10, Math.floor(rect.width * dpr));
+        cv.height = Math.max(10, Math.floor(rect.height * dpr));
+        cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      renderAll();
+    }
+
+    function selectRoute(id) {
+      activeRoute = id;
+      if (id !== 0) hudSelectedRoute = id;
+      for (let i = 0; i <= 4; i++) {
+        const btn = document.getElementById(`btn-route-${i}`);
+        if (!btn) continue;
+        if (i === id) {
+          btn.className = 'w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#2dd4bf]/20 border-[#2dd4bf] text-white font-semibold';
+        } else if (i === 4) {
+          btn.className = 'w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#f4b942]/10 border-[#f4b942]/45 text-[#f4b942] hover:bg-[#f4b942]/20';
+        } else {
+          btn.className = 'w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs border transition bg-[#132942]/70 border-[#5686b2]/30 text-slate-200 hover:border-[#38bdf8]';
+        }
+      }
+      renderAll();
+    }
+
+    function onHudSelectChange(val) {
+      hudSelectedRoute = parseInt(val, 10);
+      if (activeRoute !== 0) activeRoute = hudSelectedRoute;
+      renderAll();
+    }
+
+    function switchHudTab(tabId) {
+      activeHudTab = tabId;
+      const b1 = document.getElementById('tab-btn-1');
+      const b2 = document.getElementById('tab-btn-2');
+      const p1 = document.getElementById('tab-panel-1');
+      const p2 = document.getElementById('tab-panel-2');
+      const chartTitle = document.getElementById('chart-title');
+
+      if (tabId === 1) {
+        b1.className = 'py-1 px-1.5 rounded-lg text-[10px] font-bold transition bg-[#2dd4bf] text-[#132942] shadow';
+        b2.className = 'py-1 px-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:text-white';
+        p1.classList.remove('hidden');
+        p2.classList.add('hidden');
+        chartTitle.textContent = 'SO SÁNH TỐC ĐỘ & VẬN TỐC';
+      } else {
+        b2.className = 'py-1 px-1.5 rounded-lg text-[10px] font-bold transition bg-[#f4b942] text-[#132942] shadow';
+        b1.className = 'py-1 px-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:text-white';
+        p2.classList.remove('hidden');
+        p1.classList.add('hidden');
+        chartTitle.textContent = 'TỐC ĐỘ TB & TỨC THÌ';
+      }
+      renderAll();
+    }
+
+    function getInstSpeedFactor(routeId, p) {
+      if (p <= 0 || p >= 1) return 0;
+      if (routeId === 4) {
+        // Máy bay thay đổi tốc độ tức thì (cất cánh tăng tốc, giữa hành trình nhanh, hạ cánh giảm tốc)
+        return 0.72 + 0.55 * Math.sin(p * Math.PI) + 0.08 * Math.sin(p * Math.PI * 4);
+      }
+      if (routeId === 2) return 1.0 - 0.25 * Math.sin(p * Math.PI); // Qua vòng xuyến
+      return 1.0 - 0.3 * Math.pow(Math.sin(p * Math.PI * 2), 2); // Hai khúc cua
+    }
+
+    function onSpeedChange(val) {
+      speedMultiplier = parseFloat(val);
+      document.getElementById('val-speed').textContent = `${speedMultiplier.toFixed(1)}x`;
+      renderAll();
+    }
+
+    function onScaleChange(val) {
+      scaleMetersPerCm = parseInt(val, 10);
+      document.getElementById('val-scale').textContent = `${scaleMetersPerCm} m`;
+      document.getElementById('badge-scale').textContent = scaleMetersPerCm;
+      renderAll();
+    }
+
+    function onProgressScrub(val) {
+      progress = parseInt(val, 10) / 100;
+      renderAll();
+    }
+
+    function startSim() {
+      if (progress >= 1) progress = 0;
+      isRunning = true;
+      lastTime = performance.now();
+      if (!animId) animId = requestAnimationFrame(loop);
+    }
+
+    function pauseSim() {
+      isRunning = false;
+    }
+
+    function resetSim() {
+      isRunning = false;
+      progress = 0;
+      renderAll();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isRunning) {
+        rotorAngle += dt * 18;
+        progress += dt * (speedMultiplier / 14);
+        if (progress >= 1) {
+          progress = 1;
+          isRunning = false;
+        }
+        renderAll();
+      } else {
+        rotorAngle += dt * 4;
+        drawMap();
+      }
+      animId = requestAnimationFrame(loop);
+    }
+
+    function getPointOnRoute(pts, p, w, h) {
+      const segs = [];
+      let total = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = (pts[i + 1][0] - pts[i][0]) * w;
+        const dy = (pts[i + 1][1] - pts[i][1]) * h;
+        const len = Math.hypot(dx, dy);
+        segs.push(len);
+        total += len;
+      }
+      let target = Math.max(0, Math.min(1, p)) * total;
+      for (let i = 0; i < segs.length; i++) {
+        if (target <= segs[i] || i === segs.length - 1) {
+          const t = segs[i] > 0 ? target / segs[i] : 0;
+          const dx = (pts[i + 1][0] - pts[i][0]) * w;
+          const dy = (pts[i + 1][1] - pts[i][1]) * h;
+          return {
+            x: (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t) * w,
+            y: (pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t) * h,
+            angle: Math.atan2(dy, dx)
+          };
+        }
+        target -= segs[i];
+      }
+      return { x: pts[0][0] * w, y: pts[0][1] * h, angle: -Math.PI / 2 };
+    }
+
+    function drawMap() {
+      const w = simCanvas.width / (window.devicePixelRatio || 1);
+      const h = simCanvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      // Nền đường phố trắng sáng sạch sẽ
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Helper vẽ khối đất bo góc có viền đen mảnh
+      const drawBlock = (x, y, bw, bh, fill, r = 8) => {
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(x * w, y * h, bw * w, bh * h, r);
+        ctx.fill();
+        ctx.stroke();
+      };
+
+      // Helper vẽ bụi cây nhỏ
+      const drawTree = (x, y, rPx = 6) => {
+        ctx.fillStyle = '#65a30d';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(x * w, y * h, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath();
+        ctx.arc(x * w - rPx * 0.25, y * h - rPx * 0.25, rPx * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      // Helper vẽ ghim định vị đỏ (pin)
+      const drawPin = (px, py, line1, line2 = '') => {
+        const x = px * w, y = py * h;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-18, -14, -22, -38, 0, -40);
+        ctx.bezierCurveTo(22, -38, 18, -14, 0, 0);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -25, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 7.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        if (line2) {
+          ctx.fillText(line1, 0, -27);
+          ctx.fillText(line2, 0, -19);
+        } else {
+          ctx.fillText(line1, 0, -22);
+        }
+        ctx.restore();
+      };
+
+      // Vạch kẻ đường đứt nét
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([8, 7]);
+      // Đường ngang giữa & dưới
+      ctx.beginPath();
+      ctx.moveTo(0.02 * w, 0.49 * h); ctx.lineTo(0.98 * w, 0.49 * h);
+      ctx.moveTo(0.02 * w, 0.70 * h); ctx.lineTo(0.98 * w, 0.70 * h);
+      // Đường dọc 2 bên
+      ctx.moveTo(0.28 * w, 0.08 * h); ctx.lineTo(0.28 * w, 0.90 * h);
+      ctx.moveTo(0.89 * w, 0.08 * h); ctx.lineTo(0.89 * w, 0.90 * h);
+      ctx.stroke();
+      ctx.restore();
+
+      // --- CÁC KHỐI ĐẤT & CÔNG VIÊN GIỐNG HÌNH MẪU ---
+      // Hàng trên (khu Bưu điện)
+      drawBlock(0.16, 0.08, 0.10, 0.08, '#86efac', 10);
+      drawBlock(0.16, 0.19, 0.10, 0.07, '#fdba74', 10);
+      drawBlock(0.34, 0.03, 0.52, 0.13, '#a3e635', 14); // Thảm cỏ Bưu điện
+      drawBlock(0.34, 0.18, 0.12, 0.07, '#fdba74', 10);
+      drawBlock(0.56, 0.18, 0.28, 0.07, '#a3e635', 10);
+
+      // Hàng giữa (quanh vòng xuyến)
+      drawBlock(0.02, 0.30, 0.08, 0.05, '#d9f99d', 8);
+      drawBlock(0.10, 0.30, 0.10, 0.05, '#fb923c', 8);
+      drawBlock(0.21, 0.30, 0.07, 0.05, '#fdba74', 8);
+      drawBlock(0.02, 0.37, 0.18, 0.06, '#fb923c', 8);
+      drawBlock(0.21, 0.37, 0.07, 0.06, '#fde047', 8);
+
+      drawBlock(0.34, 0.30, 0.12, 0.14, '#fdba74', 4);
+      drawBlock(0.55, 0.30, 0.11, 0.14, '#fdba74', 4);
+      drawBlock(0.71, 0.30, 0.11, 0.14, '#fef08a', 4);
+
+      // Hàng dưới giữa
+      drawBlock(0.02, 0.54, 0.25, 0.09, '#86efac', 6);
+      drawBlock(0.34, 0.54, 0.12, 0.10, '#fdba74', 4);
+      drawBlock(0.55, 0.54, 0.11, 0.10, '#fdba74', 4);
+      drawBlock(0.70, 0.54, 0.09, 0.10, '#fb923c', 6);
+
+      // Hàng dưới cùng (khu Siêu thị)
+      drawBlock(0.02, 0.75, 0.24, 0.13, '#fde047', 8);
+      drawBlock(0.29, 0.75, 0.18, 0.13, '#fed7aa', 8);
+      drawBlock(0.56, 0.75, 0.25, 0.13, '#fed7aa', 12);
+
+      // Vẽ cây xanh trang trí
+      drawTree(0.41, 0.14, 5); drawTree(0.69, 0.14, 5); drawTree(0.75, 0.14, 5); drawTree(0.81, 0.14, 5);
+      drawTree(0.60, 0.21, 4.5); drawTree(0.68, 0.23, 4.5); drawTree(0.76, 0.22, 4.5); drawTree(0.81, 0.20, 4.5);
+      // Rừng cây bên phải vòng xuyến
+      drawTree(0.74, 0.35, 11); drawTree(0.78, 0.37, 13); drawTree(0.76, 0.39, 10);
+      // Rừng cây góc trái dưới (cạnh Siêu thị)
+      drawTree(0.35, 0.80, 11); drawTree(0.40, 0.79, 13); drawTree(0.43, 0.83, 10); drawTree(0.37, 0.84, 9);
+      // Cây nhỏ quanh vòng xuyến
+      drawTree(0.41, 0.37, 10); drawTree(0.60, 0.37, 10); drawTree(0.42, 0.56, 9); drawTree(0.60, 0.56, 9);
+
+      // --- VÒNG XUYẾN TRUNG TÂM ---
+      const rx = 0.50 * w, ry = 0.49 * h, rr = Math.min(w, h) * 0.085;
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#65a30d';
+      ctx.beginPath(); ctx.arc(rx, ry, rr * 0.76, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#84cc16';
+      ctx.beginPath(); ctx.arc(rx - rr * 0.15, ry - rr * 0.12, rr * 0.45, 0, Math.PI * 2); ctx.fill();
+
+      // --- BƯU ĐIỆN (B) MÁI NGÓI ĐỎ ---
+      ctx.fillStyle = '#b91c1c';
+      ctx.strokeStyle = '#450a0a';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(0.45 * w, 0.04 * h, 0.12 * w, 0.095 * h);
+      ctx.strokeRect(0.45 * w, 0.04 * h, 0.12 * w, 0.095 * h);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(0.45 * w, 0.04 * h);
+      ctx.lineTo(0.51 * w, 0.09 * h);
+      ctx.lineTo(0.57 * w, 0.04 * h);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(0.495 * w, 0.135 * h, 0.03 * w, 0.025 * h);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('B', 0.56 * w, 0.165 * h);
+      drawPin(0.64, 0.12, 'Bưu', 'điện');
+
+      // --- SIÊU THỊ (A) MÁI NGÓI ĐỎ ---
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0.57 * w, 0.77 * h, 0.10 * w, 0.10 * h);
+      ctx.fillStyle = '#b91c1c';
+      ctx.strokeStyle = '#450a0a';
+      ctx.fillRect(0.59 * w, 0.785 * h, 0.08 * w, 0.075 * h);
+      ctx.strokeRect(0.59 * w, 0.785 * h, 0.08 * w, 0.075 * h);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(0.59 * w, 0.785 * h);
+      ctx.lineTo(0.63 * w, 0.82 * h);
+      ctx.lineTo(0.67 * w, 0.785 * h);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('A', 0.56 * w, 0.905 * h);
+      drawPin(0.71, 0.85, 'Siêu', 'thị');
+
+      // --- LA BÀN B - N - T - Đ GÓC TRÁI TRÊN ---
+      const cx = 42, cy = 42;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('B', 0, -14); ctx.fillText('N', 0, 21);
+      ctx.fillText('T', -18, 4); ctx.fillText('Đ', 18, 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(-3.5, 0); ctx.lineTo(3.5, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(0, -3.5); ctx.lineTo(0, 3.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(-3.5, 0); ctx.lineTo(3.5, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(0, -3.5); ctx.lineTo(0, 3.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // --- VẼ 4 LỘ TRÌNH ---
+      const drawIds = activeRoute === 0 ? [1, 2, 3, 4] : [activeRoute];
+      [1, 2, 3, 4].forEach((id) => {
+        const r = ROUTES[id];
+        const isSelected = activeRoute === id || (activeRoute === 0 && hudSelectedRoute === id);
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = isSelected ? 1.8 : 1.0;
+        ctx.globalAlpha = isSelected ? 0.85 : 0.18;
+        if (isSelected) {
+          ctx.setLineDash([]); // Khi chọn: nét liền, mảnh
+        } else {
+          ctx.setLineDash([4, 4]); // Khi không chọn: mờ, mảnh, nét đứt nhẹ
+        }
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        r.pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt[0] * w, pt[1] * h);
+          else ctx.lineTo(pt[0] * w, pt[1] * h);
+        });
+        ctx.stroke();
+
+        // Chấm bắt đầu & nhãn 1 2 3 ở dưới cùng
+        if (id <= 3) {
+          const sx = r.pts[0][0] * w, sy = r.pts[0][1] * h;
+          ctx.fillStyle = r.color;
+          ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(String(id), sx, sy + 15);
+        }
+        ctx.restore();
+      });
+
+      // --- VẼ PHƯƠNG TIỆN DI CHUYỂN ---
+      drawIds.forEach((id) => {
+        const r = ROUTES[id];
+        const pos = getPointOnRoute(r.pts, progress, w, h);
+
+        if (id === 4) {
+          // Bóng đổ dưới mặt đất
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(pos.x + 10, pos.y + 12, 13, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Thân máy bay cánh động (trực thăng)
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.fillStyle = '#0d9488';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 10, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillRect(-2.5, 11, 5, 11);
+          // Cánh quạt quay
+          ctx.rotate(rotorAngle);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-20, 0); ctx.lineTo(20, 0);
+          ctx.moveTo(0, -20); ctx.lineTo(0, 20);
+          ctx.stroke();
+          ctx.fillStyle = '#f4b942';
+          ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (id === 1) {
+          // 1. Xe máy động (quay đúng hướng chạy)
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(pos.angle);
+          // Bóng đổ nhẹ
+          ctx.fillStyle = 'rgba(15,23,42,0.22)';
+          ctx.beginPath(); ctx.ellipse(2, 3, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+          // Thân xe & bánh xe
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-10, -2.5, 20, 5);
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.roundRect(-8, -4.5, 14, 9, 4); ctx.fill();
+          // Ghi-đông (tay lái)
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(4, -7); ctx.lineTo(4, 7); ctx.stroke();
+          // Mũ bảo hiểm người lái
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(-2, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        } else if (id === 2) {
+          // 2. Người đi bộ động (tay chân vung vẩy theo nhịp bước)
+          const stride = isRunning ? Math.sin(rotorAngle * 0.9) * 5 : 0;
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(pos.angle);
+          // Chân bước
+          ctx.strokeStyle = '#1e3a8a';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -3.5); ctx.lineTo(stride, -3.5);
+          ctx.moveTo(0, 3.5); ctx.lineTo(-stride, 3.5);
+          ctx.stroke();
+          // Hai vai / áo
+          ctx.fillStyle = '#2563eb';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Đầu
+          ctx.fillStyle = '#fed7aa';
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(1, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        } else if (id === 3) {
+          // 3. Ô tô động (xoay theo hướng đường, có kính lái & đèn pha)
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(pos.angle);
+          // Bóng đổ
+          ctx.fillStyle = 'rgba(15,23,42,0.22)';
+          ctx.beginPath(); ctx.roundRect(-12, -6, 26, 15, 5); ctx.fill();
+          // Thân xe đỏ
+          ctx.fillStyle = '#dc2626';
+          ctx.strokeStyle = '#7f1d1d';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(-13, -7.5, 26, 15, 4); ctx.fill(); ctx.stroke();
+          // Kính lái trước & sau
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(2, -5.5, 6, 11);
+          ctx.fillRect(-9, -5.5, 4, 11);
+          // Đèn pha vàng
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(11.5, -6, 2, 3.5);
+          ctx.fillRect(11.5, 2.5, 2, 3.5);
+          ctx.restore();
+        }
+      });
+    }
+
+    function drawChart() {
+      const w = chartCanvas.width / (window.devicePixelRatio || 1);
+      const h = chartCanvas.height / (window.devicePixelRatio || 1);
+      cctx.clearRect(0, 0, w, h);
+
+      const elapsedSec = Math.max(0.1, (BASE_DURATION_SEC / speedMultiplier) * progress);
+      const dMax = STRAIGHT_CM * scaleMetersPerCm;
+      const targetId = activeRoute === 0 ? hudSelectedRoute : activeRoute;
+
+      let bars = [];
+      let maxVal = 15;
+
+      if (activeHudTab === 1) {
+        const vAvgVel = progress > 0 ? (dMax * progress) / elapsedSec : 0;
+        const speedOf = (id) => progress > 0 ? (ROUTES[id].lengthCm * scaleMetersPerCm * progress) / elapsedSec : 0;
+        bars = activeRoute === 0
+          ? [
+              { label: 'v₁', val: speedOf(1), color: '#94a3b8' },
+              { label: 'v₂', val: speedOf(2), color: '#38bdf8' },
+              { label: 'v₃', val: speedOf(3), color: '#f87171' },
+              { label: 'v₄', val: speedOf(4), color: '#2dd4bf' },
+              { label: 'V_d', val: vAvgVel, color: '#f4b942' }
+            ]
+          : [
+              { label: 'Tốc độ', val: speedOf(activeRoute), color: '#38bdf8' },
+              { label: 'Vận tốc', val: vAvgVel, color: '#f4b942' }
+            ];
+        maxVal = Math.max(speedOf(3), (dMax / (BASE_DURATION_SEC / speedMultiplier)) * 1.4, 10) * 1.15;
+      } else {
+        const sTotal = ROUTES[targetId].lengthCm * scaleMetersPerCm;
+        const baseSpeed = sTotal / (BASE_DURATION_SEC / speedMultiplier);
+        const vAvg = progress > 0 ? (sTotal * progress) / elapsedSec : 0;
+        const vInst = (progress > 0 && progress < 1)
+          ? baseSpeed * getInstSpeedFactor(targetId, progress)
+          : 0;
+        bars = [
+          { label: 'v_tb', val: vAvg, color: '#38bdf8' },
+          { label: 'v_tt', val: vInst, color: '#34d399' }
+        ];
+        maxVal = Math.max(vAvg, vInst, baseSpeed * 1.35, 10) * 1.15;
+      }
+
+      const padB = 22, padT = 18;
+      const plotH = h - padB - padT;
+      const slotW = w / bars.length;
+      const barW = Math.min(34, slotW * 0.58);
+
+      cctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      cctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH / 3) * i;
+        cctx.beginPath(); cctx.moveTo(6, y); cctx.lineTo(w - 6, y); cctx.stroke();
+      }
+
+      bars.forEach((b, i) => {
+        const cx = slotW * i + slotW / 2;
+        const bh = Math.max(2, (b.val / maxVal) * plotH);
+        const y = h - padB - bh;
+
+        cctx.fillStyle = b.color;
+        cctx.beginPath();
+        cctx.roundRect(cx - barW / 2, y, barW, bh, [4, 4, 0, 0]);
+        cctx.fill();
+
+        cctx.fillStyle = '#e2e8f0';
+        cctx.font = 'bold 10px JetBrains Mono, monospace';
+        cctx.textAlign = 'center';
+        cctx.fillText(b.val.toFixed(1), cx, y - 5);
+
+        cctx.fillStyle = '#cbd5e1';
+        cctx.font = '600 10px Inter, sans-serif';
+        cctx.fillText(b.label, cx, h - 6);
+      });
+    }
+
+    function updateReadouts() {
+      const targetId = activeRoute === 0 ? hudSelectedRoute : activeRoute;
+      const hudSelect = document.getElementById('hud-route-select');
+      if (hudSelect && hudSelect.value !== String(targetId)) {
+        hudSelect.value = String(targetId);
+      }
+      const totalTime = BASE_DURATION_SEC / speedMultiplier;
+      const elapsedSec = totalTime * progress;
+      const curS = ROUTES[targetId].lengthCm * scaleMetersPerCm * progress;
+      const curD = STRAIGHT_CM * scaleMetersPerCm * progress;
+      const baseSpeed = (ROUTES[targetId].lengthCm * scaleMetersPerCm) / totalTime;
+      const vSpeedAvg = elapsedSec > 0.05 ? curS / elapsedSec : 0;
+      const vVelAvg = elapsedSec > 0.05 ? curD / elapsedSec : 0;
+      const factor = getInstSpeedFactor(targetId, progress);
+      const vInst = (progress > 0 && progress < 1) ? baseSpeed * factor : 0;
+
+      // Tab 1
+      document.getElementById('readout-speed-avg').textContent = `${vSpeedAvg.toFixed(1)} m/s`;
+      document.getElementById('readout-vel-avg').textContent = `${vVelAvg.toFixed(1)} m/s`;
+      document.getElementById('readout-time').textContent = `${elapsedSec.toFixed(1)} s`;
+
+      // Tab 2
+      document.getElementById('readout-tab2-avg').textContent = `${vSpeedAvg.toFixed(1)} m/s`;
+      document.getElementById('readout-tab2-inst').textContent = `${vInst.toFixed(1)} m/s`;
+      const stateEl = document.getElementById('readout-tab2-state');
+      if (progress <= 0) stateEl.textContent = 'Đứng yên';
+      else if (progress >= 1) stateEl.textContent = 'Đã đến B';
+      else if (targetId === 4) {
+        if (progress < 0.25) stateEl.textContent = 'Cất cánh (tăng tốc)';
+        else if (progress > 0.75) stateEl.textContent = 'Hạ cánh (giảm tốc)';
+        else stateEl.textContent = 'Bay thẳng nhanh';
+      }
+      else stateEl.textContent = factor < 0.85 ? 'Giảm tốc (vào cua)' : 'Chạy nhanh';
+
+      document.getElementById('slider-progress').value = Math.round(progress * 100);
+      document.getElementById('val-progress').textContent = `${Math.round(progress * 100)}%`;
+
+      const badge = document.getElementById('special-badge');
+      if (activeRoute === 4 || targetId === 4) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function openModal(type) {
+      const modal = document.getElementById('info-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const tTotal = (BASE_DURATION_SEC / speedMultiplier).toFixed(1);
+      if (type === 'report') {
+        title.textContent = '📄 BÁO CÁO SO SÁNH 4 PHƯƠNG TIỆN';
+        body.innerHTML = `
+          <p>Với thời gian chuẩn <strong>t = ${tTotal} s</strong> và tỉ xích <strong>1 cm = ${scaleMetersPerCm} m</strong>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Xe máy (Đen):</strong> s = ${(6.8 * scaleMetersPerCm).toFixed(0)} m, v_tb = ${((6.8 * scaleMetersPerCm) / tTotal).toFixed(2)} m/s</li>
+            <li><strong>Đi bộ (Xanh):</strong> s = ${(5.2 * scaleMetersPerCm).toFixed(0)} m, v_tb = ${((5.2 * scaleMetersPerCm) / tTotal).toFixed(2)} m/s</li>
+            <li><strong>Ô tô (Đỏ):</strong> s = ${(8.4 * scaleMetersPerCm).toFixed(0)} m, v_tb = ${((8.4 * scaleMetersPerCm) / tTotal).toFixed(2)} m/s</li>
+            <li><strong class="text-[#f4b942]">Máy bay (s = d):</strong> s = d = ${(4.0 * scaleMetersPerCm).toFixed(0)} m, v_tb = v = ${((4.0 * scaleMetersPerCm) / tTotal).toFixed(2)} m/s</li>
+          </ul>
+        `;
+      } else {
+        title.textContent = '🧮 CÔNG THỨC LÍ THUYẾT';
+        body.innerHTML = `
+          <p>• <strong>Tốc độ trung bình:</strong> <span class="font-mono-tech text-[#38bdf8]">v_tb = s / t</span> (đại lượng vô hướng, luôn dương).</p>
+          <p>• <strong>Vận tốc trung bình:</strong> <span class="font-mono-tech text-[#f4b942]">v = d / t</span> (đại lượng vectơ, có hướng từ A → B).</p>
+          <p>• <strong>Tốc độ tức thì:</strong> <span class="font-mono-tech text-emerald-400">v_tt = Δs / Δt</span> (với Δt rất nhỏ).</p>
+          <p>• <strong>Trường hợp đặc biệt:</strong> Chuyển động thẳng không đổi chiều ⇒ <span class="font-mono-tech text-[#2dd4bf]">s = d</span> và <span class="font-mono-tech text-[#2dd4bf]">v_tb = |v|</span>.</p>
+        `;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('info-modal').classList.add('hidden');
+    }
+
+    function renderAll() {
+      drawMap();
+      drawChart();
+      updateReadouts();
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('load', () => {
+      resizeCanvases();
+      animId = requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
