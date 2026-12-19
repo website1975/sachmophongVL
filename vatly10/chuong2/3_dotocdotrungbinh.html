@@ -315,13 +315,13 @@
             <span class="text-white font-semibold">Tốc độ TB <strong>v<sub>tb</sub></strong></span>
             <span id="valVtb" class="font-mono font-bold text-amberAccent text-xs">0.00 m/s</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
-            <span class="text-slate-300">Cổng E (Δt<sub>E</sub> / v<sub>E</sub>)</span>
-            <span id="valVe" class="font-mono font-bold text-tealAccent text-[10.5px]">—</span>
+          <div class="flex items-center justify-between gap-1 bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20 whitespace-nowrap overflow-hidden">
+            <span class="text-slate-300 shrink-0">Cổng E (Δt/v)</span>
+            <span id="valVe" class="font-mono font-bold text-tealAccent text-[9.5px] truncate">—</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
-            <span class="text-slate-300">Cổng F (Δt<sub>F</sub> / v<sub>F</sub>)</span>
-            <span id="valVf" class="font-mono font-bold text-tealAccent text-[10.5px]">—</span>
+          <div class="flex items-center justify-between gap-1 bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20 whitespace-nowrap overflow-hidden">
+            <span class="text-slate-300 shrink-0">Cổng F (Δt/v)</span>
+            <span id="valVf" class="font-mono font-bold text-tealAccent text-[9.5px] truncate">—</span>
           </div>
           <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
             <span class="text-slate-300">Tốc độ tức thời <strong>v</strong></span>
@@ -743,7 +743,7 @@
         state.blockingE = false;
         state.dtE = Math.max(1e-4, state.tExitE - state.tEnterE);
         state.vE = state.ballDiam / state.dtE;
-        valVe.textContent = `${state.dtE.toFixed(4)}s | ${state.vE.toFixed(2)}m/s`;
+        valVe.textContent = `${state.dtE.toFixed(3)}s | ${state.vE.toFixed(2)}m/s`;
         if (state.mode === 'E') state.clockDisplay = state.dtE;
       }
 
@@ -779,7 +779,7 @@
         state.blockingF = false;
         state.dtF = Math.max(1e-4, state.tExitF - state.tEnterF);
         state.vF = state.ballDiam / state.dtF;
-        valVf.textContent = `${state.dtF.toFixed(4)}s | ${state.vF.toFixed(2)}m/s`;
+        valVf.textContent = `${state.dtF.toFixed(3)}s | ${state.vF.toFixed(2)}m/s`;
         if (state.mode === 'F') state.clockDisplay = state.dtF;
 
         // Lưu vào bảng báo cáo sau khi đo xong cả F
