@@ -8,7 +8,7 @@ window.DEFAULT_EBOOKS = [
     "isDefault": true,
     "title": "Vật Lí 12 — Sách Mô Phỏng Thí Nghiệm",
     "subtitle": "Bộ thí nghiệm tương tác trực quan 2D & 3D theo chương trình GDPT mới",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Phiên bản Tương tác • Online & Offline",
     "coverTheme": "amber-navy",
     "chapters": [
@@ -333,7 +333,7 @@ window.DEFAULT_EBOOKS = [
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
     "subtitle": "Thư mục vatly10 • 6 bài mô phỏng / trang HTML",
-    "author": "Thư viện Ebook HTML",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
