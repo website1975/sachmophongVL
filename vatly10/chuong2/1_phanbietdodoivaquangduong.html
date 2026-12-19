@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Quãng đường và Độ dịch chuyển - Bảo Tàng Vật Lí</title>
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #152536;
+      background-image:
+        linear-gradient(rgba(86, 134, 178, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(86, 134, 178, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2e8f0;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Header vát chéo đặc trưng */
+    .header-banner {
+      background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+      position: relative;
+      z-index: 10;
+    }
+    .header-right-top {
+      background-color: #e2eef7;
+      position: relative;
+      z-index: 1;
+      margin-left: -24px;
+      padding-left: 32px;
+    }
+    .header-right-top {
+      background-color: #e2eef7;
+      clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    /* Glassmorphism panel */
+    .glass-panel {
+      background: rgba(29, 49, 71, 0.85);
+      border: 1px solid rgba(86, 134, 178, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(86, 134, 178, 0.55); border-radius: 99px; }
+
+    /* Custom Slider */
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      outline: none;
+    }
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(244, 185, 66, 0.6);
+    }
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="relative w-full bg-[#132942] border-b border-[#5686b2]/30 shrink-0">
+    <!-- Logo khiên SVG nổi chồng 1/2 giữa 2 hàng -->
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-[64px] h-[64px] flex items-center justify-center drop-shadow-lg pointer-events-none">
+      <svg viewBox="0 0 100 110" class="w-full h-full">
+        <path d="M50 4 L92 18 L88 64 C85 84 68 98 50 106 C32 98 15 84 12 64 L8 18 Z" fill="#132942" stroke="#f4b942" stroke-width="5"/>
+        <path d="M50 11 L85 23 L82 62 C79 79 65 91 50 98 C35 91 21 79 18 62 L15 23 Z" fill="#1b3a5c" stroke="#2dd4bf" stroke-width="1.5" opacity="0.9"/>
+        <!-- Quỹ đạo nguyên tử -->
+        <ellipse cx="50" cy="52" rx="22" ry="9" fill="none" stroke="#f4b942" stroke-width="3" transform="rotate(0 50 52)"/>
+        <ellipse cx="50" cy="52" rx="22" ry="9" fill="none" stroke="#f4b942" stroke-width="3" transform="rotate(60 50 52)"/>
+        <ellipse cx="50" cy="52" rx="22" ry="9" fill="none" stroke="#f4b942" stroke-width="3" transform="rotate(120 50 52)"/>
+        <circle cx="50" cy="52" r="4.5" fill="#2dd4bf"/>
+        <text x="50" y="25" text-anchor="middle" fill="#f4b942" font-size="8" font-weight="800" font-family="Inter, sans-serif">BẢO TÀNG</text>
+        <text x="50" y="83" text-anchor="middle" fill="#e2eef7" font-size="8" font-weight="700" font-family="Inter, sans-serif">VẬT LÍ</text>
+      </svg>
+    </div>
+
+    <div class="grid grid-cols-12 w-full">
+      <!-- Bên trái: 8 cột -->
+      <div class="col-span-8 flex flex-col">
+        <div class="header-banner pl-[84px] pr-8 py-1.5 flex items-center">
+          <h1 class="text-white font-extrabold text-sm md:text-lg tracking-wide uppercase truncate">
+            CHƯƠNG 2: ĐỘNG HỌC - ĐỘ DỊCH CHUYỂN &amp; QUÃNG ĐƯỜNG
+          </h1>
+        </div>
+        <div class="pl-[84px] py-1 text-[11px] md:text-xs text-sky-200/90 font-medium truncate">
+          Sách mô phỏng thí nghiệm - Vật lí 10 • Bản đồ Siêu thị (A) → Bưu điện (B)
+        </div>
+      </div>
+      <!-- Bên phải: 4 cột -->
+      <div class="col-span-4 flex flex-col">
+        <div class="header-right-top py-1 px-4 text-right flex items-center justify-end">
+          <span class="text-[#132942] font-bold text-[10px] md:text-[11px] tracking-wider truncate">
+            VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <div class="py-1 px-4 text-right text-[#f4b942] font-semibold text-[11px] md:text-xs truncate">
+          Phân biệt s và d (TH đặc biệt s = d)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE (3 CỘT) ==================== -->
+  <main class="flex-1 min-h-0 grid grid-cols-12 gap-3 p-3 overflow-hidden">
+
+    <!-- CỘT TRÁI (3 cột): DỤNG CỤ & LỘ TRÌNH -->
+    <section class="col-span-3 glass-panel rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-1.5 mb-2 shrink-0">
+        <h2 class="text-[#f4b942] font-bold text-xs uppercase tracking-wider">LỘ TRÌNH &amp; ĐỐI TƯỢNG</h2>
+        <span class="font-mono-tech text-[10px] bg-[#132942] text-[#2dd4bf] px-1.5 py-0.5 rounded border border-[#2dd4bf]/30">LAB-02</span>
+      </div>
+
+      <div class="space-y-1.5 shrink-0 mb-2">
+        <button onclick="selectRoute(1)" id="card-route-1" class="w-full text-left flex items-center justify-between bg-[#132942]/70 hover:bg-[#1e3a5f] border border-slate-500/40 rounded-xl px-2.5 py-1.5 transition">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-slate-900 border border-slate-300 text-white font-mono-tech text-[11px] font-bold flex items-center justify-center">1</span>
+            <div>
+              <div class="text-xs font-semibold text-white">Xe máy (Đường đen)</div>
+              <div class="text-[10px] text-slate-300">Rẽ trái quanh khu phố</div>
+            </div>
+          </div>
+          <span class="text-sm">🛵</span>
+        </button>
+
+        <button onclick="selectRoute(2)" id="card-route-2" class="w-full text-left flex items-center justify-between bg-[#132942]/70 hover:bg-[#1e3a5f] border border-[#38bdf8]/40 rounded-xl px-2.5 py-1.5 transition">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-blue-700 border border-sky-300 text-white font-mono-tech text-[11px] font-bold flex items-center justify-center">2</span>
+            <div>
+              <div class="text-xs font-semibold text-white">Người đi bộ (Xanh)</div>
+              <div class="text-[10px] text-slate-300">Đi thẳng qua vòng xuyến</div>
+            </div>
+          </div>
+          <span class="text-sm">🚶</span>
+        </button>
+
+        <button onclick="selectRoute(3)" id="card-route-3" class="w-full text-left flex items-center justify-between bg-[#132942]/70 hover:bg-[#1e3a5f] border border-red-400/40 rounded-xl px-2.5 py-1.5 transition">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-red-600 border border-red-200 text-white font-mono-tech text-[11px] font-bold flex items-center justify-center">3</span>
+            <div>
+              <div class="text-xs font-semibold text-white">Ô tô (Đường đỏ)</div>
+              <div class="text-[10px] text-slate-300">Đi vòng rộng bên phải</div>
+            </div>
+          </div>
+          <span class="text-sm">🚗</span>
+        </button>
+
+        <!-- Nút chế độ đặc biệt s = d -->
+        <button onclick="selectRoute(4)" id="card-route-4" class="w-full text-left flex items-center justify-between bg-[#f4b942]/10 hover:bg-[#f4b942]/20 border border-[#f4b942]/50 rounded-xl px-2.5 py-1.5 transition">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#f4b942] text-[#132942] font-mono-tech text-[11px] font-extrabold flex items-center justify-center">★</span>
+            <div>
+              <div class="text-xs font-bold text-[#f4b942]">Trường hợp đặc biệt: s = d</div>
+              <div class="text-[10px] text-amber-100/80">Máy bay cánh động bay thẳng A → B</div>
+            </div>
+          </div>
+          <span class="text-[#f4b942] text-xs font-bold">🚁</span>
+        </button>
+      </div>
+
+      <!-- Khung giải thích hiện tượng -->
+      <div class="flex-1 min-h-0 flex flex-col bg-[#132942]/60 border border-[#5686b2]/25 rounded-xl p-2.5 overflow-hidden">
+        <div class="text-[11px] font-bold text-[#2dd4bf] uppercase mb-1 shrink-0">Giải thích hiện tượng</div>
+        <div class="custom-scroll overflow-y-auto text-[11px] leading-relaxed text-slate-200 space-y-1.5 pr-1">
+          <p><strong class="text-[#38bdf8]">Quãng đường (s):</strong> Là tổng chiều dài quỹ đạo thực tế mà vật đi được (đại lượng vô hướng, luôn dương).</p>
+          <p><strong class="text-[#f4b942]">Độ dịch chuyển (d):</strong> Là vectơ nối thẳng từ điểm đầu <strong>A (Siêu thị)</strong> đến điểm cuối <strong>B (Bưu điện)</strong>, hướng chính Bắc.</p>
+          <p class="bg-[#2dd4bf]/10 border border-[#2dd4bf]/30 rounded-lg p-1.5">
+            Cả 4 đối tượng đi từ A → B đều có <strong>cùng độ dịch chuyển d</strong>, nhưng quãng đường <strong>s</strong> khác nhau!
+          </p>
+          <p><strong class="text-amber-300">Khi nào s = d?</strong> Khi vật chuyển động <em>thẳng và không đổi chiều</em> (như máy bay cánh động bay thẳng qua vòng xuyến từ A lên B).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT GIỮA (6 cột): MÀN HÌNH MÔ PHỎNG CANVAS -->
+    <section class="col-span-6 flex flex-col min-h-0">
+      <div class="flex-1 min-h-0 glass-panel rounded-2xl p-2 flex flex-col relative shadow-2xl border-2 border-[#5686b2]/45">
+        <!-- Thanh trên monitor -->
+        <div class="flex items-center justify-between px-2 pb-1 text-[10px] text-slate-300 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="ml-1 font-mono-tech text-[#2dd4bf]">MAP-SIMULATION // A(Siêu thị) → B(Bưu điện)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="special-badge" class="hidden font-mono-tech text-[10px] bg-[#f4b942] text-[#132942] font-bold px-2 py-0.5 rounded-full">★ s = d (BAY THẲNG)</span>
+            <span id="status-pill" class="font-mono-tech text-[10px] bg-[#132942] text-amber-300 px-1.5 py-0.5 rounded border border-amber-400/30">SẴN SÀNG</span>
+          </div>
+        </div>
+
+        <!-- Khung Canvas chính -->
+        <div class="flex-1 min-h-0 relative rounded-xl overflow-hidden bg-[#f8fafc] border border-slate-300">
+          <canvas id="simCanvas" class="w-full h-full block"></canvas>
+          <!-- Mini badge tỉ xích góc dưới trái -->
+          <div class="absolute bottom-2 left-2 bg-white/90 text-slate-800 border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-semibold shadow-sm pointer-events-none">
+            Tỉ xích: <span id="scale-badge" class="font-mono-tech text-blue-700">1 cm = 100 m</span>
+          </div>
+        </div>
+      </div>
+      <!-- Chân đế monitor giả lập -->
+      <div class="flex flex-col items-center shrink-0">
+        <div class="w-20 h-2 bg-gradient-to-b from-[#2b4561] to-[#132942] border-x border-[#5686b2]/30"></div>
+        <div class="w-40 h-1.5 bg-[#1e354d] rounded-full border border-[#5686b2]/40"></div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+    <section class="col-span-3 glass-panel rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-1.5 mb-2 shrink-0">
+        <h2 class="text-[#f4b942] font-bold text-xs uppercase tracking-wider">THÔNG SỐ ĐO LƯỜNG</h2>
+        <span class="font-mono-tech text-[10px] text-[#38bdf8]">REAL-TIME</span>
+      </div>
+
+      <!-- Các chỉ số real-time dạng hàng ngang rõ ràng -->
+      <div class="space-y-1.5 shrink-0 mb-2.5">
+        <div class="flex items-center justify-between gap-2 bg-[#132942]/75 border border-[#5686b2]/25 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-slate-300 whitespace-nowrap">Xem KQ xe:</span>
+          <select id="hud-route-select" onchange="onHudSelectChange(this.value)" class="bg-[#0f1f30] text-[#2dd4bf] font-semibold text-[11px] border border-[#5686b2]/40 rounded-lg px-1.5 py-0.5 outline-none focus:border-[#f4b942] max-w-[145px]">
+            <option value="1">1. Xe máy (Đen)</option>
+            <option value="2" selected>2. Đi bộ (Xanh)</option>
+            <option value="3">3. Ô tô (Đỏ)</option>
+            <option value="4">★ Máy bay (s = d)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#38bdf8]/35 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-sky-200">Quãng đường <strong>s</strong></span>
+          <span id="readout-s" class="font-mono-tech text-sm font-bold text-[#38bdf8]">0 m</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#f4b942]/40 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-amber-200">Độ dịch chuyển <strong>d</strong></span>
+          <span id="readout-d" class="font-mono-tech text-sm font-bold text-[#f4b942]">0 m</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#2dd4bf]/30 rounded-xl px-2.5 py-1.5">
+          <span class="text-[11px] text-teal-200">Chênh lệch (s - d)</span>
+          <span id="readout-diff" class="font-mono-tech text-xs font-bold text-[#2dd4bf]">0 m</span>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#132942]/75 border border-[#5686b2]/25 rounded-xl px-2.5 py-1">
+          <span class="text-[11px] text-slate-300">Hướng vectơ d&#8407;</span>
+          <span class="font-mono-tech text-[11px] font-bold text-white">Chính Bắc (A → B)</span>
+        </div>
+      </div>
+
+      <!-- Khung đồ thị cột so sánh s và d -->
+      <div class="flex-1 min-h-0 flex flex-col bg-[#132942]/65 border border-[#5686b2]/30 rounded-xl p-2">
+        <div class="flex items-center justify-between text-[10px] text-slate-300 mb-1 shrink-0">
+          <span class="font-semibold text-[#2dd4bf]">ĐỒ THỊ SO SÁNH s &amp; d</span>
+          <span class="font-mono-tech">(mét)</span>
+        </div>
+        <div class="flex-1 min-h-0 relative">
+          <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG) ==================== -->
+  <footer class="w-full bg-[#132942]/95 border-t border-[#5686b2]/35 px-3 py-2 flex items-center justify-between gap-3 flex-nowrap shrink-0">
+    <!-- Cụm trái: 3 nút điều khiển -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="startSim()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow transition whitespace-nowrap">
+        ▶ BẮT ĐẦU
+      </button>
+      <button onclick="pauseSim()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-[#132942] shadow transition whitespace-nowrap">
+        ⏸ DỪNG
+      </button>
+      <button onclick="resetSim()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-600 hover:bg-slate-500 text-white shadow transition whitespace-nowrap">
+        ↻ ĐẶT LẠI
+      </button>
+    </div>
+
+    <!-- Cụm giữa: Các thanh trượt nằm ngang -->
+    <div class="flex items-center gap-4 flex-1 justify-center min-w-0">
+      <div class="flex items-center gap-2">
+        <label class="text-[11px] font-semibold text-sky-200 whitespace-nowrap">Tốc độ</label>
+        <input id="slider-speed" type="range" min="0.5" max="3" step="0.25" value="1" oninput="onSpeedChange(this.value)" class="lab-slider w-20 md:w-24" />
+        <span id="val-speed" class="font-mono-tech text-[11px] text-[#f4b942] w-8">1.0x</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="text-[11px] font-semibold text-sky-200 whitespace-nowrap">Tỉ xích</label>
+        <input id="slider-scale" type="range" min="50" max="200" step="25" value="100" oninput="onScaleChange(this.value)" class="lab-slider w-20 md:w-24" />
+        <span id="val-scale" class="font-mono-tech text-[11px] text-[#f4b942] w-12">100m</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="text-[11px] font-semibold text-sky-200 whitespace-nowrap">Tiến trình</label>
+        <input id="slider-progress" type="range" min="0" max="100" step="1" value="0" oninput="onScrub(this.value)" class="lab-slider w-24 md:w-32" />
+        <span id="val-progress" class="font-mono-tech text-[11px] text-[#2dd4bf] w-9">0%</span>
+      </div>
+    </div>
+
+    <!-- Cụm phải: 2 nút mở modal -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openModal('report')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1e3a5f] hover:bg-[#284d7c] text-[#2dd4bf] border border-[#2dd4bf]/40 transition whitespace-nowrap">
+        📄 BÁO CÁO
+      </button>
+      <button onclick="openModal('theory')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1e3a5f] hover:bg-[#284d7c] text-[#f4b942] border border-[#f4b942]/40 transition whitespace-nowrap">
+        🧮 THÔNG SỐ
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL POPUP ==================== -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-4 shadow-2xl border border-[#5686b2]/60">
+      <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-2 mb-3">
+        <h3 id="modal-title" class="text-[#f4b942] font-bold text-sm uppercase">BÁO CÁO KẾT QUẢ</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div id="modal-body" class="text-xs text-slate-200 space-y-2 max-h-[60vh] overflow-y-auto custom-scroll"></div>
+      <div class="mt-4 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-1.5 rounded-lg bg-[#2dd4bf] text-[#132942] font-bold text-xs hover:bg-teal-300">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT MÔ PHỎNG ==================== -->
+  <script>
+    // Tọa độ logic bản đồ (1000 x 750)
+    const MAP_W = 1000;
+    const MAP_H = 750;
+
+    // 4 lộ trình: 1 Xe máy (đen), 2 Đi bộ (xanh), 3 Ô tô (đỏ), 4 Máy bay cánh động (bay thẳng s = d)
+    const ROUTES = {
+      1: {
+        name: 'Xe máy (Đường đen)',
+        color: '#1e293b',
+        badge: '1',
+        emoji: '🛵',
+        points: [
+          {x: 495, y: 660},
+          {x: 495, y: 550},
+          {x: 310, y: 550},
+          {x: 310, y: 235},
+          {x: 495, y: 235},
+          {x: 495, y: 120}
+        ]
+      },
+      2: {
+        name: 'Người đi bộ (Xanh)',
+        color: '#2563eb',
+        badge: '2',
+        emoji: '🚶',
+        points: [
+          {x: 530, y: 660},
+          {x: 530, y: 465},
+          {x: 575, y: 448},
+          {x: 610, y: 410},
+          {x: 612, y: 360},
+          {x: 575, y: 320},
+          {x: 530, y: 300},
+          {x: 530, y: 120}
+        ]
+      },
+      3: {
+        name: 'Ô tô (Đường đỏ)',
+        color: '#dc2626',
+        badge: '3',
+        emoji: '🚗',
+        points: [
+          {x: 565, y: 660},
+          {x: 565, y: 550},
+          {x: 820, y: 550},
+          {x: 875, y: 235},
+          {x: 565, y: 235},
+          {x: 565, y: 120}
+        ]
+      },
+      4: {
+        name: 'Máy bay cánh động (s = d)',
+        color: '#f59e0b',
+        badge: '★',
+        emoji: '🚁',
+        points: [
+          {x: 530, y: 660},
+          {x: 530, y: 120}
+        ]
+      }
+    };
+
+    // Tính độ dài từng đoạn theo cm (quy ước 1 cm = 100 px trên bản đồ logic -> 1 cm = scale m)
+    const PX_PER_CM = 90;
+    function computeLength(pts) {
+      let total = 0;
+      const segs = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i+1].x - pts[i].x;
+        const dy = pts[i+1].y - pts[i].y;
+        const len = Math.hypot(dx, dy);
+        segs.push(len);
+        total += len;
+      }
+      return { total, segs };
+    }
+
+    Object.keys(ROUTES).forEach(k => {
+      const res = computeLength(ROUTES[k].points);
+      ROUTES[k].totalPx = res.total;
+      ROUTES[k].segs = res.segs;
+      ROUTES[k].lengthCm = res.total / PX_PER_CM;
+    });
+
+    const STRAIGHT_PX = ROUTES[4].totalPx;
+    const STRAIGHT_CM = STRAIGHT_PX / PX_PER_CM;
+
+    // Trạng thái mô phỏng
+    let isRunning = false;
+    let progress = 0; // 0 -> 1
+    let speedMultiplier = 1.0;
+    let scaleMetersPerCm = 100; // mặc định 1 cm = 100 m
+    let activeRoute = 0; // 0: chạy cả 4 đối tượng, 1: xe máy, 2: đi bộ, 3: ô tô, 4: máy bay s = d
+    let hudSelectedRoute = 2; // Đối tượng đang được chọn để hiển thị số liệu trên HUD bên phải
+    let rotorAngle = 0; // Góc quay cánh quạt máy bay
+    let lastTime = 0;
+    let animId = null;
+
+    const simCanvas = document.getElementById('simCanvas');
+    const ctx = simCanvas.getContext('2d');
+    const chartCanvas = document.getElementById('chartCanvas');
+    const cctx = chartCanvas.getContext('2d');
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      const r1 = simCanvas.parentElement.getBoundingClientRect();
+      simCanvas.width = Math.max(100, r1.width * dpr);
+      simCanvas.height = Math.max(100, r1.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const r2 = chartCanvas.parentElement.getBoundingClientRect();
+      chartCanvas.width = Math.max(100, r2.width * dpr);
+      chartCanvas.height = Math.max(100, r2.height * dpr);
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      renderAll();
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    // Lấy tọa độ trên đường gấp khúc theo t (0..1)
+    function getPosOnRoute(route, t) {
+      if (t <= 0) return { ...route.points[0] };
+      if (t >= 1) return { ...route.points[route.points.length - 1] };
+      let dist = t * route.totalPx;
+      for (let i = 0; i < route.segs.length; i++) {
+        if (dist <= route.segs[i]) {
+          const frac = dist / route.segs[i];
+          const p0 = route.points[i];
+          const p1 = route.points[i+1];
+          return {
+            x: p0.x + (p1.x - p0.x) * frac,
+            y: p0.y + (p1.y - p0.y) * frac
+          };
+        }
+        dist -= route.segs[i];
+      }
+      return { ...route.points[route.points.length - 1] };
+    }
+
+    // Vẽ bản đồ giống ảnh mẫu
+    function drawMap() {
+      const w = simCanvas.width / (window.devicePixelRatio || 1);
+      const h = simCanvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      // Fit bản đồ 1000x750 vào khung
+      const scale = Math.min(w / MAP_W, h / MAP_H);
+      const offX = (w - MAP_W * scale) / 2;
+      const offY = (h - MAP_H * scale) / 2;
+
+      ctx.save();
+      ctx.translate(offX, offY);
+      ctx.scale(scale, scale);
+
+      // Nền đường trắng
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, MAP_W, MAP_H);
+
+      // --- CÁC KHỐI NHÀ / BÃI CỎ ---
+      const drawBlock = (x, y, bw, bh, color, r = 14) => {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, r);
+        ctx.fill();
+        ctx.stroke();
+      };
+
+      // Bãi cỏ Bưu điện (trên cùng)
+      drawBlock(340, 20, 560, 100, '#92c86c', 18);
+      // Hai dải cỏ nhỏ dưới Bưu điện
+      drawBlock(340, 140, 130, 55, '#f2b880', 12);
+      drawBlock(585, 140, 285, 55, '#92c86c', 12);
+      // Khu bên trái trên
+      drawBlock(160, 65, 115, 48, '#6ab88a', 12);
+      drawBlock(160, 140, 115, 52, '#f2b880', 12);
+      // Bốn ô quanh vòng xuyến
+      drawBlock(340, 250, 135, 110, '#f2b880', 10);
+      drawBlock(585, 250, 135, 110, '#f2b880', 10);
+      drawBlock(340, 420, 135, 70, '#f2b880', 10);
+      drawBlock(585, 420, 135, 70, '#f2b880', 10);
+      // Khối cây bên phải vòng xuyến
+      drawBlock(745, 250, 105, 105, '#d6b47a', 10);
+      drawBlock(745, 420, 75, 70, '#e67e22', 10);
+      // Khu bên trái giữa
+      drawBlock(15, 250, 255, 62, '#e67e22', 12);
+      drawBlock(15, 420, 255, 68, '#6ab88a', 12);
+      // Khu dưới cùng trái
+      drawBlock(15, 565, 255, 95, '#facc15', 14);
+      drawBlock(300, 565, 175, 95, '#d6b47a', 12);
+      // Khu Siêu thị (dưới cùng phải)
+      drawBlock(585, 565, 240, 95, '#f2b880', 14);
+      drawBlock(595, 575, 110, 75, '#72c25f', 10);
+
+      // Vẽ vạch kẻ đường đứt nét
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 16]);
+      // Đường ngang giữa
+      ctx.beginPath();
+      ctx.moveTo(20, 390); ctx.lineTo(980, 390);
+      ctx.stroke();
+      // Đường ngang dưới
+      ctx.beginPath();
+      ctx.moveTo(20, 535); ctx.lineTo(980, 535);
+      ctx.stroke();
+      // Đường dọc trái
+      ctx.beginPath();
+      ctx.moveTo(290, 60); ctx.lineTo(290, 650);
+      ctx.stroke();
+      // Đường dọc phải
+      ctx.beginPath();
+      ctx.moveTo(915, 40); ctx.lineTo(915, 650);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // --- VÒNG XUYẾN TRUNG TÂM ---
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(530, 390, 62, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Cây xanh giữa vòng xuyến
+      ctx.fillStyle = '#65a30d';
+      ctx.beginPath();
+      ctx.arc(530, 390, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#84cc16';
+      ctx.beginPath();
+      ctx.arc(518, 380, 20, 0, Math.PI * 2);
+      ctx.arc(544, 395, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- NHÀ BƯU ĐIỆN (B) ---
+      ctx.fillStyle = '#b91c1c';
+      ctx.strokeStyle = '#450a0a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(465, 32, 130, 72, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(465, 32); ctx.lineTo(530, 68); ctx.lineTo(595, 32); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Pin Bưu điện
+      drawPin(ctx, 648, 52, 'Bưu', 'điện', '#ef4444');
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.fillText('B', 605, 118);
+
+      // --- NHÀ SIÊU THỊ (A) ---
+      ctx.fillStyle = '#b91c1c';
+      ctx.strokeStyle = '#450a0a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(615, 588, 72, 54, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(615, 588); ctx.lineTo(651, 615); ctx.lineTo(687, 588); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Pin Siêu thị
+      drawPin(ctx, 735, 608, 'Siêu', 'thị', '#ef4444');
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.fillText('A', 600, 690);
+
+      // --- LA BÀN B - N - T - Đ ---
+      drawCompass(ctx, 85, 78);
+
+      // --- VẼ CÁC LỘ TRÌNH MỜ (NỀN) ---
+      const routesToShow = activeRoute === 0 ? [1, 2, 3, 4] : [activeRoute];
+      routesToShow.forEach(id => {
+        const r = ROUTES[id];
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.globalAlpha = id === 4 ? 0.35 : 0.22;
+        ctx.lineWidth = id === 4 ? 8 : 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (id === 4) ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        r.points.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // --- VẼ VECTƠ ĐỘ DỊCH CHUYỂN d (MŨI TÊN VÀNG ĐỨT NÉT A -> B) ---
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 7]);
+      const dEndY = 660 - (660 - 120) * progress;
+      ctx.beginPath();
+      ctx.moveTo(530, 660);
+      ctx.lineTo(530, Math.min(655, Math.max(120, dEndY)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (progress > 0.05) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(530, dEndY - 12);
+        ctx.lineTo(520, dEndY + 4);
+        ctx.lineTo(540, dEndY + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // --- VẼ ĐOẠN QUÃNG ĐƯỜNG ĐÃ ĐI & PHƯƠNG TIỆN ---
+      routesToShow.forEach(id => {
+        const r = ROUTES[id];
+        const targetDist = progress * r.totalPx;
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = id === 4 ? 6 : 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(r.points[0].x, r.points[0].y);
+        let acc = 0;
+        for (let i = 0; i < r.segs.length; i++) {
+          if (acc + r.segs[i] <= targetDist) {
+            ctx.lineTo(r.points[i+1].x, r.points[i+1].y);
+            acc += r.segs[i];
+          } else {
+            const frac = (targetDist - acc) / r.segs[i];
+            ctx.lineTo(
+              r.points[i].x + (r.points[i+1].x - r.points[i].x) * frac,
+              r.points[i].y + (r.points[i+1].y - r.points[i].y) * frac
+            );
+            break;
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Vẽ phương tiện di chuyển
+        const pos = getPosOnRoute(r, progress);
+        if (id === 4) {
+          drawHelicopter(ctx, pos.x, pos.y, rotorAngle);
+        } else {
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(r.emoji, pos.x, pos.y + 1);
+          ctx.restore();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // Vẽ pin định vị màu đỏ
+    function drawPin(c, x, y, l1, l2, color) {
+      c.save();
+      c.fillStyle = color;
+      c.strokeStyle = '#7f1d1d';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x, y + 36);
+      c.bezierCurveTo(x - 32, y + 12, x - 34, y - 34, x, y - 34);
+      c.bezierCurveTo(x + 34, y - 34, x + 32, y + 12, x, y + 36);
+      c.closePath();
+      c.fill(); c.stroke();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(x, y - 6, 22, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#1e293b';
+      c.font = 'bold 12px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(l1, x, y - 8);
+      c.fillText(l2, x, y + 6);
+      c.restore();
+    }
+
+    // Vẽ la bàn B - N - T - Đ
+    function drawCompass(c, x, y) {
+      c.save();
+      c.translate(x, y);
+      c.fillStyle = '#0f172a';
+      c.font = 'bold 16px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('B', 0, -40);
+      c.fillText('N', 0, 40);
+      c.fillText('T', -40, 0);
+      c.fillText('Đ', 40, 0);
+      c.beginPath();
+      c.moveTo(0, -28); c.lineTo(7, 0); c.lineTo(0, 28); c.lineTo(-7, 0); c.closePath();
+      c.fill();
+      c.beginPath();
+      c.moveTo(-28, 0); c.lineTo(0, -7); c.lineTo(28, 0); c.lineTo(0, 7); c.closePath();
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(0, 0, 4, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    // Vẽ máy bay cánh động (trực thăng) với cánh quạt quay & bóng đổ dưới đất
+    function drawHelicopter(c, x, y, angle) {
+      c.save();
+      // 1. Bóng đổ lệch xuống dưới-phải để tạo cảm giác đang bay trên cao
+      c.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      c.beginPath();
+      c.ellipse(x + 18, y + 22, 14, 20, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.translate(x, y);
+
+      // 2. Càng đáp
+      c.strokeStyle = '#334155';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(-11, -10); c.lineTo(-11, 12);
+      c.moveTo(11, -10);  c.lineTo(11, 12);
+      c.stroke();
+
+      // 3. Đuôi máy bay hướng xuống Nam (đang bay lên Bắc)
+      c.fillStyle = '#f59e0b';
+      c.strokeStyle = '#78350f';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.roundRect(-3.5, 10, 7, 22, 3);
+      c.fill(); c.stroke();
+      c.beginPath();
+      c.roundRect(-9, 26, 18, 4, 2);
+      c.fill(); c.stroke();
+
+      // 4. Thân máy bay
+      c.fillStyle = '#f4b942';
+      c.strokeStyle = '#78350f';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.ellipse(0, 0, 12, 16, 0, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+
+      // 5. Kính buồng lái phía trước (hướng Bắc)
+      c.fillStyle = '#38bdf8';
+      c.beginPath();
+      c.arc(0, -6, 7.5, Math.PI, 0);
+      c.closePath();
+      c.fill();
+
+      // 6. Cánh quạt quay động (Rotor)
+      c.save();
+      c.rotate(angle);
+      c.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+      c.lineWidth = 3.5;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-26, 0); c.lineTo(26, 0);
+      c.moveTo(0, -26); c.lineTo(0, 26);
+      c.stroke();
+      c.strokeStyle = 'rgba(244, 185, 66, 0.35)';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.arc(0, 0, 26, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+
+      // Trục giữa cánh quạt
+      c.fillStyle = '#1e293b';
+      c.beginPath();
+      c.arc(0, 0, 3.5, 0, Math.PI * 2);
+      c.fill();
+
+      c.restore();
+    }
+
+    // Vẽ đồ thị cột so sánh s và d bên phải
+    function drawChart() {
+      const w = chartCanvas.width / (window.devicePixelRatio || 1);
+      const h = chartCanvas.height / (window.devicePixelRatio || 1);
+      cctx.clearRect(0, 0, w, h);
+
+      const dMax = STRAIGHT_CM * scaleMetersPerCm;
+      const maxVal = Math.max(ROUTES[3].lengthCm * scaleMetersPerCm, dMax) * 1.15;
+
+      const bars = activeRoute === 0
+        ? [
+            { label: 's₁', val: ROUTES[1].lengthCm * scaleMetersPerCm * progress, color: '#94a3b8' },
+            { label: 's₂', val: ROUTES[2].lengthCm * scaleMetersPerCm * progress, color: '#38bdf8' },
+            { label: 's₃', val: ROUTES[3].lengthCm * scaleMetersPerCm * progress, color: '#f87171' },
+            { label: 's₄', val: ROUTES[4].lengthCm * scaleMetersPerCm * progress, color: '#2dd4bf' },
+            { label: 'd',  val: dMax * progress, color: '#f4b942' }
+          ]
+        : [
+            { label: 's (Đi)', val: ROUTES[activeRoute].lengthCm * scaleMetersPerCm * progress, color: '#38bdf8' },
+            { label: 'd (Lệch)', val: dMax * progress, color: '#f4b942' }
+          ];
+
+      const padB = 22;
+      const padT = 18;
+      const plotH = h - padB - padT;
+      const slotW = w / bars.length;
+      const barW = Math.min(34, slotW * 0.58);
+
+      // Lưới ngang
+      cctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      cctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH / 3) * i;
+        cctx.beginPath(); cctx.moveTo(6, y); cctx.lineTo(w - 6, y); cctx.stroke();
+      }
+
+      bars.forEach((b, i) => {
+        const cx = slotW * i + slotW / 2;
+        const bh = Math.max(2, (b.val / maxVal) * plotH);
+        const y = h - padB - bh;
+
+        cctx.fillStyle = b.color;
+        cctx.beginPath();
+        cctx.roundRect(cx - barW / 2, y, barW, bh, [4, 4, 0, 0]);
+        cctx.fill();
+
+        cctx.fillStyle = '#e2e8f0';
+        cctx.font = 'bold 10px JetBrains Mono, monospace';
+        cctx.textAlign = 'center';
+        cctx.fillText(Math.round(b.val), cx, y - 5);
+
+        cctx.fillStyle = '#cbd5e1';
+        cctx.font = '600 10px Inter, sans-serif';
+        cctx.fillText(b.label, cx, h - 6);
+      });
+    }
+
+    // Cập nhật chỉ số đo lường
+    function updateReadouts() {
+      const targetId = activeRoute === 0 ? hudSelectedRoute : activeRoute;
+      const hudSelect = document.getElementById('hud-route-select');
+      if (hudSelect && hudSelect.value !== String(targetId)) {
+        hudSelect.value = String(targetId);
+      }
+
+      const curS = Math.round(ROUTES[targetId].lengthCm * scaleMetersPerCm * progress);
+      const curD = Math.round(STRAIGHT_CM * scaleMetersPerCm * progress);
+      const diff = Math.max(0, curS - curD);
+
+      document.getElementById('readout-s').textContent = `${curS} m`;
+      document.getElementById('readout-d').textContent = `${curD} m`;
+      document.getElementById('readout-diff').textContent = diff === 0 && progress > 0 ? '0 m (s = d)' : `${diff} m`;
+
+      document.getElementById('slider-progress').value = Math.round(progress * 100);
+      document.getElementById('val-progress').textContent = `${Math.round(progress * 100)}%`;
+
+      const badge = document.getElementById('special-badge');
+      if (activeRoute === 4 || targetId === 4) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function onHudSelectChange(val) {
+      hudSelectedRoute = parseInt(val, 10);
+      renderAll();
+    }
+
+    function renderAll() {
+      drawMap();
+      drawChart();
+      updateReadouts();
+    }
+
+    // Vòng lặp animation
+    function loop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = (ts - lastTime) / 1000;
+      lastTime = ts;
+
+      // Cánh quạt máy bay luôn quay nhẹ để sinh động, quay nhanh khi đang bay
+      rotorAngle += dt * (isRunning ? 22 : 6);
+
+      if (isRunning) {
+        progress += dt * 0.22 * speedMultiplier;
+        if (progress >= 1) {
+          progress = 1;
+          isRunning = false;
+          document.getElementById('status-pill').textContent = 'HOÀN THÀNH';
+          document.getElementById('status-pill').className = 'font-mono-tech text-[10px] bg-emerald-600/80 text-white px-1.5 py-0.5 rounded';
+        }
+      }
+      renderAll();
+      animId = requestAnimationFrame(loop);
+    }
+
+    function startSim() {
+      if (progress >= 1) progress = 0;
+      isRunning = true;
+      document.getElementById('status-pill').textContent = 'ĐANG CHẠY';
+      document.getElementById('status-pill').className = 'font-mono-tech text-[10px] bg-sky-600/80 text-white px-1.5 py-0.5 rounded';
+    }
+
+    function pauseSim() {
+      isRunning = false;
+      document.getElementById('status-pill').textContent = 'TẠM DỪNG';
+      document.getElementById('status-pill').className = 'font-mono-tech text-[10px] bg-amber-600/80 text-white px-1.5 py-0.5 rounded';
+    }
+
+    function resetSim() {
+      isRunning = false;
+      progress = 0;
+      activeRoute = 0;
+      highlightCard(0);
+      document.getElementById('status-pill').textContent = 'SẴN SÀNG';
+      document.getElementById('status-pill').className = 'font-mono-tech text-[10px] bg-[#132942] text-amber-300 px-1.5 py-0.5 rounded border border-amber-400/30';
+      renderAll();
+    }
+
+    function selectRoute(id) {
+      activeRoute = (activeRoute === id) ? 0 : id;
+      if (activeRoute !== 0) hudSelectedRoute = activeRoute;
+      highlightCard(activeRoute);
+      progress = 0;
+      renderAll();
+      startSim();
+    }
+
+    function highlightCard(id) {
+      [1,2,3,4].forEach(k => {
+        const el = document.getElementById(`card-route-${k}`);
+        if (id === k) el.classList.add('ring-2', 'ring-[#f4b942]');
+        else el.classList.remove('ring-2', 'ring-[#f4b942]');
+      });
+    }
+
+    function onSpeedChange(v) {
+      speedMultiplier = parseFloat(v);
+      document.getElementById('val-speed').textContent = `${speedMultiplier.toFixed(1)}x`;
+    }
+
+    function onScaleChange(v) {
+      scaleMetersPerCm = parseInt(v, 10);
+      document.getElementById('val-scale').textContent = `${scaleMetersPerCm}m`;
+      document.getElementById('scale-badge').textContent = `1 cm = ${scaleMetersPerCm} m`;
+      renderAll();
+    }
+
+    function onScrub(v) {
+      isRunning = false;
+      progress = parseInt(v, 10) / 100;
+      renderAll();
+    }
+
+    // Modal báo cáo & lý thuyết
+    function openModal(type) {
+      const overlay = document.getElementById('modal-overlay');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+
+      if (type === 'report') {
+        title.textContent = 'BÁO CÁO KẾT QUẢ ĐO ĐẠC (A → B)';
+        const dFinal = Math.round(STRAIGHT_CM * scaleMetersPerCm);
+        let rows = '';
+        [1,2,3,4].forEach(id => {
+          const sFinal = Math.round(ROUTES[id].lengthCm * scaleMetersPerCm);
+          const diff = Math.max(0, sFinal - dFinal);
+          rows += `
+            <tr class="border-b border-[#5686b2]/25">
+              <td class="py-1.5 font-semibold">${ROUTES[id].emoji} ${ROUTES[id].name}</td>
+              <td class="py-1.5 font-mono-tech text-right text-[#38bdf8]">${sFinal} m</td>
+              <td class="py-1.5 font-mono-tech text-right text-[#f4b942]">${dFinal} m</td>
+              <td class="py-1.5 font-mono-tech text-right text-[#2dd4bf]">${diff === 0 ? 's = d' : '+'+diff+' m'}</td>
+            </tr>`;
+        });
+        body.innerHTML = `
+          <p class="mb-2">Tỉ xích hiện tại: <strong class="text-[#f4b942]">1 cm = ${scaleMetersPerCm} m</strong></p>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#5686b2]/50 text-[#2dd4bf] text-[11px]">
+                <th class="py-1">Lộ trình</th>
+                <th class="py-1 text-right">Quãng đường s</th>
+                <th class="py-1 text-right">Dịch chuyển d</th>
+                <th class="py-1 text-right">Nhận xét</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else {
+        title.textContent = 'THÔNG SỐ & CÔNG THỨC LÝ THUYẾT';
+        body.innerHTML = `
+          <div class="bg-[#132942]/80 rounded-xl p-2.5 border border-[#5686b2]/30 space-y-1.5">
+            <p><strong class="text-[#38bdf8]">1. Quãng đường đi được (s):</strong></p>
+            <p class="font-mono-tech text-xs pl-2">s = l₁ + l₂ + ... + lₙ (luôn ≥ 0)</p>
+          </div>
+          <div class="bg-[#132942]/80 rounded-xl p-2.5 border border-[#5686b2]/30 space-y-1.5">
+            <p><strong class="text-[#f4b942]">2. Độ dịch chuyển (d):</strong></p>
+            <p class="font-mono-tech text-xs pl-2">d = x₂ - x₁ (vectơ nối từ A → B)</p>
+          </div>
+          <div class="bg-[#f4b942]/10 rounded-xl p-2.5 border border-[#f4b942]/40">
+            <p><strong class="text-[#f4b942]">3. Điều kiện đặc biệt s = d:</strong></p>
+            <p>Vật chuyển động <strong>thẳng và không đổi chiều</strong> từ điểm đầu đến điểm cuối (như máy bay cánh động bay thẳng A → B).</p>
+          </div>
+        `;
+      }
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // Khởi chạy
+    window.addEventListener('load', () => {
+      resizeCanvases();
+      animId = requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
