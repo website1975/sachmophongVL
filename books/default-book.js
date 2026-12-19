@@ -354,19 +354,19 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p001",
         "chapterId": "book-vatly10-ch1",
-        "title": "Mô phỏng Quãng đường và Độ dịch chuyển",
+        "title": "Mô phỏng Quãng đường và Độ dịch chuyển - Bảo Tàng Vật Lí",
         "src": "vatly10/chuong2/1_phanbietdodoivaquangduong.html"
       },
       {
         "id": "book-vatly10-p002",
         "chapterId": "book-vatly10-ch1",
-        "title": "Mô phỏng Tốc độ và Vận tốc",
+        "title": "Mô phỏng Tốc độ và Vận tốc - Bảo Tàng Vật Lí",
         "src": "vatly10/chuong2/1_phanbietrocdovavantoc.html"
       },
       {
         "id": "book-vatly10-p003",
         "chapterId": "book-vatly10-ch2",
-        "title": "Định Luật II Newton",
+        "title": "Chương 3: Động Lực Học - Định Luật II Newton",
         "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
       },
       {
