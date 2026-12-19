@@ -342,7 +342,7 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p001",
         "chapterId": "book-vatly10-ch1",
-        "title": "Chương 3: Động Lực Học - Định Luật II Newton",
+        "title": "Định Luật II Newton",
         "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
       },
       {
