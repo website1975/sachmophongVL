@@ -285,45 +285,45 @@
     </section>
 
     <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
-    <aside class="col-span-3 flex flex-col gap-3 min-h-0">
-      <!-- Bảng thông số real-time -->
-      <div class="glass-panel rounded-2xl p-3 flex flex-col shrink-0">
-        <div class="flex items-center justify-between border-b border-sky-400/20 pb-2 mb-2.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-amberAccent">
+    <aside class="col-span-3 flex flex-col gap-2.5 min-h-0">
+      <!-- Bảng thông số real-time (thu gọn để mở rộng đồ thị) -->
+      <div class="glass-panel rounded-2xl p-2.5 flex flex-col shrink-0">
+        <div class="flex items-center justify-between border-b border-sky-400/20 pb-1.5 mb-1.5">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-amberAccent">
             Thông số đo lường
           </h2>
           <span class="font-mono text-[10px] text-tealAccent">LIVE</span>
         </div>
 
         <!-- Chọn chế độ đo của đồng hồ hiện số -->
-        <div class="grid grid-cols-3 gap-1 mb-2.5 bg-[#132942]/90 p-1 rounded-lg border border-sky-400/20 text-[10px] font-bold">
-          <button id="modeAB" class="py-1 rounded bg-amberAccent text-[#132942] transition">MODE E→F</button>
-          <button id="modeE" class="py-1 rounded text-slate-300 hover:text-white transition">Tức thời E</button>
-          <button id="modeF" class="py-1 rounded text-slate-300 hover:text-white transition">Tức thời F</button>
+        <div class="grid grid-cols-3 gap-1 mb-1.5 bg-[#132942]/90 p-0.5 rounded-lg border border-sky-400/20 text-[10px] font-bold">
+          <button id="modeAB" class="py-0.5 rounded bg-amberAccent text-[#132942] transition">MODE E→F</button>
+          <button id="modeE" class="py-0.5 rounded text-slate-300 hover:text-white transition">Tức thời E</button>
+          <button id="modeF" class="py-0.5 rounded text-slate-300 hover:text-white transition">Tức thời F</button>
         </div>
 
-        <div class="space-y-2 text-xs">
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+        <div class="space-y-1 text-[11px]">
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
             <span class="text-slate-300">Quãng đường <strong>s</strong> (E→F)</span>
             <span id="valS" class="font-mono font-bold text-skyAccent">0.50 m</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
             <span class="text-slate-300">Thời gian <strong>t<sub>EF</sub></strong></span>
             <span id="valT" class="font-mono font-bold text-amberAccent">0.000 s</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-amberAccent/40">
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-amberAccent/40">
             <span class="text-white font-semibold">Tốc độ TB <strong>v<sub>tb</sub></strong></span>
-            <span id="valVtb" class="font-mono font-bold text-amberAccent text-sm">0.00 m/s</span>
+            <span id="valVtb" class="font-mono font-bold text-amberAccent text-xs">0.00 m/s</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
-            <span class="text-slate-300">Qua cổng E (Δt<sub>E</sub> / v<sub>E</sub>)</span>
-            <span id="valVe" class="font-mono font-bold text-tealAccent text-[11px]">—</span>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Cổng E (Δt<sub>E</sub> / v<sub>E</sub>)</span>
+            <span id="valVe" class="font-mono font-bold text-tealAccent text-[10.5px]">—</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
-            <span class="text-slate-300">Qua cổng F (Δt<sub>F</sub> / v<sub>F</sub>)</span>
-            <span id="valVf" class="font-mono font-bold text-tealAccent text-[11px]">—</span>
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
+            <span class="text-slate-300">Cổng F (Δt<sub>F</sub> / v<sub>F</sub>)</span>
+            <span id="valVf" class="font-mono font-bold text-tealAccent text-[10.5px]">—</span>
           </div>
-          <div class="flex items-center justify-between bg-[#132942]/80 px-2.5 py-1.5 rounded-lg border border-sky-400/20">
+          <div class="flex items-center justify-between bg-[#132942]/80 px-2 py-1 rounded-lg border border-sky-400/20">
             <span class="text-slate-300">Tốc độ tức thời <strong>v</strong></span>
             <span id="valVnow" class="font-mono font-bold text-white">0.00 m/s</span>
           </div>
@@ -331,7 +331,7 @@
       </div>
 
       <!-- Khung đồ thị lớn bên phải: x(t) -->
-      <div class="glass-panel rounded-2xl p-3 flex flex-col flex-1 min-h-0">
+      <div class="glass-panel rounded-2xl p-2.5 flex flex-col flex-1 min-h-0">
         <div class="flex items-center justify-between border-b border-sky-400/20 pb-1.5 mb-2 shrink-0">
           <h2 class="text-xs font-bold uppercase tracking-wider text-skyAccent">
             Đồ thị quãng đường s(t)
