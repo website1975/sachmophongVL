@@ -100,6 +100,7 @@ const LESSON_PAGES = [
   './vatly10/chuong2/1_phanbietdodoivaquangduong.html',
   './vatly10/chuong2/1_phanbietrocdovavantoc.html',
   './vatly10/chuong2/3_dotocdotrungbinh.html',
+  './vatly10/chuong2/4_chuyendongdeudothi.html',
   './vatly10/chuong3/10.1_VL10_Bai17.html',
   './vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html'
 ];

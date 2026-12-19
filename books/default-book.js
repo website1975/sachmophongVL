@@ -368,6 +368,14 @@ window.DEFAULT_EBOOKS = [
         "chapterId": "book-vatly10-ch1",
         "title": "Thí nghiệm Đo Tốc Độ Trung Bình",
         "src": "vatly10/chuong2/3_dotocdotrungbinh.html"
+3_dotocdotrungbinh
+      },
+      {
+        "id": "book-vatly10-p003",
+        "chapterId": "book-vatly10-ch1",
+        "title": "Thí nghiệm Đo Tốc Độ Trung Bình",
+        "src": "vatly10/chuong2/4_chuyendongdeudothi.html"
+
       },
       {
         "id": "book-vatly10-p004",
