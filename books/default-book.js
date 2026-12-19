@@ -195,61 +195,61 @@ window.DEFAULT_EBOOKS = [
         "src": "chuong3/5_mayphatkhungquay.html"
       },
       {
-        "id": "chuong3-07",
+        "id": "chuong3-06",
         "chapterId": "chuong3",
         "title": "Nguyên Lý Hoạt Động Của Micro Điện Động - Vật Lí 12",
         "src": "chuong3/7_micro.html"
       },
       {
-        "id": "chuong3-08",
+        "id": "chuong3-07",
         "chapterId": "chuong3",
         "title": "Vật Lí 12 • Máy Gia Tốc Hạt Cyclotron 3D",
         "src": "chuong3/8_xyclotron.html"
       },
       {
-        "id": "chuong3-09",
+        "id": "chuong3-08",
         "chapterId": "chuong3",
         "title": "Nguyên lý làm việc của Khối phổ kế - Vật lí 12",
         "src": "chuong3/9_khoiphoke.html"
       },
       {
-        "id": "chuong3-10",
+        "id": "chuong3-09",
         "chapterId": "chuong3",
         "title": "Bộ Cảm Ứng (Pickup) Trong Đàn Guitar Điện - Mô Phỏng Thí Nghiệm Vật Lí 12",
         "src": "chuong3/10_pickupdien.html"
       },
       {
-        "id": "chuong3-11",
+        "id": "chuong3-10",
         "chapterId": "chuong3",
         "title": "Mô phỏng Hệ thống Phanh Điện Từ - Vật lí 12",
         "src": "chuong3/11_phanhtu.html"
       },
       {
-        "id": "chuong3-12",
+        "id": "chuong3-11",
         "chapterId": "chuong3",
         "title": "Mô Phỏng Nguyên Lí Máy Biến Áp (2D & 3D) - Vật Lí 12",
         "src": "chuong3/12_maybienap.html"
       },
       {
-        "id": "chuong3-13",
+        "id": "chuong3-12",
         "chapterId": "chuong3",
         "title": "Nguyên Lý Hoạt Động Của Loa - Mô Phỏng 2D & 3D",
         "src": "chuong3/13_Loa.html"
       },
       {
-        "id": "chuong3-14",
+        "id": "chuong3-13",
         "chapterId": "chuong3",
         "title": "Mô phỏng Sóng Điện Từ & Điện Trường Xoáy - Vật lí 12",
         "src": "chuong3/14_songdientu.html"
       },
       {
-        "id": "chuong3-15",
+        "id": "chuong3-14",
         "chapterId": "chuong3",
         "title": "Mô Phỏng Nguyên Lý Máy Phát Điện - Vật Lí 12",
         "src": "chuong3/15_pindinamo.html"
       },
       {
-        "id": "chuong3-16",
+        "id": "chuong3-15",
         "chapterId": "chuong3",
         "title": "Mô phỏng Thí nghiệm Vật lí 12: Nam châm rơi qua ống đồng rỗng",
         "src": "chuong3/16_nam-cham-roi-ong-dong.html"
@@ -326,28 +326,40 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 2 bài mô phỏng / trang HTML",
+    "subtitle": "Thư mục vatly10 • 3 bài mô phỏng / trang HTML",
     "author": "Thư viện Ebook HTML",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
       {
         "id": "book-vatly10-ch1",
-        "title": "Chương 3",
+        "title": "Chương 2",
         "description": "",
         "accent": "#f59e0b"
+      },
+      {
+        "id": "book-vatly10-ch2",
+        "title": "Chương 3",
+        "description": "",
+        "accent": "#38bdf8"
       }
     ],
     "pages": [
       {
         "id": "book-vatly10-p001",
         "chapterId": "book-vatly10-ch1",
-        "title": "Định Luật II Newton",
-        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+        "title": "Mô phỏng Quãng đường và Độ dịch chuyển - Bảo Tàng Vật Lí",
+        "src": "vatly10/chuong2/1_phanbietdodoivaquangduong.html"
       },
       {
         "id": "book-vatly10-p002",
-        "chapterId": "book-vatly10-ch1",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Chương 3: Động Lực Học - Định Luật II Newton",
+        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+      },
+      {
+        "id": "book-vatly10-p003",
+        "chapterId": "book-vatly10-ch2",
         "title": "Đặc điểm của lực ma sát trượt",
         "src": "vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html"
       }
