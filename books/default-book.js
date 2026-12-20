@@ -111,6 +111,12 @@ window.DEFAULT_EBOOKS = [
         "src": "chuong1/12_nhiethoahoirieng.html"
       },
       {
+        "id": "chuong1-13",
+        "chapterId": "chuong1",
+        "title": "Thí nghiệm bánh guồng của Joule (1844) - Vật lí 12",
+        "src": "chuong1/051_noinagthanhconang.html"
+      },
+      {
         "id": "chuong2-01",
         "chapterId": "chuong2",
         "title": "Thí nghiệm quan sát chuyển động Brown - Vật lí 12",
@@ -333,7 +339,7 @@ window.DEFAULT_EBOOKS = [
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
     "subtitle": "Thư mục vatly10 • 8 bài mô phỏng / trang HTML",
-       "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
+      "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -390,7 +396,7 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p007",
         "chapterId": "book-vatly10-ch2",
-        "title": "Động Lực Học - Định Luật II Newton",
+        "title": "Định Luật II Newton",
         "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
       },
       {

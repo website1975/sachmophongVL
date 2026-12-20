@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261219-234722';
+const CACHE_VERSION = 'ebook-html-20261220-133941';
 
 const CORE_ASSETS = [
   './',
@@ -61,6 +61,7 @@ const LESSON_PAGES = [
   './chuong1/10_do%20nhiet%20nong%20chay%20rieng.html',
   './chuong1/11_donhietdungrieng.html',
   './chuong1/12_nhiethoahoirieng.html',
+  './chuong1/051_noinagthanhconang.html',
   './chuong2/1_chuyendonghatkhoi.html',
   './chuong2/2_mophongdlboyle.html',
   './chuong2/3_bongtrongkhikem.html',

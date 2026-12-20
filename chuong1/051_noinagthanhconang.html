@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thí nghiệm bánh guồng của Joule (1844) - Vật lí 12</title>
+  <script src="../assets/vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #162330;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Header Styles matching reference image */
+    .header-container {
+      height: 78px;
+      background-color: #162330;
+      position: relative;
+      display: flex;
+      overflow: visible;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      z-index: 40;
+    }
+    .header-ribbon {
+      width: 62%;
+      height: 54px;
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+      clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+      display: flex;
+      align-items: center;
+      padding-left: 96px;
+      padding-right: 48px;
+      position: relative;
+      z-index: 20;
+      box-shadow: inset 0 -2px 6px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .header-sub-strip {
+      position: absolute;
+      top: 54px;
+      left: 0;
+      width: 64%;
+      height: 24px;
+      background: #1a2a3a;
+      clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0% 100%);
+      display: flex;
+      align-items: center;
+      padding-left: 96px;
+      font-size: 12px;
+      color: #e2e8f0;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      z-index: 15;
+    }
+    .header-right-top {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40%;
+      height: 28px;
+      background-color: #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 28px;
+      z-index: 10;
+    }
+    .header-right-bottom {
+      position: absolute;
+      top: 28px;
+      right: 0;
+      width: 40%;
+      height: 50px;
+      background: #1a2a3a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 28px;
+      z-index: 10;
+    }
+    .shield-badge {
+      position: absolute;
+      left: 14px;
+      top: 4px;
+      width: 72px;
+      height: 82px;
+      z-index: 50;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5));
+    }
+
+    /* Lab Stage Background */
+    .lab-stage {
+      position: relative;
+      background: linear-gradient(180deg, #1b2a38 0%, #263849 100%);
+      overflow: hidden;
+    }
+    .lab-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 62%;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .lab-bench {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 38%;
+      background: linear-gradient(180deg, #94a3b8 0%, #7d8ea3 45%, #64748b 100%);
+      border-top: 4px solid #cbd5e1;
+      box-shadow: inset 0 12px 24px rgba(255, 255, 255, 0.25), 0 -4px 16px rgba(0,0,0,0.3);
+      pointer-events: none;
+    }
+
+    /* Glassmorphism HUD Cards */
+    .hud-card {
+      background: rgba(24, 38, 53, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border-radius: 14px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .hud-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    /* Custom Scrollbar for Explanation Box */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 25, 36, 0.6);
+      border-radius: 99px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.55);
+      border-radius: 99px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #0f1924;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      outline: none;
+    }
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+    }
+
+    /* Dock Buttons */
+    .dock-btn {
+      transition: all 0.15s ease;
+    }
+    .dock-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    @media (max-width: 1024px) {
+      .header-ribbon {
+        width: 100%;
+        clip-path: none;
+        padding-left: 88px;
+        padding-right: 16px;
+      }
+      .header-sub-strip,
+      .header-right-top,
+      .header-right-bottom {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- HEADER CỐ ĐỊNH -->
+  <header class="header-container shrink-0">
+    <!-- Huy hiệu hình khiên viền vàng -->
+    <div class="shield-badge" aria-label="Nền tảng Vật lí - Mô phỏng thí nghiệm">
+      <svg viewBox="0 0 100 116" class="w-full h-full">
+        <defs>
+          <linearGradient id="shieldGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="50%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+          <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2a435d" />
+            <stop offset="100%" stop-color="#132231" />
+          </linearGradient>
+        </defs>
+        <!-- Outer Shield -->
+        <path d="M50 4 L92 18 V58 C92 84 72 102 50 112 C28 102 8 84 8 58 V18 Z" fill="url(#shieldGold)" />
+        <path d="M50 9 L87 22 V57 C87 80 69 96 50 106 C31 96 13 80 13 57 V22 Z" fill="url(#shieldBg)" stroke="#fde68a" stroke-width="1.5" />
+        <!-- Top Text -->
+        <text x="50" y="25" text-anchor="middle" fill="#fde68a" font-size="8.2" font-weight="800" letter-spacing="0.4">NỀN TẢNG VẬT LÍ</text>
+        <!-- Atom Icon -->
+        <g transform="translate(50, 56)">
+          <circle r="5.5" fill="url(#shieldGold)" />
+          <ellipse rx="21" ry="8" fill="none" stroke="#fde68a" stroke-width="1.8" transform="rotate(0)" />
+          <ellipse rx="21" ry="8" fill="none" stroke="#fde68a" stroke-width="1.8" transform="rotate(60)" />
+          <ellipse rx="21" ry="8" fill="none" stroke="#fde68a" stroke-width="1.8" transform="rotate(-60)" />
+          <circle cx="21" cy="0" r="2.2" fill="#fde68a" />
+          <circle cx="-10.5" cy="18" r="2.2" fill="#fde68a" />
+          <circle cx="-10.5" cy="-18" r="2.2" fill="#fde68a" />
+        </g>
+        <!-- Bottom Text -->
+        <text x="50" y="88" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="800" letter-spacing="0.3">MÔ PHỎNG</text>
+        <text x="50" y="98" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="800" letter-spacing="0.3">THÍ NGHIỆM</text>
+      </svg>
+    </div>
+
+    <!-- Dải ruy-băng vàng cam bên trái -->
+    <div class="header-ribbon">
+      <h1 class="text-white font-black uppercase tracking-wide text-lg sm:text-xl lg:text-[26px] leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.28)] truncate">
+        CHƯƠNG 1: VẬT LÍ NHIỆT
+      </h1>
+    </div>
+
+    <!-- Nhãn phụ dưới ruy-băng -->
+    <div class="header-sub-strip">
+      Sách mô phỏng thí nghiệm - Vật lí 12
+    </div>
+
+    <!-- Thanh vàng nhạt góc trên phải -->
+    <div class="header-right-top">
+      <span class="text-[#162330] text-[12px] font-extrabold tracking-wide uppercase">
+        VẬT LÍ 12 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+      </span>
+    </div>
+
+    <!-- Tên bài thí nghiệm nổi bật bên phải -->
+    <div class="header-right-bottom">
+      <h2 class="text-white font-bold text-base xl:text-[21px] tracking-tight text-center drop-shadow">
+        Thí nghiệm bánh guồng của Joule (1844)
+      </h2>
+    </div>
+  </header>
+
+  <!-- SÂN KHẤU THÍ NGHIỆM TRUNG TÂM (LAB STAGE) -->
+  <main class="lab-stage flex-1 flex flex-col lg:block min-h-[600px] lg:min-h-0">
+    <!-- Nền tường lưới kỹ thuật và mặt bàn -->
+    <div class="lab-grid"></div>
+    <div class="lab-bench"></div>
+
+    <!-- MÔ HÌNH SVG 2.5D SẮC NÉT Ở CHÍNH GIỮA -->
+    <div class="relative z-10 w-full h-full flex items-center justify-center px-2 lg:px-6 py-4">
+      <svg id="jouleSvg" viewBox="0 0 860 520" class="w-full max-w-[820px] h-auto max-h-[calc(100vh-170px)] overflow-visible drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]">
+        <defs>
+          <!-- Metallic Gradients -->
+          <linearGradient id="metalLight" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#cbd5e1" />
+            <stop offset="35%" stop-color="#f1f5f9" />
+            <stop offset="70%" stop-color="#94a3b8" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+          <linearGradient id="metalTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e2e8f0" />
+            <stop offset="50%" stop-color="#cbd5e1" />
+            <stop offset="100%" stop-color="#94a3b8" />
+          </linearGradient>
+          <linearGradient id="metalDark" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#64748b" />
+            <stop offset="50%" stop-color="#475569" />
+            <stop offset="100%" stop-color="#334155" />
+          </linearGradient>
+
+          <!-- Insulation Gradient -->
+          <linearGradient id="insulationGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#c2a37a" />
+            <stop offset="50%" stop-color="#dfc29a" />
+            <stop offset="100%" stop-color="#a88860" />
+          </linearGradient>
+
+          <!-- Water Gradient (dynamically tinted by temperature) -->
+          <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop id="waterStopTop" offset="0%" stop-color="#bae6fd" stop-opacity="0.92" />
+            <stop id="waterStopMid" offset="55%" stop-color="#38bdf8" stop-opacity="0.88" />
+            <stop id="waterStopBot" offset="100%" stop-color="#0284c7" stop-opacity="0.95" />
+          </linearGradient>
+
+          <!-- Friction Heat Glow -->
+          <radialGradient id="heatGlow" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#fb923c" stop-opacity="0.85" />
+            <stop offset="55%" stop-color="#f97316" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Weight Gradient -->
+          <linearGradient id="weightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="40%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#334155" />
+          </linearGradient>
+
+          <!-- Rope Pattern -->
+          <pattern id="ropePattern" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="6" height="6" fill="#c2a37a" />
+            <line x1="0" y1="3" x2="6" y2="3" stroke="#8c6d46" stroke-width="1.8" />
+          </pattern>
+
+          <!-- Arrow Marker -->
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0ea5e9" />
+          </marker>
+        </defs>
+
+        <!-- Bóng đổ trên mặt bàn thí nghiệm -->
+        <ellipse cx="430" cy="458" rx="165" ry="26" fill="rgba(15, 23, 42, 0.45)" />
+        <ellipse id="weightShadow" cx="170" cy="454" rx="44" ry="10" fill="rgba(15, 23, 42, 0.35)" />
+
+        <!-- BÌNH CÁCH NHIỆT (CALORIMETER) -->
+        <g id="calorimeter">
+          <!-- Outer Cylinder Body -->
+          <path d="M300 220 L300 426 A130 34 0 0 0 560 426 L560 220 Z" fill="url(#metalLight)" stroke="#475569" stroke-width="2" />
+          <!-- Inner Insulation Cutaway -->
+          <path d="M312 224 L312 420 A118 28 0 0 0 548 420 L548 224 Z" fill="url(#insulationGrad)" stroke="#7c5d3b" stroke-width="1.5" />
+          <!-- Inner Cavity Wall -->
+          <path d="M324 230 L324 412 A106 24 0 0 0 536 412 L536 230 Z" fill="#1e3a5f" stroke="#475569" stroke-width="1" />
+
+          <!-- Water Volume -->
+          <path d="M325 278 L325 410 A105 23 0 0 0 535 410 L535 278 Z" fill="url(#waterGrad)" />
+          <!-- Friction Heat Glow inside Water -->
+          <ellipse id="frictionGlow" cx="430" cy="378" rx="76" ry="42" fill="url(#heatGlow)" opacity="0" />
+
+          <!-- Water Surface Ellipse -->
+          <ellipse cx="430" cy="278" rx="105" ry="22" fill="#e0f2fe" fill-opacity="0.72" stroke="#7dd3fc" stroke-width="1.5" />
+          <!-- Ripples on Water Surface -->
+          <g id="waterRipples" opacity="0.75">
+            <ellipse cx="430" cy="278" rx="68" ry="13" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="18 10" />
+            <ellipse cx="430" cy="278" rx="40" ry="7" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="12 8" />
+          </g>
+
+          <!-- Vertical Axis Shaft -->
+          <rect x="421" y="135" width="18" height="265" fill="url(#metalLight)" stroke="#475569" stroke-width="1.2" />
+
+          <!-- Rotating Paddle Wheel (Bánh guồng 4 cánh 3D) -->
+          <g id="paddleGroup" transform="translate(430, 355)">
+            <g id="paddleBackBlades"></g>
+            <!-- Center Hub -->
+            <rect x="-10" y="-44" width="20" height="88" rx="4" fill="url(#metalLight)" stroke="#334155" stroke-width="1.2" />
+            <g id="paddleFrontBlades"></g>
+          </g>
+
+          <!-- Dynamic Bubbles -->
+          <g id="bubblesLayer"></g>
+
+          <!-- Circular Swirl Arrows inside Water -->
+          <path d="M352 348 C340 378 370 398 408 398" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round" marker-end="url(#arrowCyan)" />
+          <path d="M508 348 C520 378 490 398 452 398" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round" marker-end="url(#arrowCyan)" />
+
+          <!-- Glass Front Highlight Reflection -->
+          <path d="M332 232 L356 232 L356 418 L332 414 Z" fill="#ffffff" fill-opacity="0.16" />
+
+          <!-- Calorimeter Top Lid -->
+          <ellipse cx="430" cy="220" rx="130" ry="34" fill="url(#metalTop)" stroke="#475569" stroke-width="2" />
+          <!-- Lid Hole for Thermometer -->
+          <ellipse cx="508" cy="212" rx="15" ry="6" fill="#334155" stroke="#64748b" stroke-width="1.2" />
+          <!-- Center Bearing Collar -->
+          <ellipse cx="430" cy="204" rx="34" ry="11" fill="url(#metalLight)" stroke="#475569" stroke-width="1.5" />
+          <rect x="396" y="190" width="68" height="14" fill="url(#metalLight)" stroke="#475569" stroke-width="1.2" />
+          <ellipse cx="430" cy="190" rx="34" ry="11" fill="url(#metalTop)" stroke="#475569" stroke-width="1.5" />
+        </g>
+
+        <!-- NHIỆT KẾ (THERMOMETER) -->
+        <g id="thermometer" transform="translate(510, 212) rotate(14)">
+          <!-- Tube -->
+          <rect x="-7" y="-110" width="14" height="165" rx="7" fill="#f8fafc" fill-opacity="0.9" stroke="#64748b" stroke-width="1.5" />
+          <!-- Bulb -->
+          <circle cx="0" cy="54" r="9" fill="#ef4444" stroke="#b91c1c" stroke-width="1.2" />
+          <!-- Mercury Column -->
+          <rect id="mercuryBar" x="-3" y="10" width="6" height="44" rx="3" fill="#ef4444" />
+          <!-- Graduation Ticks -->
+          <g stroke="#475569" stroke-width="1.2">
+            <line x1="2" y1="-90" x2="6" y2="-90" />
+            <line x1="2" y1="-70" x2="6" y2="-70" />
+            <line x1="2" y1="-50" x2="6" y2="-50" />
+            <line x1="2" y1="-30" x2="6" y2="-30" />
+            <line x1="2" y1="-10" x2="6" y2="-10" />
+            <line x1="2" y1="10" x2="6" y2="10" />
+            <line x1="2" y1="30" x2="6" y2="30" />
+          </g>
+        </g>
+
+        <!-- TRỤC QUẤN DÂY (DRUM / SPOOL) -->
+        <g id="drumGroup">
+          <rect x="421" y="96" width="18" height="94" fill="url(#metalLight)" stroke="#475569" stroke-width="1.2" />
+          <!-- Bottom Flange -->
+          <ellipse cx="430" cy="166" rx="30" ry="9" fill="url(#metalLight)" stroke="#475569" stroke-width="1.5" />
+          <!-- Wound Rope -->
+          <rect x="405" y="126" width="50" height="38" fill="url(#ropePattern)" stroke="#7c5d3b" stroke-width="1.2" />
+          <!-- Top Flange -->
+          <ellipse cx="430" cy="126" rx="30" ry="9" fill="url(#metalTop)" stroke="#475569" stroke-width="1.5" />
+          <!-- Rotation Arrow above Drum -->
+          <path d="M392 98 C405 80 455 80 468 98" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" marker-end="url(#arrowBlue)" />
+        </g>
+
+        <!-- GIÁ ĐỠ & RÒNG RỌC (PULLEY BRACKET) -->
+        <g id="pulleyAssembly">
+          <!-- Bracket Base on Lid -->
+          <path d="M292 204 L372 204 L372 222 L292 222 Z" fill="url(#metalLight)" stroke="#475569" stroke-width="1.5" />
+          <path d="M312 204 L236 146 L216 164 L286 220 Z" fill="url(#metalDark)" stroke="#334155" stroke-width="1.5" />
+          <ellipse cx="348" cy="212" rx="8" ry="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+
+          <!-- Horizontal Rope from Drum to Pulley -->
+          <line x1="406" y1="138" x2="212" y2="138" stroke="url(#ropePattern)" stroke-width="7" />
+          <line x1="406" y1="138" x2="212" y2="138" stroke="#7c5d3b" stroke-width="1" stroke-opacity="0.4" />
+
+          <!-- Direction Arrow along Rope -->
+          <line x1="340" y1="158" x2="378" y2="158" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrowBlue)" />
+
+          <!-- Pulley Wheel -->
+          <g id="pulleyWheel" transform="translate(212, 168)">
+            <circle r="31" fill="url(#metalLight)" stroke="#475569" stroke-width="2" />
+            <circle r="22" fill="none" stroke="#64748b" stroke-width="2" />
+            <line x1="0" y1="-22" x2="0" y2="22" stroke="#64748b" stroke-width="3" />
+            <line x1="-22" y1="0" x2="22" y2="0" stroke="#64748b" stroke-width="3" />
+            <circle r="7" fill="#475569" stroke="#e2e8f0" stroke-width="1.5" />
+          </g>
+        </g>
+
+        <!-- DÂY CÁP ĐỨNG & QUẢ NẶNG (FALLING WEIGHT) -->
+        <line id="verticalRope" x1="181" y1="168" x2="181" y2="275" stroke="url(#ropePattern)" stroke-width="7" />
+        <g id="weightGroup" transform="translate(181, 275)">
+          <!-- Hook Ring -->
+          <circle cx="0" cy="4" r="7" fill="none" stroke="#cbd5e1" stroke-width="3.5" />
+          <!-- Trapezoid Iron Mass -->
+          <path d="M-24 12 L24 12 L38 78 L-38 78 Z" fill="url(#weightGrad)" stroke="#1e293b" stroke-width="2" />
+          <path d="M-24 12 L24 12 L18 22 L-18 22 Z" fill="#cbd5e1" fill-opacity="0.35" />
+          <text id="weightLabel" x="0" y="54" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">5 kg</text>
+        </g>
+
+        <!-- Downward Motion Arrow -->
+        <line id="fallArrow" x1="130" y1="215" x2="130" y2="285" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrowBlue)" />
+
+        <!-- CHÚ THÍCH TRỰC TIẾP TRÊN HÌNH (CALLOUTS) -->
+        <g class="pointer-events-none" font-size="14" font-weight="600" fill="#f1f5f9">
+          <!-- Ròng rọc -->
+          <polyline points="205,148 168,108 138,108" fill="none" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="205" cy="148" r="3.5" fill="#fbbf24" />
+          <text x="132" y="112" text-anchor="end">Ròng rọc</text>
+
+          <!-- Dây cáp -->
+          <polyline points="300,138 282,92 252,92" fill="none" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="300" cy="138" r="3.5" fill="#fbbf24" />
+          <text x="246" y="96" text-anchor="end">Dây cáp</text>
+
+          <!-- Bánh guồng / Trục quay -->
+          <polyline points="458,136 510,92 536,92" fill="none" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="458" cy="136" r="3.5" fill="#fbbf24" />
+          <text x="544" y="96">Bánh guồng</text>
+
+          <!-- Nhiệt kế -->
+          <polyline points="528,162 572,150 598,150" fill="none" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="528" cy="162" r="3.5" fill="#fbbf24" />
+          <text x="606" y="154">Nhiệt kế</text>
+
+          <!-- Bình cách nhiệt -->
+          <polyline points="552,276 600,276" fill="none" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="552" cy="276" r="3.5" fill="#fbbf24" />
+          <text x="608" y="280">Bình cách nhiệt</text>
+
+          <!-- Ma sát làm nước nóng lên -->
+          <polyline points="488,376 588,348 606,348" fill="none" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="488" cy="376" r="3.5" fill="#fbbf24" />
+          <text x="614" y="346">Ma sát làm</text>
+          <text x="614" y="364">nước nóng lên</text>
+          <text x="614" y="381" fill="#fde68a" font-size="12">(Nhận nhiệt, tăng nội năng)</text>
+
+          <!-- Quả nặng rơi sinh công -->
+          <text x="181" y="424" text-anchor="middle" fill="#f8fafc" font-size="13.5">Quả nặng rơi</text>
+          <text x="181" y="441" text-anchor="middle" fill="#fde68a" font-size="13">sinh công (A)</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- THẺ HUD BÊN TRÁI: DỤNG CỤ & GIẢI THÍCH -->
+    <aside id="hudLeft" class="hud-card lg:absolute lg:left-4 lg:top-4 lg:w-[270px] mx-3 my-2 lg:m-0 p-3.5 z-20 flex flex-col max-h-[calc(100%-32px)]">
+      <div class="flex items-center justify-between border-b border-slate-500/30 pb-2 mb-2.5">
+        <h3 class="text-[12px] font-extrabold tracking-wider text-amber-300 uppercase">Dụng cụ thí nghiệm</h3>
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+      </div>
+
+      <ul class="space-y-1.5 text-[12.5px] text-slate-200 mb-3">
+        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Bình cách nhiệt chứa nước</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Bánh guồng gắn trục quay</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Ròng rọc & dây cáp kéo</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Quả nặng rơi sinh công (m)</li>
+        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Nhiệt kế đo độ tăng nhiệt độ</li>
+      </ul>
+
+      <div class="border-t border-slate-500/30 pt-2.5 flex flex-col min-h-0 flex-1">
+        <h4 class="text-[11.5px] font-bold text-amber-200 uppercase mb-1.5">Giải thích hiện tượng</h4>
+        <div class="custom-scroll overflow-y-auto pr-1.5 text-[12px] leading-relaxed text-slate-300 max-h-[160px] lg:max-h-[210px] space-y-2">
+          <p>
+            Khi thả quả nặng khối lượng <b class="text-white">m</b> rơi xuống độ cao <b class="text-white">h</b>, trọng lực thực hiện một công cơ học:
+          </p>
+          <div class="bg-[#0f1924] rounded-md px-2.5 py-1.5 text-center font-mono text-amber-300 font-bold border border-slate-700/80">
+            A = m · g · h
+          </div>
+          <p>
+            Dây cáp làm quay bánh guồng trong bình nước cách nhiệt. <b class="text-white">Ma sát nhớt</b> giữa cánh guồng và nước làm chuyển hóa cơ năng thành <b class="text-amber-300">nội năng</b> của nước.
+          </p>
+          <p>
+            Vì bình cách nhiệt nên nhiệt lượng trao đổi với môi trường <b class="text-white">Q = 0</b>. Theo định luật I Nhiệt động lực học:
+          </p>
+          <div class="bg-[#0f1924] rounded-md px-2.5 py-1.5 text-center font-mono text-sky-300 font-bold border border-slate-700/80">
+            ΔU = A = mₙ · c · Δt
+          </div>
+          <p>
+            Nhiệt độ nước tăng tỉ lệ thuận với công cơ học mà quả nặng đã thực hiện.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- THẺ HUD BÊN PHẢI: THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+    <aside id="hudRight" class="hud-card lg:absolute lg:right-4 lg:top-4 lg:w-[285px] mx-3 my-2 lg:m-0 p-3.5 z-20 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-slate-500/30 pb-2">
+        <h3 class="text-[12px] font-extrabold tracking-wider text-amber-300 uppercase">Thông số đo lường & đồ thị</h3>
+        <span class="text-[10px] font-mono text-sky-300 bg-sky-500/10 border border-sky-400/30 px-1.5 py-0.5 rounded">REAL-TIME</span>
+      </div>
+
+      <!-- 3 ô thông số kỹ thuật số -->
+      <div class="grid grid-cols-1 gap-2">
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] uppercase tracking-wider text-slate-400">Công cơ học (A)</div>
+            <div class="text-[11px] text-slate-500">A = m·g·h</div>
+          </div>
+          <div id="valWork" class="font-mono text-lg font-extrabold text-amber-400">0.0 J</div>
+        </div>
+
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] uppercase tracking-wider text-slate-400">Nhiệt độ nước (t)</div>
+            <div class="text-[11px] text-slate-500">Ban đầu: 25.00 °C</div>
+          </div>
+          <div id="valTemp" class="font-mono text-lg font-extrabold text-rose-400">25.00 °C</div>
+        </div>
+
+        <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg px-3 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] uppercase tracking-wider text-slate-400">Độ tăng nội năng (ΔU)</div>
+            <div class="text-[11px] text-slate-500">ΔU = A (Q = 0)</div>
+          </div>
+          <div id="valDeltaU" class="font-mono text-lg font-extrabold text-sky-400">0.0 J</div>
+        </div>
+      </div>
+
+      <!-- Đồ thị SVG biến thiên theo thời gian thực -->
+      <div class="bg-[#0f1924] border border-slate-700/80 rounded-lg p-2.5">
+        <div class="flex items-center justify-between text-[10.5px] text-slate-300 mb-1.5">
+          <span class="font-semibold">Đồ thị Nhiệt độ (t) theo Công (A)</span>
+          <span class="text-rose-400 font-mono">Δt (°C)</span>
+        </div>
+        <svg id="liveChart" viewBox="0 0 240 120" class="w-full h-[120px] overflow-visible">
+          <!-- Grid lines -->
+          <line x1="28" y1="15" x2="230" y2="15" stroke="#1e293b" stroke-width="1" />
+          <line x1="28" y1="42" x2="230" y2="42" stroke="#1e293b" stroke-width="1" />
+          <line x1="28" y1="69" x2="230" y2="69" stroke="#1e293b" stroke-width="1" />
+          <!-- Axes -->
+          <line x1="28" y1="10" x2="28" y2="98" stroke="#64748b" stroke-width="1.5" />
+          <line x1="28" y1="98" x2="232" y2="98" stroke="#64748b" stroke-width="1.5" />
+          <!-- Axis Labels -->
+          <text x="24" y="18" text-anchor="end" fill="#94a3b8" font-size="8.5">+2.0</text>
+          <text x="24" y="59" text-anchor="end" fill="#94a3b8" font-size="8.5">+1.0</text>
+          <text x="24" y="99" text-anchor="end" fill="#94a3b8" font-size="8.5">0.0</text>
+          <text x="230" y="112" text-anchor="end" fill="#94a3b8" font-size="8.5">Công A (J)</text>
+          <!-- Area & Line -->
+          <polygon id="chartArea" points="28,98 28,98" fill="rgba(244, 63, 94, 0.18)" />
+          <polyline id="chartLine" points="28,98" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle id="chartDot" cx="28" cy="98" r="3.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2" />
+        </svg>
+      </div>
+    </aside>
+  </main>
+
+  <!-- THANH DOCK ĐIỀU KHIỂN CỐ ĐỊNH DƯỚI ĐÁY -->
+  <footer class="shrink-0 bg-[#14202c] border-t border-slate-600/40 px-4 py-2.5 z-40 shadow-[0_-6px_20px_rgba(0,0,0,0.4)]">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+
+      <!-- 3 nút bấm điều khiển bên trái -->
+      <div class="flex items-center gap-2">
+        <button id="btnStart" class="dock-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+          <span>▶</span> BẮT ĐẦU
+        </button>
+        <button id="btnPause" class="dock-btn bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+          <span>⏸</span> TẠM DỪNG
+        </button>
+        <button id="btnReset" class="dock-btn bg-slate-600 hover:bg-slate-500 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+          <span>↻</span> THIẾT LẬP LẠI
+        </button>
+      </div>
+
+      <!-- Thanh trượt & tiến trình ở giữa -->
+      <div class="flex flex-1 flex-wrap sm:flex-nowrap items-center justify-center gap-4 min-w-[260px]">
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <label for="massSlider" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Khối lượng (m):</label>
+          <input id="massSlider" type="range" min="2" max="20" step="1" value="10" class="lab-slider w-28 sm:w-36" />
+          <span id="massValue" class="font-mono text-xs font-bold text-amber-300 w-10">10 kg</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-[210px]">
+          <span class="text-xs text-slate-400 whitespace-nowrap">Tiến trình:</span>
+          <div class="flex-1 h-2.5 bg-[#0f1924] rounded-full overflow-hidden border border-slate-700">
+            <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-75"></div>
+          </div>
+          <span id="progressText" class="font-mono text-xs text-slate-300 w-9 text-right">0%</span>
+        </div>
+      </div>
+
+      <!-- Nút ẩn/hiện HUD bên phải -->
+      <div class="flex items-center gap-2">
+        <button id="btnToggleHud" class="dock-btn bg-[#243647] hover:bg-[#2f455a] border border-slate-500/40 text-amber-200 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+          <span>🎛️</span> <span id="hudToggleLabel">Ẩn thông số</span>
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    // Physics & Simulation Constants
+    const GRAVITY = 9.81;        // m/s^2
+    const MAX_HEIGHT = 12.0;     // simulated total effective fall distance (meters)
+    const WATER_MASS = 0.25;     // kg of water (scaled so temperature rise is clearly visible)
+    const SPECIFIC_HEAT = 4186;  // J/(kg.K)
+    const T_INIT = 25.0;         // °C
+
+    // State Variables
+    let isRunning = false;
+    let progress = 0;            // 0 to 1
+    let mass = 10;               // kg
+    let hudVisible = true;
+    let animationId = null;
+    let lastTime = 0;
+    let angle = 0;               // rotation angle for pulley & paddle
+
+    // DOM References
+    const btnStart = document.getElementById('btnStart');
+    const btnPause = document.getElementById('btnPause');
+    const btnReset = document.getElementById('btnReset');
+    const btnToggleHud = document.getElementById('btnToggleHud');
+    const hudToggleLabel = document.getElementById('hudToggleLabel');
+    const hudLeft = document.getElementById('hudLeft');
+    const hudRight = document.getElementById('hudRight');
+    const massSlider = document.getElementById('massSlider');
+    const massValue = document.getElementById('massValue');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    const valWork = document.getElementById('valWork');
+    const valTemp = document.getElementById('valTemp');
+    const valDeltaU = document.getElementById('valDeltaU');
+
+    // SVG Elements
+    const weightGroup = document.getElementById('weightGroup');
+    const weightLabel = document.getElementById('weightLabel');
+    const weightShadow = document.getElementById('weightShadow');
+    const verticalRope = document.getElementById('verticalRope');
+    const pulleyWheel = document.getElementById('pulleyWheel');
+    const paddleBackBlades = document.getElementById('paddleBackBlades');
+    const paddleFrontBlades = document.getElementById('paddleFrontBlades');
+    const frictionGlow = document.getElementById('frictionGlow');
+    const mercuryBar = document.getElementById('mercuryBar');
+    const waterRipples = document.getElementById('waterRipples');
+    const bubblesLayer = document.getElementById('bubblesLayer');
+    const fallArrow = document.getElementById('fallArrow');
+
+    const chartLine = document.getElementById('chartLine');
+    const chartArea = document.getElementById('chartArea');
+    const chartDot = document.getElementById('chartDot');
+
+    // Create 4 3D Paddle Blades with heat overlay
+    const bladeEls = [];
+    for (let i = 0; i < 4; i++) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const base = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      base.setAttribute('stroke', '#334155');
+      base.setAttribute('stroke-width', '1.4');
+      base.setAttribute('stroke-linejoin', 'round');
+
+      const heat = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      heat.setAttribute('fill', '#fb923c');
+      heat.setAttribute('opacity', '0');
+
+      g.appendChild(base);
+      g.appendChild(heat);
+      bladeEls.push({ g, base, heat, offset: (i * Math.PI) / 2 });
+    }
+
+    // Initialize Swirl Bubbles inside Calorimeter
+    const bubbles = [];
+    for (let i = 0; i < 20; i++) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const radius = 24 + Math.random() * 68;
+      const theta = Math.random() * Math.PI * 2;
+      const y = 286 + Math.random() * 116;
+      const r = 1.4 + Math.random() * 2.6;
+      c.setAttribute('cx', 430 + Math.cos(theta) * radius);
+      c.setAttribute('cy', y);
+      c.setAttribute('r', r);
+      c.setAttribute('fill', '#e0f2fe');
+      c.setAttribute('opacity', (0.3 + Math.random() * 0.5).toFixed(2));
+      bubblesLayer.appendChild(c);
+      bubbles.push({ el: c, radius, theta, y, r, rise: 0.35 + Math.random() * 0.75 });
+    }
+
+    // Update Visuals based on current state
+    function render() {
+      const h = progress * MAX_HEIGHT;
+      const work = mass * GRAVITY * h; // Joules
+      const deltaT = work / (WATER_MASS * SPECIFIC_HEAT);
+      const currentTemp = T_INIT + deltaT;
+
+      // Update Digital Readouts
+      valWork.textContent = `${work.toFixed(1)} J`;
+      valTemp.textContent = `${currentTemp.toFixed(2)} °C`;
+      valDeltaU.textContent = `${work.toFixed(1)} J`;
+
+      // Update Progress Bar
+      const pct = Math.round(progress * 100);
+      progressBar.style.width = `${pct}%`;
+      progressText.textContent = `${pct}%`;
+
+      // Move Falling Weight & Vertical Rope
+      const weightStartY = 235;
+      const weightEndY = 345;
+      const weightY = weightStartY + progress * (weightEndY - weightStartY);
+      weightGroup.setAttribute('transform', `translate(181, ${weightY})`);
+      verticalRope.setAttribute('y2', weightY + 4);
+      weightLabel.textContent = `${mass} kg`;
+
+      // Weight Shadow grows as it gets closer to table
+      const shadowRx = 32 + progress * 18;
+      weightShadow.setAttribute('rx', shadowRx);
+
+      // Hide fall arrow when finished
+      fallArrow.setAttribute('opacity', progress >= 1 ? '0.2' : '1');
+
+      // Rotate Pulley
+      const pulleyDeg = (angle * 180) / Math.PI;
+      pulleyWheel.setAttribute('transform', `translate(212, 168) rotate(${pulleyDeg})`);
+
+      // Friction Heat Glow Intensity
+      const heatFactor = Math.min(1, deltaT / 1.8);
+      frictionGlow.setAttribute('opacity', (heatFactor * 0.85).toFixed(2));
+
+      // Animate 4-blade 3D Paddle Wheel with depth sorting
+      const bladeRadius = 62;
+      const bladeDepthY = 14;
+      const computedBlades = bladeEls.map(b => {
+        const a = angle + b.offset;
+        const cosA = Math.cos(a);
+        const sinA = Math.sin(a);
+        return { b, cosA, sinA };
+      }).sort((u, v) => u.sinA - v.sinA);
+
+      computedBlades.forEach(({ b, cosA, sinA }) => {
+        const x1 = cosA * 10;
+        const y1 = sinA * 2;
+        const x2 = cosA * bladeRadius;
+        const y2 = sinA * bladeDepthY;
+        const pts = `${x1.toFixed(1)},${(y1 - 38).toFixed(1)} ${x2.toFixed(1)},${(y2 - 26).toFixed(1)} ${x2.toFixed(1)},${(y2 + 32).toFixed(1)} ${x1.toFixed(1)},${(y1 + 40).toFixed(1)}`;
+        b.base.setAttribute('points', pts);
+        b.heat.setAttribute('points', pts);
+
+        // Lighting shade based on facing angle
+        const shade = Math.round(145 + (sinA * 0.5 + 0.5) * 75);
+        b.base.setAttribute('fill', `rgb(${shade - 18}, ${shade}, ${Math.min(255, shade + 18)})`);
+        b.base.setAttribute('fill-opacity', sinA >= 0 ? '0.94' : '0.78');
+        b.heat.setAttribute('opacity', (heatFactor * (sinA >= 0 ? 0.48 : 0.25)).toFixed(2));
+
+        if (sinA < 0) {
+          paddleBackBlades.appendChild(b.g);
+        } else {
+          paddleFrontBlades.appendChild(b.g);
+        }
+      });
+
+      // Thermometer Mercury Height
+      const mercuryAdd = Math.min(82, deltaT * 42);
+      const barY = 12 - mercuryAdd;
+      const barH = 42 + mercuryAdd;
+      mercuryBar.setAttribute('y', barY);
+      mercuryBar.setAttribute('height', barH);
+
+      // Water Ripples Swirling Motion
+      waterRipples.setAttribute('transform', `translate(${(Math.sin(angle) * 2.5).toFixed(1)}, ${(Math.cos(angle * 2) * 1.4).toFixed(1)})`);
+
+      // Update Real-time SVG Chart (Δt vs Work A)
+      const maxWorkChart = 20 * GRAVITY * MAX_HEIGHT; // ~2354 J
+      const xStart = 28;
+      const yBottom = 98;
+      const chartWidth = 200;
+      const chartHeight = 82;
+      const curX = xStart + Math.min(1, work / maxWorkChart) * chartWidth;
+      const curY = yBottom - Math.min(1, deltaT / 2.0) * chartHeight;
+      chartLine.setAttribute('points', `${xStart},${yBottom} ${curX.toFixed(1)},${curY.toFixed(1)}`);
+      chartArea.setAttribute('points', `${xStart},${yBottom} ${curX.toFixed(1)},${curY.toFixed(1)} ${curX.toFixed(1)},${yBottom}`);
+      chartDot.setAttribute('cx', curX.toFixed(1));
+      chartDot.setAttribute('cy', curY.toFixed(1));
+    }
+
+    // Main Animation Loop
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      if (isRunning && progress < 1) {
+        const speed = 0.08 + (mass / 20) * 0.11;
+        progress = Math.min(1, progress + dt * speed);
+        angle += dt * (3.2 + (mass / 20) * 3.8);
+
+        // Animate Swirl Bubbles following the rotating paddles
+        bubbles.forEach(b => {
+          b.theta += dt * (2.6 + (mass / 20) * 3.0);
+          b.y -= b.rise * (1 + progress * 1.1);
+          if (b.y < 284) {
+            b.y = 404;
+            b.radius = 24 + Math.random() * 68;
+          }
+          const bx = 430 + Math.cos(b.theta) * b.radius;
+          const by = b.y + Math.sin(b.theta) * 5;
+          b.el.setAttribute('cx', bx.toFixed(1));
+          b.el.setAttribute('cy', by.toFixed(1));
+        });
+
+        if (progress >= 1) {
+          isRunning = false;
+        }
+        render();
+      }
+
+      animationId = requestAnimationFrame(loop);
+    }
+
+    // Control Event Listeners
+    btnStart.addEventListener('click', () => {
+      if (progress >= 1) progress = 0;
+      isRunning = true;
+      lastTime = 0;
+    });
+
+    btnPause.addEventListener('click', () => {
+      isRunning = false;
+    });
+
+    btnReset.addEventListener('click', () => {
+      isRunning = false;
+      progress = 0;
+      angle = 0;
+      render();
+    });
+
+    massSlider.addEventListener('input', (e) => {
+      mass = Number(e.target.value);
+      massValue.textContent = `${mass} kg`;
+      render();
+    });
+
+    btnToggleHud.addEventListener('click', () => {
+      hudVisible = !hudVisible;
+      hudLeft.classList.toggle('hud-hidden', !hudVisible);
+      hudRight.classList.toggle('hud-hidden', !hudVisible);
+      hudToggleLabel.textContent = hudVisible ? 'Ẩn thông số' : 'Hiện thông số';
+    });
+
+    // Initial Boot
+    window.onload = function () {
+      render();
+      animationId = requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
