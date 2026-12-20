@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261220-150317';
+const CACHE_VERSION = 'ebook-html-20261220-151135';
 
 const CORE_ASSETS = [
   './',
