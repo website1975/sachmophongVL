@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Vật lí 10: Chuyển động Ném ngang & Rơi tự do</title>
+    <!-- Tailwind CSS -->
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Cấu hình font chữ mặc định */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #152536;
+            color: #e2eef7;
+            /* Lưới bản vẽ kỹ thuật Blueprint Grid 28px */
+            background-image: 
+                linear-gradient(to right, rgba(86, 134, 178, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(86, 134, 178, 0.12) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Hiệu ứng Glassmorphism cho các panel */
+        .glass-panel {
+            background: rgba(29, 49, 71, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(86, 134, 178, 0.35);
+        }
+
+        /* Header vát chéo đặc trưng */
+        .clip-banner-left {
+            background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+
+        .clip-banner-right {
+            background-color: #e2eef7;
+            clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        /* Tùy chỉnh thanh cuộn bên trong */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(19, 41, 66, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(86, 134, 178, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.8);
+        }
+
+        /* Tùy chỉnh thanh trượt (Range Slider) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            background: rgba(19, 41, 66, 0.9);
+            border-radius: 999px;
+            border: 1px solid rgba(86, 134, 178, 0.4);
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f4b942;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(244, 185, 66, 0.6);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f4b942;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(244, 185, 66, 0.6);
+        }
+
+        /* Canvas full container */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Hiệu ứng Tab */
+        .tab-btn-active {
+            background: linear-gradient(90deg, #214e9a 0%, #2575b8 55%, #34b5a6 100%);
+            border-color: #2dd4bf;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(45, 212, 191, 0.35);
+        }
+        .tab-btn-inactive {
+            background: rgba(19, 41, 66, 0.75);
+            border-color: rgba(86, 134, 178, 0.4);
+            color: #cbd5e1;
+        }
+        .tab-btn-inactive:hover {
+            color: #ffffff;
+            border-color: rgba(56, 189, 248, 0.8);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+    <!-- ================= HEADER (CHUẨN THEO MẪU) ================= -->
+    <header class="relative w-full bg-[#132942] border-b border-[#5686b2]/40 shrink-0 z-20 shadow-lg">
+        <!-- Logo khiên SVG đặt nổi ở góc trái, chồng đúng 1/2 giữa hàng 1 và hàng 2 -->
+        <div class="absolute left-3 top-1/2 -translate-y-1/2 z-30 pointer-events-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]">
+            <svg width="62" height="68" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 2L5 12V35C5 52.5 17 64.8 32 70C47 64.8 59 52.5 59 35V12L32 2Z" fill="#132942" stroke="#f4b942" stroke-width="2.5"/>
+                <path d="M32 6L9 14.5V34.5C9 49.5 19.2 60.2 32 64.8C44.8 60.2 55 49.5 55 34.5V14.5L32 6Z" fill="#1a3454"/>
+                <text x="32" y="18" text-anchor="middle" fill="#f4b942" font-size="6.2" font-weight="800" font-family="Inter, sans-serif">BẢO TÀNG VẬT LÍ</text>
+                <!-- Biểu tượng nguyên tử vàng -->
+                <circle cx="32" cy="34" r="3.6" fill="#f4b942"/>
+                <ellipse cx="32" cy="34" rx="14" ry="5.5" stroke="#f4b942" stroke-width="1.8" transform="rotate(-30 32 34)"/>
+                <ellipse cx="32" cy="34" rx="14" ry="5.5" stroke="#f4b942" stroke-width="1.8" transform="rotate(30 32 34)"/>
+                <ellipse cx="32" cy="34" rx="14" ry="5.5" stroke="#f4b942" stroke-width="1.8" transform="rotate(90 32 34)"/>
+                <text x="32" y="54" text-anchor="middle" fill="#e2eef7" font-size="5.6" font-weight="700" font-family="Inter, sans-serif">MÔ PHỎNG</text>
+                <text x="32" y="60.5" text-anchor="middle" fill="#e2eef7" font-size="5.6" font-weight="700" font-family="Inter, sans-serif">THÍ NGHIỆM</text>
+            </svg>
+        </div>
+
+        <div class="grid grid-cols-12 w-full">
+            <!-- Bên trái (8 cột) -->
+            <div class="col-span-8 flex flex-col">
+                <!-- Hàng 1: Banner chính vát chéo -->
+                <div class="clip-banner-left pl-[84px] pr-10 py-1.5 flex items-center -mr-6 z-10">
+                    <h1 class="text-white font-extrabold tracking-wide text-sm md:text-base lg:text-lg uppercase truncate">
+                        CHƯƠNG 2: ĐỘNG HỌC — CHUYỂN ĐỘNG NÉM NGANG
+                    </h1>
+                </div>
+                <!-- Hàng 2: Dòng phụ & 3 nút Tab sát ngay dưới hàng 1 -->
+                <div class="pl-[84px] py-1 flex items-center gap-3">
+                    <p class="text-[11px] md:text-xs text-[#cbd5e1] font-medium whitespace-nowrap">
+                        Sách mô phỏng thí nghiệm - Vật lí 10
+                    </p>
+                    <div class="flex items-center gap-1.5 ml-2">
+                        <button id="tab1Btn" onclick="switchTab(1)" class="tab-btn-active border px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap">
+                            1. Rơi & Ném ngang
+                        </button>
+                        <button id="tab2Btn" onclick="switchTab(2)" class="tab-btn-inactive border px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap">
+                            2. Quỹ đạo & Vectơ
+                        </button>
+                        <button id="tab3Btn" onclick="switchTab(3)" class="tab-btn-inactive border px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap">
+                            3. Trò chơi: Máy bay cứu trợ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bên phải (4 cột) -->
+            <div class="col-span-4 flex flex-col">
+                <!-- Hàng 1: Nền sáng vát chéo -->
+                <div class="clip-banner-right py-1.5 pl-8 pr-4 flex items-center justify-end">
+                    <span class="text-[10px] md:text-[11px] font-bold tracking-wider text-[#132942] uppercase truncate">
+                        VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+                    </span>
+                </div>
+                <!-- Hàng 2: Nền tối hiển thị tên thí nghiệm màu vàng hổ phách -->
+                <div class="py-1 pr-4 pl-2 flex items-center justify-end">
+                    <span id="headerExpTitle" class="text-[11px] md:text-xs font-bold text-[#f4b942] truncate">
+                        Mô phỏng Rơi tự do & Ném ngang cùng độ cao
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= KHÔNG GIAN LÀM VIỆC (3 CỘT CHÍNH) ================= -->
+    <main class="flex-1 min-h-0 grid grid-cols-12 gap-3 p-3 overflow-hidden">
+        
+        <!-- CỘT TRÁI (3 cột): DỤNG CỤ & GIẢI THÍCH -->
+        <aside class="col-span-3 glass-panel rounded-2xl p-3 flex flex-col min-h-0 shadow-xl">
+            <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-2 mb-2.5 shrink-0">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[#f4b942] flex items-center gap-1.5">
+                    <span>🧰</span> DỤNG CỤ THÍ NGHIỆM
+                </h2>
+                <span class="font-mono-tech text-[10px] bg-[#132942] text-[#38bdf8] border border-[#38bdf8]/40 px-1.5 py-0.5 rounded">LAB-12</span>
+            </div>
+
+            <!-- Danh sách dụng cụ -->
+            <div class="space-y-1.5 shrink-0 mb-3 text-xs">
+                <div class="flex items-center justify-between bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2.5 py-1.5">
+                    <span class="text-slate-200">Giá đỡ & thanh thép bật</span>
+                    <span class="text-[#2dd4bf] font-bold">✓</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2.5 py-1.5">
+                    <span class="text-slate-200">2 viên bi thép giống nhau (A, B)</span>
+                    <span class="text-[#2dd4bf] font-bold">✓</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2.5 py-1.5">
+                    <span class="text-slate-200">Búa cao su tác dụng lực</span>
+                    <span class="text-[#2dd4bf] font-bold">✓</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2.5 py-1.5">
+                    <span class="text-slate-200">Máy ảnh hoạt nghiệm (Strobe)</span>
+                    <span class="text-[#2dd4bf] font-bold">✓</span>
+                </div>
+            </div>
+
+            <!-- Tùy chọn hiển thị cho từng Tab -->
+            <div id="tab1Options" class="bg-[#132942]/60 border border-[#5686b2]/30 rounded-xl p-2.5 mb-2.5 shrink-0 space-y-2">
+                <div class="text-[11px] font-bold text-[#38bdf8] uppercase">Tùy chọn hoạt nghiệm</div>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="chkStrobe" checked class="accent-[#f4b942] w-3.5 h-3.5 rounded">
+                    <span>Hiển thị ảnh chụp hoạt nghiệm</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="chkHorizLines" checked class="accent-[#2dd4bf] w-3.5 h-3.5 rounded">
+                    <span>Đường gióng ngang so sánh độ cao</span>
+                </label>
+            </div>
+
+            <div id="tab2Options" class="hidden bg-[#132942]/60 border border-[#5686b2]/30 rounded-xl p-2.5 mb-2.5 shrink-0 space-y-2">
+                <div class="text-[11px] font-bold text-[#38bdf8] uppercase">Tùy chọn hiển thị Tab 2</div>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="chkCoords" checked class="accent-[#f4b942] w-3.5 h-3.5 rounded">
+                    <span>Show tọa độ <span class="font-mono-tech text-[#f4b942]">(d<sub>x</sub>, d<sub>y</sub>)</span></span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="chkVectors" checked class="accent-[#2dd4bf] w-3.5 h-3.5 rounded">
+                    <span>Show vectơ vận tốc <span class="font-mono-tech text-[#2dd4bf]">(v<sub>x</sub>, v<sub>y</sub>, v<sub>M</sub>)</span></span>
+                </label>
+            </div>
+
+            <div id="tab3Options" class="hidden bg-[#132942]/60 border border-[#f4b942]/40 rounded-xl p-2.5 mb-2.5 shrink-0 space-y-2">
+                <div class="text-[11px] font-bold text-[#f4b942] uppercase">Điều khiển thả hàng</div>
+                <p class="text-[11px] text-slate-300 leading-snug">
+                    Nhấn phím <kbd class="px-1.5 py-0.5 bg-[#0f1c2a] border border-[#f4b942]/60 rounded text-[#f4b942] font-mono-tech">SPACE</kbd> hoặc nút bên dưới để thả hàng đúng mục tiêu!
+                </p>
+                <button onclick="dropCargo()" class="w-full py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#132942] font-extrabold text-xs shadow-lg cursor-pointer transition">
+                    🪂 THẢ HÀNG CỨU TRỢ (SPACE)
+                </button>
+                <div id="gameStatusBox" class="text-[11px] font-mono-tech text-center py-1 px-2 rounded bg-[#0f1c2a] border border-[#5686b2]/30 text-[#2dd4bf]">
+                    Sẵn sàng bay...
+                </div>
+            </div>
+
+            <!-- Giải thích hiện tượng (cuộn bên trong) -->
+            <div class="flex-1 min-h-0 flex flex-col border-t border-[#5686b2]/30 pt-2">
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#2dd4bf] mb-1.5 shrink-0">
+                    📖 Giải thích hiện tượng
+                </h3>
+                <div class="flex-1 overflow-y-auto custom-scrollbar pr-1.5 text-xs text-slate-300 space-y-2 leading-relaxed">
+                    <p>
+                        Khi dùng búa đập nhẹ vào thanh thép, bi <strong class="text-white">B</strong> được thả rơi tự do, đồng thời bi <strong class="text-[#f4b942]">A</strong> bị đẩy ra khỏi giá đỡ theo phương nằm ngang với vận tốc đầu <span class="font-mono-tech text-[#f4b942]">v₀</span>.
+                    </p>
+                    <p>
+                        <strong class="text-[#2dd4bf]">Kết quả hoạt nghiệm:</strong> Tại mọi thời điểm, hai viên bi luôn nằm trên cùng một đường ngang (có cùng độ cao) và chạm đất <em>cùng một lúc</em>.
+                    </p>
+                    <p>
+                        Chuyển động ném ngang được phân tích thành 2 chuyển động độc lập:
+                    </p>
+                    <ul class="list-disc pl-4 space-y-1 text-[11px]">
+                        <li><strong class="text-[#38bdf8]">Phương ngang (Ox):</strong> Chuyển động thẳng đều với <span class="font-mono-tech">vₓ = v₀</span>.</li>
+                        <li><strong class="text-[#f4b942]">Phương thẳng đứng (Oy):</strong> Rơi tự do với <span class="font-mono-tech">vᵧ = g·t</span>.</li>
+                    </ul>
+                    <div class="bg-[#132942]/80 rounded-lg p-2 border border-[#5686b2]/30 font-mono-tech text-[11px] text-center text-[#38bdf8]">
+                        dₓ = v₀·t &nbsp;|&nbsp; dᵧ = ½g·t²
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CỘT GIỮA (6 cột): MÀN HÌNH MÔ PHỎNG MONITOR -->
+        <section class="col-span-6 flex flex-col min-h-0">
+            <!-- Khung monitor bo góc -->
+            <div class="flex-1 min-h-0 glass-panel rounded-2xl p-2.5 flex flex-col shadow-2xl border-2 border-[#3a6085]/60 relative">
+                <!-- Thanh trạng thái nhỏ trên monitor -->
+                <div class="flex items-center justify-between px-2 pb-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                        <span id="monitorLabel" class="ml-2 font-mono-tech text-[10px] text-slate-300 uppercase tracking-wider">
+                            SIM_VIEW :: STROBOSCOPIC_CAPTURE
+                        </span>
+                    </div>
+                    <div class="font-mono-tech text-[10px] text-[#2dd4bf] bg-[#132942]/90 px-2 py-0.5 rounded border border-[#2dd4bf]/30">
+                        g = 9.8 m/s²
+                    </div>
+                </div>
+
+                <!-- Vùng chứa Canvas chính -->
+                <div id="canvasContainer" class="flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-[#0f1c2a] border border-[#5686b2]/40 relative">
+                    <canvas id="simCanvas"></canvas>
+
+                    <!-- Mini-graph overlay góc trên phải -->
+                    <div class="absolute top-2.5 right-2.5 bg-[#132942]/85 backdrop-blur-md border border-[#5686b2]/45 rounded-lg p-2 shadow-lg pointer-events-none">
+                        <div class="text-[9px] font-mono-tech text-[#f4b942] uppercase tracking-wider mb-1 text-center">
+                            Mini-Graph: y(t)
+                        </div>
+                        <canvas id="miniGraphCanvas" width="110" height="58" class="rounded bg-[#0d1926] border border-[#5686b2]/30"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chân đế giả lập của màn hình Monitor -->
+            <div class="flex flex-col items-center shrink-0">
+                <div class="w-24 h-2.5 bg-gradient-to-b from-[#2b4968] to-[#1a2f45] rounded-b-sm"></div>
+                <div class="w-40 h-2 bg-gradient-to-r from-[#1a2f45] via-[#3a6085] to-[#1a2f45] rounded-full shadow-md"></div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+        <aside class="col-span-3 glass-panel rounded-2xl p-2.5 flex flex-col min-h-0 shadow-xl">
+            <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-1 mb-1.5 shrink-0">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-[#f4b942] flex items-center gap-1">
+                    <span>📊</span> THÔNG SỐ
+                </h2>
+                <span class="font-mono-tech text-[9px] text-[#2dd4bf] animate-pulse">● LIVE</span>
+            </div>
+
+            <!-- Các chỉ số real-time dạng hàng ngang gọn gàng -->
+            <div class="space-y-1 shrink-0 mb-2">
+                <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/25 rounded px-2 py-1">
+                    <span class="text-[11px] text-slate-300">Thời gian (<span class="font-mono-tech">t</span>)</span>
+                    <span id="valT" class="font-mono-tech text-xs font-bold text-[#f4b942]">0.00 s</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/25 rounded px-2 py-1">
+                    <span class="text-[11px] text-slate-300">Tọa độ ngang (<span class="font-mono-tech">dₓ</span>)</span>
+                    <span id="valX" class="font-mono-tech text-xs font-bold text-[#38bdf8]">0.00 m</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/25 rounded px-2 py-1">
+                    <span class="text-[11px] text-slate-300">Độ cao rơi (<span class="font-mono-tech">dᵧ</span>)</span>
+                    <span id="valY" class="font-mono-tech text-xs font-bold text-[#2dd4bf]">0.00 m</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/25 rounded px-2 py-1">
+                    <span class="text-[11px] text-slate-300">Vận tốc <span class="font-mono-tech">vₓ / vᵧ</span></span>
+                    <span id="valVxVy" class="font-mono-tech text-[11px] font-semibold text-white">0.0 / 0.0 m/s</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/25 rounded px-2 py-1">
+                    <span class="text-[11px] text-slate-300">Tổng hợp (<span class="font-mono-tech">v</span>)</span>
+                    <span id="valV" class="font-mono-tech text-xs font-bold text-amber-300">0.00 m/s</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#1e3a5f]/70 border border-[#38bdf8]/40 rounded px-2 py-1">
+                    <span class="text-[11px] text-[#94c5e8]">Tầm xa (<span class="font-mono-tech">L</span>)</span>
+                    <span id="valL" class="font-mono-tech text-xs font-bold text-[#38bdf8]">0.00 m</span>
+                </div>
+            </div>
+
+            <!-- Khung đồ thị lớn hơn phía dưới -->
+            <div class="flex-1 min-h-0 flex flex-col border-t border-[#5686b2]/30 pt-1.5">
+                <div class="flex items-center justify-between mb-1 shrink-0">
+                    <h3 class="text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                        📈 Đồ thị vận tốc v(t)
+                    </h3>
+                    <span class="text-[9px] font-mono-tech text-slate-400">m/s vs s</span>
+                </div>
+                <div class="flex-1 min-h-0 w-full bg-[#0f1c2a] rounded-xl border border-[#5686b2]/35 overflow-hidden relative">
+                    <canvas id="sideGraphCanvas"></canvas>
+                </div>
+                <div class="flex items-center justify-center gap-3 mt-1 text-[10px] font-mono-tech shrink-0">
+                    <span class="flex items-center gap-1 text-[#38bdf8]"><span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span> vₓ</span>
+                    <span class="flex items-center gap-1 text-[#2dd4bf]"><span class="w-2 h-2 rounded-full bg-[#2dd4bf]"></span> vᵧ</span>
+                    <span class="flex items-center gap-1 text-[#f4b942]"><span class="w-2 h-2 rounded-full bg-[#f4b942]"></span> v</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ================= THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG DUY NHẤT) ================= -->
+    <footer class="w-full px-3 pb-2.5 shrink-0 z-20">
+        <div class="glass-panel rounded-xl px-3 py-2 flex items-center justify-between gap-4 flex-nowrap shadow-xl">
+            
+            <!-- Cụm trái: 3 nút điều khiển -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnStart" onclick="startSim()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer flex items-center gap-1">
+                    ▶ BẮT ĐẦU
+                </button>
+                <button id="btnPause" onclick="pauseSim()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-[#132942] shadow transition cursor-pointer flex items-center gap-1">
+                    ⏸ DỪNG
+                </button>
+                <button id="btnReset" onclick="resetSim()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-600 hover:bg-slate-500 text-white shadow transition cursor-pointer flex items-center gap-1">
+                    ↻ ĐẶT LẠI
+                </button>
+            </div>
+
+            <!-- Cụm giữa: Các thanh trượt nằm ngang cùng 1 hàng -->
+            <div class="flex-1 flex items-center justify-center gap-5 px-2 min-w-0">
+                <!-- Thanh trượt Độ cao h -->
+                <div class="flex items-center gap-2 min-w-[160px] max-w-[240px] flex-1">
+                    <label for="sliderH" class="text-xs font-semibold text-[#94c5e8] whitespace-nowrap">h:</label>
+                    <input type="range" id="sliderH" min="10" max="60" step="1" value="35" class="flex-1">
+                    <span id="lblH" class="font-mono-tech text-xs font-bold text-[#f4b942] w-11 text-right">35 m</span>
+                </div>
+
+                <!-- Thanh trượt Vận tốc đầu v0 -->
+                <div class="flex items-center gap-2 min-w-[160px] max-w-[240px] flex-1">
+                    <label for="sliderV0" class="text-xs font-semibold text-[#94c5e8] whitespace-nowrap">v₀:</label>
+                    <input type="range" id="sliderV0" min="5" max="30" step="1" value="15" class="flex-1">
+                    <span id="lblV0" class="font-mono-tech text-xs font-bold text-[#f4b942] w-14 text-right">15 m/s</span>
+                </div>
+
+                <!-- Thanh trượt Chu kỳ hoạt nghiệm (chỉ nổi bật ở Tab 1) -->
+                <div id="ctrlStrobeDt" class="flex items-center gap-2 min-w-[150px] max-w-[220px] flex-1">
+                    <label for="sliderDt" class="text-xs font-semibold text-[#94c5e8] whitespace-nowrap">Δt:</label>
+                    <input type="range" id="sliderDt" min="0.15" max="0.50" step="0.05" value="0.30" class="flex-1">
+                    <span id="lblDt" class="font-mono-tech text-xs font-bold text-[#2dd4bf] w-12 text-right">0.30s</span>
+                </div>
+            </div>
+
+            <!-- Cụm phải: 2 nút mở modal -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openModal('reportModal')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1e3a5f] hover:bg-[#2a5285] border border-[#38bdf8]/40 text-[#e2eef7] transition cursor-pointer flex items-center gap-1">
+                    📄 BÁO CÁO
+                </button>
+                <button onclick="openModal('formulaModal')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1e3a5f] hover:bg-[#2a5285] border border-[#f4b942]/40 text-[#f4b942] transition cursor-pointer flex items-center gap-1">
+                    🧮 THÔNG SỐ
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL BÁO CÁO ================= -->
+    <div id="reportModal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-[#38bdf8]/50">
+            <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-2.5 mb-3">
+                <h3 class="text-sm font-bold text-[#f4b942] uppercase tracking-wider">📄 Báo cáo kết quả thí nghiệm</h3>
+                <button onclick="closeModal('reportModal')" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-200">
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30">
+                        <div class="text-slate-400 text-[10px] uppercase">Độ cao ban đầu (h)</div>
+                        <div id="repH" class="font-mono-tech text-base font-bold text-[#f4b942]">35 m</div>
+                    </div>
+                    <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30">
+                        <div class="text-slate-400 text-[10px] uppercase">Vận tốc ném ngang (v₀)</div>
+                        <div id="repV0" class="font-mono-tech text-base font-bold text-[#38bdf8]">15 m/s</div>
+                    </div>
+                    <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30">
+                        <div class="text-slate-400 text-[10px] uppercase">Thời gian chạm đất (t_max)</div>
+                        <div id="repTmax" class="font-mono-tech text-base font-bold text-[#2dd4bf]">2.67 s</div>
+                    </div>
+                    <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30">
+                        <div class="text-slate-400 text-[10px] uppercase">Tầm xa cực đại (L)</div>
+                        <div id="repL" class="font-mono-tech text-base font-bold text-amber-300">40.09 m</div>
+                    </div>
+                </div>
+                <p class="bg-[#132942]/80 p-3 rounded-lg border border-[#2dd4bf]/30 leading-relaxed">
+                    <strong class="text-[#2dd4bf]">Kết luận:</strong> Bi A (ném ngang) và Bi B (rơi tự do) được thả từ cùng độ cao <span class="font-mono-tech">h</span> sẽ chạm đất cùng một thời điểm <span class="font-mono-tech">t = √(2h/g)</span>. Vận tốc ban đầu <span class="font-mono-tech">v₀</span> chỉ làm tăng tầm xa <span class="font-mono-tech">L</span> theo phương ngang.
+                </p>
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button onclick="closeModal('reportModal')" class="px-4 py-1.5 rounded-lg bg-[#2575b8] hover:bg-[#34b5a6] text-white text-xs font-bold transition cursor-pointer">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CÔNG THỨC & THÔNG SỐ ================= -->
+    <div id="formulaModal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-[#f4b942]/50">
+            <div class="flex items-center justify-between border-b border-[#5686b2]/30 pb-2.5 mb-3">
+                <h3 class="text-sm font-bold text-[#f4b942] uppercase tracking-wider">🧮 Công thức & Lí thuyết Ném ngang</h3>
+                <button onclick="closeModal('formulaModal')" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-200 font-mono-tech">
+                <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30 flex justify-between items-center">
+                    <span class="text-slate-400 font-sans">Phương trình chuyển động:</span>
+                    <span class="text-[#38bdf8]">dₓ = v₀·t &nbsp;|&nbsp; dᵧ = ½g·t²</span>
+                </div>
+                <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30 flex justify-between items-center">
+                    <span class="text-slate-400 font-sans">Phương trình quỹ đạo:</span>
+                    <span class="text-[#f4b942]">y = [g / (2v₀²)] · x²</span>
+                </div>
+                <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30 flex justify-between items-center">
+                    <span class="text-slate-400 font-sans">Thời gian chạm đất:</span>
+                    <span class="text-[#2dd4bf]">t_max = √(2h / g)</span>
+                </div>
+                <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30 flex justify-between items-center">
+                    <span class="text-slate-400 font-sans">Tầm xa ném ngang:</span>
+                    <span class="text-[#38bdf8]">L = v₀ · √(2h / g)</span>
+                </div>
+                <div class="bg-[#132942] p-2.5 rounded-lg border border-[#5686b2]/30 flex justify-between items-center">
+                    <span class="text-slate-400 font-sans">Vận tốc tại điểm M:</span>
+                    <span class="text-amber-300">v = √(v₀² + (g·t)²)</span>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button onclick="closeModal('formulaModal')" class="px-4 py-1.5 rounded-lg bg-[#f4b942] hover:bg-amber-400 text-[#132942] text-xs font-bold transition cursor-pointer">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT MÔ PHỎNG ================= -->
+    <script>
+        // Hằng số vật lí
+        const G = 9.8; // m/s^2
+
+        // Trạng thái ứng dụng
+        let currentTab = 1; // 1: Rơi & Ném ngang, 2: Quỹ đạo & Vectơ, 3: Máy bay cứu trợ
+        let h = 35;         // Độ cao (m)
+        let v0 = 15;        // Vận tốc ban đầu (m/s)
+        let strobeDt = 0.30;// Chu kỳ chụp hoạt nghiệm (s)
+
+        let t = 0;          // Thời gian hiện tại (s)
+        let tMax = Math.sqrt((2 * h) / G);
+        let isPlaying = false;
+        let lastFrameTime = 0;
+        let animId = null;
+
+        // Trạng thái riêng cho Tab 3 (Trò chơi máy bay cứu trợ)
+        let planeX = 0;
+        let cargoDropped = false;
+        let cargoDropX = 0;
+        let cargoT = 0;
+        let cargoLanded = false;
+        let targetX = 85; // vị trí mục tiêu (m)
+        let clouds = [
+            { x: 0.15, y: 0.16, s: 1.0 },
+            { x: 0.45, y: 0.12, s: 0.85 },
+            { x: 0.78, y: 0.20, s: 1.15 }
+        ];
+        let gameResultMsg = "Sẵn sàng bay...";
+
+        // Các mảng lưu dữ liệu hoạt nghiệm và đồ thị
+        let strobePoints = [];
+        let lastStrobeTime = -1;
+        let historyData = [];
+
+        // Tham chiếu DOM
+        const simCanvas = document.getElementById('simCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        const miniGraphCanvas = document.getElementById('miniGraphCanvas');
+        const miniCtx = miniGraphCanvas.getContext('2d');
+
+        const sideGraphCanvas = document.getElementById('sideGraphCanvas');
+        const sideCtx = sideGraphCanvas.getContext('2d');
+
+        // Khởi tạo kích thước Canvas responsive
+        function resizeCanvases() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            simCanvas.width = rect.width * dpr;
+            simCanvas.height = rect.height * dpr;
+            simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const sideRect = sideGraphCanvas.parentElement.getBoundingClientRect();
+            sideGraphCanvas.width = sideRect.width * dpr;
+            sideGraphCanvas.height = sideRect.height * dpr;
+            sideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            drawAll();
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // Chuyển đổi Tab
+        function switchTab(tab) {
+            currentTab = tab;
+            const btn1 = document.getElementById('tab1Btn');
+            const btn2 = document.getElementById('tab2Btn');
+            const btn3 = document.getElementById('tab3Btn');
+            const opt1 = document.getElementById('tab1Options');
+            const opt2 = document.getElementById('tab2Options');
+            const opt3 = document.getElementById('tab3Options');
+            const headerTitle = document.getElementById('headerExpTitle');
+            const monitorLabel = document.getElementById('monitorLabel');
+            const ctrlStrobeDt = document.getElementById('ctrlStrobeDt');
+
+            const activeCls = "tab-btn-active border px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap";
+            const inactiveCls = "tab-btn-inactive border px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap";
+
+            btn1.className = tab === 1 ? activeCls : inactiveCls;
+            btn2.className = tab === 2 ? activeCls : inactiveCls;
+            btn3.className = tab === 3 ? activeCls : inactiveCls;
+
+            opt1.classList.toggle('hidden', tab !== 1);
+            opt2.classList.toggle('hidden', tab !== 2);
+            opt3.classList.toggle('hidden', tab !== 3);
+
+            if (tab === 1) {
+                ctrlStrobeDt.classList.remove('opacity-40', 'pointer-events-none');
+                headerTitle.textContent = "Mô phỏng Rơi tự do & Ném ngang cùng độ cao";
+                monitorLabel.textContent = "SIM_VIEW :: STROBOSCOPIC_CAPTURE";
+            } else if (tab === 2) {
+                ctrlStrobeDt.classList.add('opacity-40', 'pointer-events-none');
+                headerTitle.textContent = "Phân tích quỹ đạo Parabol, tọa độ & vectơ vận tốc";
+                monitorLabel.textContent = "SIM_VIEW :: TRAJECTORY_&_VECTORS";
+            } else {
+                ctrlStrobeDt.classList.add('opacity-40', 'pointer-events-none');
+                headerTitle.textContent = "Trò chơi: Máy bay thả hàng cứu trợ";
+                monitorLabel.textContent = "GAME_VIEW :: AIRDROP_MISSION";
+            }
+            resetSim();
+        }
+
+        // Lắng nghe phím SPACE cho Tab 3
+        window.addEventListener('keydown', (e) => {
+            if (currentTab === 3 && e.code === 'Space') {
+                e.preventDefault();
+                if (!isPlaying && !cargoLanded) startSim();
+                else dropCargo();
+            }
+        });
+
+        function dropCargo() {
+            if (currentTab !== 3 || !isPlaying || cargoDropped) return;
+            cargoDropped = true;
+            cargoDropX = planeX;
+            cargoT = 0;
+            gameResultMsg = "Đang thả hàng...";
+            document.getElementById('gameStatusBox').textContent = gameResultMsg;
+        }
+
+        // Lắng nghe thanh trượt
+        document.getElementById('sliderH').addEventListener('input', (e) => {
+            h = parseFloat(e.target.value);
+            document.getElementById('lblH').textContent = `${h} m`;
+            tMax = Math.sqrt((2 * h) / G);
+            resetSim();
+        });
+
+        document.getElementById('sliderV0').addEventListener('input', (e) => {
+            v0 = parseFloat(e.target.value);
+            document.getElementById('lblV0').textContent = `${v0} m/s`;
+            resetSim();
+        });
+
+        document.getElementById('sliderDt').addEventListener('input', (e) => {
+            strobeDt = parseFloat(e.target.value);
+            document.getElementById('lblDt').textContent = `${strobeDt.toFixed(2)}s`;
+            if (!isPlaying) drawAll();
+        });
+
+        ['chkStrobe', 'chkHorizLines', 'chkCoords', 'chkVectors'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => drawAll());
+        });
+
+        // Điều khiển mô phỏng
+        function startSim() {
+            if (t >= tMax) {
+                resetSim();
+            }
+            if (!isPlaying) {
+                isPlaying = true;
+                lastFrameTime = performance.now();
+                animId = requestAnimationFrame(loop);
+            }
+        }
+
+        function pauseSim() {
+            isPlaying = false;
+            if (animId) cancelAnimationFrame(animId);
+        }
+
+        function resetSim() {
+            pauseSim();
+            t = 0;
+            strobePoints = [{ t: 0, x: 0, y: 0 }];
+            lastStrobeTime = 0;
+            historyData = [{ t: 0, vx: v0, vy: 0, v: v0, y: 0 }];
+
+            // Reset Tab 3
+            planeX = 0;
+            cargoDropped = false;
+            cargoDropX = 0;
+            cargoT = 0;
+            cargoLanded = false;
+            const idealL = v0 * Math.sqrt((2 * h) / G);
+            targetX = Math.max(idealL + 22, 60);
+            gameResultMsg = `Gợi ý tầm xa L = ${idealL.toFixed(1)}m`;
+            const statusBox = document.getElementById('gameStatusBox');
+            if (statusBox) {
+                statusBox.textContent = gameResultMsg;
+                statusBox.className = "text-[11px] font-mono-tech text-center py-1 px-2 rounded bg-[#0f1c2a] border border-[#5686b2]/30 text-[#2dd4bf]";
+            }
+
+            updateReadouts();
+            drawAll();
+        }
+
+        function loop(now) {
+            if (!isPlaying) return;
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = now;
+
+            if (currentTab === 3) {
+                planeX += v0 * dt;
+                clouds.forEach(c => {
+                    c.x -= dt * 0.025 * c.s;
+                    if (c.x < -0.15) c.x = 1.15;
+                });
+
+                if (cargoDropped && !cargoLanded) {
+                    cargoT += dt;
+                    t = cargoT;
+                    if (cargoT >= tMax) {
+                        cargoT = tMax;
+                        t = tMax;
+                        cargoLanded = true;
+                        const landX = cargoDropX + v0 * tMax;
+                        const err = Math.abs(landX - targetX);
+                        const statusBox = document.getElementById('gameStatusBox');
+                        if (err <= 6.5) {
+                            gameResultMsg = `🎉 TRÚNG ĐÍCH! Sai số: ${err.toFixed(1)}m`;
+                            statusBox.className = "text-[11px] font-mono-tech text-center py-1 px-2 rounded bg-emerald-900/70 border border-emerald-400 text-emerald-300 font-bold";
+                        } else {
+                            const dir = landX < targetX ? "THIẾU" : "QUÁ";
+                            gameResultMsg = `❌ TRƯỢT (${dir} ${err.toFixed(1)}m)`;
+                            statusBox.className = "text-[11px] font-mono-tech text-center py-1 px-2 rounded bg-rose-900/70 border border-rose-400 text-rose-300 font-bold";
+                        }
+                        statusBox.textContent = gameResultMsg;
+                    }
+                }
+
+                // Ghi dữ liệu đồ thị
+                const vy = G * t;
+                historyData.push({ t, vx: v0, vy, v: Math.sqrt(v0 * v0 + vy * vy), y: 0.5 * G * t * t });
+
+                if (planeX > targetX + 55) {
+                    isPlaying = false;
+                }
+            } else {
+                t += dt;
+                if (t >= tMax) {
+                    t = tMax;
+                    isPlaying = false;
+                }
+
+                // Ghi nhận điểm chụp hoạt nghiệm
+                if (t - lastStrobeTime >= strobeDt - 0.001 || t === tMax) {
+                    strobePoints.push({ t: t, x: v0 * t, y: 0.5 * G * t * t });
+                    lastStrobeTime = t;
+                }
+
+                // Ghi nhận dữ liệu đồ thị
+                const vy = G * t;
+                historyData.push({ t: t, vx: v0, vy: vy, v: Math.sqrt(v0 * v0 + vy * vy), y: 0.5 * G * t * t });
+            }
+
+            updateReadouts();
+            drawAll();
+
+            if (isPlaying) {
+                animId = requestAnimationFrame(loop);
+            }
+        }
+
+        // Cập nhật số đo real-time
+        function updateReadouts() {
+            const x = v0 * t;
+            const y = 0.5 * G * t * t;
+            const vy = G * t;
+            const v = Math.sqrt(v0 * v0 + vy * vy);
+            const L = v0 * tMax;
+
+            document.getElementById('valT').textContent = `${t.toFixed(2)} s`;
+            document.getElementById('valX').textContent = `${x.toFixed(2)} m`;
+            document.getElementById('valY').textContent = `${y.toFixed(2)} m`;
+            document.getElementById('valVxVy').textContent = `${v0.toFixed(1)} / ${vy.toFixed(1)} m/s`;
+            document.getElementById('valV').textContent = `${v.toFixed(2)} m/s`;
+            document.getElementById('valL').textContent = `${L.toFixed(2)} m`;
+
+            // Cập nhật số liệu trong Modal Báo cáo
+            document.getElementById('repH').textContent = `${h} m`;
+            document.getElementById('repV0').textContent = `${v0} m/s`;
+            document.getElementById('repTmax').textContent = `${tMax.toFixed(2)} s`;
+            document.getElementById('repL').textContent = `${L.toFixed(2)} m`;
+        }
+
+        // Vẽ toàn bộ
+        function drawAll() {
+            const w = canvasContainer.clientWidth;
+            const hCanvas = canvasContainer.clientHeight;
+            simCtx.clearRect(0, 0, w, hCanvas);
+
+            if (currentTab === 1) {
+                drawTab1(simCtx, w, hCanvas);
+            } else if (currentTab === 2) {
+                drawTab2(simCtx, w, hCanvas);
+            } else {
+                drawTab3(simCtx, w, hCanvas);
+            }
+
+            drawMiniGraph();
+            drawSideGraph();
+        }
+
+        // Vẽ TAB 1: Mô phỏng rơi tự do (B) và ném ngang (A) + ảnh hoạt nghiệm
+        function drawTab1(ctx, w, ch) {
+            const padLeft = 80;
+            const padRight = 50;
+            const padTop = 75;
+            const padBottom = 45;
+
+            const maxRange = Math.max(v0 * tMax * 1.15, 45);
+            const maxH = Math.max(h * 1.05, 40);
+
+            const scaleX = (w - padLeft - padRight) / maxRange;
+            const scaleY = (ch - padTop - padBottom) / maxH;
+            const scale = Math.min(scaleX, scaleY);
+
+            const originX = padLeft;
+            const originY = padTop;
+            const groundY = originY + h * scale;
+
+            // Lưới hoạt nghiệm mờ kiểu phòng thí nghiệm
+            ctx.strokeStyle = 'rgba(86, 134, 178, 0.14)';
+            ctx.lineWidth = 1;
+            const stepM = 5;
+            for (let mx = 0; mx <= maxRange; mx += stepM) {
+                const px = originX + mx * scale;
+                ctx.beginPath();
+                ctx.moveTo(px, originY - 15);
+                ctx.lineTo(px, groundY);
+                ctx.stroke();
+            }
+            for (let my = 0; my <= h; my += stepM) {
+                const py = originY + my * scale;
+                ctx.beginPath();
+                ctx.moveTo(originX - 25, py);
+                ctx.lineTo(w - 25, py);
+                ctx.stroke();
+            }
+
+            // Mặt đất
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(20, groundY);
+            ctx.lineTo(w - 20, groundY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e3a5f';
+            ctx.fillRect(20, groundY + 1, w - 40, ch - groundY);
+
+            // Giá đỡ & thanh thép bật (mô phỏng búa đập)
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(originX - 58, originY + 8, 52, 8);
+            ctx.fillRect(originX - 58, originY - 22, 10, 38);
+
+            // Thanh thép gạt bi
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            const hammerOffset = t > 0 ? 12 : 0;
+            ctx.moveTo(originX - 26 + hammerOffset, originY - 30);
+            ctx.lineTo(originX - 26 + hammerOffset, originY + 8);
+            ctx.stroke();
+
+            // Nhãn thiết bị
+            ctx.fillStyle = '#94c5e8';
+            ctx.font = 'bold 11px Inter';
+            ctx.fillText('Búa & Thanh thép', originX - 68, originY - 38);
+
+            // Đường quỹ đạo đứt nét của bi B (thẳng đứng) và bi A (parabol)
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+
+            // Bi B
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(originX - 20, originY);
+            ctx.lineTo(originX - 20, groundY);
+            ctx.stroke();
+
+            // Bi A
+            ctx.strokeStyle = 'rgba(244, 185, 66, 0.55)';
+            ctx.beginPath();
+            for (let tt = 0; tt <= tMax; tt += 0.03) {
+                const px = originX + (v0 * tt) * scale;
+                const py = originY + (0.5 * G * tt * tt) * scale;
+                if (tt === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const showStrobe = document.getElementById('chkStrobe').checked;
+            const showHoriz = document.getElementById('chkHorizLines').checked;
+
+            // Vẽ ảnh chụp hoạt nghiệm
+            if (showStrobe) {
+                strobePoints.forEach((pt, idx) => {
+                    const pxA = originX + pt.x * scale;
+                    const pxB = originX - 20;
+                    const py = originY + pt.y * scale;
+
+                    // Đường gióng ngang chứng minh cùng độ cao
+                    if (showHoriz) {
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                        ctx.setLineDash([3, 3]);
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(pxB, py);
+                        ctx.lineTo(pxA, py);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    // Bi B (rơi tự do) - ảnh mờ
+                    ctx.fillStyle = `rgba(45, 212, 191, ${0.35 + (idx / Math.max(strobePoints.length, 1)) * 0.45})`;
+                    ctx.beginPath();
+                    ctx.arc(pxB, py, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Bi A (ném ngang) - ảnh mờ
+                    ctx.fillStyle = `rgba(244, 185, 66, ${0.35 + (idx / Math.max(strobePoints.length, 1)) * 0.45})`;
+                    ctx.beginPath();
+                    ctx.arc(pxA, py, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // Vị trí hiện tại của hai viên bi
+            const curX = originX + (v0 * t) * scale;
+            const curXB = originX - 20;
+            const curY = originY + (0.5 * G * t * t) * scale;
+
+            // Bi B hiện tại
+            ctx.fillStyle = '#2dd4bf';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(curXB, curY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Inter';
+            ctx.fillText('B', curXB - 4, curY - 13);
+
+            // Bi A hiện tại
+            ctx.fillStyle = '#f4b942';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(curX, curY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f4b942';
+            ctx.fillText('A', curX - 4, curY - 13);
+        }
+
+        // Vẽ TAB 2: Hệ trục tọa độ Oxy, Quỹ đạo Parabol, Tọa độ (dx, dy) & Vectơ vận tốc
+        function drawTab2(ctx, w, ch) {
+            const padLeft = 65;
+            const padRight = 60;
+            const padTop = 55;
+            const padBottom = 45;
+
+            const maxRange = Math.max(v0 * tMax * 1.15, 45);
+            const maxH = Math.max(h * 1.08, 40);
+
+            const scaleX = (w - padLeft - padRight) / maxRange;
+            const scaleY = (ch - padTop - padBottom) / maxH;
+            const scale = Math.min(scaleX, scaleY);
+
+            const ox = padLeft;
+            const oy = padTop;
+            const groundY = oy + h * scale;
+
+            // Vẽ mặt ngang (mặt đất) giới hạn khi vật rơi
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(20, groundY);
+            ctx.lineTo(w - 20, groundY);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(30, 58, 95, 0.75)';
+            ctx.fillRect(20, groundY + 1, w - 40, ch - groundY);
+
+            ctx.fillStyle = '#94c5e8';
+            ctx.font = 'bold 11px Inter';
+            ctx.fillText(`Mặt đất (y = ${h} m)`, w - 135, groundY - 8);
+
+            // Vẽ hệ trục tọa độ Oxy (y hướng xuống)
+            ctx.strokeStyle = '#e2eef7';
+            ctx.lineWidth = 2;
+
+            // Trục Ox
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(w - 30, oy);
+            ctx.stroke();
+            drawArrowHead(ctx, w - 30, oy, 0, '#e2eef7');
+
+            // Trục Oy
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox, ch - 25);
+            ctx.stroke();
+            drawArrowHead(ctx, ox, ch - 25, Math.PI / 2, '#e2eef7');
+
+            // Nhãn O, x, y
+            ctx.fillStyle = '#e2eef7';
+            ctx.font = 'bold 14px Inter';
+            ctx.fillText('O', ox - 18, oy - 8);
+            ctx.fillText('x', w - 25, oy - 10);
+            ctx.fillText('y', ox - 18, ch - 22);
+
+            // Chỉ hiển thị các chấm điểm rất mảnh và mờ khi mô phỏng (không vẽ trước quỹ đạo)
+            if (t > 0) {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+                for (let tt = 0; tt <= t; tt += 0.04) {
+                    const px = ox + (v0 * tt) * scale;
+                    const py = oy + (0.5 * G * tt * tt) * scale;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Tọa độ điểm M hiện tại
+            const dx = v0 * t;
+            const dy = 0.5 * G * t * t;
+            const mx = ox + dx * scale;
+            const my = oy + dy * scale;
+
+            const showCoords = document.getElementById('chkCoords').checked;
+            const showVectors = document.getElementById('chkVectors').checked;
+
+            // Vẽ tọa độ (dx, dy)
+            if (showCoords && t > 0) {
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = 'rgba(244, 185, 66, 0.75)';
+                ctx.lineWidth = 1.5;
+
+                // Gióng lên Ox
+                ctx.beginPath();
+                ctx.moveTo(mx, my);
+                ctx.lineTo(mx, oy);
+                ctx.stroke();
+
+                // Gióng sang Oy
+                ctx.beginPath();
+                ctx.moveTo(mx, my);
+                ctx.lineTo(ox, my);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#f4b942';
+                ctx.font = 'bold 12px JetBrains Mono';
+                ctx.fillText(`dₓ=${dx.toFixed(1)}m`, mx - 24, oy - 10);
+                ctx.fillText(`dᵧ=${dy.toFixed(1)}m`, ox - 56, my + 4);
+            }
+
+            // Vẽ vectơ vận tốc (vx, vy, vM)
+            if (showVectors) {
+                const vy = G * t;
+                const vScale = 2.4; // tỉ lệ hiển thị độ dài mũi tên
+                const lenX = v0 * vScale;
+                const lenY = vy * vScale;
+
+                // Hình chữ nhật quy tắc hình bình hành
+                if (t > 0) {
+                    ctx.setLineDash([4, 3]);
+                    ctx.strokeStyle = 'rgba(226, 238, 247, 0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(mx + lenX, my);
+                    ctx.lineTo(mx + lenX, my + lenY);
+                    ctx.lineTo(mx, my + lenY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Vectơ vx
+                drawVector(ctx, mx, my, mx + lenX, my, '#38bdf8', `vₓ`);
+
+                // Vectơ vy
+                if (t > 0.05) {
+                    drawVector(ctx, mx, my, mx, my + lenY, '#2dd4bf', `vᵧ`);
+                }
+
+                // Vectơ tổng hợp vM
+                drawVector(ctx, mx, my, mx + lenX, my + lenY, '#f4b942', `vₘ`);
+            }
+
+            // Vẽ điểm M
+            ctx.fillStyle = '#f4b942';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(mx, my, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px Inter';
+            ctx.fillText('M', mx - 18, my - 10);
+        }
+
+        // Vẽ TAB 3: Trò chơi Máy bay ném hàng cứu trợ chân thật
+        function drawTab3(ctx, w, ch) {
+            // Bầu trời gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, ch);
+            skyGrad.addColorStop(0, '#0f2b4d');
+            skyGrad.addColorStop(0.55, '#1d5b8c');
+            skyGrad.addColorStop(0.85, '#68a4c4');
+            skyGrad.addColorStop(1, '#a7d3e3');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, ch);
+
+            const groundY = ch - 52;
+
+            // Đám mây trôi
+            clouds.forEach(c => {
+                const cx = c.x * w;
+                const cy = c.y * ch;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 22 * c.s, 0, Math.PI * 2);
+                ctx.arc(cx + 20 * c.s, cy - 8 * c.s, 26 * c.s, 0, Math.PI * 2);
+                ctx.arc(cx + 42 * c.s, cy, 20 * c.s, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Dãy núi xa
+            ctx.fillStyle = '#1b4353';
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(w * 0.18, groundY - 75);
+            ctx.lineTo(w * 0.36, groundY - 25);
+            ctx.lineTo(w * 0.58, groundY - 95);
+            ctx.lineTo(w * 0.80, groundY - 30);
+            ctx.lineTo(w, groundY - 65);
+            ctx.lineTo(w, groundY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Mặt đất xanh mượt & đường băng cứu trợ
+            const grassGrad = ctx.createLinearGradient(0, groundY, 0, ch);
+            grassGrad.addColorStop(0, '#2d6a4f');
+            grassGrad.addColorStop(1, '#1b4332');
+            ctx.fillStyle = grassGrad;
+            ctx.fillRect(0, groundY, w, ch - groundY);
+
+            // Hệ tỉ lệ thế giới thực -> pixel
+            const worldWidth = targetX + 55;
+            const scaleX = (w - 60) / worldWidth;
+            const scaleY = (groundY - 70) / Math.max(h, 25);
+            const startX = 30;
+            const planeY = groundY - h * scaleY;
+            const pPx = startX + planeX * scaleX;
+            const tPx = startX + targetX * scaleX;
+
+            // Vẽ bãi cứu trợ (mục tiêu)
+            ctx.fillStyle = '#e2eef7';
+            ctx.fillRect(tPx - 28, groundY - 4, 56, 8);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(tPx - 14, groundY - 3, 28, 6);
+            // Cờ/Dấu chữ thập đỏ
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(tPx - 10, groundY - 26, 20, 20);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(tPx - 2.5, groundY - 23, 5, 14);
+            ctx.fillRect(tPx - 7, groundY - 18.5, 14, 5);
+            ctx.fillStyle = '#f4b942';
+            ctx.font = 'bold 11px JetBrains Mono';
+            ctx.fillText(`MỤC TIÊU (${targetX.toFixed(0)}m)`, tPx - 46, groundY + 20);
+
+            // Vẽ thùng hàng cứu trợ khi đã thả
+            if (cargoDropped) {
+                const cX = cargoDropX + v0 * cargoT;
+                const cY = 0.5 * G * cargoT * cargoT;
+                const cPx = startX + cX * scaleX;
+                const cPy = Math.min(planeY + cY * scaleY, groundY - 8);
+
+                // Đường quỹ đạo chấm mờ của thùng hàng
+                ctx.fillStyle = 'rgba(244, 185, 66, 0.45)';
+                for (let tt = 0; tt <= cargoT; tt += 0.05) {
+                    const tx = startX + (cargoDropX + v0 * tt) * scaleX;
+                    const ty = planeY + (0.5 * G * tt * tt) * scaleY;
+                    ctx.beginPath();
+                    ctx.arc(tx, Math.min(ty, groundY - 4), 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Dù cứu trợ (khi đang rơi)
+                if (!cargoLanded && cargoT > 0.25) {
+                    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(cPx - 6, cPy - 6);
+                    ctx.lineTo(cPx - 12, cPy - 18);
+                    ctx.moveTo(cPx + 6, cPy - 6);
+                    ctx.lineTo(cPx + 12, cPy - 18);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f4b942';
+                    ctx.beginPath();
+                    ctx.arc(cPx, cPy - 18, 12, Math.PI, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Thùng hàng
+                ctx.fillStyle = '#d97706';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.2;
+                ctx.fillRect(cPx - 7, cPy - 7, 14, 14);
+                ctx.strokeRect(cPx - 7, cPy - 7, 14, 14);
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(cPx - 2, cPy - 5, 4, 10);
+                ctx.fillRect(cPx - 5, cPy - 2, 10, 4);
+            }
+
+            // Vẽ máy bay cánh quạt động sinh động hơn
+            ctx.save();
+            ctx.translate(pPx, planeY);
+            // Hiệu ứng bay lắc nhẹ tự nhiên
+            const bobY = isPlaying ? Math.sin(performance.now() * 0.006) * 2 : 0;
+            const tilt = isPlaying ? Math.sin(performance.now() * 0.004) * 0.03 : 0;
+            ctx.translate(0, bobY);
+            ctx.rotate(tilt);
+
+            // Vệt khói xả nhẹ phía sau
+            if (isPlaying) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                for (let i = 1; i <= 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(-32 - i * 11, 2 + Math.sin(performance.now() * 0.01 + i) * 2, 2.5 + i * 1.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Đuôi đứng sắc nét
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(-22, -2);
+            ctx.lineTo(-33, -17);
+            ctx.lineTo(-24, -17);
+            ctx.lineTo(-14, -2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cánh ngang phía sau
+            ctx.fillStyle = '#1e3a5f';
+            ctx.fillRect(-30, -2, 12, 3);
+
+            // Càng đáp & bánh xe
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(6, 7);
+            ctx.lineTo(10, 14);
+            ctx.moveTo(-6, 7);
+            ctx.lineTo(-8, 13);
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(10, 15, 3.2, 0, Math.PI * 2);
+            ctx.arc(-8, 14, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Thân máy bay (trắng phối xanh)
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#132942';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-26, 2);
+            ctx.quadraticCurveTo(-8, -10, 18, -8);
+            ctx.quadraticCurveTo(30, -5, 31, 0);
+            ctx.quadraticCurveTo(30, 8, 14, 9);
+            ctx.lineTo(-24, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Dải sọc cứu trợ màu cam/đỏ trên thân
+            ctx.fillStyle = '#f4b942';
+            ctx.fillRect(-16, 1, 34, 3);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-20, 0, 5, 4);
+
+            // Kính buồng lái
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(4, -5);
+            ctx.lineTo(15, -6);
+            ctx.lineTo(20, -1);
+            ctx.lineTo(4, -1);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cánh trên (High-wing propeller plane) + thanh chống
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-4, 1);
+            ctx.lineTo(2, -11);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2eef7';
+            ctx.strokeStyle = '#132942';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(-12, -14, 26, 4.5, 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Chóp mũi máy bay (spinner)
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(31, 0, 3.2, -Math.PI / 2, Math.PI / 2);
+            ctx.fill();
+
+            // Cánh quạt quay động (với vệt mờ tốc độ cao)
+            const propH = 14 + Math.sin(performance.now() * 0.14) * 5;
+            ctx.strokeStyle = 'rgba(226, 238, 247, 0.55)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(33, -propH);
+            ctx.lineTo(33, propH);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(33, -propH * 0.85);
+            ctx.lineTo(33, propH * 0.85);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawVector(ctx, x1, y1, x2, y2, color, label) {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            drawArrowHead(ctx, x2, y2, angle, color);
+
+            if (label) {
+                ctx.fillStyle = color;
+                ctx.font = 'bold 12px JetBrains Mono';
+                ctx.fillText(label, x2 + 6, y2 + 4);
+            }
+        }
+
+        function drawArrowHead(ctx, x, y, angle, color) {
+            const size = 7;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - size * Math.cos(angle - Math.PI / 6), y - size * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x - size * Math.cos(angle + Math.PI / 6), y - size * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Vẽ Mini-Graph y(t) góc trên phải monitor
+        function drawMiniGraph() {
+            const w = miniGraphCanvas.width;
+            const ch = miniGraphCanvas.height;
+            miniCtx.clearRect(0, 0, w, ch);
+
+            miniCtx.strokeStyle = 'rgba(45, 212, 191, 0.9)';
+            miniCtx.lineWidth = 1.8;
+            miniCtx.beginPath();
+            historyData.forEach((pt, idx) => {
+                const px = (pt.t / Math.max(tMax, 0.1)) * (w - 8) + 4;
+                const py = (pt.y / Math.max(h, 1)) * (ch - 10) + 5;
+                if (idx === 0) miniCtx.moveTo(px, py);
+                else miniCtx.lineTo(px, py);
+            });
+            miniCtx.stroke();
+        }
+
+        // Vẽ đồ thị vận tốc v(t) bên cột phải
+        function drawSideGraph() {
+            const rect = sideGraphCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const ch = rect.height;
+            sideCtx.clearRect(0, 0, w, ch);
+
+            const pad = 18;
+            const plotW = w - pad * 2;
+            const plotH = ch - pad * 2;
+
+            // Lưới mờ
+            sideCtx.strokeStyle = 'rgba(86, 134, 178, 0.18)';
+            sideCtx.lineWidth = 1;
+            sideCtx.strokeRect(pad, pad, plotW, plotH);
+
+            const maxV = Math.sqrt(v0 * v0 + Math.pow(G * tMax, 2)) * 1.1;
+
+            const drawLine = (key, color) => {
+                sideCtx.strokeStyle = color;
+                sideCtx.lineWidth = 2;
+                sideCtx.beginPath();
+                historyData.forEach((pt, i) => {
+                    const px = pad + (pt.t / Math.max(tMax, 0.1)) * plotW;
+                    const py = pad + plotH - (pt[key] / Math.max(maxV, 1)) * plotH;
+                    if (i === 0) sideCtx.moveTo(px, py);
+                    else sideCtx.lineTo(px, py);
+                });
+                sideCtx.stroke();
+            };
+
+            drawLine('vx', '#38bdf8');
+            drawLine('vy', '#2dd4bf');
+            drawLine('v', '#f4b942');
+        }
+
+        // Modal controls
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Khởi động lần đầu
+        window.onload = function () {
+            resizeCanvases();
+            resetSim();
+        };
+    </script>
+</body>
+</html>

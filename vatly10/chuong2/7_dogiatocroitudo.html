@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Thí Nghiệm Đo Gia Tốc Rơi Tự Do (g) | Bảo Tàng Vật Lí</title>
+  <!-- Tailwind CSS -->
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #152536;
+      --header-bg: #132942;
+      --panel-bg: rgba(29, 49, 71, 0.85);
+      --panel-border: rgba(86, 134, 178, 0.35);
+      --accent-amber: #f4b942;
+      --accent-teal: #2dd4bf;
+      --accent-blue: #38bdf8;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2eef7;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Header Slanted Shapes */
+    .header-banner-left {
+      background: linear-gradient(90deg, #214e9a 0%, #2575b8 58%, #34b5a6 100%);
+      clip-path: polygon(0 0, 100% 0, 96.2% 100%, 0% 100%);
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-banner-right {
+      background: #e2eef7;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-banner-right {
+      background: #e2eef7;
+      clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(19, 41, 66, 0.5);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(86, 134, 178, 0.6);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-teal);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].amber-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(86, 134, 178, 0.45);
+      outline: none;
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.65);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].amber-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.65);
+    }
+
+    /* Monitor Base Shadow */
+    .monitor-frame {
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col font-sans select-none">
+
+  <!-- ==================== HEADER VÁT CHÉO ==================== -->
+  <header class="relative bg-[#132942] border-b border-[#5686b2]/35 shrink-0 z-20">
+    <!-- Logo khiên SVG đặt nổi chồng 1/2 giữa hàng 1 và hàng 2 -->
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-[64px] h-[64px] flex items-center justify-center pointer-events-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+      <svg viewBox="0 0 100 108" class="w-full h-full">
+        <path d="M50 3 L93 18 L86 68 C82 86 68 99 50 105 C32 99 18 86 14 68 L7 18 Z"
+              fill="#132942" stroke="#f4b942" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M50 10 L85 22 L79 66 C76 80 64 91 50 96 C36 91 24 80 21 66 L15 22 Z"
+              fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.7"/>
+        <text x="50" y="27" text-anchor="middle" fill="#2dd4bf" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">BẢO TÀNG</text>
+        <!-- Hình nguyên tử vàng -->
+        <g transform="translate(50, 52)">
+          <ellipse rx="22" ry="8.5" fill="none" stroke="#f4b942" stroke-width="2.4" transform="rotate(0)"/>
+          <ellipse rx="22" ry="8.5" fill="none" stroke="#f4b942" stroke-width="2.4" transform="rotate(60)"/>
+          <ellipse rx="22" ry="8.5" fill="none" stroke="#f4b942" stroke-width="2.4" transform="rotate(-60)"/>
+          <circle r="4.8" fill="#2dd4bf"/>
+        </g>
+        <text x="50" y="83" text-anchor="middle" fill="#e2eef7" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">VẬT LÍ</text>
+      </svg>
+    </div>
+
+    <div class="grid grid-cols-12 items-stretch">
+      <!-- Bên trái: 8 cột -->
+      <div class="col-span-8 flex flex-col">
+        <!-- Hàng 1: Banner vát chéo chính -->
+        <div class="header-banner-left pl-[84px] pr-12 py-1.5 flex items-center">
+          <h1 class="text-white font-extrabold tracking-wide text-sm md:text-base lg:text-lg uppercase truncate drop-shadow-sm">
+            CHƯƠNG 2: ĐỘNG HỌC - SỰ RƠI TỰ DO
+          </h1>
+        </div>
+        <!-- Hàng 2: Dòng phụ sát ngay dưới hàng 1 -->
+        <div class="pl-[84px] pr-4 py-1 flex items-center">
+          <p class="text-[11px] md:text-xs text-[#b8d4ee] font-medium truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10 • Thực hành đo gia tốc rơi tự do (g) bằng cổng quang điện
+          </p>
+        </div>
+      </div>
+
+      <!-- Bên phải: 4 cột (chồng lấn dưới dải vát chéo bên trái) -->
+      <div class="col-span-4 flex flex-col -ml-10">
+        <!-- Hàng 1: Nền sáng -->
+        <div class="header-banner-right pl-12 pr-4 py-1.5 flex items-center justify-end">
+          <span class="text-[#132942] font-extrabold text-[11px] md:text-xs tracking-wide uppercase truncate">
+            VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+          </span>
+        </div>
+        <!-- Hàng 2: Nền tối sát hàng 1 -->
+        <div class="pr-4 pl-10 py-1 flex items-center justify-end">
+          <span class="text-[#f4b942] font-bold text-[11px] md:text-xs truncate">
+            Đo gia tốc rơi tự do: g = 2s / t²
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KHÔNG GIAN LÀM VIỆC 3 CỘT ==================== -->
+  <main class="flex-1 min-h-0 p-2.5 grid grid-cols-12 gap-2.5">
+
+    <!-- CỘT TRÁI (3 cột): DỤNG CỤ THÍ NGHIỆM & GIẢI THÍCH -->
+    <aside class="col-span-3 flex flex-col gap-2 min-h-0">
+      <div class="glass-panel rounded-2xl p-2.5 flex flex-col min-h-0 flex-1">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#f4b942] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#2dd4bf]"></span>
+            Dụng cụ thí nghiệm
+          </h2>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#132942] text-[#38bdf8] border border-[#38bdf8]/30">LAB-11</span>
+        </div>
+
+        <!-- Danh sách 7 dụng cụ theo hình ảnh -->
+        <ul class="space-y-1 text-[11px] shrink-0 mb-2">
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(1)</strong> Máng đứng, có gắn dây dọi</span>
+          </li>
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(2)</strong> Vật bằng thép hình trụ</span>
+          </li>
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(3)</strong> Nam châm điện N, giữ và thả trụ thép</span>
+          </li>
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(4)</strong> Cổng quang điện E</span>
+          </li>
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(5)</strong> Giá đỡ ba chân, vít chỉnh cân bằng</span>
+          </li>
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(6)</strong> Đồng hồ đo thời gian hiện số</span>
+          </li>
+          <li class="flex items-start gap-1.5 bg-[#132942]/70 border border-[#5686b2]/25 rounded-lg px-2 py-1">
+            <span class="text-[#2dd4bf] font-bold shrink-0">✓</span>
+            <span><strong class="text-white">(7)</strong> Công tắc kép</span>
+          </li>
+        </ul>
+
+        <!-- Khung giải thích hiện tượng cuộn được -->
+        <div class="border-t border-[#5686b2]/30 pt-2 flex flex-col min-h-0 flex-1">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] mb-1 shrink-0">
+            Giải thích hiện tượng
+          </h3>
+          <div class="text-[11px] leading-relaxed text-[#cfe2f3] overflow-y-auto custom-scroll pr-1 space-y-1.5">
+            <p>
+              Khi nhấn <strong class="text-[#f4b942]">công tắc kép (7)</strong>, dòng điện qua <strong class="text-white">nam châm điện N (3)</strong> bị ngắt đồng thời đồng hồ <strong class="text-white">(6)</strong> bắt đầu đếm thời gian.
+            </p>
+            <p>
+              Vật thép hình trụ <strong class="text-white">(2)</strong> rơi tự do không vận tốc đầu (<span class="font-mono text-[#2dd4bf]">v₀ = 0</span>) dưới tác dụng của trọng lực theo phương trình:
+            </p>
+            <div class="bg-[#132942] rounded-lg px-2 py-1 text-center font-mono text-[#f4b942] border border-[#5686b2]/30">
+              s = ½ · g · t² &nbsp;⇒&nbsp; g = 2s / t²
+            </div>
+            <p>
+              Khi vật thép cắt chùm tia hồng ngoại tại <strong class="text-white">cổng quang điện E (4)</strong>, đồng hồ tự động dừng và hiển thị thời gian rơi <span class="font-mono text-[#2dd4bf]">t</span>.
+            </p>
+            <p class="text-[#9ec0dc]">
+              * Mẹo: Nhấn <strong>BẮT ĐẦU</strong> nhiều lần để hệ thống tự động ghi nhận kết quả vào <strong>Bảng 11.1</strong> (5 lần đo cho mỗi quãng đường s₁ → s₅).
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT GIỮA (6 cột): MÀN HÌNH MÔ PHỎNG CANVAS TRONG KHUNG MONITOR -->
+    <section class="col-span-6 flex flex-col items-center justify-center min-h-0">
+      <div class="w-full h-full flex flex-col items-center justify-center min-h-0">
+        <!-- Khung màn hình Monitor -->
+        <div class="w-full flex-1 min-h-0 bg-[#0d1b2a] border-[3px] border-[#385878] rounded-2xl p-2 monitor-frame relative flex flex-col overflow-hidden">
+          <!-- Thanh trạng thái trên cùng của màn hình -->
+          <div class="flex items-center justify-between px-2 pb-1.5 shrink-0 text-[10px] font-mono text-[#8fb4d6]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>MÔ PHỎNG TRỰC QUAN • RƠI TỰ DO</span>
+            </div>
+            <span id="statusBadge" class="px-2 py-0.5 rounded bg-[#152536] border border-[#5686b2]/40 text-[#f4b942] font-semibold">
+              SẴN SÀNG
+            </span>
+          </div>
+
+          <!-- Canvas chứa bộ thí nghiệm -->
+          <div id="canvasContainer" class="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-[#102030] border border-[#5686b2]/25">
+            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Mini LED Digital Timer Overlay -->
+            <div class="absolute top-2.5 right-2.5 bg-[#0b1520]/90 border border-[#5686b2]/50 rounded-xl px-3 py-1.5 shadow-lg">
+              <div class="text-[9px] font-mono uppercase tracking-wider text-[#8fb4d6] text-right">ĐỒNG HỒ HIỆN SỐ (6)</div>
+              <div class="flex items-baseline justify-end gap-1 mt-0.5">
+                <span id="ledTime" class="font-mono text-2xl font-bold tracking-widest text-[#ff3b30] drop-shadow-[0_0_8px_rgba(255,59,48,0.6)]">0.000</span>
+                <span class="font-mono text-xs text-[#ff7b72]">s</span>
+              </div>
+            </div>
+
+            <!-- Gợi ý thao tác nhanh ở góc dưới trái -->
+            <div class="absolute bottom-2 left-2.5 bg-[#0b1520]/80 border border-[#5686b2]/30 rounded-lg px-2 py-1 text-[10px] text-[#b8d4ee] font-mono">
+              Lần đo: <span id="trialIndicator" class="text-[#f4b942] font-bold">s₁ (0.20m) - Lần 1/5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chân đế Monitor giả lập -->
+        <div class="w-24 h-2.5 bg-gradient-to-b from-[#2b4661] to-[#1a2e42] rounded-b-sm shrink-0"></div>
+        <div class="w-44 h-1.5 bg-gradient-to-r from-[#1a2e42] via-[#3e6080] to-[#1a2e42] rounded-full shrink-0 shadow-md"></div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (3 cột): THÔNG SỐ ĐO LƯỜNG & ĐỒ THỊ -->
+    <aside class="col-span-3 flex flex-col gap-2 min-h-0">
+      <div class="glass-panel rounded-2xl p-2.5 flex flex-col min-h-0 flex-1 gap-2">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#f4b942]">
+            Thông số đo lường
+          </h2>
+          <span class="text-[10px] font-mono text-[#2dd4bf]">REAL-TIME</span>
+        </div>
+
+        <!-- Các chỉ số đo hàng ngang -->
+        <div class="space-y-1.5 shrink-0 font-mono text-xs">
+          <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/30 rounded-xl px-2.5 py-1.5">
+            <span class="text-[#9ec0dc] font-sans text-[11px]">Quãng đường (s)</span>
+            <span id="valS" class="text-[#38bdf8] font-bold">0.200 m</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/30 rounded-xl px-2.5 py-1.5">
+            <span class="text-[#9ec0dc] font-sans text-[11px]">Thời gian rơi (t)</span>
+            <span id="valT" class="text-[#ff6b6b] font-bold">0.000 s</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/30 rounded-xl px-2.5 py-1.5">
+            <span class="text-[#9ec0dc] font-sans text-[11px]">Vận tốc tức thời (v)</span>
+            <span id="valV" class="text-[#2dd4bf] font-bold">0.000 m/s</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#132942]/80 border border-[#5686b2]/30 rounded-xl px-2.5 py-1.5">
+            <span class="text-[#9ec0dc] font-sans text-[11px]">Gia tốc đo (g = 2s/t²)</span>
+            <span id="valG" class="text-[#f4b942] font-bold">— m/s²</span>
+          </div>
+        </div>
+
+        <!-- Khung đồ thị s - t² -->
+        <div class="flex-1 min-h-0 flex flex-col border-t border-[#5686b2]/30 pt-2">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">
+              Đồ thị s theo t²
+            </h3>
+            <span class="text-[9px] font-mono text-[#9ec0dc]">Hệ số góc = g/2</span>
+          </div>
+          <div class="relative flex-1 min-h-0 w-full bg-[#0d1b2a] border border-[#5686b2]/35 rounded-xl overflow-hidden">
+            <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Tóm tắt kết quả g trung bình -->
+        <div class="bg-[#132942] border border-[#f4b942]/40 rounded-xl px-2.5 py-1.5 shrink-0 flex items-center justify-between">
+          <span class="text-[11px] text-[#e2eef7] font-semibold">Đã đo: <span id="recordedCount" class="text-[#2dd4bf] font-mono">0/25</span></span>
+          <span class="text-[11px] font-mono text-[#f4b942] font-bold">ḡ = <span id="avgGDisplay">—</span> m/s²</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG DUY NHẤT) ==================== -->
+  <footer class="glass-panel mx-2.5 mb-2.5 rounded-2xl px-3 py-2 shrink-0 flex items-center justify-between gap-3 flex-nowrap">
+    <!-- Cụm trái: 3 nút điều khiển -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnStart" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow transition flex items-center gap-1 cursor-pointer">
+        <span>▶</span> BẮT ĐẦU
+      </button>
+      <button id="btnPause" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-[#132942] text-xs font-bold shadow transition flex items-center gap-1 cursor-pointer">
+        <span>⏸</span> DỪNG
+      </button>
+      <button id="btnReset" class="px-3 py-1.5 rounded-lg bg-[#385878] hover:bg-[#496e94] active:scale-95 text-white text-xs font-bold shadow transition flex items-center gap-1 cursor-pointer">
+        <span>↻</span> ĐẶT LẠI
+      </button>
+    </div>
+
+    <!-- Cụm giữa: Các thanh trượt nằm ngang cùng 1 hàng -->
+    <div class="flex items-center gap-4 flex-1 justify-center min-w-0">
+      <!-- Chọn quãng đường s -->
+      <div class="flex items-center gap-2 min-w-[140px]">
+        <label for="sliderS" class="text-[11px] font-bold text-[#38bdf8] whitespace-nowrap font-mono">
+          s: <span id="lblS" class="text-white">0.20m</span>
+        </label>
+        <input id="sliderS" type="range" min="0" max="4" step="1" value="0" class="amber-slider w-24 lg:w-28" />
+      </div>
+
+      <!-- Gia tốc chuẩn g₀ -->
+      <div class="flex items-center gap-2 min-w-[150px]">
+        <label for="sliderG" class="text-[11px] font-bold text-[#2dd4bf] whitespace-nowrap font-mono">
+          g₀: <span id="lblG" class="text-white">9.80</span>
+        </label>
+        <input id="sliderG" type="range" min="9.75" max="9.85" step="0.01" value="9.80" class="amber-slider w-20 lg:w-24" />
+      </div>
+
+      <!-- Độ nhiễu sai số -->
+      <div class="flex items-center gap-2 min-w-[140px]">
+        <label for="sliderNoise" class="text-[11px] font-bold text-[#f4b942] whitespace-nowrap font-mono">
+          Δt: <span id="lblNoise" class="text-white">±1ms</span>
+        </label>
+        <input id="sliderNoise" type="range" min="0" max="5" step="1" value="1" class="amber-slider w-16 lg:w-20" />
+      </div>
+    </div>
+
+    <!-- Cụm phải: 2 nút mở modal -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnReport" class="px-3 py-1.5 rounded-lg bg-[#214e9a] hover:bg-[#2a62bf] border border-[#38bdf8]/40 text-white text-xs font-bold shadow transition flex items-center gap-1 cursor-pointer">
+        <span>📄</span> BÁO CÁO
+      </button>
+      <button id="btnInfo" class="px-3 py-1.5 rounded-lg bg-[#132942] hover:bg-[#1e3d5f] border border-[#f4b942]/40 text-[#f4b942] text-xs font-bold shadow transition flex items-center gap-1 cursor-pointer">
+        <span>🧮</span> THÔNG SỐ
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: BÁO CÁO (BẢNG 11.1 & KẾT QUẢ g) ==================== -->
+  <div id="modalReport" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden border border-[#5686b2]/60 shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 bg-[#132942] border-b border-[#5686b2]/35">
+        <div>
+          <h2 class="text-base font-bold text-[#f4b942]">Bảng 11.1. Bảng số liệu đo thời gian rơi tự do</h2>
+          <p class="text-xs text-[#9ec0dc]">Tự động cập nhật sau mỗi lần nhấn <strong>BẮT ĐẦU</strong> thả vật thép</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnAutoFill" class="px-3 py-1.5 rounded-lg bg-[#2dd4bf]/20 hover:bg-[#2dd4bf]/30 border border-[#2dd4bf]/50 text-[#2dd4bf] text-xs font-bold transition cursor-pointer">
+            ⚡ Đo nhanh toàn bộ (25 lần)
+          </button>
+          <button id="btnClearData" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-300 text-xs font-bold transition cursor-pointer">
+            🗑 Xóa bảng
+          </button>
+          <button data-close="modalReport" class="w-8 h-8 rounded-lg bg-[#152536] hover:bg-[#243d58] text-white font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto custom-scroll space-y-4">
+        <div class="overflow-x-auto rounded-xl border border-[#5686b2]/40">
+          <table class="w-full text-center border-collapse font-mono text-xs">
+            <thead>
+              <tr class="bg-[#1e3a57] text-[#e2eef7]">
+                <th rowspan="2" class="border border-[#5686b2]/35 px-3 py-2 font-sans font-bold">Quãng đường</th>
+                <th colspan="5" class="border border-[#5686b2]/35 px-3 py-1.5 font-sans font-bold">Lần đo thời gian t (s)</th>
+                <th rowspan="2" class="border border-[#5686b2]/35 px-2 py-2 font-sans font-bold text-[#2dd4bf]">t̄ (s)</th>
+                <th rowspan="2" class="border border-[#5686b2]/35 px-2 py-2 font-sans font-bold text-[#f4b942]">gᵢ (m/s²)</th>
+              </tr>
+              <tr class="bg-[#19324d] text-[#b8d4ee]">
+                <th class="border border-[#5686b2]/35 px-2 py-1">Lần 1</th>
+                <th class="border border-[#5686b2]/35 px-2 py-1">Lần 2</th>
+                <th class="border border-[#5686b2]/35 px-2 py-1">Lần 3</th>
+                <th class="border border-[#5686b2]/35 px-2 py-1">Lần 4</th>
+                <th class="border border-[#5686b2]/35 px-2 py-1">Lần 5</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody" class="bg-[#102030]"></tbody>
+          </table>
+        </div>
+
+        <!-- Khung kết quả theo đúng ảnh image_382d24.png -->
+        <div class="bg-[#132942] border border-[#f4b942]/50 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-3">
+          <div class="font-sans text-sm text-[#e2eef7]">
+            <strong class="text-[#f4b942]">Kết quả:</strong>
+            <span class="font-mono ml-2">ḡ = <span id="resGBar" class="text-[#2dd4bf] font-bold">...</span> m/s²</span> ;
+            <span class="font-mono ml-2">Δg = <span id="resDeltaG" class="text-[#38bdf8] font-bold">...</span> m/s²</span> ;
+            <span class="font-mono ml-2 text-white font-bold">g = ḡ ± Δg = <span id="resFinal" class="text-[#f4b942]">...</span> m/s²</span>
+          </div>
+          <span class="text-[11px] text-[#9ec0dc] font-mono">Độ chính xác thang đo: ±0.001 s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: THÔNG SỐ & CÔNG THỨC LÍ THUYẾT ==================== -->
+  <div id="modalInfo" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-2xl overflow-hidden border border-[#5686b2]/60 shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 bg-[#132942] border-b border-[#5686b2]/35">
+        <h2 class="text-base font-bold text-[#f4b942]">Cơ sở lí thuyết & Công thức xử lí sai số</h2>
+        <button data-close="modalInfo" class="w-8 h-8 rounded-lg bg-[#152536] hover:bg-[#243d58] text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs leading-relaxed text-[#cfe2f3]">
+        <div class="bg-[#132942] rounded-xl p-3 border border-[#5686b2]/30">
+          <h3 class="text-[#38bdf8] font-bold mb-1">1. Phương trình chuyển động rơi tự do</h3>
+          <p>Vật thép hình trụ được thả không vận tốc đầu (<span class="font-mono">v₀ = 0</span>) tại vị trí ban đầu trên máng đứng:</p>
+          <p class="font-mono text-[#f4b942] text-sm mt-1">s = ½ · g · t² &nbsp;⇒&nbsp; g = 2s / t²</p>
+        </div>
+        <div class="bg-[#132942] rounded-xl p-3 border border-[#5686b2]/30">
+          <h3 class="text-[#2dd4bf] font-bold mb-1">2. Tính giá trị trung bình và sai số</h3>
+          <ul class="list-disc pl-4 space-y-1 font-mono text-[11px]">
+            <li>Giá trị trung bình: <span class="text-white">ḡ = (g₁ + g₂ + g₃ + g₄ + g₅) / 5</span></li>
+            <li>Sai số tuyệt đối trung bình: <span class="text-white">Δḡ = (|ḡ - g₁| + ... + |ḡ - g₅|) / 5</span></li>
+            <li>Biểu diễn kết quả: <span class="text-[#f4b942]">g = ḡ ± Δg</span> (m/s²)</li>
+          </ul>
+        </div>
+        <div class="bg-[#132942] rounded-xl p-3 border border-[#5686b2]/30">
+          <h3 class="text-[#f4b942] font-bold mb-1">3. Các mốc quãng đường s (Bảng 11.1)</h3>
+          <p class="font-mono text-[#e2eef7]">s₁ = 0.20 m &nbsp;|&nbsp; s₂ = 0.40 m &nbsp;|&nbsp; s₃ = 0.60 m &nbsp;|&nbsp; s₄ = 0.80 m &nbsp;|&nbsp; s₅ = 1.00 m</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT MÔ PHỎNG ==================== -->
+  <script>
+    // Cấu hình các mốc quãng đường s1 -> s5 (mét)
+    const DISTANCES = [0.20, 0.40, 0.60, 0.80, 1.00];
+    const LABELS = ['s₁', 's₂', 's₃', 's₄', 's₅'];
+
+    // Trạng thái thí nghiệm
+    const state = {
+      sIndex: 0,           // 0..4 tương ứng s1..s5
+      gTrue: 9.80,         // gia tốc rơi tự do chuẩn (m/s²)
+      noiseMs: 1,          // sai số ngẫu nhiên (±ms)
+      running: false,
+      paused: false,
+      y: 0,                // vị trí vật rơi hiện tại (m)
+      t: 0,                // thời gian hiện tại (s)
+      v: 0,                // vận tốc hiện tại (m/s)
+      lastTime: 0,
+      hasPassedGate: false,
+      recorded: DISTANCES.map(() => []), // mảng 5x5 chứa thời gian đo (s)
+      animFrame: null,
+    };
+
+    // DOM Elements
+    const simCanvas = document.getElementById('simCanvas');
+    const simCtx = simCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    const statusBadge = document.getElementById('statusBadge');
+    const ledTime = document.getElementById('ledTime');
+    const trialIndicator = document.getElementById('trialIndicator');
+
+    const valS = document.getElementById('valS');
+    const valT = document.getElementById('valT');
+    const valV = document.getElementById('valV');
+    const valG = document.getElementById('valG');
+    const recordedCount = document.getElementById('recordedCount');
+    const avgGDisplay = document.getElementById('avgGDisplay');
+
+    const sliderS = document.getElementById('sliderS');
+    const sliderG = document.getElementById('sliderG');
+    const sliderNoise = document.getElementById('sliderNoise');
+    const lblS = document.getElementById('lblS');
+    const lblG = document.getElementById('lblG');
+    const lblNoise = document.getElementById('lblNoise');
+
+    // Khởi tạo kích thước canvas theo container (responsive)
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+
+      const simRect = simCanvas.parentElement.getBoundingClientRect();
+      simCanvas.width = Math.max(1, Math.floor(simRect.width * dpr));
+      simCanvas.height = Math.max(1, Math.floor(simRect.height * dpr));
+      simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const gRect = graphCanvas.parentElement.getBoundingClientRect();
+      graphCanvas.width = Math.max(1, Math.floor(gRect.width * dpr));
+      graphCanvas.height = Math.max(1, Math.floor(gRect.height * dpr));
+      graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawSimulation();
+      drawGraph();
+    }
+
+    // Vẽ mô phỏng bộ thí nghiệm trên Canvas
+    function drawSimulation() {
+      const w = simCanvas.clientWidth;
+      const h = simCanvas.clientHeight;
+      simCtx.clearRect(0, 0, w, h);
+
+      // Lưới nền nhẹ trong màn hình monitor
+      simCtx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+      simCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 24) {
+        simCtx.beginPath();
+        simCtx.moveTo(x, 0);
+        simCtx.lineTo(x, h);
+        simCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 24) {
+        simCtx.beginPath();
+        simCtx.moveTo(0, y);
+        simCtx.lineTo(w, y);
+        simCtx.stroke();
+      }
+
+      const topY = 44;
+      const bottomY = h - 42;
+      const trackHeight = Math.max(100, bottomY - topY);
+      const centerX = w * 0.44;
+      const targetS = DISTANCES[state.sIndex];
+
+      // Quy đổi mét -> pixel (max 1.00m)
+      const mToPx = (m) => topY + (m / 1.05) * trackHeight;
+
+      // 1. Giá đỡ ba chân (5)
+      simCtx.strokeStyle = '#64748b';
+      simCtx.lineWidth = 6;
+      simCtx.lineCap = 'round';
+      simCtx.beginPath();
+      simCtx.moveTo(centerX - 68, bottomY + 18);
+      simCtx.lineTo(centerX, bottomY - 2);
+      simCtx.lineTo(centerX + 68, bottomY + 18);
+      simCtx.stroke();
+
+      // Hộp đỡ vật bằng thép ngay đặt chân đế
+      simCtx.fillStyle = '#1e293b';
+      simCtx.strokeStyle = '#f4b942';
+      simCtx.lineWidth = 1.5;
+      simCtx.beginPath();
+      simCtx.roundRect(centerX - 18, bottomY - 14, 48, 16, 3);
+      simCtx.fill();
+      simCtx.stroke();
+      // Đệm lót trong hộp đỡ
+      simCtx.fillStyle = '#334155';
+      simCtx.fillRect(centerX - 15, bottomY - 5, 42, 5);
+
+      // 2. Máng đứng nhôm có gắn thước đo (1)
+      simCtx.fillStyle = '#cbd5e1';
+      simCtx.fillRect(centerX - 18, topY - 26, 12, trackHeight + 28);
+      simCtx.fillStyle = '#94a3b8';
+      simCtx.fillRect(centerX - 18, topY - 26, 3, trackHeight + 28);
+
+      // Vạch chia thước đo trên máng
+      simCtx.font = '10px JetBrains Mono, monospace';
+      simCtx.fillStyle = '#94a3b8';
+      simCtx.textAlign = 'right';
+      for (let cm = 0; cm <= 10; cm++) {
+        const m = cm * 0.1;
+        const py = mToPx(m);
+        simCtx.strokeStyle = cm % 2 === 0 ? '#e2eef7' : '#64748b';
+        simCtx.lineWidth = cm % 2 === 0 ? 1.5 : 1;
+        simCtx.beginPath();
+        simCtx.moveTo(centerX - 18, py);
+        simCtx.lineTo(centerX - (cm % 2 === 0 ? 28 : 23), py);
+        simCtx.stroke();
+        if (cm % 2 === 0) {
+          simCtx.fillText(m.toFixed(1) + 'm', centerX - 32, py + 3);
+        }
+      }
+
+      // 3. Nam châm điện N (3) ở đỉnh máng
+      simCtx.fillStyle = state.running ? '#475569' : '#2563eb';
+      simCtx.strokeStyle = state.running ? '#94a3b8' : '#60a5fa';
+      simCtx.lineWidth = 2;
+      simCtx.beginPath();
+      simCtx.roundRect(centerX - 8, topY - 24, 30, 22, 4);
+      simCtx.fill();
+      simCtx.stroke();
+
+      simCtx.fillStyle = '#ffffff';
+      simCtx.font = 'bold 10px Inter, sans-serif';
+      simCtx.textAlign = 'center';
+      simCtx.fillText('N', centerX + 7, topY - 9);
+
+      // 4. Cổng quang điện E (4) tại vị trí s đang chọn
+      const gateY = mToPx(targetS);
+      // Đường gióng đứt nét ngang
+      simCtx.setLineDash([4, 4]);
+      simCtx.strokeStyle = 'rgba(244, 185, 66, 0.55)';
+      simCtx.lineWidth = 1;
+      simCtx.beginPath();
+      simCtx.moveTo(centerX - 18, gateY);
+      simCtx.lineTo(centerX + 85, gateY);
+      simCtx.stroke();
+      simCtx.setLineDash([]);
+
+      // Thân cổng quang điện E
+      simCtx.fillStyle = '#1e293b';
+      simCtx.strokeStyle = '#f4b942';
+      simCtx.lineWidth = 1.5;
+      simCtx.beginPath();
+      simCtx.roundRect(centerX - 8, gateY - 7, 36, 14, 3);
+      simCtx.fill();
+      simCtx.stroke();
+
+      // Tia hồng ngoại bên trong cổng
+      simCtx.strokeStyle = state.hasPassedGate ? '#2dd4bf' : '#ff3b30';
+      simCtx.lineWidth = 2;
+      simCtx.beginPath();
+      simCtx.moveTo(centerX - 2, gateY);
+      simCtx.lineTo(centerX + 22, gateY);
+      simCtx.stroke();
+
+      simCtx.fillStyle = '#f4b942';
+      simCtx.font = 'bold 11px JetBrains Mono, monospace';
+      simCtx.textAlign = 'left';
+      simCtx.fillText(`E (${LABELS[state.sIndex]}=${targetS.toFixed(2)}m)`, centerX + 34, gateY + 4);
+
+      // 5. Vật bằng thép hình trụ (2)
+      const objY = mToPx(state.y);
+      const grad = simCtx.createLinearGradient(centerX + 1, objY - 12, centerX + 13, objY - 12);
+      grad.addColorStop(0, '#475569');
+      grad.addColorStop(0.45, '#e2e8f0');
+      grad.addColorStop(1, '#334155');
+      simCtx.fillStyle = grad;
+      simCtx.strokeStyle = '#0f172a';
+      simCtx.lineWidth = 1;
+      simCtx.beginPath();
+      simCtx.roundRect(centerX + 2, objY - 16, 10, 16, 2);
+      simCtx.fill();
+      simCtx.stroke();
+
+      // Nhãn chú thích nhỏ góc phải dưới cho công tắc kép (7)
+      simCtx.fillStyle = '#1e293b';
+      simCtx.strokeStyle = state.running ? '#2dd4bf' : '#64748b';
+      simCtx.lineWidth = 1.5;
+      simCtx.beginPath();
+      simCtx.roundRect(w - 118, h - 38, 106, 26, 6);
+      simCtx.fill();
+      simCtx.stroke();
+      simCtx.fillStyle = state.running ? '#2dd4bf' : '#cbd5e1';
+      simCtx.font = 'bold 10px Inter, sans-serif';
+      simCtx.textAlign = 'center';
+      simCtx.fillText(state.running ? 'CÔNG TẮC (7): NGẮT' : 'CÔNG TẮC (7): ĐÓNG', w - 65, h - 22);
+    }
+
+    // Vẽ đồ thị s theo t²
+    function drawGraph() {
+      const w = graphCanvas.clientWidth;
+      const h = graphCanvas.clientHeight;
+      graphCtx.clearRect(0, 0, w, h);
+
+      const padL = 32, padR = 14, padT = 14, padB = 24;
+      const gw = w - padL - padR;
+      const gh = h - padT - padB;
+
+      // Trục tọa độ
+      graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+      graphCtx.lineWidth = 1;
+      graphCtx.beginPath();
+      graphCtx.moveTo(padL, padT);
+      graphCtx.lineTo(padL, h - padB);
+      graphCtx.lineTo(w - padR, h - padB);
+      graphCtx.stroke();
+
+      // Nhãn trục
+      graphCtx.fillStyle = '#9ec0dc';
+      graphCtx.font = '9px JetBrains Mono, monospace';
+      graphCtx.textAlign = 'center';
+      graphCtx.fillText('t² (s²)', padL + gw / 2, h - 6);
+      graphCtx.save();
+      graphCtx.translate(11, padT + gh / 2);
+      graphCtx.rotate(-Math.PI / 2);
+      graphCtx.fillText('s (m)', 0, 0);
+      graphCtx.restore();
+
+      const maxT2 = 0.24;
+      const maxS = 1.1;
+
+      const xMap = (t2) => padL + (t2 / maxT2) * gw;
+      const yMap = (s) => h - padB - (s / maxS) * gh;
+
+      // Đường lí thuyết s = 0.5 * gTrue * t²
+      graphCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      graphCtx.setLineDash([3, 3]);
+      graphCtx.beginPath();
+      graphCtx.moveTo(xMap(0), yMap(0));
+      graphCtx.lineTo(xMap(maxT2), yMap(0.5 * state.gTrue * maxT2));
+      graphCtx.stroke();
+      graphCtx.setLineDash([]);
+
+      // Các điểm dữ liệu trung bình đã đo
+      graphCtx.fillStyle = '#f4b942';
+      DISTANCES.forEach((s, i) => {
+        const arr = state.recorded[i];
+        if (arr.length > 0) {
+          const tAvg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          const px = xMap(tAvg * tAvg);
+          const py = yMap(s);
+          graphCtx.beginPath();
+          graphCtx.arc(px, py, 3.5, 0, Math.PI * 2);
+          graphCtx.fill();
+        }
+      });
+    }
+
+    // Cập nhật hiển thị thông số real-time
+    function updateUI() {
+      const targetS = DISTANCES[state.sIndex];
+      const nextTrial = Math.min(state.recorded[state.sIndex].length + 1, 5);
+      trialIndicator.textContent = `${LABELS[state.sIndex]} (${targetS.toFixed(2)}m) - Lần ${nextTrial}/5`;
+
+      lblS.textContent = targetS.toFixed(2) + 'm';
+      lblG.textContent = state.gTrue.toFixed(2);
+      lblNoise.textContent = `±${state.noiseMs}ms`;
+
+      valS.textContent = targetS.toFixed(3) + ' m';
+      valT.textContent = state.t.toFixed(3) + ' s';
+      ledTime.textContent = state.t.toFixed(3);
+      valV.textContent = state.v.toFixed(3) + ' m/s';
+
+      if (state.hasPassedGate && state.t > 0) {
+        const gMeasured = (2 * targetS) / (state.t * state.t);
+        valG.textContent = gMeasured.toFixed(2) + ' m/s²';
+      } else {
+        valG.textContent = '— m/s²';
+      }
+
+      // Đếm tổng số lần đã đo & tính g trung bình
+      let total = 0;
+      const gList = [];
+      DISTANCES.forEach((s, i) => {
+        total += state.recorded[i].length;
+        if (state.recorded[i].length > 0) {
+          const tAvg = state.recorded[i].reduce((a, b) => a + b, 0) / state.recorded[i].length;
+          gList.push((2 * s) / (tAvg * tAvg));
+        }
+      });
+      recordedCount.textContent = `${total}/25`;
+      if (gList.length > 0) {
+        const gBar = gList.reduce((a, b) => a + b, 0) / gList.length;
+        avgGDisplay.textContent = gBar.toFixed(2);
+      } else {
+        avgGDisplay.textContent = '—';
+      }
+    }
+
+    // Lưu 1 lần đo vào bảng
+    function recordMeasurement(tMeasured) {
+      const arr = state.recorded[state.sIndex];
+      if (arr.length < 5) {
+        arr.push(tMeasured);
+      } else {
+        // Nếu đã đủ 5 lần thì ghi đè lần cũ nhất để người dùng có thể đo tiếp
+        arr.shift();
+        arr.push(tMeasured);
+      }
+      renderReportTable();
+      drawGraph();
+      updateUI();
+    }
+
+    // Vòng lặp mô phỏng
+    function loop(timestamp) {
+      if (!state.running || state.paused) return;
+      if (!state.lastTime) state.lastTime = timestamp;
+      const dt = Math.min((timestamp - state.lastTime) / 1000, 0.03);
+      state.lastTime = timestamp;
+
+      state.t += dt;
+      state.v = state.gTrue * state.t;
+      state.y = 0.5 * state.gTrue * state.t * state.t;
+
+      const targetS = DISTANCES[state.sIndex];
+      const boxFloor = 1.04; // Vị trí đáy hộp đỡ ngay chân đế (m)
+
+      // Khi vật cắt qua cổng quang điện E -> chốt thời gian có sai số ngẫu nhiên
+      if (state.y >= targetS && !state.hasPassedGate) {
+        const tExact = Math.sqrt((2 * targetS) / state.gTrue);
+        const effNoise = Math.max(1, state.noiseMs);
+        const noise = ((Math.random() * 2 - 1) * effNoise) / 1000;
+        state.gateTime = Math.max(0.01, tExact + noise);
+        state.gateV = state.gTrue * state.gateTime;
+        state.hasPassedGate = true;
+        statusBadge.textContent = 'ĐÃ QUA CỔNG E';
+        statusBadge.classList.add('text-[#2dd4bf]');
+        recordMeasurement(state.gateTime);
+      }
+
+      // Vật tiếp tục rơi xuống hộp đỡ ngay chân đế rồi dừng lại
+      if (state.y >= boxFloor) {
+        state.y = boxFloor;
+        state.t = state.gateTime;
+        state.v = state.gateV;
+        state.running = false;
+        statusBadge.textContent = 'ĐÃ ĐO XONG';
+        drawSimulation();
+        updateUI();
+        return;
+      }
+
+      // Nếu đã qua cổng E, giữ đồng hồ hiển thị thời gian chốt gateTime
+      if (state.hasPassedGate) {
+        ledTime.textContent = state.gateTime.toFixed(3);
+        valT.textContent = state.gateTime.toFixed(3) + ' s';
+        valV.textContent = state.gateV.toFixed(3) + ' m/s';
+      } else {
+        updateUI();
+      }
+
+      drawSimulation();
+      state.animFrame = requestAnimationFrame(loop);
+    }
+
+    // Các nút điều khiển
+    document.getElementById('btnStart').addEventListener('click', () => {
+      if (state.running && state.paused) {
+        state.paused = false;
+        state.lastTime = 0;
+        statusBadge.textContent = 'ĐANG RƠI...';
+        state.animFrame = requestAnimationFrame(loop);
+        return;
+      }
+      // Bắt đầu thả mới
+      state.y = 0;
+      state.t = 0;
+      state.v = 0;
+      state.hasPassedGate = false;
+      state.running = true;
+      state.paused = false;
+      state.lastTime = 0;
+      statusBadge.textContent = 'ĐANG RƠI...';
+      statusBadge.classList.remove('text-[#2dd4bf]');
+      updateUI();
+      state.animFrame = requestAnimationFrame(loop);
+    });
+
+    document.getElementById('btnPause').addEventListener('click', () => {
+      if (state.running) {
+        state.paused = !state.paused;
+        statusBadge.textContent = state.paused ? 'TẠM DỪNG' : 'ĐANG RƠI...';
+        if (!state.paused) {
+          state.lastTime = 0;
+          state.animFrame = requestAnimationFrame(loop);
+        }
+      }
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      cancelAnimationFrame(state.animFrame);
+      state.running = false;
+      state.paused = false;
+      state.y = 0;
+      state.t = 0;
+      state.v = 0;
+      state.hasPassedGate = false;
+      statusBadge.textContent = 'SẴN SÀNG';
+      statusBadge.classList.remove('text-[#2dd4bf]');
+      drawSimulation();
+      updateUI();
+    });
+
+    // Sự kiện thanh trượt
+    sliderS.addEventListener('input', (e) => {
+      state.sIndex = parseInt(e.target.value, 10);
+      state.y = 0;
+      state.t = 0;
+      state.v = 0;
+      state.hasPassedGate = false;
+      state.running = false;
+      statusBadge.textContent = 'SẴN SÀNG';
+      drawSimulation();
+      updateUI();
+    });
+
+    sliderG.addEventListener('input', (e) => {
+      state.gTrue = parseFloat(e.target.value);
+      drawGraph();
+      updateUI();
+    });
+
+    sliderNoise.addEventListener('input', (e) => {
+      state.noiseMs = parseInt(e.target.value, 10);
+      updateUI();
+    });
+
+    // Render Bảng 11.1 trong Modal Báo Cáo
+    function renderReportTable() {
+      const tbody = document.getElementById('reportTableBody');
+      tbody.innerHTML = '';
+
+      const gList = [];
+
+      DISTANCES.forEach((s, i) => {
+        const arr = state.recorded[i];
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#19324d]/60 transition';
+
+        let cells = `<td class="border border-[#5686b2]/30 px-3 py-2 font-bold text-[#38bdf8]">${LABELS[i]} = ${s.toFixed(2)} m</td>`;
+        for (let k = 0; k < 5; k++) {
+          cells += `<td class="border border-[#5686b2]/30 px-2 py-2 text-[#e2eef7]">${arr[k] !== undefined ? arr[k].toFixed(3) : '—'}</td>`;
+        }
+
+        if (arr.length > 0) {
+          const tAvg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          const gVal = (2 * s) / (tAvg * tAvg);
+          gList.push(gVal);
+          cells += `<td class="border border-[#5686b2]/30 px-2 py-2 font-bold text-[#2dd4bf]">${tAvg.toFixed(3)}</td>`;
+          cells += `<td class="border border-[#5686b2]/30 px-2 py-2 font-bold text-[#f4b942]">${gVal.toFixed(2)}</td>`;
+        } else {
+          cells += `<td class="border border-[#5686b2]/30 px-2 py-2 text-[#64748b]">—</td>`;
+          cells += `<td class="border border-[#5686b2]/30 px-2 py-2 text-[#64748b]">—</td>`;
+        }
+
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+      });
+
+      const resGBar = document.getElementById('resGBar');
+      const resDeltaG = document.getElementById('resDeltaG');
+      const resFinal = document.getElementById('resFinal');
+
+      if (gList.length > 0) {
+        const gBar = gList.reduce((a, b) => a + b, 0) / gList.length;
+        const deltaG = gList.reduce((acc, g) => acc + Math.abs(gBar - g), 0) / gList.length;
+        resGBar.textContent = gBar.toFixed(2);
+        resDeltaG.textContent = deltaG.toFixed(2);
+        resFinal.textContent = `${gBar.toFixed(2)} ± ${deltaG.toFixed(2)}`;
+      } else {
+        resGBar.textContent = '...';
+        resDeltaG.textContent = '...';
+        resFinal.textContent = '...';
+      }
+    }
+
+    // Đo nhanh toàn bộ 25 lần trong Báo cáo
+    document.getElementById('btnAutoFill').addEventListener('click', () => {
+      DISTANCES.forEach((s, i) => {
+        state.recorded[i] = [];
+        const tExact = Math.sqrt((2 * s) / state.gTrue);
+        for (let k = 0; k < 5; k++) {
+          const noise = ((Math.random() * 2 - 1) * Math.max(1, state.noiseMs)) / 1000;
+          state.recorded[i].push(Math.max(0.01, tExact + noise));
+        }
+      });
+      renderReportTable();
+      drawGraph();
+      updateUI();
+    });
+
+    document.getElementById('btnClearData').addEventListener('click', () => {
+      state.recorded = DISTANCES.map(() => []);
+      renderReportTable();
+      drawGraph();
+      updateUI();
+    });
+
+    // Mở / Đóng Modal
+    const openModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    };
+    const closeModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    };
+
+    document.getElementById('btnReport').addEventListener('click', () => {
+      renderReportTable();
+      openModal('modalReport');
+    });
+    document.getElementById('btnInfo').addEventListener('click', () => openModal('modalInfo'));
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+    });
+
+    // Khởi tạo ban đầu
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('load', () => {
+      resizeCanvases();
+      renderReportTable();
+      updateUI();
+    });
+  </script>
+</body>
+</html>
