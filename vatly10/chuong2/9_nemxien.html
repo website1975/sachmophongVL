@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuyển động ném xiên &amp; Bắn cung</title>
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            museum: {
+              bg: '#152536',
+              header: '#132942',
+              panel: 'rgba(29, 49, 71, 0.85)',
+              border: 'rgba(86, 134, 178, 0.35)',
+              amber: '#f4b942',
+              teal: '#2dd4bf',
+              sky: '#38bdf8',
+              light: '#e2eef7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #152536;
+      background-image:
+        linear-gradient(to right, rgba(86, 134, 178, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(86, 134, 178, 0.11) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2eef7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .glass-panel {
+      background: rgba(29, 49, 71, 0.85);
+      border: 1px solid rgba(86, 134, 178, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .header-banner-left {
+      background: linear-gradient(90deg, #1d4e9e 0%, #2472b5 55%, #2db6a3 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+    }
+
+    input[type='range'].museum-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 29, 44, 0.85);
+      border: 1px solid rgba(86, 134, 178, 0.35);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type='range'].museum-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.65);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type='range'].museum-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type='range'].museum-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.65);
+      cursor: pointer;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(19, 41, 66, 0.4); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(86, 134, 178, 0.45); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.65); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .monitor-frame {
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    #simCanvas.game-cursor { cursor: crosshair; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ==================== HEADER VÁT CHÉO ĐẶC TRƯNG ==================== -->
+  <header class="relative bg-[#0f253d] border-b border-sky-400/20 shrink-0 shadow-lg z-20 overflow-hidden h-[76px] flex flex-col justify-between">
+    <!-- Logo khiên SVG nổi chồng giữa hàng 1 và hàng 2 -->
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 z-30 h-[68px] w-[62px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] pointer-events-none">
+      <svg viewBox="0 0 100 108" class="w-full h-full">
+        <path d="M50 3 L93 17 L88 68 C86 84 69 97 50 105 C31 97 14 84 12 68 L7 17 Z" fill="#122942" stroke="#f4b942" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M50 10 L86 22 L81 66 C79 79 65 90 50 97 C35 90 21 79 19 66 L14 22 Z" fill="#122942" stroke="#2db6a3" stroke-width="1.8" stroke-linejoin="round"/>
+        <text x="50" y="24.5" text-anchor="middle" fill="#e2eef7" font-size="6.4" font-weight="800" font-family="Inter, sans-serif" letter-spacing="0.2">BẢO TÀNG VẬT LÍ</text>
+        <g transform="translate(50, 52)" stroke="#f4b942" stroke-width="3.2" fill="none">
+          <ellipse rx="23" ry="8.5" transform="rotate(0)"/>
+          <ellipse rx="23" ry="8.5" transform="rotate(60)"/>
+          <ellipse rx="23" ry="8.5" transform="rotate(120)"/>
+          <circle r="4.8" fill="#2dd4bf" stroke="#f4b942" stroke-width="1.5"/>
+          <circle cx="23" cy="0" r="2.6" fill="#f4b942" stroke="none"/>
+          <circle cx="-11.5" cy="19.9" r="2.6" fill="#f4b942" stroke="none"/>
+        </g>
+        <text x="50" y="81.5" text-anchor="middle" fill="#ffffff" font-size="6.5" font-weight="800" font-family="Inter, sans-serif" letter-spacing="0.2">MÔ PHỎNG</text>
+        <text x="50" y="89.5" text-anchor="middle" fill="#ffffff" font-size="6.2" font-weight="800" font-family="Inter, sans-serif" letter-spacing="0.2">THÍ NGHIỆM</text>
+      </svg>
+    </div>
+
+    <!-- Hàng 1: Nền sáng #e3eef8 phía sau, banner vát chéo gradient bên trái -->
+    <div class="relative h-[44px] bg-[#e3eef8] flex items-stretch min-w-0">
+      <div class="header-banner-left w-[67%] z-10 pl-[84px] pr-10 flex items-center min-w-0 shrink-0">
+        <h1 class="text-white font-extrabold text-xs sm:text-sm md:text-base lg:text-[17px] tracking-wide uppercase truncate drop-shadow min-w-0">
+          CHƯƠNG 2: ĐỘNG HỌC - CHUYỂN ĐỘNG NÉM XIÊN
+        </h1>
+      </div>
+      <div class="flex-1 flex items-center justify-end pr-4 min-w-0">
+        <span class="text-[#0f253d] text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap truncate">
+          VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+        </span>
+      </div>
+    </div>
+
+    <!-- Hàng 2: Nền xanh đen đậm #0f253d -->
+    <div class="h-[32px] bg-[#0f253d] flex items-center justify-between pl-[84px] pr-4 gap-3 min-w-0">
+      <p class="text-[#cbd5e1] text-xs sm:text-[13px] font-medium whitespace-nowrap truncate min-w-0">
+        Sách mô phỏng thí nghiệm - Vật lí 10 • Bộ sách Kết nối tri thức
+      </p>
+      <span id="headerExpName" class="text-[#f4b942] text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0">
+        Chuyển động ném xiên &amp; Trò chơi bắn cung
+      </span>
+    </div>
+  </header>
+
+  <!-- ==================== KHÔNG GIAN LÀM VIỆC (3 CỘT CHÍNH) ==================== -->
+  <main class="flex-1 min-h-0 grid grid-cols-12 gap-2.5 p-2.5 overflow-hidden">
+
+    <!-- CỘT TRÁI (3 cột) -->
+    <aside class="col-span-3 flex flex-col gap-2.5 min-h-0 min-w-0 overflow-hidden">
+
+      <!-- [TAB 1] Dụng cụ thí nghiệm & Giải thích -->
+      <div id="leftSimPanel" class="flex flex-col gap-2.5 flex-1 min-h-0 min-w-0">
+        <section class="glass-panel rounded-2xl p-2.5 shrink-0 shadow-lg overflow-hidden">
+          <div class="flex items-center justify-between gap-1 mb-1.5 min-w-0">
+            <h2 class="text-[11px] font-extrabold tracking-wider text-sky-300 uppercase flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
+              <span class="truncate">Dụng cụ thí nghiệm</span>
+            </h2>
+            <span class="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#132942] text-[#f4b942] border border-[#f4b942]/30 shrink-0">LAB-02</span>
+          </div>
+          <div class="space-y-1 text-[11px]">
+            <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/20 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-100 truncate min-w-0"><span class="text-teal-400 font-bold shrink-0">✓</span><span class="truncate">Bệ phóng ném xiên</span></span>
+              <span class="text-[9.5px] font-mono text-sky-300/80 shrink-0">v₀, α, h₀</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/20 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-100 truncate min-w-0"><span class="text-teal-400 font-bold shrink-0">✓</span><span class="truncate">Hệ trục toạ độ Oxy</span></span>
+              <span class="text-[9.5px] font-mono text-sky-300/80 shrink-0">mét</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/20 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-100 truncate min-w-0"><span class="text-teal-400 font-bold shrink-0">✓</span><span class="truncate">Cảm biến vectơ</span></span>
+              <span class="text-[9.5px] font-mono text-sky-300/80 shrink-0">v, vₓ, vᵧ</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/20 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-100 truncate min-w-0"><span class="text-teal-400 font-bold shrink-0">✓</span><span class="truncate">Bộ lưu vết quỹ đạo</span></span>
+              <span class="text-[9.5px] font-mono text-sky-300/80 shrink-0">Trace</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel rounded-2xl p-2.5 flex-1 min-h-0 flex flex-col shadow-lg overflow-hidden">
+          <h2 class="text-[11px] font-extrabold tracking-wider text-[#f4b942] uppercase mb-1.5 shrink-0 flex items-center gap-1.5 truncate">
+            <span>📘</span> <span class="truncate">Giải thích &amp; Công thức</span>
+          </h2>
+          <div class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 space-y-2 text-[10.5px] leading-relaxed text-slate-200/90 break-words">
+            <div class="p-2 rounded-xl bg-[#132942]/65 border border-sky-400/15">
+              <p class="font-semibold text-teal-300 mb-0.5">1. Phân tích chuyển động</p>
+              <p>Chuyển động ném xiên tách thành 2 thành phần độc lập:</p>
+              <ul class="list-disc list-inside mt-0.5 space-y-0.5 text-slate-300">
+                <li><strong class="text-sky-300">Ox</strong>: Thẳng đều (<span class="font-mono">vₓ = v₀·cosα</span>).</li>
+                <li><strong class="text-amber-300">Oy</strong>: Biến đổi đều với gia tốc <span class="font-mono">-g</span>.</li>
+              </ul>
+            </div>
+            <div class="p-2 rounded-xl bg-[#132942]/65 border border-sky-400/15 font-mono text-[10px] space-y-0.5">
+              <p class="font-sans font-semibold text-sky-300 text-[10.5px]">2. Toạ độ &amp; vận tốc</p>
+              <p>x = v₀·cos(α)·t</p>
+              <p>y = h₀ + v₀·sin(α)·t - ½gt²</p>
+              <p class="text-sky-300">vₓ = v₀·cos(α)</p>
+              <p class="text-amber-300">vᵧ = v₀·sin(α) - g·t</p>
+              <p class="text-teal-300">v = √(vₓ² + vᵧ²)</p>
+            </div>
+            <div class="p-2 rounded-xl bg-[#132942]/65 border border-sky-400/15 font-mono text-[10px] space-y-0.5">
+              <p class="font-sans font-semibold text-amber-300 text-[10.5px]">3. Cực trị quỹ đạo</p>
+              <p>Hₘₐₓ = h₀ + (v₀·sinα)² / (2g)</p>
+              <p>L = v₀·cos(α)·T</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- [TAB 2] Cài đặt trò chơi & Chế độ mục tiêu -->
+      <div id="leftGamePanel" class="hidden flex-col gap-2.5 flex-1 min-h-0 min-w-0">
+        <section class="glass-panel rounded-2xl p-2.5 shrink-0 shadow-lg space-y-2 overflow-hidden">
+          <div class="flex items-center justify-between gap-1 min-w-0">
+            <h2 class="text-[11px] font-extrabold tracking-wider text-[#f4b942] uppercase flex items-center gap-1 truncate">
+              <span>🎯</span> <span class="truncate">Loại mục tiêu</span>
+            </h2>
+            <span class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-[#f4b942] border border-amber-400/30 shrink-0">3 CHẾ ĐỘ</span>
+          </div>
+
+          <!-- 3 chế độ mục tiêu -->
+          <div class="grid grid-cols-3 gap-1">
+            <button id="targetModeBalloons" onclick="setTargetMode('balloons')"
+              class="px-1.5 py-1.5 rounded-lg text-[10px] font-bold border transition bg-teal-500/25 border-teal-400 text-teal-200 truncate">
+              🎈 Bóng bay
+            </button>
+            <button id="targetModeObstacles" onclick="setTargetMode('obstacles')"
+              class="px-1.5 py-1.5 rounded-lg text-[10px] font-bold border transition bg-[#132942]/70 border-sky-400/25 text-slate-300 hover:text-white truncate">
+              🧱 Vượt tường
+            </button>
+            <button id="targetModeMixed" onclick="setTargetMode('mixed')"
+              class="px-1.5 py-1.5 rounded-lg text-[10px] font-bold border transition bg-[#132942]/70 border-sky-400/25 text-slate-300 hover:text-white truncate">
+              ⚡ Hỗn hợp
+            </button>
+          </div>
+          <p id="targetModeDesc" class="text-[10px] text-slate-300 leading-snug break-words">
+            Bắn trúng các quả bóng bay 3D ngẫu nhiên đang rơi chậm &amp; lắc lư.
+          </p>
+
+          <!-- Chế độ Luyện tập / Thử thách -->
+          <div class="grid grid-cols-2 gap-1 pt-0.5">
+            <button id="modePracticeBtn" onclick="setGameMode('practice')"
+              class="px-1.5 py-1 rounded-lg text-[10px] font-bold border transition bg-sky-500/25 border-sky-400 text-sky-200 truncate">
+              ♾ Luyện tập
+            </button>
+            <button id="modeChallengeBtn" onclick="setGameMode('challenge')"
+              class="px-1.5 py-1 rounded-lg text-[10px] font-bold border transition bg-[#132942]/70 border-sky-400/25 text-slate-300 hover:text-white truncate">
+              ⏱ Thử thách 60s
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1 text-[10px]">
+            <button id="btnToggleSound" onclick="toggleSound()"
+              class="px-1.5 py-1 rounded-lg bg-[#132942]/80 border border-sky-400/25 text-sky-200 hover:bg-sky-500/20 transition font-semibold truncate">
+              🔊 Âm: Bật
+            </button>
+            <button id="btnToggleGuide" onclick="toggleAimGuide()"
+              class="px-1.5 py-1 rounded-lg bg-[#132942]/80 border border-teal-400/35 text-teal-200 hover:bg-teal-500/20 transition font-semibold truncate">
+              ◎ Tia ngắm: Bật
+            </button>
+          </div>
+
+          <button id="btnToggleWind" onclick="toggleWind()"
+            class="w-full flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-[#132942]/80 border border-sky-400/25 text-[10px] text-slate-200 hover:border-amber-400/40 transition font-semibold min-w-0">
+            <span class="truncate">💨 Gió (Wind)</span>
+            <span id="windStatusLbl" class="font-mono text-slate-400 shrink-0">TẮT</span>
+          </button>
+        </section>
+
+        <!-- Hướng dẫn & Lịch sử bắn -->
+        <section class="glass-panel rounded-2xl p-2.5 flex-1 min-h-0 flex flex-col shadow-lg overflow-hidden">
+          <h2 class="text-[11px] font-extrabold tracking-wider text-sky-300 uppercase mb-1 shrink-0 truncate">
+            🏹 Hướng dẫn &amp; Lịch sử
+          </h2>
+          <div class="p-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-[10px] text-amber-100 leading-snug mb-1.5 shrink-0 break-words">
+            <strong>Kéo trên cung</strong> chỉnh góc <b>α</b> &amp; lực <b>v₀</b>, thả chuột bắn (hoặc <kbd class="px-1 rounded bg-[#132942] border border-amber-300/40 font-mono text-[9px]">Space</kbd>). Chỉnh thanh trượt <b>x₀</b> để dời vị trí bắn vượt tường.
+          </div>
+          <div id="recentShotsList" class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5 text-[10px] font-mono">
+            <div class="text-center text-slate-400 font-sans py-3 text-[10.5px]">Chưa có phát bắn nào.</div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- CỘT GIỮA (6 cột): 2 TAB & Canvas Monitor -->
+    <section class="col-span-6 flex flex-col min-h-0 min-w-0 overflow-hidden">
+      <div class="flex items-center justify-between gap-2 mb-1.5 shrink-0 min-w-0">
+        <div class="flex items-center p-1 rounded-xl bg-[#132942]/90 border border-sky-400/25 gap-1 shrink-0">
+          <button id="tabBtnSim" onclick="switchTab('sim')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow whitespace-nowrap">
+            📈 MÔ PHỎNG
+          </button>
+          <button id="tabBtnGame" onclick="switchTab('game')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap">
+            🏹 BẮN CUNG
+          </button>
+        </div>
+
+        <div id="simQuickTools" class="flex items-center gap-1.5 shrink-0">
+          <button onclick="clearTrajectories()"
+            class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-[#1d3147] hover:bg-rose-500/25 text-slate-200 hover:text-rose-200 border border-sky-400/25 transition whitespace-nowrap">
+            🗑 Xóa vết
+          </button>
+          <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1d3147] border border-sky-400/25 text-[10.5px] text-slate-200 cursor-pointer whitespace-nowrap">
+            <input id="chkShowVectors" type="checkbox" checked class="accent-[#f4b942] rounded" />
+            Vectơ
+          </label>
+        </div>
+
+        <div id="gameQuickTools" class="hidden items-center gap-1.5 shrink-0">
+          <button onclick="nextLevel()"
+            class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-[#1d3147] hover:bg-amber-500/25 text-[#f4b942] border border-[#f4b942]/35 transition whitespace-nowrap">
+            🔄 Đổi màn
+          </button>
+          <div id="challengeTimerBadge" class="hidden px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 font-mono text-[11px] text-rose-200 font-bold whitespace-nowrap">
+            ⏱ <span id="hudTimer">60</span>s
+          </div>
+          <div class="px-2 py-1 rounded-lg bg-[#132942] border border-teal-400/35 font-mono text-[11px] text-teal-300 font-bold whitespace-nowrap">
+            ⭐ <span id="hudScore">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung Monitor -->
+      <div class="flex-1 min-h-0 flex flex-col items-center w-full">
+        <div class="w-full flex-1 min-h-0 rounded-2xl bg-[#0e1c2b] p-1.5 border border-sky-400/30 monitor-frame flex flex-col relative">
+          <div id="canvasContainer" class="relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-[#0c1a28]">
+            <canvas id="simCanvas" class="block w-full h-full touch-none"></canvas>
+
+            <!-- Badge góc trên trái -->
+            <div class="absolute top-2 left-2 flex items-center gap-1.5 pointer-events-none max-w-[65%]">
+              <span id="statusBadge" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-[#132942]/85 border border-sky-400/30 text-sky-200 backdrop-blur truncate">
+                ● Sẵn sàng
+              </span>
+              <span id="comboBadge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider bg-amber-500/90 border border-white text-[#132942] shadow-lg shrink-0">
+                🔥 COMBO x2
+              </span>
+            </div>
+
+            <!-- Chú thích vectơ ở Tab 1 -->
+            <div id="vectorLegend" class="absolute top-2 right-2 px-2 py-1 rounded-xl bg-[#132942]/80 border border-sky-400/25 backdrop-blur text-[9.5px] font-mono space-y-0.5 pointer-events-none">
+              <div class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#2dd4bf] inline-block"></span><span class="text-teal-300">v</span></div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#38bdf8] inline-block"></span><span class="text-sky-300">vₓ</span></div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#f4b942] inline-block"></span><span class="text-[#f4b942]">vᵧ</span></div>
+            </div>
+
+            <!-- HUD Gió ở Tab 2 -->
+            <div id="windHud" class="hidden absolute top-2 right-2 px-2 py-1 rounded-xl bg-[#132942]/85 border border-sky-400/35 backdrop-blur text-[10px] font-mono text-sky-200 pointer-events-none items-center gap-1">
+              <span>💨</span>
+              <span id="windHudText">0.0 m/s²</span>
+            </div>
+
+            <!-- Overlay Game Over -->
+            <div id="gameOverOverlay" class="hidden absolute inset-0 z-20 bg-[#0b1724]/82 backdrop-blur-sm items-center justify-center p-4">
+              <div class="glass-panel rounded-2xl p-4 w-full max-w-xs border border-[#f4b942]/50 text-center shadow-2xl">
+                <div class="text-2xl mb-1">🏆</div>
+                <h3 class="text-base font-extrabold text-[#f4b942] uppercase tracking-wide">Tổng kết lượt chơi</h3>
+                <p id="gameOverReason" class="text-[11px] text-sky-200/90 mb-3">Hết thời gian thử thách!</p>
+                <div class="grid grid-cols-2 gap-2 text-xs mb-3 font-mono">
+                  <div class="p-2 rounded-xl bg-[#132942]/80 border border-sky-400/20">
+                    <div class="text-[9.5px] text-slate-400 font-sans">Điểm</div>
+                    <div id="goScore" class="text-lg font-bold text-[#f4b942]">0</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[#132942]/80 border border-teal-400/25">
+                    <div class="text-[9.5px] text-slate-400 font-sans">Kỷ lục</div>
+                    <div id="goHighScore" class="text-lg font-bold text-teal-300">0</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[#132942]/80 border border-sky-400/20">
+                    <div class="text-[9.5px] text-slate-400 font-sans">Trúng / Tên</div>
+                    <div id="goHits" class="text-sm font-bold text-white">0 / 0</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[#132942]/80 border border-sky-400/20">
+                    <div class="text-[9.5px] text-slate-400 font-sans">Chính xác</div>
+                    <div id="goAcc" class="text-sm font-bold text-sky-300">0%</div>
+                  </div>
+                </div>
+                <button onclick="restartGame()"
+                  class="w-full py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#132942] shadow-lg transition active:scale-95">
+                  🔄 CHƠI LẠI NGAY
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="w-24 h-2 bg-gradient-to-b from-[#1f364d] to-[#112233] border-x border-b border-sky-400/25 rounded-b-lg shrink-0"></div>
+        <div class="w-40 h-1 bg-[#223b54] rounded-full shadow-md shrink-0"></div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (3 cột) -->
+    <aside class="col-span-3 flex flex-col gap-2.5 min-h-0 min-w-0 overflow-hidden">
+
+      <!-- [TAB 1] Thông số đo lường & Đồ thị vy(t) -->
+      <div id="rightSimPanel" class="flex flex-col gap-2.5 flex-1 min-h-0 min-w-0">
+        <section class="glass-panel rounded-2xl p-2.5 flex-1 min-h-0 flex flex-col shadow-lg overflow-hidden">
+          <div class="flex items-center justify-between gap-1 mb-1.5 shrink-0 min-w-0">
+            <h2 class="text-[11px] font-extrabold tracking-wider text-sky-300 uppercase flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-[#f4b942] shrink-0"></span>
+              <span class="truncate">Thông số đo lường</span>
+            </h2>
+            <span class="text-[9.5px] font-mono text-teal-300 shrink-0">LIVE</span>
+          </div>
+          <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5 text-[11px]">
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15 min-w-0">
+              <span class="text-slate-300 truncate">Toạ độ x</span>
+              <span id="valX" class="font-mono font-bold text-sky-300 shrink-0">0.00 m</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15 min-w-0">
+              <span class="text-slate-300 truncate">Độ cao y</span>
+              <span id="valY" class="font-mono font-bold text-teal-300 shrink-0">0.00 m</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15 min-w-0">
+              <span class="text-slate-300 truncate">Vận tốc v</span>
+              <span id="valV" class="font-mono font-bold text-white shrink-0">0.00 m/s</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15 min-w-0">
+              <span class="text-slate-300 truncate">Vận tốc vₓ</span>
+              <span id="valVx" class="font-mono font-bold text-sky-300 shrink-0">0.00 m/s</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15 min-w-0">
+              <span class="text-slate-300 truncate">Vận tốc vᵧ</span>
+              <span id="valVy" class="font-mono font-bold text-[#f4b942] shrink-0">0.00 m/s</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15 min-w-0">
+              <span class="text-slate-300 truncate">Thời gian t</span>
+              <span id="valT" class="font-mono font-bold text-slate-100 shrink-0">0.00 s</span>
+            </div>
+            <div class="border-t border-sky-400/20 pt-1.5 mt-1 space-y-1">
+              <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-[#f4b942]/10 border border-[#f4b942]/25 min-w-0">
+                <span class="text-[10.5px] text-amber-200 truncate">Tầm xa (L)</span>
+                <span id="valRange" class="font-mono font-bold text-[#f4b942] shrink-0">0.00 m</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-teal-500/10 border border-teal-400/25 min-w-0">
+                <span class="text-[10.5px] text-teal-200 truncate">Cao cực đại (H)</span>
+                <span id="valHmax" class="font-mono font-bold text-teal-300 shrink-0">0.00 m</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-sky-500/10 border border-sky-400/25 min-w-0">
+                <span class="text-[10.5px] text-sky-200 truncate">Thời gian bay (T)</span>
+                <span id="valTtotal" class="font-mono font-bold text-sky-300 shrink-0">0.00 s</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel rounded-2xl p-2.5 h-[148px] shrink-0 flex flex-col shadow-lg overflow-hidden">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <h3 class="text-[10.5px] font-bold text-[#f4b942] uppercase tracking-wider truncate">Đồ thị vᵧ(t)</h3>
+            <span class="text-[9.5px] font-mono text-slate-300 shrink-0">m/s • s</span>
+          </div>
+          <div class="flex-1 min-h-0 w-full rounded-xl bg-[#0c1a28] border border-sky-400/20 overflow-hidden relative">
+            <canvas id="graphCanvas" class="block w-full h-full"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- [TAB 2] Bảng điểm -->
+      <div id="rightGamePanel" class="hidden flex-col gap-2.5 flex-1 min-h-0 min-w-0">
+        <section class="glass-panel rounded-2xl p-2.5 flex-1 min-h-0 flex flex-col shadow-lg overflow-hidden">
+          <div class="flex items-center justify-between gap-1 mb-1.5 shrink-0 min-w-0">
+            <h2 class="text-[11px] font-extrabold tracking-wider text-[#f4b942] uppercase flex items-center gap-1 truncate">
+              <span>🏆</span> <span class="truncate">Bảng điểm</span>
+            </h2>
+            <span id="gameModeBadge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30 shrink-0">LUYỆN TẬP</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 mb-2 shrink-0">
+            <div class="p-2 rounded-xl bg-[#132942]/80 border border-amber-400/30 text-center">
+              <div class="text-[9.5px] text-amber-200/80 uppercase font-bold">Điểm</div>
+              <div id="sideScore" class="text-xl font-mono font-extrabold text-[#f4b942]">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#132942]/80 border border-teal-400/30 text-center">
+              <div class="text-[9.5px] text-teal-200/80 uppercase font-bold">Kỷ lục</div>
+              <div id="sideHighScore" class="text-xl font-mono font-extrabold text-teal-300">0</div>
+            </div>
+          </div>
+
+          <div class="space-y-1 text-[11px] flex-1 min-h-0 overflow-y-auto custom-scroll pr-0.5">
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15">
+              <span class="text-slate-300 truncate">Combo</span>
+              <span id="sideCombo" class="font-mono font-bold text-[#f4b942] shrink-0">0</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15">
+              <span class="text-slate-300 truncate">Mục tiêu trúng</span>
+              <span id="sideHits" class="font-mono font-bold text-teal-300 shrink-0">0</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15">
+              <span class="text-slate-300 truncate">Tên đã bắn / còn</span>
+              <span id="sideArrows" class="font-mono font-bold text-sky-300 shrink-0">0 / ∞</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15">
+              <span class="text-slate-300 truncate">Chính xác</span>
+              <span id="sideAcc" class="font-mono font-bold text-white shrink-0">0%</span>
+            </div>
+
+            <div class="border-t border-sky-400/20 pt-1.5 mt-1 space-y-1.5">
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5">
+                  <span class="text-slate-300">Lực kéo (Power)</span>
+                  <span id="sidePowerLbl" class="font-mono font-bold text-[#f4b942]">51%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[#0c1a28] border border-sky-400/25 overflow-hidden">
+                  <div id="sidePowerBar" class="h-full bg-gradient-to-r from-teal-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 51%"></div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-[#132942]/70 border border-sky-400/15">
+                <span class="text-slate-300 truncate">Vị trí cung (x₀)</span>
+                <span id="sidePosX0" class="font-mono font-bold text-sky-300 shrink-0">0 m</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel rounded-2xl p-2.5 shrink-0 shadow-lg overflow-hidden">
+          <div class="text-[10.5px] font-bold text-sky-300 uppercase tracking-wider mb-1">Tính điểm</div>
+          <ul class="text-[10px] text-slate-300 space-y-0.5 leading-snug">
+            <li>• Bóng bay: <strong class="text-[#f4b942]">+100đ</strong> (rơi nhanh +25đ)</li>
+            <li>• Bia sau tường: <strong class="text-teal-300">+200đ</strong></li>
+            <li>• Combo liên tiếp: <strong class="text-amber-300">x2, x3...</strong></li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== THANH ĐIỀU KHIỂN DƯỚI CÙNG (1 HÀNG DUY NHẤT) ==================== -->
+  <footer class="glass-panel border-t border-sky-400/30 border-x-0 border-b-0 rounded-none px-3 py-1.5 shrink-0 z-20">
+    <div class="flex items-center justify-between gap-2.5 flex-nowrap overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnStart" onclick="startSimulation()"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition active:scale-95 whitespace-nowrap">
+          ▶ BẮT ĐẦU
+        </button>
+        <button id="btnPause" onclick="pauseSimulation()"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition active:scale-95 whitespace-nowrap">
+          ⏸ DỪNG
+        </button>
+        <button id="btnReset" onclick="resetSimulation()"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-600 hover:bg-slate-500 text-white shadow transition active:scale-95 whitespace-nowrap">
+          ↻ ĐẶT LẠI
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 flex-1 justify-center min-w-0 px-1">
+        <div class="flex items-center gap-1.5 min-w-[115px] max-w-[175px] flex-1">
+          <span class="text-[11px] font-bold text-sky-300 font-mono shrink-0">v₀</span>
+          <input id="sliderV0" type="range" min="5" max="50" step="0.5" value="28" class="museum-slider w-full min-w-[50px]" />
+          <span id="lblV0" class="text-[11px] font-mono font-bold text-[#f4b942] w-11 text-right shrink-0">28.0</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 min-w-[105px] max-w-[160px] flex-1">
+          <span class="text-[11px] font-bold text-teal-300 font-mono shrink-0">α</span>
+          <input id="sliderAngle" type="range" min="5" max="85" step="1" value="45" class="museum-slider w-full min-w-[45px]" />
+          <span id="lblAngle" class="text-[11px] font-mono font-bold text-[#f4b942] w-8 text-right shrink-0">45°</span>
+        </div>
+
+        <!-- Tab 1: Độ cao ban đầu h₀ -->
+        <div id="ctrlH0" class="flex items-center gap-1.5 min-w-[105px] max-w-[160px] flex-1">
+          <span class="text-[11px] font-bold text-amber-300 font-mono shrink-0">h₀</span>
+          <input id="sliderH0" type="range" min="0" max="20" step="0.5" value="0" class="museum-slider w-full min-w-[45px]" />
+          <span id="lblH0" class="text-[11px] font-mono font-bold text-[#f4b942] w-10 text-right shrink-0">0.0m</span>
+        </div>
+
+        <!-- Tab 2: Vị trí cung x₀ -->
+        <div id="ctrlBowX0" class="hidden items-center gap-1.5 min-w-[110px] max-w-[165px] flex-1">
+          <span class="text-[11px] font-bold text-emerald-300 font-mono shrink-0">x₀</span>
+          <input id="sliderBowX0" type="range" min="0" max="24" step="1" value="0" class="museum-slider w-full min-w-[45px]" />
+          <span id="lblBowX0" class="text-[11px] font-mono font-bold text-[#f4b942] w-9 text-right shrink-0">0m</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openModal('reportModal')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#1d3147] hover:bg-sky-600/40 text-sky-200 border border-sky-400/35 transition whitespace-nowrap">
+          📄 BÁO CÁO
+        </button>
+        <button onclick="openModal('formulaModal')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#1d3147] hover:bg-[#f4b942]/25 text-[#f4b942] border border-[#f4b942]/35 transition whitespace-nowrap">
+          🧮 THÔNG SỐ
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL BÁO CÁO ==================== -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col border border-sky-400/40 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-sky-400/25">
+        <h3 class="text-xs sm:text-sm font-extrabold text-[#f4b942] uppercase tracking-wider truncate">📄 Báo cáo lịch sử các lần phóng</h3>
+        <button onclick="closeModal('reportModal')" class="text-slate-300 hover:text-white text-lg leading-none px-2">✕</button>
+      </div>
+      <div class="p-3 flex-1 overflow-y-auto custom-scroll">
+        <table class="w-full text-[11px] text-left border-collapse">
+          <thead>
+            <tr class="text-sky-300 border-b border-sky-400/25 font-mono">
+              <th class="py-1.5 px-2">#</th>
+              <th class="py-1.5 px-2">Chế độ</th>
+              <th class="py-1.5 px-2">v₀</th>
+              <th class="py-1.5 px-2">α</th>
+              <th class="py-1.5 px-2">h₀/x₀</th>
+              <th class="py-1.5 px-2">Hₘₐₓ</th>
+              <th class="py-1.5 px-2">Tầm xa L</th>
+              <th class="py-1.5 px-2">Kết quả</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody" class="font-mono text-slate-200 divide-y divide-sky-400/15">
+            <tr>
+              <td colspan="8" class="py-6 text-center text-slate-400 font-sans">Chưa có dữ liệu. Hãy nhấn <strong>BẮT ĐẦU</strong> hoặc kéo cung bắn!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-4 py-2 border-t border-sky-400/25 flex justify-end gap-2">
+        <button onclick="clearHistory()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-400/30">Xóa lịch sử</button>
+        <button onclick="closeModal('reportModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÔNG THỨC ==================== -->
+  <div id="formulaModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-lg max-h-[82vh] flex flex-col border border-[#f4b942]/40 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-sky-400/25">
+        <h3 class="text-xs sm:text-sm font-extrabold text-[#f4b942] uppercase tracking-wider truncate">🧮 Hệ thống công thức ném xiên</h3>
+        <button onclick="closeModal('formulaModal')" class="text-slate-300 hover:text-white text-lg leading-none px-2">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 overflow-y-auto custom-scroll text-xs text-slate-200">
+        <div class="p-2.5 rounded-xl bg-[#132942]/75 border border-sky-400/20">
+          <p class="font-bold text-sky-300 mb-1">Phương trình vận tốc</p>
+          <p class="font-mono">vₓ = v₀ · cos(α) + a_wind · t</p>
+          <p class="font-mono">vᵧ = v₀ · sin(α) - g · t</p>
+          <p class="font-mono text-teal-300 mt-0.5">v = √(vₓ² + vᵧ²)</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#132942]/75 border border-sky-400/20">
+          <p class="font-bold text-teal-300 mb-1">Phương trình toạ độ</p>
+          <p class="font-mono">x = x₀ + v₀ · cos(α) · t</p>
+          <p class="font-mono">y = h₀ + v₀ · sin(α) · t - ½ · g · t²</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#132942]/75 border border-amber-400/25">
+          <p class="font-bold text-[#f4b942] mb-1">Các đại lượng cực trị (g = 9.8 m/s²)</p>
+          <p class="font-mono">Hₘₐₓ = h₀ + (v₀ · sinα)² / (2g)</p>
+          <p class="font-mono">T = [v₀sinα + √((v₀sinα)² + 2gh₀)] / g</p>
+          <p class="font-mono">L = v₀ · cos(α) · T</p>
+        </div>
+      </div>
+      <div class="px-4 py-2 border-t border-sky-400/25 flex justify-end">
+        <button onclick="closeModal('formulaModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#f4b942] text-[#132942] hover:bg-amber-300">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT MÔ PHỎNG & TRÒ CHƠI ==================== -->
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const gCtx = graphCanvas.getContext('2d');
+    const canvasContainer = document.getElementById('canvasContainer');
+
+    const sliderV0 = document.getElementById('sliderV0');
+    const sliderAngle = document.getElementById('sliderAngle');
+    const sliderH0 = document.getElementById('sliderH0');
+    const sliderBowX0 = document.getElementById('sliderBowX0');
+
+    const lblV0 = document.getElementById('lblV0');
+    const lblAngle = document.getElementById('lblAngle');
+    const lblH0 = document.getElementById('lblH0');
+    const lblBowX0 = document.getElementById('lblBowX0');
+    const chkShowVectors = document.getElementById('chkShowVectors');
+
+    const valX = document.getElementById('valX');
+    const valY = document.getElementById('valY');
+    const valV = document.getElementById('valV');
+    const valVx = document.getElementById('valVx');
+    const valVy = document.getElementById('valVy');
+    const valT = document.getElementById('valT');
+    const valRange = document.getElementById('valRange');
+    const valHmax = document.getElementById('valHmax');
+    const valTtotal = document.getElementById('valTtotal');
+    const statusBadge = document.getElementById('statusBadge');
+    const comboBadge = document.getElementById('comboBadge');
+
+    // --- Web Audio API ---
+    let audioCtx = null;
+    let soundEnabled = true;
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freqStart, freqEnd, type, duration, vol) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(now); osc.stop(now + duration + 0.02);
+    }
+    const playShootSound = () => playTone(280, 95, 'triangle', 0.14, 0.18);
+    const playPopSound = (c = 1) => playTone(320 + Math.min(c, 6) * 65, (320 + Math.min(c, 6) * 65) * 1.9, 'sine', 0.14, 0.2);
+    const playBlockSound = () => playTone(160, 65, 'square', 0.09, 0.14);
+    const playMissSound = () => playTone(140, 70, 'sawtooth', 0.15, 0.07);
+
+    // --- Trạng thái ---
+    const g = 9.8;
+    let currentTab = 'sim'; // 'sim' | 'game'
+    let isRunning = false;
+    let isPaused = false;
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    let v0 = parseFloat(sliderV0.value);
+    let angleDeg = parseFloat(sliderAngle.value);
+    let h0 = parseFloat(sliderH0.value);
+    let bowX0 = parseFloat(sliderBowX0.value);
+
+    // Tab 1 state
+    let simTime = 0;
+    let projX = 0, projY = 0, projVx = 0, projVy = 0;
+    const tracePalette = ['#38bdf8', '#a78bfa', '#f472b6', '#fb923c', '#34d399'];
+    let savedTrajectories = [];
+    let currentTrajectory = [];
+    let vyHistory = [];
+    let shotHistory = [];
+
+    // Tab 2 Game state
+    let targetMode = 'balloons'; // 'balloons' | 'obstacles' | 'mixed'
+    let gameMode = 'practice';   // 'practice' | 'challenge'
+    let showAimGuide = true;
+    let windEnabled = false;
+    let windAccel = 0;
+    let isDraggingBow = false;
+    let dragPullRatio = 0.51;
+
+    let score = 0;
+    let highScore = parseInt(localStorage.getItem('museumArcheryHighScore') || '0', 10);
+    let combo = 0;
+    let hits = 0;
+    let shotsFired = 0;
+    const maxChallengeArrows = 15;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let isGameOver = false;
+
+    let arrows = [];
+    let stuckArrows = [];
+    let balloons = [];
+    let obstacles = [];
+    let targets = []; // Bia tâm sau chướng ngại vật
+    let particles = [];
+    let floatingTexts = [];
+    let screenShake = 0;
+    let recentShots = [];
+
+    const BALLOON_COLORS = [
+      { light: '#fecdd3', mid: '#fb7185', dark: '#be123c' },
+      { light: '#bae6fd', mid: '#38bdf8', dark: '#0369a1' },
+      { light: '#99f6e4', mid: '#2dd4bf', dark: '#0f766e' },
+      { light: '#fef08a', mid: '#f4b942', dark: '#b45309' },
+      { light: '#ddd6fe', mid: '#a78bfa', dark: '#6d28d9' },
+    ];
+
+    function getTheoretical() {
+      const rad = (angleDeg * Math.PI) / 180;
+      const vx0 = v0 * Math.cos(rad);
+      const vy0 = v0 * Math.sin(rad);
+      const T = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * h0)) / g;
+      const Hmax = h0 + (vy0 * vy0) / (2 * g);
+      const L = vx0 * T;
+      return { rad, vx0, vy0, T, Hmax, L };
+    }
+
+    function updateReadouts() {
+      const { vx0, vy0, T, Hmax, L } = getTheoretical();
+      lblV0.textContent = `${v0.toFixed(1)}`;
+      lblAngle.textContent = `${angleDeg.toFixed(0)}°`;
+      lblH0.textContent = `${h0.toFixed(1)}m`;
+      lblBowX0.textContent = `${bowX0.toFixed(0)}m`;
+
+      valRange.textContent = `${L.toFixed(2)} m`;
+      valHmax.textContent = `${Hmax.toFixed(2)} m`;
+      valTtotal.textContent = `${T.toFixed(2)} s`;
+
+      if (!isRunning && simTime === 0) {
+        projX = 0; projY = h0; projVx = vx0; projVy = vy0;
+      }
+
+      valX.textContent = `${projX.toFixed(2)} m`;
+      valY.textContent = `${Math.max(0, projY).toFixed(2)} m`;
+      valV.textContent = `${Math.hypot(projVx, projVy).toFixed(2)} m/s`;
+      valVx.textContent = `${projVx.toFixed(2)} m/s`;
+      valVy.textContent = `${projVy.toFixed(2)} m/s`;
+      valT.textContent = `${simTime.toFixed(2)} s`;
+
+      // Tab 2 HUD
+      const powerPct = Math.round(((v0 - 5) / 45) * 100);
+      dragPullRatio = Math.max(0, Math.min(1, (v0 - 5) / 45));
+      document.getElementById('sidePowerLbl').textContent = `${powerPct}%`;
+      document.getElementById('sidePowerBar').style.width = `${powerPct}%`;
+      document.getElementById('sidePosX0').textContent = `${bowX0.toFixed(0)} m`;
+      document.getElementById('sideScore').textContent = score;
+      document.getElementById('hudScore').textContent = score;
+      document.getElementById('sideHighScore').textContent = highScore;
+      document.getElementById('sideCombo').textContent = combo;
+      document.getElementById('sideHits').textContent = hits;
+      const acc = shotsFired > 0 ? Math.round((hits / shotsFired) * 100) : 0;
+      document.getElementById('sideAcc').textContent = `${acc}%`;
+      document.getElementById('sideArrows').textContent =
+        gameMode === 'practice' ? `${shotsFired} / ∞` : `${shotsFired} / ${Math.max(0, maxChallengeArrows - shotsFired)}`;
+
+      if (combo >= 2) {
+        comboBadge.textContent = `🔥 COMBO x${combo}`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+    }
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasContainer.getBoundingClientRect();
+      canvas.width = Math.max(10, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(10, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const gRect = graphCanvas.parentElement.getBoundingClientRect();
+      graphCanvas.width = Math.max(10, Math.floor(gRect.width * dpr));
+      graphCanvas.height = Math.max(10, Math.floor(gRect.height * dpr));
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawScene(0);
+      drawGraph();
+    }
+
+    function getViewportTransform() {
+      const w = canvasContainer.clientWidth;
+      const h = canvasContainer.clientHeight;
+      const padLeft = 46;
+      const padBottom = 38;
+      const padTop = 26;
+      const padRight = 22;
+
+      const { L, Hmax } = getTheoretical();
+      const maxWorldX = currentTab === 'sim' ? Math.max(60, L * 1.15) : 78;
+      const maxWorldY = currentTab === 'sim' ? Math.max(35, Hmax * 1.32) : 46;
+
+      const scaleX = (w - padLeft - padRight) / maxWorldX;
+      const scaleY = (h - padTop - padBottom) / maxWorldY;
+      const scale = Math.min(scaleX, scaleY);
+
+      return {
+        w, h, padLeft, padBottom, padTop, padRight, scale,
+        toPxX: (mx) => padLeft + mx * scale,
+        toPxY: (my) => h - padBottom - my * scale,
+      };
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function drawArrowVec(x1, y1, x2, y2, color, label, lineWidth = 2.4, w = 9999, h = 9999) {
+      const dx = x2 - x1, dy = y2 - y1;
+      if (Math.hypot(dx, dy) < 3) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lineWidth;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(ang - Math.PI / 6), y2 - 8 * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - 8 * Math.cos(ang + Math.PI / 6), y2 - 8 * Math.sin(ang + Math.PI / 6));
+      ctx.closePath(); ctx.fill();
+      if (label) {
+        ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+        const lx = clamp(x2 + 6, 8, w - 26);
+        const ly = clamp(y2 - 4, 14, h - 10);
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function drawAxes(vp) {
+      const { w, h, padLeft, padBottom, scale, toPxX, toPxY } = vp;
+      const rawStep = 54 / scale;
+      const step = rawStep > 15 ? 20 : rawStep > 8 ? 10 : rawStep < 3 ? 2 : 5;
+
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(86, 134, 178, 0.13)';
+      ctx.fillStyle = 'rgba(148, 184, 218, 0.65)';
+      ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let mx = 0; mx * scale < w - padLeft + 15; mx += step) {
+        const px = toPxX(mx);
+        if (px > w - 10) break;
+        ctx.beginPath(); ctx.moveTo(px, 12); ctx.lineTo(px, h - padBottom); ctx.stroke();
+        if (mx > 0) ctx.fillText(`${mx}`, px, h - padBottom + 5);
+      }
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let my = 0; my * scale < h - padBottom + 15; my += step) {
+        const py = toPxY(my);
+        if (py < 12) break;
+        ctx.beginPath(); ctx.moveTo(padLeft, py); ctx.lineTo(w - 10, py); ctx.stroke();
+        if (my > 0) ctx.fillText(`${my}`, padLeft - 6, py);
+      }
+
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.08)';
+      ctx.fillRect(0, h - padBottom, w, padBottom);
+
+      ctx.strokeStyle = 'rgba(226, 238, 247, 0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padLeft, h - padBottom); ctx.lineTo(w - 12, h - padBottom); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padLeft, h - padBottom); ctx.lineTo(padLeft, 14); ctx.stroke();
+
+      ctx.fillStyle = '#e2eef7'; ctx.font = 'bold 10.5px "Inter", sans-serif';
+      ctx.textAlign = 'right'; ctx.fillText('x (m)', w - 12, h - padBottom + 20);
+      ctx.textAlign = 'left'; ctx.fillText('y (m)', padLeft + 6, 12);
+      ctx.restore();
+    }
+
+    function spawnExplosion(px, py, palette, count = 26) {
+      const cols = palette || ['#f4b942', '#2dd4bf', '#ffffff', '#38bdf8'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 55 + Math.random() * 195;
+        particles.push({
+          x: px, y: py,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          size: 2.2 + Math.random() * 4,
+        });
+      }
+    }
+
+    function spawnFloatingText(px, py, text, color = '#f4b942') {
+      const vp = getViewportTransform();
+      floatingTexts.push({
+        x: clamp(px, 40, vp.w - 40),
+        y: clamp(py, 28, vp.h - 28),
+        text, color, life: 1.15
+      });
+    }
+
+    // --- Tạo màn chơi cho Tab 2 ---
+    function createBalloon() {
+      const col = BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
+      const x = Math.max(bowX0 + 18, 28) + Math.random() * Math.max(12, 68 - Math.max(bowX0 + 18, 28));
+      const y = 18 + Math.random() * 24;
+      const isFalling = Math.random() > 0.3;
+      return {
+        x: Math.min(72, x), y,
+        baseX: Math.min(72, x),
+        vy: isFalling ? -(1.2 + Math.random() * 2.0) : -(0.4 + Math.random() * 0.7),
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 0.6 + Math.random() * 1.2,
+        radius: 2.1 + Math.random() * 0.7,
+        color: col,
+        fast: isFalling,
+      };
+    }
+
+    function buildLevel() {
+      balloons = [];
+      obstacles = [];
+      targets = [];
+      stuckArrows = [];
+      arrows = [];
+
+      if (targetMode === 'balloons') {
+        for (let i = 0; i < 4; i++) balloons.push(createBalloon());
+      } else if (targetMode === 'obstacles') {
+        const wallX = 32 + Math.random() * 16; // 32 -> 48m
+        const wallH = 14 + Math.random() * 14; // 14 -> 28m
+        obstacles.push({ x: wallX, y: 0, w: 3.2, h: wallH });
+        const targetX = wallX + 12 + Math.random() * 16;
+        const targetY = 6 + Math.random() * 18;
+        targets.push({ x: Math.min(72, targetX), y: targetY, r: 2.8 });
+      } else {
+        const wallX = 30 + Math.random() * 14;
+        const wallH = 12 + Math.random() * 12;
+        obstacles.push({ x: wallX, y: 0, w: 3.0, h: wallH });
+        targets.push({ x: Math.min(72, wallX + 16 + Math.random() * 10), y: 8 + Math.random() * 16, r: 2.7 });
+        for (let i = 0; i < 2; i++) balloons.push(createBalloon());
+      }
+      drawScene(0);
+    }
+
+    function nextLevel() {
+      buildLevel();
+      spawnFloatingText(getViewportTransform().w / 2, 54, 'Màn mới!', '#2dd4bf');
+    }
+
+    // --- Vẽ khung bắn cung, thước đo góc & gương ngắm quang học ---
+    function drawArcheryRig(vp) {
+      const ox = vp.toPxX(bowX0);
+      const oy = vp.toPxY(0);
+      const rad = (angleDeg * Math.PI) / 180;
+      const pullPx = 8 + dragPullRatio * 18;
+
+      ctx.save();
+      ctx.fillStyle = '#1e3a5f';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(ox - 16, oy - 6, 32, 12, 4); ctx.fill(); ctx.stroke();
+
+      // Thước đo góc 0° -> 90°
+      const arcR = 40;
+      ctx.strokeStyle = 'rgba(244, 185, 66, 0.45)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(ox, oy, arcR, -Math.PI / 2, 0); ctx.stroke();
+      for (let deg = 0; deg <= 90; deg += 15) {
+        const a = -(deg * Math.PI) / 180;
+        const inner = deg % 30 === 0 ? arcR - 6 : arcR - 3;
+        ctx.strokeStyle = deg === 45 ? '#2dd4bf' : 'rgba(226, 238, 247, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(ox + Math.cos(a) * inner, oy + Math.sin(a) * inner);
+        ctx.lineTo(ox + Math.cos(a) * (arcR + 2), oy + Math.sin(a) * (arcR + 2));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Cánh cung & dây cung
+      ctx.save();
+      ctx.translate(ox, oy); ctx.rotate(-rad);
+      const bend = dragPullRatio * 6;
+      const tipX = -4 - bend, tipY = 23 - bend * 0.25;
+      ctx.strokeStyle = '#e2eef7'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(tipX, -tipY); ctx.lineTo(-pullPx, 0); ctx.lineTo(tipX, tipY); ctx.stroke();
+      ctx.strokeStyle = '#f4b942'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tipX, -tipY); ctx.quadraticCurveTo(16, 0, tipX, tipY); ctx.stroke();
+
+      // Gương ngắm quang học (Reticle)
+      ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(8, -7); ctx.lineTo(24, -7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(24, -7, 4.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.arc(24, -7, 1.4, 0, Math.PI * 2); ctx.fill();
+
+      // Mũi tên sẵn sàng
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-pullPx, 0); ctx.lineTo(-pullPx + 30, 0); ctx.stroke();
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath(); ctx.moveTo(-pullPx + 35, 0); ctx.lineTo(-pullPx + 27, -4); ctx.lineTo(-pullPx + 27, 4); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Nhãn góc & Power được giới hạn trong khung
+      const pct = Math.round(dragPullRatio * 100);
+      const txt = `${angleDeg.toFixed(0)}° • ${pct}%`;
+      ctx.save();
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      const tw = ctx.measureText(txt).width + 10;
+      const bx = clamp(ox - 10, 6, vp.w - tw - 6);
+      const by = clamp(oy - 66, 26, vp.h - 24);
+      ctx.fillStyle = 'rgba(19, 41, 66, 0.9)';
+      ctx.strokeStyle = isDraggingBow ? '#f4b942' : 'rgba(56, 189, 248, 0.45)';
+      ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isDraggingBow ? '#f4b942' : '#2dd4bf';
+      ctx.fillText(txt, bx + 5, by + 12.5);
+      ctx.restore();
+
+      // Tia ngắm parabol ngắn
+      if (showAimGuide) {
+        const { vx0, vy0 } = getTheoretical();
+        ctx.save();
+        for (let i = 1; i <= 14; i++) {
+          const tt = i * 0.13;
+          const ax = bowX0 + vx0 * tt + 0.5 * windAccel * tt * tt;
+          const ay = vy0 * tt - 0.5 * g * tt * tt;
+          if (ay < 0) break;
+          ctx.globalAlpha = Math.max(0.12, 0.85 - i * 0.055);
+          ctx.fillStyle = isDraggingBow ? '#f4b942' : '#2dd4bf';
+          ctx.beginPath();
+          ctx.arc(vp.toPxX(ax), vp.toPxY(ay), Math.max(2, 3.8 - i * 0.16), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // --- Vẽ toàn bộ Scene ---
+    function drawScene(dt = 0) {
+      const vp = getViewportTransform();
+      ctx.save();
+      if (screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        screenShake = Math.max(0, screenShake - dt * 28);
+      }
+
+      ctx.clearRect(-20, -20, vp.w + 40, vp.h + 40);
+      drawAxes(vp);
+
+      if (currentTab === 'sim') {
+        const ox = vp.toPxX(0);
+        const oy = vp.toPxY(h0);
+        const rad = (angleDeg * Math.PI) / 180;
+
+        // Bục nâng nếu h0 > 0
+        if (h0 > 0.1) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.fillRect(ox - 10, oy, 20, vp.toPxY(0) - oy);
+          ctx.strokeRect(ox - 10, oy, 20, vp.toPxY(0) - oy);
+          ctx.restore();
+        }
+
+        // Quỹ đạo đã lưu
+        savedTrajectories.forEach((trace) => {
+          if (trace.points.length < 2) return;
+          ctx.save();
+          ctx.strokeStyle = trace.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          trace.points.forEach((pt, idx) => {
+            const px = vp.toPxX(pt.x), py = vp.toPxY(pt.y);
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke(); ctx.restore();
+        });
+
+        // Đường dự đoán
+        if (!isRunning && simTime === 0) {
+          const { T, vx0, vy0 } = getTheoretical();
+          ctx.save();
+          ctx.strokeStyle = 'rgba(244, 185, 66, 0.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const tt = (T * i) / 40;
+            const px = vp.toPxX(vx0 * tt), py = vp.toPxY(h0 + vy0 * tt - 0.5 * g * tt * tt);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.restore();
+        }
+
+        // Quỹ đạo hiện tại
+        if (currentTrajectory.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#f4b942'; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          currentTrajectory.forEach((pt, idx) => {
+            const px = vp.toPxX(pt.x), py = vp.toPxY(pt.y);
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke(); ctx.restore();
+        }
+
+        // Bệ phóng
+        ctx.save();
+        ctx.translate(ox, oy); ctx.rotate(-rad);
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#e2eef7'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(-6, -5, 26, 10, 4); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // Vật phóng & nhãn toạ độ clamp trong khung
+        const px = vp.toPxX(projX);
+        const py = vp.toPxY(Math.max(0, projY));
+        ctx.save();
+        ctx.fillStyle = '#f4b942'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(244, 185, 66, 0.8)'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const coordText = `(${projX.toFixed(1)}, ${Math.max(0, projY).toFixed(1)})`;
+        ctx.save();
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(coordText).width + 10;
+        const cx = clamp(px + 10, 6, vp.w - tw - 6);
+        const cy = clamp(py - 24, 24, vp.h - 24);
+        ctx.fillStyle = 'rgba(19, 41, 66, 0.88)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.beginPath(); ctx.roundRect(cx, cy, tw, 17, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2eef7'; ctx.fillText(coordText, cx + 5, cy + 12);
+        ctx.restore();
+
+        if (chkShowVectors.checked) {
+          const vs = 1.9;
+          drawArrowVec(px, py, px + projVx * vs, py, '#38bdf8', 'vₓ', 2, vp.w, vp.h);
+          drawArrowVec(px, py, px, py - projVy * vs, '#f4b942', 'vᵧ', 2, vp.w, vp.h);
+          drawArrowVec(px, py, px + projVx * vs, py - projVy * vs, '#2dd4bf', 'v', 2.6, vp.w, vp.h);
+        }
+      } else {
+        // === TAB 2 ===
+        // 1. Chướng ngại vật tường chắn
+        obstacles.forEach((ob) => {
+          const x = vp.toPxX(ob.x);
+          const yTop = vp.toPxY(ob.y + ob.h);
+          const widthPx = ob.w * vp.scale;
+          const heightPx = ob.h * vp.scale;
+
+          ctx.save();
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = '#f4b942';
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(x, yTop, widthPx, heightPx);
+          ctx.strokeRect(x, yTop, widthPx, heightPx);
+
+          // Sọc cảnh báo vàng - đen
+          ctx.fillStyle = '#f4b942';
+          ctx.fillRect(x, yTop, widthPx, 5);
+          ctx.strokeStyle = 'rgba(226, 238, 247, 0.2)';
+          ctx.lineWidth = 1;
+          for (let hy = yTop + 14; hy < yTop + heightPx; hy += 12) {
+            ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(x + widthPx, hy); ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 2. Bia tâm mục tiêu sau tường
+        targets.forEach((t) => {
+          const tx = vp.toPxX(t.x), ty = vp.toPxY(t.y);
+          const r = Math.max(14, t.r * vp.scale);
+          ctx.save();
+          const rings = [
+            { f: 1.0, c: '#ef4444' },
+            { f: 0.75, c: '#f8fafc' },
+            { f: 0.5, c: '#ef4444' },
+            { f: 0.25, c: '#f4b942' },
+          ];
+          rings.forEach((rg) => {
+            ctx.fillStyle = rg.c;
+            ctx.beginPath(); ctx.arc(tx, ty, r * rg.f, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.strokeStyle = '#132942'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        });
+
+        // 3. Bóng bay 3D
+        balloons.forEach((b) => {
+          const bx = vp.toPxX(b.x), by = vp.toPxY(b.y);
+          const rPx = Math.max(12, b.radius * vp.scale);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226, 238, 247, 0.5)'; ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(bx, by + rPx);
+          ctx.quadraticCurveTo(bx + Math.sin(b.swayPhase) * 7, by + rPx + 12, bx - Math.sin(b.swayPhase) * 4, by + rPx + 24);
+          ctx.stroke();
+
+          const grad = ctx.createRadialGradient(bx - rPx * 0.3, by - rPx * 0.3, rPx * 0.1, bx, by, rPx);
+          grad.addColorStop(0, b.color.light);
+          grad.addColorStop(0.55, b.color.mid);
+          grad.addColorStop(1, b.color.dark);
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(bx, by, rPx * 0.88, rPx * 1.04, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+
+        // 4. Mũi tên cắm lại trên tường
+        stuckArrows.forEach((sa) => {
+          const px = vp.toPxX(sa.x), py = vp.toPxY(sa.y);
+          ctx.save();
+          ctx.translate(px, py); ctx.rotate(-sa.ang);
+          ctx.strokeStyle = 'rgba(226, 238, 247, 0.7)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(2, 0); ctx.stroke();
+          ctx.restore();
+        });
+
+        // 5. Khung bắn cung
+        drawArcheryRig(vp);
+
+        // 6. Mũi tên đang bay
+        arrows.forEach((a) => {
+          if (a.trail.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.45)'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            a.trail.forEach((pt, idx) => {
+              const px = vp.toPxX(pt.x), py = vp.toPxY(pt.y);
+              if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke(); ctx.restore();
+          }
+          const px = vp.toPxX(a.x), py = vp.toPxY(a.y);
+          const ang = Math.atan2(a.vy, a.vx);
+          ctx.save();
+          ctx.translate(px, py); ctx.rotate(-ang);
+          ctx.strokeStyle = '#e2eef7'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(8, 0); ctx.stroke();
+          ctx.fillStyle = '#2dd4bf';
+          ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(3, -4); ctx.lineTo(3, 4); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // Hạt nổ
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 240 * dt;
+        p.life -= dt * 1.3;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Chữ nổi
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 34 * dt; ft.life -= dt * 1.1;
+        if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = 'bold 13px "Inter", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#0c1a28'; ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawGraph() {
+      const w = graphCanvas.parentElement.clientWidth;
+      const h = graphCanvas.parentElement.clientHeight;
+      gCtx.clearRect(0, 0, w, h);
+      const padL = 30, padR = 10, padT = 10, padB = 18;
+      const { T, vy0 } = getTheoretical();
+      const maxT = Math.max(1, T);
+      const maxVy = Math.max(5, Math.abs(vy0) * 1.2);
+      const toX = (t) => padL + (t / maxT) * (w - padL - padR);
+      const toY = (vy) => h / 2 - (vy / maxVy) * ((h - padT - padB) / 2);
+
+      gCtx.strokeStyle = 'rgba(226, 238, 247, 0.35)'; gCtx.lineWidth = 1;
+      gCtx.beginPath(); gCtx.moveTo(padL, h / 2); gCtx.lineTo(w - padR, h / 2); gCtx.stroke();
+      gCtx.beginPath(); gCtx.moveTo(padL, padT); gCtx.lineTo(padL, h - padB); gCtx.stroke();
+
+      gCtx.strokeStyle = 'rgba(244, 185, 66, 0.25)'; gCtx.setLineDash([3, 3]);
+      gCtx.beginPath(); gCtx.moveTo(toX(0), toY(vy0)); gCtx.lineTo(toX(T), toY(vy0 - g * T)); gCtx.stroke();
+      gCtx.setLineDash([]);
+
+      if (vyHistory.length > 1) {
+        gCtx.strokeStyle = '#f4b942'; gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        vyHistory.forEach((pt, idx) => {
+          const x = toX(pt.t), y = toY(pt.vy);
+          if (idx === 0) gCtx.moveTo(x, y); else gCtx.lineTo(x, y);
+        });
+        gCtx.stroke();
+      }
+      gCtx.fillStyle = 'rgba(148, 184, 218, 0.8)'; gCtx.font = '9px "JetBrains Mono", monospace';
+      gCtx.fillText(`${maxVy.toFixed(0)}`, 2, padT + 6);
+      gCtx.fillText('0', 12, h / 2 + 3);
+      gCtx.fillText(`${maxT.toFixed(1)}s`, w - 26, h - 4);
+    }
+
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (currentTab === 'sim') {
+        if (isRunning && !isPaused) {
+          simTime += dt;
+          const { vx0, vy0, Hmax, L } = getTheoretical();
+          projX = vx0 * simTime;
+          projY = h0 + vy0 * simTime - 0.5 * g * simTime * simTime;
+          projVx = vx0;
+          projVy = vy0 - g * simTime;
+          currentTrajectory.push({ x: projX, y: Math.max(0, projY) });
+          vyHistory.push({ t: simTime, vy: projVy });
+
+          if (projY <= 0 && simTime > 0.05) {
+            projY = 0; isRunning = false;
+            saveCurrentTrajectory();
+            setStatus('● Hoàn thành', 'text-teal-300 border-teal-400/40');
+            recordHistory(Hmax, L, 'Hoàn tất');
+          }
+        }
+        updateReadouts();
+        drawScene(dt);
+        drawGraph();
+        if (isRunning) animFrameId = requestAnimationFrame(animate);
+        else animFrameId = null;
+      } else {
+        if (!isPaused && !isGameOver) {
+          const vp = getViewportTransform();
+          for (let i = balloons.length - 1; i >= 0; i--) {
+            const b = balloons[i];
+            b.swayPhase += dt * 2.0;
+            b.x = b.baseX + Math.sin(b.swayPhase) * b.swayAmp;
+            b.y += b.vy * dt;
+            if (b.y < 3) balloons[i] = createBalloon();
+          }
+
+          for (let i = arrows.length - 1; i >= 0; i--) {
+            const a = arrows[i];
+            a.vx += windAccel * dt;
+            a.vy -= g * dt;
+            a.x += a.vx * dt;
+            a.y += a.vy * dt;
+            a.trail.push({ x: a.x, y: a.y });
+            if (a.trail.length > 20) a.trail.shift();
+
+            // 1. Va chạm chướng ngại vật
+            let blocked = false;
+            for (const ob of obstacles) {
+              if (a.x >= ob.x && a.x <= ob.x + ob.w && a.y >= ob.y && a.y <= ob.y + ob.h) {
+                blocked = true;
+                stuckArrows.push({ x: a.x, y: a.y, ang: Math.atan2(a.vy, a.vx) });
+                if (stuckArrows.length > 10) stuckArrows.shift();
+                const px = vp.toPxX(a.x), py = vp.toPxY(a.y);
+                spawnExplosion(px, py, ['#f4b942', '#fb923c', '#ffffff'], 16);
+                spawnFloatingText(px, py - 10, 'BỊ CHẮN!', '#fb7185');
+                playBlockSound();
+                combo = 0; screenShake = 5;
+                addRecentShot(a.v0, a.angle, false, 0, 'Bị chắn');
+                arrows.splice(i, 1);
+                break;
+              }
+            }
+            if (blocked) continue;
+
+            // 2. Trúng bia tâm sau tường
+            let hitTarget = false;
+            for (let j = targets.length - 1; j >= 0; j--) {
+              const t = targets[j];
+              if (Math.hypot(a.x - t.x, a.y - t.y) <= t.r + 1.0) {
+                hitTarget = true;
+                hits++; combo++;
+                const gained = 200 * combo;
+                score += gained;
+                if (score > highScore) { highScore = score; localStorage.setItem('museumArcheryHighScore', String(highScore)); }
+                const px = vp.toPxX(t.x), py = vp.toPxY(t.y);
+                spawnExplosion(px, py, ['#f4b942', '#2dd4bf', '#ffffff'], 34);
+                spawnFloatingText(px, py - 14, `VƯỢT TƯỜNG! +${gained}`, '#f4b942');
+                playPopSound(combo + 1); screenShake = 9;
+                addRecentShot(a.v0, a.angle, true, gained, 'Trúng bia');
+                recordHistory(0, 0, `Trúng bia +${gained}`);
+                arrows.splice(i, 1);
+                buildLevel();
+                break;
+              }
+            }
+            if (hitTarget) continue;
+
+            // 3. Trúng bóng bay
+            let hitBalloon = false;
+            for (let j = balloons.length - 1; j >= 0; j--) {
+              const b = balloons[j];
+              if (Math.hypot(a.x - b.x, a.y - b.y) <= b.radius + 1.0) {
+                hitBalloon = true;
+                hits++; combo++;
+                const gained = (100 + (b.fast ? 25 : 0)) * combo;
+                score += gained;
+                if (score > highScore) { highScore = score; localStorage.setItem('museumArcheryHighScore', String(highScore)); }
+                const px = vp.toPxX(b.x), py = vp.toPxY(b.y);
+                spawnExplosion(px, py, [b.color.light, b.color.mid, '#f4b942', '#fff']);
+                spawnFloatingText(px, py - 12, combo > 1 ? `+${gained} x${combo}!` : `+${gained}`, '#2dd4bf');
+                playPopSound(combo); screenShake = 6;
+                addRecentShot(a.v0, a.angle, true, gained, 'Trúng bóng');
+                recordHistory(0, 0, `Trúng bóng +${gained}`);
+                balloons[j] = createBalloon();
+                arrows.splice(i, 1);
+                break;
+              }
+            }
+            if (hitBalloon) continue;
+
+            if (a.y <= 0 || a.x > 88) {
+              combo = 0; playMissSound();
+              addRecentShot(a.v0, a.angle, false, 0, 'Trượt');
+              arrows.splice(i, 1);
+              if (gameMode === 'challenge' && shotsFired >= maxChallengeArrows && arrows.length === 0) {
+                endGame('Bạn đã dùng hết 15 mũi tên!');
+              }
+            }
+          }
+        }
+        updateReadouts();
+        drawScene(dt);
+        animFrameId = requestAnimationFrame(animate);
+      }
+    }
+
+    // --- Kéo cung trực tiếp ---
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    function updateBowFromPointer(px, py) {
+      const vp = getViewportTransform();
+      const ox = vp.toPxX(bowX0), oy = vp.toPxY(0);
+      let dx = ox - px, dy = py - oy;
+      if (dx < 8) { dx = Math.max(12, px - ox); dy = Math.max(8, oy - py); }
+      const ang = clamp((Math.atan2(dy, dx) * 180) / Math.PI, 5, 85);
+      const ratio = clamp((Math.hypot(dx, dy) - 15) / 140, 0, 1);
+      angleDeg = Math.round(ang);
+      v0 = +(5 + ratio * 45).toFixed(1);
+      sliderAngle.value = angleDeg;
+      sliderV0.value = v0;
+      updateReadouts();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (currentTab !== 'game' || isGameOver) return;
+      ensureAudio();
+      isDraggingBow = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPointerPos(e);
+      updateBowFromPointer(p.x, p.y);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (currentTab !== 'game' || !isDraggingBow) return;
+      const p = getPointerPos(e);
+      updateBowFromPointer(p.x, p.y);
+    });
+    canvas.addEventListener('pointerup', () => {
+      if (currentTab !== 'game' || !isDraggingBow) return;
+      isDraggingBow = false;
+      fireArrow();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && currentTab === 'game' && !isGameOver) {
+        e.preventDefault(); fireArrow();
+      }
+    });
+
+    function fireArrow() {
+      if (isGameOver) return;
+      if (gameMode === 'challenge' && shotsFired >= maxChallengeArrows) return;
+      const { vx0, vy0 } = getTheoretical();
+      shotsFired++;
+      arrows.push({
+        x: bowX0, y: 0.4, vx: vx0, vy: vy0,
+        v0, angle: angleDeg, trail: [{ x: bowX0, y: 0.4 }]
+      });
+      playShootSound();
+      updateReadouts();
+    }
+
+    function startSimulation() {
+      if (currentTab === 'game') { fireArrow(); return; }
+      if (isRunning && isPaused) {
+        isPaused = false; lastTimestamp = 0;
+        setStatus('● Đang bay...', 'text-[#f4b942] border-amber-400/40');
+        if (!animFrameId) animFrameId = requestAnimationFrame(animate);
+        return;
+      }
+      if (currentTrajectory.length > 1) saveCurrentTrajectory();
+      simTime = 0; projX = 0; projY = h0;
+      const { vx0, vy0 } = getTheoretical();
+      projVx = vx0; projVy = vy0;
+      currentTrajectory = [{ x: 0, y: h0 }];
+      vyHistory = [{ t: 0, vy: vy0 }];
+      isRunning = true; isPaused = false; lastTimestamp = 0;
+      setStatus('● Đang bay...', 'text-[#f4b942] border-amber-400/40');
+      if (!animFrameId) animFrameId = requestAnimationFrame(animate);
+    }
+
+    function pauseSimulation() {
+      if (currentTab === 'sim' && !isRunning) return;
+      isPaused = !isPaused;
+      setStatus(isPaused ? '● Tạm dừng' : '● Đang chạy', isPaused ? 'text-amber-300 border-amber-400/40' : 'text-teal-300 border-teal-400/40');
+      if (!isPaused && !animFrameId) { lastTimestamp = 0; animFrameId = requestAnimationFrame(animate); }
+    }
+
+    function resetSimulation() {
+      if (currentTab === 'game') { restartGame(); return; }
+      isRunning = false; isPaused = false; simTime = 0;
+      projX = 0; projY = h0;
+      const { vx0, vy0 } = getTheoretical();
+      projVx = vx0; projVy = vy0;
+      currentTrajectory = []; vyHistory = [];
+      setStatus('● Sẵn sàng', 'text-sky-200 border-sky-400/30');
+      updateReadouts(); drawScene(0); drawGraph();
+    }
+
+    function setTargetMode(mode) {
+      targetMode = mode;
+      const b = document.getElementById('targetModeBalloons');
+      const o = document.getElementById('targetModeObstacles');
+      const m = document.getElementById('targetModeMixed');
+      const desc = document.getElementById('targetModeDesc');
+      const offCls = 'px-1.5 py-1.5 rounded-lg text-[10px] font-bold border transition bg-[#132942]/70 border-sky-400/25 text-slate-300 hover:text-white truncate';
+      const onCls = 'px-1.5 py-1.5 rounded-lg text-[10px] font-bold border transition bg-teal-500/25 border-teal-400 text-teal-200 truncate';
+      b.className = mode === 'balloons' ? onCls : offCls;
+      o.className = mode === 'obstacles' ? onCls : offCls;
+      m.className = mode === 'mixed' ? onCls : offCls;
+      desc.textContent = mode === 'balloons'
+        ? 'Bắn trúng các quả bóng bay 3D ngẫu nhiên đang rơi chậm & lắc lư.'
+        : mode === 'obstacles'
+          ? 'Tìm vị trí x₀, tốc độ v₀ và góc α để bắn vượt tường chắn trúng bia!'
+          : 'Kết hợp cả bóng bay rơi tự do và bia tâm sau chướng ngại vật.';
+      buildLevel();
+    }
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      document.getElementById('modePracticeBtn').className = mode === 'practice'
+        ? 'px-1.5 py-1 rounded-lg text-[10px] font-bold border transition bg-sky-500/25 border-sky-400 text-sky-200 truncate'
+        : 'px-1.5 py-1 rounded-lg text-[10px] font-bold border transition bg-[#132942]/70 border-sky-400/25 text-slate-300 truncate';
+      document.getElementById('modeChallengeBtn').className = mode === 'challenge'
+        ? 'px-1.5 py-1 rounded-lg text-[10px] font-bold border transition bg-amber-500/25 border-[#f4b942] text-[#f4b942] truncate'
+        : 'px-1.5 py-1 rounded-lg text-[10px] font-bold border transition bg-[#132942]/70 border-sky-400/25 text-slate-300 truncate';
+      document.getElementById('gameModeBadge').textContent = mode === 'practice' ? 'LUYỆN TẬP' : 'THỬ THÁCH';
+      document.getElementById('challengeTimerBadge').classList.toggle('hidden', mode !== 'challenge');
+      restartGame();
+    }
+
+    function restartGame() {
+      score = 0; combo = 0; hits = 0; shotsFired = 0; timeLeft = 60; isGameOver = false;
+      recentShots = []; renderRecentShots();
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.remove('flex');
+      document.getElementById('hudTimer').textContent = timeLeft;
+      if (timerInterval) clearInterval(timerInterval);
+      if (gameMode === 'challenge' && currentTab === 'game') {
+        timerInterval = setInterval(() => {
+          if (isPaused || isGameOver) return;
+          timeLeft--;
+          document.getElementById('hudTimer').textContent = timeLeft;
+          if (timeLeft <= 0) endGame('Hết thời gian 60 giây!');
+        }, 1000);
+      }
+      buildLevel(); updateReadouts();
+    }
+
+    function endGame(reason) {
+      isGameOver = true;
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('gameOverReason').textContent = reason;
+      document.getElementById('goScore').textContent = score;
+      document.getElementById('goHighScore').textContent = highScore;
+      document.getElementById('goHits').textContent = `${hits} / ${shotsFired}`;
+      document.getElementById('goAcc').textContent = `${shotsFired > 0 ? Math.round((hits / shotsFired) * 100) : 0}%`;
+      const ov = document.getElementById('gameOverOverlay');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnToggleSound').textContent = soundEnabled ? '🔊 Âm: Bật' : '🔇 Âm: Tắt';
+    }
+    function toggleAimGuide() {
+      showAimGuide = !showAimGuide;
+      document.getElementById('btnToggleGuide').textContent = showAimGuide ? '◎ Tia ngắm: Bật' : '◎ Tia ngắm: Tắt';
+    }
+    function toggleWind() {
+      windEnabled = !windEnabled;
+      windAccel = windEnabled ? +((-2.5 + Math.random() * 5).toFixed(1)) : 0;
+      const lbl = document.getElementById('windStatusLbl');
+      const hud = document.getElementById('windHudText');
+      if (windEnabled) {
+        const dir = windAccel >= 0 ? '→' : '←';
+        lbl.textContent = `${dir} ${Math.abs(windAccel)}`;
+        lbl.className = 'font-mono text-[#f4b942] shrink-0';
+        hud.textContent = `${dir} ${Math.abs(windAccel)} m/s²`;
+      } else {
+        lbl.textContent = 'TẮT';
+        lbl.className = 'font-mono text-slate-400 shrink-0';
+        hud.textContent = '0.0 m/s²';
+      }
+    }
+
+    function addRecentShot(vVal, aVal, isHit, pts, note) {
+      recentShots.unshift({ v: vVal.toFixed(1), a: aVal.toFixed(0), isHit, pts, note });
+      if (recentShots.length > 12) recentShots.pop();
+      renderRecentShots();
+    }
+    function renderRecentShots() {
+      const box = document.getElementById('recentShotsList');
+      if (recentShots.length === 0) {
+        box.innerHTML = '<div class="text-center text-slate-400 font-sans py-3 text-[10.5px]">Chưa có phát bắn nào.</div>';
+        return;
+      }
+      box.innerHTML = recentShots.map((s) => `
+        <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg bg-[#132942]/70 border ${s.isHit ? 'border-emerald-400/30' : 'border-rose-400/20'}">
+          <span class="text-slate-300 truncate">v₀=${s.v} α=${s.a}°</span>
+          <span class="${s.isHit ? 'text-emerald-300 font-bold' : 'text-rose-300'} shrink-0">${s.isHit ? `+${s.pts}` : s.note}</span>
+        </div>`).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      const isSim = tab === 'sim';
+
+      document.getElementById('tabBtnSim').className = isSim
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap';
+      document.getElementById('tabBtnGame').className = !isSim
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap';
+
+      document.getElementById('leftSimPanel').classList.toggle('hidden', !isSim);
+      document.getElementById('leftSimPanel').classList.toggle('flex', isSim);
+      document.getElementById('leftGamePanel').classList.toggle('hidden', isSim);
+      document.getElementById('leftGamePanel').classList.toggle('flex', !isSim);
+
+      document.getElementById('rightSimPanel').classList.toggle('hidden', !isSim);
+      document.getElementById('rightSimPanel').classList.toggle('flex', isSim);
+      document.getElementById('rightGamePanel').classList.toggle('hidden', isSim);
+      document.getElementById('rightGamePanel').classList.toggle('flex', !isSim);
+
+      document.getElementById('simQuickTools').classList.toggle('hidden', !isSim);
+      document.getElementById('simQuickTools').classList.toggle('flex', isSim);
+      document.getElementById('gameQuickTools').classList.toggle('hidden', isSim);
+      document.getElementById('gameQuickTools').classList.toggle('flex', !isSim);
+
+      document.getElementById('vectorLegend').classList.toggle('hidden', !isSim);
+      document.getElementById('windHud').classList.toggle('hidden', isSim);
+      document.getElementById('windHud').classList.toggle('flex', !isSim);
+
+      document.getElementById('ctrlH0').classList.toggle('hidden', !isSim);
+      document.getElementById('ctrlH0').classList.toggle('flex', isSim);
+      document.getElementById('ctrlBowX0').classList.toggle('hidden', isSim);
+      document.getElementById('ctrlBowX0').classList.toggle('flex', !isSim);
+
+      document.getElementById('btnStart').innerHTML = isSim ? '▶ BẮT ĐẦU' : '🏹 BẮN TÊN';
+      document.getElementById('headerExpName').textContent = isSim ? 'Chuyển động ném xiên' : 'Trò chơi bắn cung';
+      canvas.classList.toggle('game-cursor', !isSim);
+
+      if (isSim) {
+        isRunning = false; isPaused = false; simTime = 0;
+        currentTrajectory = []; vyHistory = [];
+        setStatus('● Sẵn sàng', 'text-sky-200 border-sky-400/30');
+        updateReadouts(); resizeCanvases();
+      } else {
+        isPaused = false;
+        setStatus('● Kéo cung để bắn!', 'text-[#f4b942] border-amber-400/40');
+        restartGame(); resizeCanvases();
+        lastTimestamp = 0; animFrameId = requestAnimationFrame(animate);
+      }
+    }
+
+    function saveCurrentTrajectory() {
+      if (currentTrajectory.length < 3) return;
+      savedTrajectories.push({ points: [...currentTrajectory], color: tracePalette[savedTrajectories.length % tracePalette.length] });
+      if (savedTrajectories.length > 6) savedTrajectories.shift();
+    }
+    function clearTrajectories() { savedTrajectories = []; currentTrajectory = []; drawScene(0); }
+
+    function recordHistory(Hmax, L, resultText) {
+      shotHistory.unshift({
+        id: shotHistory.length + 1,
+        mode: currentTab === 'sim' ? 'Ném xiên' : 'Bắn cung',
+        v0: v0.toFixed(1), angle: angleDeg.toFixed(0),
+        extra: currentTab === 'sim' ? `h₀=${h0.toFixed(1)}` : `x₀=${bowX0.toFixed(0)}`,
+        Hmax: Hmax.toFixed(2), L: L.toFixed(2), result: resultText,
+      });
+      renderHistoryTable();
+    }
+    function renderHistoryTable() {
+      const tbody = document.getElementById('reportTableBody');
+      if (shotHistory.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400 font-sans">Chưa có dữ liệu.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = shotHistory.map((r) => `
+        <tr class="hover:bg-white/5">
+          <td class="py-1.5 px-2 text-sky-300">${r.id}</td>
+          <td class="py-1.5 px-2 font-sans">${r.mode}</td>
+          <td class="py-1.5 px-2">${r.v0}</td>
+          <td class="py-1.5 px-2">${r.angle}°</td>
+          <td class="py-1.5 px-2">${r.extra}</td>
+          <td class="py-1.5 px-2 text-teal-300">${r.Hmax}</td>
+          <td class="py-1.5 px-2 text-[#f4b942]">${r.L}</td>
+          <td class="py-1.5 px-2 font-sans font-semibold">${r.result}</td>
+        </tr>`).join('');
+    }
+    function clearHistory() { shotHistory = []; renderHistoryTable(); }
+
+    function setStatus(text, extraClass) {
+      statusBadge.textContent = text;
+      statusBadge.className = `px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-[#132942]/85 border backdrop-blur truncate ${extraClass}`;
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    sliderV0.addEventListener('input', () => { v0 = parseFloat(sliderV0.value); updateReadouts(); if (currentTab === 'sim' && !isRunning) { drawScene(0); drawGraph(); } });
+    sliderAngle.addEventListener('input', () => { angleDeg = parseFloat(sliderAngle.value); updateReadouts(); if (currentTab === 'sim' && !isRunning) { drawScene(0); drawGraph(); } });
+    sliderH0.addEventListener('input', () => { h0 = parseFloat(sliderH0.value); updateReadouts(); if (currentTab === 'sim' && !isRunning) { drawScene(0); drawGraph(); } });
+    sliderBowX0.addEventListener('input', () => { bowX0 = parseFloat(sliderBowX0.value); updateReadouts(); if (currentTab === 'game') drawScene(0); });
+    chkShowVectors.addEventListener('change', () => drawScene(0));
+
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('load', () => { updateReadouts(); resizeCanvases(); });
+  </script>
+</body>
+</html>

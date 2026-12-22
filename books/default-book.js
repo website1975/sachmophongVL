@@ -299,38 +299,32 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "chuong4-06",
         "chapterId": "chuong4",
-        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
-        "src": "chuong4/6_phanunghatnha.html"
+        "title": "Mô phỏng Phản ứng Phân hạch & Lò Phản ứng Hạt nhân - Vật lí 12",
+        "src": "chuong4/6_lophanungphanhach.html"
       },
       {
         "id": "chuong4-07",
         "chapterId": "chuong4",
-        "title": "Mô phỏng Phản ứng Phân hạch & Lò Phản ứng Hạt nhân - Vật lí 12",
-        "src": "chuong4/7_lophanungphanhach.html"
+        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
+        "src": "chuong4/7_phanunghatnha.html"
       },
       {
         "id": "chuong4-08",
         "chapterId": "chuong4",
-        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
-        "src": "chuong4/8_phanunghatnha.html"
+        "title": "Buồng sương nghiên cứu phóng xạ - Vật lí 12",
+        "src": "chuong4/8_buongsuong.html"
       },
       {
         "id": "chuong4-09",
         "chapterId": "chuong4",
-        "title": "Buồng sương nghiên cứu phóng xạ - Vật lí 12",
-        "src": "chuong4/9_buongsuong.html"
+        "title": "Mô phỏng Vật lí 12 - Tính chất & Quy luật phóng xạ",
+        "src": "chuong4/9_tiaphongxa.html"
       },
       {
         "id": "chuong4-10",
         "chapterId": "chuong4",
-        "title": "Mô phỏng Vật lí 12 - Tính chất & Quy luật phóng xạ",
-        "src": "chuong4/10_tiaphongxa.html"
-      },
-      {
-        "id": "chuong4-11",
-        "chapterId": "chuong4",
         "title": "Mô phỏng Nguyên lý Nhà máy Điện Hạt nhân - Vật lí 12",
-        "src": "chuong4/11_nhamayhatnhan.html"
+        "src": "chuong4/10_nhamayhatnhan.html"
       }
     ]
   },
@@ -338,8 +332,8 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 10 bài mô phỏng / trang HTML",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
+    "subtitle": "Thư mục vatly10 • 11 bài mô phỏng / trang HTML",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -402,17 +396,23 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p008",
         "chapterId": "book-vatly10-ch1",
-        "title": "Mô phỏng Vật lí 10: Chuyển động Ném ngang & Rơi tự do",
+        "title": "Chuyển động Ném ngang & Rơi tự do",
         "src": "vatly10/chuong2/8_nemngang.html"
       },
       {
         "id": "book-vatly10-p009",
-        "chapterId": "book-vatly10-ch2",
-        "title": "Động Lực Học - Định Luật II Newton",
-        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+        "chapterId": "book-vatly10-ch1",
+        "title": "Chuyển động ném xiên & Bắn cung",
+        "src": "vatly10/chuong2/9_nemxien.html"
       },
       {
         "id": "book-vatly10-p010",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Chương 3: Động Lực Học - Định Luật II Newton",
+        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+      },
+      {
+        "id": "book-vatly10-p011",
         "chapterId": "book-vatly10-ch2",
         "title": "Đặc điểm của lực ma sát trượt",
         "src": "vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html"
