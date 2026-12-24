@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng 3D: Khảo sát Quán tính phụ thuộc Khối lượng</title>
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0b1120;
+            color: #f8fafc;
+        }
+        .font-mono-digital {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .header-slant {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header 2 tầng cố định: Bảo tàng Vật lí -->
+<header class="fixed top-0 left-0 right-0 z-20 select-none shadow-2xl border-b border-slate-700/80">
+    <div class="relative flex items-stretch h-11 bg-[#e2eaf3] overflow-hidden">
+        <div class="header-slant flex items-center pl-16 sm:pl-20 pr-10 sm:pr-14 bg-gradient-to-r from-[#1d4ed8] via-[#0284c7] to-[#2dd4bf] w-[72%] sm:w-[68%] h-full">
+            <span class="text-white font-bold uppercase tracking-wide text-xs sm:text-sm md:text-base truncate drop-shadow">
+                QUÁN TÍNH &amp; KHỐI LƯỢNG
+            </span>
+        </div>
+        <div class="flex-1 flex items-center justify-end pr-3 sm:pr-5">
+            <span class="text-[#0f172a] font-bold uppercase tracking-wider text-[10px] sm:text-xs text-right truncate">
+                VẬT LÍ 10 &bull; SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+    </div>
+    <div class="flex items-center justify-between h-7 pl-16 sm:pl-20 pr-3 sm:pr-5 bg-[#0f1c2e]/95 backdrop-blur-md">
+        <span class="text-slate-300 text-[10px] sm:text-[11px] truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10 &bull; Va chạm xuyên tâm &amp; đo tầm bay xa L
+        </span>
+        <span class="text-[#f59e0b] font-semibold text-[10px] sm:text-[11px] whitespace-nowrap ml-3">
+            m càng lớn &rarr; v càng bé
+        </span>
+    </div>
+    <div class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-12 sm:w-12 sm:h-14 drop-shadow-lg pointer-events-none">
+        <svg viewBox="0 0 64 74" class="w-full h-full">
+            <path d="M32 2 L60 12 L56 44 C53 58 43 66 32 71 C21 66 11 58 8 44 L4 12 Z"
+                  fill="#0b1f3a" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+            <text x="32" y="18" text-anchor="middle" fill="#2dd4bf" font-size="6.5" font-weight="700" font-family="Inter, sans-serif">BẢO TÀNG</text>
+            <g transform="translate(32 37)">
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(0)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(60)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(-60)"/>
+                <circle r="3.4" fill="#2dd4bf"/>
+            </g>
+            <text x="32" y="61" text-anchor="middle" fill="#f8fafc" font-size="7" font-weight="800" font-family="Inter, sans-serif">VẬT LÍ</text>
+        </svg>
+    </div>
+</header>
+
+<div id="canvas-container"></div>
+
+<!-- Bảng điều khiển nổi -->
+<div class="fixed top-[84px] left-3 w-[calc(100vw-1.5rem)] sm:w-80 md:w-[360px] max-h-[calc(100vh-96px)] overflow-y-auto no-scrollbar bg-slate-900/88 backdrop-blur-md border border-slate-600/50 rounded-2xl p-4 shadow-2xl z-10">
+    <div class="mb-3">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[10px] font-semibold mb-1">
+            THÍ NGHIỆM VẬT LÍ THPT &bull; ĐỊNH LUẬT I & II NEWTON
+        </div>
+        <h1 class="text-base font-bold text-white leading-tight">Quán tính phụ thuộc Khối lượng</h1>
+        <p class="text-[11px] text-slate-400 mt-0.5">Va chạm xuyên tâm trên máng nghiêng &amp; đo tầm bay xa L</p>
+    </div>
+
+    <!-- Chọn vật 2 bị va chạm -->
+    <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="btn-light" class="bg-sky-600 text-white border border-sky-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-sky-500">
+            Vật 2 nhẹ (Bi thủy tinh)<br><span id="lbl-m-light" class="font-normal text-[10px] opacity-90">m = 20 g</span>
+        </button>
+        <button id="btn-heavy" class="bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700">
+            Vật 2 nặng (Bi thép)<br><span id="lbl-m-heavy" class="font-normal text-[10px] opacity-80">m = 75 g</span>
+        </button>
+    </div>
+
+    <!-- Thông số thí nghiệm -->
+    <div class="space-y-2.5 mb-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Khối lượng vật 1 (bi thép lớn M)</span>
+                <span id="m1-val" class="text-amber-400 font-semibold">160 g</span>
+            </div>
+            <input id="m1-slider" type="range" min="120" max="220" step="10" value="160" class="w-full cursor-pointer">
+        </div>
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span id="m2-slider-label" class="text-sky-300 font-medium">Khối lượng bi thủy tinh (m)</span>
+                <span id="m2-val" class="text-sky-400 font-semibold">20 g</span>
+            </div>
+            <input id="m2-slider" type="range" min="10" max="150" step="5" value="20" class="w-full cursor-pointer">
+        </div>
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Độ cao vạch thả trên máng (h)</span>
+                <span id="h-val" class="text-emerald-400 font-semibold">0.35 m</span>
+            </div>
+            <input id="h-slider" type="range" min="0.20" max="0.50" step="0.05" value="0.35" class="w-full cursor-pointer">
+        </div>
+        <div class="flex justify-between items-center pt-1 border-t border-slate-800/80 text-[11px] text-slate-400">
+            <span>Độ cao bàn (H = 0.85 m)</span>
+            <span class="text-sky-300 font-mono-digital">t<sub>rơi</sub> = 0.416 s</span>
+        </div>
+    </div>
+
+    <!-- Nút điều khiển -->
+    <div class="flex gap-2 mb-3">
+        <button id="btn-drop" class="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold py-2 px-2 rounded-xl text-xs shadow-lg transition active:scale-95">
+            Thả vật 1
+        </button>
+        <button id="btn-reset" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold py-2 px-3 rounded-xl text-xs transition active:scale-95">
+            Đặt lại bi
+        </button>
+        <button id="btn-clear" class="bg-slate-800 hover:bg-rose-900/60 border border-slate-600 text-slate-300 hover:text-rose-200 font-semibold py-2 px-3 rounded-xl text-xs transition active:scale-95">
+            Xóa vết
+        </button>
+    </div>
+
+    <!-- Bảng kết quả đo -->
+    <div class="bg-black/75 border border-slate-700 rounded-xl p-2.5 mb-3 shadow-inner">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider mb-1.5 flex justify-between">
+            <span>So sánh tầm bay xa &amp; vận tốc</span>
+            <span class="text-amber-400 font-mono-digital">v = L / t</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center font-mono-digital text-xs">
+            <div class="bg-sky-950/50 border border-sky-800/60 rounded-lg p-1.5">
+                <div id="res-label-1" class="text-[10px] text-sky-300 font-sans">Bi thủy tinh (20 g)</div>
+                <div id="res-l1" class="text-sm font-bold text-white">L<sub>1</sub> = -- m</div>
+                <div id="res-v1" class="text-[10px] text-sky-400">v<sub>1</sub> = -- m/s</div>
+            </div>
+            <div class="bg-rose-950/50 border border-rose-800/60 rounded-lg p-1.5">
+                <div id="res-label-2" class="text-[10px] text-rose-300 font-sans">Bi thép (75 g)</div>
+                <div id="res-l2" class="text-sm font-bold text-white">L<sub>2</sub> = -- m</div>
+                <div id="res-v2" class="text-[10px] text-rose-400">v<sub>2</sub> = -- m/s</div>
+            </div>
+        </div>
+        <!-- Bảng lịch sử các lần thả -->
+        <div class="mt-2 pt-2 border-t border-slate-800">
+            <div class="text-[10px] text-slate-400 mb-1 flex justify-between">
+                <span>Lịch sử các lần thả</span>
+                <span id="history-count" class="text-slate-500">0 lần đo</span>
+            </div>
+            <div id="history-list" class="max-h-24 overflow-y-auto no-scrollbar space-y-1 text-[10px] font-mono-digital">
+                <div class="text-slate-500 italic font-sans text-center py-1">Chưa có dữ liệu. Hãy bấm "Thả vật 1"!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giải thích kết luận -->
+    <div class="bg-slate-950/60 border-l-4 border-emerald-400 rounded-r-lg p-2.5 text-[11px] text-slate-300 leading-relaxed">
+        <strong>Kết luận:</strong> Thả bi thép lớn từ cùng 1 vạch trên máng, bi nhẹ thu vận tốc lớn hơn nên bay xa hơn (<span class="text-sky-300 font-semibold">L<sub>1</sub> &gt; L<sub>2</sub></span>). Khối lượng càng lớn thì <strong>quán tính càng lớn</strong> (càng khó thay đổi vận tốc).
+    </div>
+</div>
+
+<!-- Gợi ý camera -->
+<div class="hidden sm:block fixed bottom-3 right-4 bg-slate-900/80 backdrop-blur-sm border border-slate-700/60 text-slate-300 text-xs px-3.5 py-2 rounded-full pointer-events-none">
+    Chuột trái: Xoay 360° &bull; Cuộn: Zoom &bull; Chuột phải: Kéo
+</div>
+
+<script src="../../assets/vendor/three/three.min.js"></script>
+<script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+<script>
+    // ==========================================
+    // 1. KHỞI TẠO PHÒNG THÍ NGHIỆM 3D
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(1.5, 4.8, 12.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0.8, 1.8, 0);
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+
+    // Ánh sáng
+    scene.add(new THREE.AmbientLight(0xe2e8f0, 0.55));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight.position.set(6, 14, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.left = -12;
+    dirLight.shadow.camera.right = 14;
+    dirLight.shadow.camera.top = 10;
+    dirLight.shadow.camera.bottom = -8;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+    rimLight.position.set(-10, 6, -6);
+    scene.add(rimLight);
+
+    // Sàn phòng Lab
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(50, 40),
+        new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(36, 36, 0x1e293b, 0x172033);
+    grid.position.y = 0.005;
+    scene.add(grid);
+
+    // ==========================================
+    // 2. BÀN THÍ NGHIỆM, TỜ GIẤY A3, GIẤY THAN & DÂY DỌI
+    // ==========================================
+    const g = 9.81;
+    const SCALE = 4.0;          // 1 mét thực tế = 4 đơn vị 3D
+    const H_TABLE_REAL = 0.85;  // Độ cao mép bàn xuống sàn (m)
+    const TABLE_Y = H_TABLE_REAL * SCALE; // 3.4 đơn vị 3D
+    const EDGE_X = -1.2;        // Tọa độ X của mép bàn / điểm rời O
+
+    // Mặt bàn
+    const tableTop = new THREE.Mesh(
+        new THREE.BoxGeometry(6.8, 0.18, 3.8),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+    );
+    tableTop.position.set(EDGE_X - 3.4, TABLE_Y - 0.09, 0);
+    tableTop.receiveShadow = true;
+    tableTop.castShadow = true;
+    scene.add(tableTop);
+
+    // 4 chân bàn
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 });
+    [[EDGE_X - 0.4, -1.6], [EDGE_X - 6.4, -1.6], [EDGE_X - 0.4, 1.6], [EDGE_X - 6.4, 1.6]].forEach(([x, z]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, TABLE_Y - 0.18, 0.22), legMat);
+        leg.position.set(x, (TABLE_Y - 0.18) / 2, z);
+        leg.castShadow = true;
+        scene.add(leg);
+    });
+
+    // Dây dọi từ mép đầu ra máng thả xuống điểm O trên sàn
+    const plumbLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(EDGE_X, TABLE_Y + 0.15, 0),
+            new THREE.Vector3(EDGE_X, 0.15, 0)
+        ]),
+        new THREE.LineBasicMaterial({ color: 0xf8fafc })
+    );
+    scene.add(plumbLine);
+
+    const plumbBob = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.28, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 })
+    );
+    plumbBob.rotation.x = Math.PI;
+    plumbBob.position.set(EDGE_X, 0.18, 0);
+    scene.add(plumbBob);
+
+    // Texture tờ giấy trắng + vạch chia thước mét đo L
+    function createPaperTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, 1024, 256);
+
+        // Vạch chia cm/dm tính từ gốc O (x=64)
+        ctx.strokeStyle = '#334155';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px monospace';
+        for (let cm = 0; cm <= 160; cm += 5) {
+            const px = 64 + (cm / 160) * 920;
+            const isMajor = cm % 20 === 0;
+            ctx.lineWidth = isMajor ? 3 : 1.5;
+            ctx.beginPath();
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, isMajor ? 38 : 20);
+            ctx.moveTo(px, 256);
+            ctx.lineTo(px, isMajor ? 218 : 236);
+            ctx.stroke();
+            if (isMajor) {
+                ctx.fillText(cm === 0 ? 'O' : (cm / 100).toFixed(1) + 'm', px - 12, 62);
+            }
+        }
+        // Đường trục giữa phương bay
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(64, 128);
+        ctx.lineTo(990, 128);
+        ctx.stroke();
+        return new THREE.CanvasTexture(c);
+    }
+
+    const paperMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.2, 1.8),
+        new THREE.MeshStandardMaterial({ map: createPaperTexture(), roughness: 0.9 })
+    );
+    paperMesh.rotation.x = -Math.PI / 2;
+    paperMesh.position.set(EDGE_X + 3.15, 0.015, 0);
+    paperMesh.receiveShadow = true;
+    scene.add(paperMesh);
+
+    // Tờ giấy than (carbon) bán trong suốt phủ phía trên một phần giấy trắng
+    const carbonMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.6, 1.25),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.32, roughness: 0.85 })
+    );
+    carbonMesh.rotation.x = -Math.PI / 2;
+    carbonMesh.position.set(EDGE_X + 3.35, 0.02, 0);
+    scene.add(carbonMesh);
+
+    // ==========================================
+    // 3. MÁNG NGHIÊNG CÓ ĐOẠN DẪN NGANG (RÃNH CHỮ V)
+    // ==========================================
+    const trackMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.35 });
+
+    // Đoạn dẫn ngang sát mép bàn
+    const horizLen = 1.6;
+    const horizTrack = new THREE.Mesh(new THREE.BoxGeometry(horizLen, 0.08, 0.56), trackMat);
+    horizTrack.position.set(EDGE_X - horizLen / 2, TABLE_Y + 0.04, 0);
+    horizTrack.castShadow = true;
+    scene.add(horizTrack);
+
+    // 2 thành rãnh ngang
+    [-0.25, 0.25].forEach(z => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(horizLen, 0.14, 0.06), railMat);
+        rail.position.set(EDGE_X - horizLen / 2, TABLE_Y + 0.11, z);
+        scene.add(rail);
+    });
+
+    // Đoạn máng nghiêng
+    const rampAngle = 0.52; // ~30 độ
+    const rampLen = 4.6;
+    const rampGroup = new THREE.Group();
+    rampGroup.position.set(EDGE_X - horizLen, TABLE_Y + 0.04, 0);
+    rampGroup.rotation.z = -rampAngle;
+
+    const rampBase = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.08, 0.56), trackMat);
+    rampBase.position.set(-rampLen / 2, 0, 0);
+    rampBase.castShadow = true;
+    rampGroup.add(rampBase);
+
+    [-0.25, 0.25].forEach(z => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.14, 0.06), railMat);
+        rail.position.set(-rampLen / 2, 0.07, z);
+        rampGroup.add(rail);
+    });
+    scene.add(rampGroup);
+
+    // Trụ đỡ máng nghiêng
+    const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.1, 1.85, 16),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 })
+    );
+    pillar.position.set(EDGE_X - horizLen - 3.0, TABLE_Y + 0.9, 0);
+    pillar.castShadow = true;
+    scene.add(pillar);
+
+    // Vạch đánh dấu vị trí thả cố định trên máng
+    const startMarker = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.2, 0.64),
+        new THREE.MeshBasicMaterial({ color: 0x10b981 })
+    );
+    rampGroup.add(startMarker);
+
+    // ==========================================
+    // 4. VẬT 1 (BI THÉP LỚN) & VẬT 2 (BI NHẸ / BI NẶNG)
+    // ==========================================
+    const R1 = 0.19; // Bi thép lớn
+    const R2 = 0.14; // Hai bi 2 cùng đường kính
+
+    const ball1 = new THREE.Mesh(
+        new THREE.SphereGeometry(R1, 32, 32),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 })
+    );
+    ball1.castShadow = true;
+    scene.add(ball1);
+
+    const ball2LightMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88, roughness: 0.1, metalness: 0.1 });
+    const ball2HeavyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.9, roughness: 0.2 });
+
+    const ball2 = new THREE.Mesh(new THREE.SphereGeometry(R2, 32, 32), ball2LightMat);
+    ball2.castShadow = true;
+    scene.add(ball2);
+
+    // Nhóm chứa vết chấm trên giấy & đường quỹ đạo
+    const marksGroup = new THREE.Group();
+    scene.add(marksGroup);
+    let trailPoints = [];
+    const trailGeo = new THREE.BufferGeometry();
+    const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 }));
+    scene.add(trailLine);
+
+    // ==========================================
+    // 5. LOGIC VẬT LÝ (LĂN XUỐNG -> VA CHẠM ĐÀN HỒI -> NÉM NGANG)
+    // ==========================================
+    let targetType = 'light'; // 'light' | 'heavy'
+    let M1 = 0.16; // kg
+    let hDrop = 0.35; // m
+    let mLight = 0.020; // kg (có thể thay đổi)
+    let mHeavy = 0.075; // kg (có thể thay đổi)
+    const tFall = Math.sqrt((2 * H_TABLE_REAL) / g); // ~0.416s
+
+    // Trạng thái chuyển động: 'idle' | 'rolling_ramp' | 'rolling_horiz' | 'projectile' | 'done'
+    let phase = 'idle';
+    let sRamp = 0; // khoảng cách từ đầu đoạn ngang lên máng nghiêng
+    let v1 = 0, v2 = 0;
+    let b1x = 0, b2x = 0, b2y = 0, b2vy = 0;
+
+    function updateStartMarker() {
+        const sDist = (hDrop * SCALE) / Math.sin(rampAngle);
+        startMarker.position.set(-sDist, 0.12, 0);
+    }
+
+    function resetBalls() {
+        phase = 'idle';
+        const sDist = (hDrop * SCALE) / Math.sin(rampAngle);
+        sRamp = sDist;
+        v1 = 0; v2 = 0;
+        b2vy = 0;
+
+        // Đặt bi 1 tại vạch thả
+        ball1.position.set(
+            (EDGE_X - horizLen) - sDist * Math.cos(rampAngle),
+            (TABLE_Y + 0.08 + R1) + sDist * Math.sin(rampAngle),
+            0
+        );
+
+        // Đặt bi 2 ngay sát mép đầu ra đoạn ngang
+        b2x = EDGE_X - R2;
+        b2y = TABLE_Y + 0.08 + R2;
+        ball2.position.set(b2x, b2y, 0);
+        ball2.material = targetType === 'light' ? ball2LightMat : ball2HeavyMat;
+
+        trailPoints = [];
+        trailGeo.setFromPoints([]);
+        trailLine.material.color.setHex(targetType === 'light' ? 0x38bdf8 : 0xf43f5e);
+        updateStartMarker();
+    }
+
+    function addImpactMark(xPos, colorHex) {
+        const dot = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.08, 0.015, 20),
+            new THREE.MeshBasicMaterial({ color: colorHex })
+        );
+        dot.position.set(xPos, 0.028, (Math.random() - 0.5) * 0.08);
+        marksGroup.add(dot);
+    }
+
+    // Sự kiện UI
+    const btnLight = document.getElementById('btn-light');
+    const btnHeavy = document.getElementById('btn-heavy');
+    const m2Slider = document.getElementById('m2-slider');
+    const m2SliderLabel = document.getElementById('m2-slider-label');
+    const m2Val = document.getElementById('m2-val');
+    const historyList = document.getElementById('history-list');
+    const historyCount = document.getElementById('history-count');
+    let trialHistory = [];
+
+    function renderHistory() {
+        historyCount.textContent = `${trialHistory.length} lần đo`;
+        if (trialHistory.length === 0) {
+            historyList.innerHTML = '<div class="text-slate-500 italic font-sans text-center py-1">Chưa có dữ liệu. Hãy bấm "Thả vật 1"!</div>';
+            return;
+        }
+        historyList.innerHTML = trialHistory.map((item, idx) => `
+            <div class="flex justify-between items-center px-2 py-1 rounded bg-slate-900/80 border ${item.type === 'light' ? 'border-sky-800/50 text-sky-300' : 'border-rose-800/50 text-rose-300'}">
+                <span class="font-sans">#${idx + 1} ${item.name}</span>
+                <span>m=${item.m}g</span>
+                <span>L=${item.L}m</span>
+                <span class="font-bold text-white">v=${item.v}m/s</span>
+            </div>
+        `).reverse().join('');
+    }
+
+    function syncM2UI() {
+        const isLight = targetType === 'light';
+        // Giới hạn khối lượng thực tế cho từng loại vật liệu (Cách 2)
+        if (isLight) {
+            m2Slider.min = 10;
+            m2Slider.max = 35;
+        } else {
+            m2Slider.min = 60;
+            m2Slider.max = 120;
+        }
+        const currentGrams = Math.round((isLight ? mLight : mHeavy) * 1000);
+        m2Slider.value = currentGrams;
+        m2Val.textContent = currentGrams + ' g';
+        m2Val.className = isLight ? 'text-sky-400 font-semibold' : 'text-rose-400 font-semibold';
+        m2SliderLabel.textContent = isLight ? 'Bi thủy tinh (10–35 g)' : 'Bi thép (60–120 g)';
+        m2SliderLabel.className = isLight ? 'text-sky-300 font-medium' : 'text-rose-300 font-medium';
+        document.getElementById('lbl-m-light').textContent = `m = ${Math.round(mLight * 1000)} g`;
+        document.getElementById('lbl-m-heavy').textContent = `m = ${Math.round(mHeavy * 1000)} g`;
+        document.getElementById('res-label-1').textContent = `Bi thủy tinh (${Math.round(mLight * 1000)} g)`;
+        document.getElementById('res-label-2').textContent = `Bi thép (${Math.round(mHeavy * 1000)} g)`;
+    }
+
+    btnLight.addEventListener('click', () => {
+        targetType = 'light';
+        btnLight.className = 'bg-sky-600 text-white border border-sky-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-sky-500';
+        btnHeavy.className = 'bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700';
+        syncM2UI();
+        resetBalls();
+    });
+
+    btnHeavy.addEventListener('click', () => {
+        targetType = 'heavy';
+        btnHeavy.className = 'bg-rose-600 text-white border border-rose-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-rose-500';
+        btnLight.className = 'bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700';
+        syncM2UI();
+        resetBalls();
+    });
+
+    document.getElementById('m1-slider').addEventListener('input', e => {
+        M1 = parseInt(e.target.value) / 1000;
+        document.getElementById('m1-val').textContent = e.target.value + ' g';
+        resetBalls();
+    });
+
+    m2Slider.addEventListener('input', e => {
+        const valGrams = parseInt(e.target.value);
+        if (targetType === 'light') {
+            mLight = valGrams / 1000;
+        } else {
+            mHeavy = valGrams / 1000;
+        }
+        syncM2UI();
+        resetBalls();
+    });
+
+    document.getElementById('h-slider').addEventListener('input', e => {
+        hDrop = parseFloat(e.target.value);
+        document.getElementById('h-val').textContent = hDrop.toFixed(2) + ' m';
+        resetBalls();
+    });
+
+    document.getElementById('btn-drop').addEventListener('click', () => {
+        resetBalls();
+        phase = 'rolling_ramp';
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', resetBalls);
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+        while (marksGroup.children.length) marksGroup.remove(marksGroup.children[0]);
+        document.getElementById('res-l1').innerHTML = 'L<sub>1</sub> = -- m';
+        document.getElementById('res-v1').innerHTML = 'v<sub>1</sub> = -- m/s';
+        document.getElementById('res-l2').innerHTML = 'L<sub>2</sub> = -- m';
+        document.getElementById('res-v2').innerHTML = 'v<sub>2</sub> = -- m/s';
+        trialHistory = [];
+        renderHistory();
+    });
+
+    // ==========================================
+    // 6. VÒNG LẶP ANIMATION
+    // ==========================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.04);
+
+        if (phase === 'rolling_ramp') {
+            // Bảo toàn cơ năng có kể mô-men quán tính bi đặc (5/7)
+            const a = (5 / 7) * g * Math.sin(rampAngle) * SCALE;
+            v1 += a * dt;
+            sRamp -= v1 * dt;
+
+            if (sRamp <= 0) {
+                sRamp = 0;
+                phase = 'rolling_horiz';
+                b1x = EDGE_X - horizLen;
+            }
+            ball1.position.set(
+                (EDGE_X - horizLen) - sRamp * Math.cos(rampAngle),
+                (TABLE_Y + 0.08 + R1) + sRamp * Math.sin(rampAngle),
+                0
+            );
+        } else if (phase === 'rolling_horiz') {
+            b1x += v1 * dt;
+            ball1.position.set(b1x, TABLE_Y + 0.08 + R1, 0);
+
+            // Kiểm tra va chạm xuyên tâm với vật 2
+            if (b1x + R1 >= b2x - R2) {
+                const m2 = targetType === 'light' ? mLight : mHeavy;
+                // Công thức va chạm đàn hồi xuyên tâm (v2_0 = 0)
+                const v1After = ((M1 - m2) / (M1 + m2)) * v1;
+                const v2After = ((2 * M1) / (M1 + m2)) * v1;
+                v1 = v1After;
+                v2 = v2After;
+                phase = 'projectile';
+            }
+        } else if (phase === 'projectile') {
+            // Bi 1 lăn chậm lại ở mép bàn
+            b1x = Math.min(EDGE_X - R1, b1x + v1 * 0.25 * dt);
+            ball1.position.x = b1x;
+
+            // Bi 2 chuyển động ném ngang
+            b2x += v2 * dt;
+            b2vy -= g * SCALE * dt;
+            b2y += b2vy * dt;
+
+            trailPoints.push(new THREE.Vector3(b2x, b2y, 0));
+            trailGeo.setFromPoints(trailPoints);
+
+            if (b2y <= R2) {
+                b2y = R2;
+                phase = 'done';
+                const L_real = (b2x - EDGE_X) / SCALE;
+                const v_real = L_real / tFall;
+
+                if (targetType === 'light') {
+                    addImpactMark(b2x, 0x38bdf8);
+                    document.getElementById('res-l1').innerHTML = `L<sub>1</sub> = ${L_real.toFixed(2)} m`;
+                    document.getElementById('res-v1').innerHTML = `v<sub>1</sub> = ${v_real.toFixed(2)} m/s`;
+                    trialHistory.push({ type: 'light', name: 'Thủy tinh', m: Math.round(mLight * 1000), L: L_real.toFixed(2), v: v_real.toFixed(2) });
+                } else {
+                    addImpactMark(b2x, 0xf43f5e);
+                    document.getElementById('res-l2').innerHTML = `L<sub>2</sub> = ${L_real.toFixed(2)} m`;
+                    document.getElementById('res-v2').innerHTML = `v<sub>2</sub> = ${v_real.toFixed(2)} m/s`;
+                    trialHistory.push({ type: 'heavy', name: 'Thép', m: Math.round(mHeavy * 1000), L: L_real.toFixed(2), v: v_real.toFixed(2) });
+                }
+                renderHistory();
+            }
+            ball2.position.set(b2x, b2y, 0);
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    resetBalls();
+    syncM2UI();
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>

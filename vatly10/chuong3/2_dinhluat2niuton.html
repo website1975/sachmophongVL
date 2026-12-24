@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng Thí Nghiệm 3D: Định luật II Newton (Hệ thống Đệm khí thực tế)</title>
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0b1120;
+            color: #f8fafc;
+        }
+        .font-mono-digital {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .header-slant {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header 2 tầng cố định: Bảo tàng Vật lí -->
+<header class="fixed top-0 left-0 right-0 z-20 select-none shadow-2xl border-b border-slate-700/80">
+    <div class="relative flex items-stretch h-11 bg-[#e2eaf3] overflow-hidden">
+        <div class="header-slant flex items-center pl-16 sm:pl-20 pr-10 sm:pr-14 bg-gradient-to-r from-[#1d4ed8] via-[#0284c7] to-[#2dd4bf] w-[72%] sm:w-[68%] h-full">
+            <span class="text-white font-bold uppercase tracking-wide text-xs sm:text-sm md:text-base truncate drop-shadow">
+                ĐỊNH LUẬT II NEWTON
+            </span>
+        </div>
+        <div class="flex-1 flex items-center justify-end pr-3 sm:pr-5">
+            <span class="text-[#0f172a] font-bold uppercase tracking-wider text-[10px] sm:text-xs text-right truncate">
+                VẬT LÍ 10 &bull; SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+    </div>
+    <div class="flex items-center justify-between h-7 pl-16 sm:pl-20 pr-3 sm:pr-5 bg-[#0f1c2e]/95 backdrop-blur-md">
+        <span class="text-slate-300 text-[10px] sm:text-[11px] truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10 &bull; Hệ thống đệm khí (Air Track)
+        </span>
+        <span class="text-[#f59e0b] font-semibold text-[10px] sm:text-[11px] whitespace-nowrap ml-3">
+            a = F / M<sub>hệ</sub>
+        </span>
+    </div>
+    <div class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-12 sm:w-12 sm:h-14 drop-shadow-lg pointer-events-none">
+        <svg viewBox="0 0 64 74" class="w-full h-full">
+            <path d="M32 2 L60 12 L56 44 C53 58 43 66 32 71 C21 66 11 58 8 44 L4 12 Z"
+                  fill="#0b1f3a" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+            <text x="32" y="18" text-anchor="middle" fill="#2dd4bf" font-size="6.5" font-weight="700" font-family="Inter, sans-serif">BẢO TÀNG</text>
+            <g transform="translate(32 37)">
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(0)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(60)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(-60)"/>
+                <circle r="3.4" fill="#2dd4bf"/>
+            </g>
+            <text x="32" y="61" text-anchor="middle" fill="#f8fafc" font-size="7" font-weight="800" font-family="Inter, sans-serif">VẬT LÍ</text>
+        </svg>
+    </div>
+</header>
+
+<div id="canvas-container"></div>
+
+<!-- Bảng điều khiển nổi -->
+<div class="fixed top-[84px] left-3 w-[calc(100vw-1.5rem)] sm:w-80 md:w-[355px] max-h-[calc(100vh-96px)] overflow-y-auto no-scrollbar bg-slate-900/88 backdrop-blur-md border border-slate-600/50 rounded-2xl p-4 shadow-2xl z-10">
+    <div class="mb-3">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-semibold mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            HỆ THỐNG ĐỆM KHÍ CHUYÊN NGHIỆP (AIR TRACK)
+        </div>
+        <h1 class="text-base font-bold text-white leading-tight">Thí nghiệm Định luật II Newton</h1>
+    </div>
+
+    <!-- Chọn lượt đo kiểm chứng -->
+    <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="mode-aF" class="bg-sky-600 text-white border border-sky-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-sky-500">
+            1. Khảo sát a ~ F<br><span class="font-normal text-[10px] opacity-90">Giữ M<sub>hệ</sub> không đổi</span>
+        </button>
+        <button id="mode-am" class="bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700">
+            2. Khảo sát a ~ 1/M<br><span class="font-normal text-[10px] opacity-80">Giữ F kéo không đổi</span>
+        </button>
+    </div>
+
+    <!-- Điều chỉnh thiết bị -->
+    <div class="space-y-2.5 mb-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+        <div id="ctrl-aF">
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Chuyển gia trọng sang móc treo</span>
+                <span id="transfer-val" class="text-amber-400 font-semibold">1 quả (0.05 kg)</span>
+            </div>
+            <input id="transfer-slider" type="range" min="1" max="5" step="1" value="1" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>M<sub>hệ</sub> = 0.70 kg (cố định)</span>
+                <span id="f-display-1" class="text-sky-400">F = 0.49 N</span>
+            </div>
+        </div>
+
+        <div id="ctrl-am" class="hidden">
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Thêm gia trọng lên xe (0.1 kg/quả)</span>
+                <span id="addmass-val" class="text-emerald-400 font-semibold">+0 quả (0.0 kg)</span>
+            </div>
+            <input id="addmass-slider" type="range" min="0" max="5" step="1" value="0" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>F = 0.98 N (cố định)</span>
+                <span id="m-display-2" class="text-sky-400">M<sub>hệ</sub> = 0.50 kg</span>
+            </div>
+        </div>
+
+        <div class="pt-1 border-t border-slate-800/80">
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Ma sát máng (&mu;)</span>
+                <span id="friction-val" class="text-emerald-400 font-semibold">0.00 (Bơm khí BẬT)</span>
+            </div>
+            <input id="friction-slider" type="range" min="0" max="0.06" step="0.01" value="0" class="w-full cursor-pointer">
+        </div>
+    </div>
+
+    <!-- Nút điều khiển -->
+    <div class="flex gap-2 mb-3">
+        <button id="btn-start" class="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold py-2 px-2 rounded-xl text-xs shadow-lg transition active:scale-95">
+            Thả xe
+        </button>
+        <button id="btn-record" class="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2 px-2 rounded-xl text-xs transition active:scale-95" disabled>
+            Ghi đồ thị
+        </button>
+        <button id="btn-reset" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold py-2 px-3 rounded-xl text-xs transition active:scale-95">
+            Đặt lại
+        </button>
+    </div>
+
+    <!-- Đồng hồ đo thời gian hiện số -->
+    <div class="bg-black/80 border border-slate-700 rounded-xl p-2.5 mb-3 shadow-inner">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider mb-1.5 flex justify-between">
+            <span>Bộ đếm thời gian hiện số</span>
+            <span class="text-emerald-400 font-mono-digital">s = 0.600 m</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center font-mono-digital">
+            <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-800">
+                <div class="text-[9px] text-slate-400 font-sans">t<sub>A→B</sub> (s)</div>
+                <div id="dig-t" class="text-sm font-bold text-red-400">0.000</div>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-800">
+                <div class="text-[9px] text-slate-400 font-sans">a<sub>TN</sub> (m/s²)</div>
+                <div id="dig-a" class="text-sm font-bold text-amber-400">0.00</div>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-800">
+                <div class="text-[9px] text-slate-400 font-sans">F / M<sub>hệ</sub></div>
+                <div id="dig-theo" class="text-sm font-bold text-sky-400">0.70</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Đồ thị trực tiếp -->
+    <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5">
+        <div class="flex justify-between items-center mb-1">
+            <span id="chart-title" class="text-[11px] font-semibold text-sky-300">Đồ thị a(F)</span>
+            <button id="btn-clear-chart" class="text-[10px] text-slate-400 hover:text-rose-400 underline">Xóa điểm</button>
+        </div>
+        <svg id="chart-svg" viewBox="0 0 280 115" class="w-full h-28 bg-slate-900/60 rounded-lg border border-slate-800/80"></svg>
+    </div>
+</div>
+
+<!-- Gợi ý camera -->
+<div class="hidden sm:block fixed bottom-3 right-4 bg-slate-900/80 backdrop-blur-sm border border-slate-700/60 text-slate-300 text-xs px-3.5 py-2 rounded-full pointer-events-none">
+    Chuột trái: Xoay 360° &bull; Cuộn: Zoom &bull; Chuột phải: Kéo
+</div>
+
+<script src="../../assets/vendor/three/three.min.js"></script>
+<script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+<script>
+    // ==========================================
+    // 1. KHÔNG GIAN PHÒNG THÍ NGHIỆM 3D
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111827);
+    scene.fog = new THREE.FogExp2(0x111827, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(1.8, 6.2, 13.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0.4, 3.0, 0);
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+
+    // Ánh sáng phòng Lab
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.45));
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.45);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+    keyLight.position.set(6, 16, 10);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.left = -12;
+    keyLight.shadow.camera.right = 12;
+    keyLight.shadow.camera.top = 10;
+    keyLight.shadow.camera.bottom = -8;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.35);
+    fillLight.position.set(-10, 8, -8);
+    scene.add(fillLight);
+
+    // Sàn phòng Lab
+    const labFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, 60),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1 })
+    );
+    labFloor.rotation.x = -Math.PI / 2;
+    labFloor.receiveShadow = true;
+    scene.add(labFloor);
+
+    const grid = new THREE.GridHelper(40, 40, 0x1e293b, 0x162032);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // Texture thước đo milimet trên thân máng trượt
+    function createRulerTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px monospace';
+        for (let i = 0; i <= 100; i++) {
+            const x = (i / 100) * (c.width - 20) + 10;
+            const h = (i % 10 === 0) ? 26 : (i % 5 === 0 ? 18 : 10);
+            ctx.fillRect(x, 0, i % 10 === 0 ? 2.5 : 1.2, h);
+            if (i % 10 === 0) {
+                ctx.fillText(String(i), x - 8, 48);
+            }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 8;
+        return tex;
+    }
+
+    // Texture màn hình đồng hồ 3D
+    function createTimerScreenTexture(text = '0.000 s') {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 96;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, 256, 96);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, 248, 88);
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 46px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 50);
+        return new THREE.CanvasTexture(c);
+    }
+
+    // ==========================================
+    // 2. BÀN THÍ NGHIỆM CHUYÊN DỤNG
+    // ==========================================
+    const TABLE_Y = 2.6;
+    const TABLE_W = 12.6; // Thu gọn mép phải để ròng rọc & quả nặng thả tự do bên ngoài bàn
+    const TABLE_D = 5.2;
+
+    const tableTop = new THREE.Mesh(
+        new THREE.BoxGeometry(TABLE_W, 0.22, TABLE_D),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.15 })
+    );
+    tableTop.position.set(-0.75, TABLE_Y, 0);
+    tableTop.receiveShadow = true;
+    tableTop.castShadow = true;
+    scene.add(tableTop);
+
+    // Viền cao su quanh mặt bàn
+    const tableEdge = new THREE.Mesh(
+        new THREE.BoxGeometry(TABLE_W + 0.08, 0.16, TABLE_D + 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+    );
+    tableEdge.position.set(-0.75, TABLE_Y - 0.04, 0);
+    scene.add(tableEdge);
+
+    // Phần mặt bàn phụ bên phải tạo khe rãnh xuyên dây tại x ≈ 6.07
+    const slotSideTop = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.22, TABLE_D),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.15 })
+    );
+    slotSideTop.position.set(6.95, TABLE_Y, 0);
+    slotSideTop.receiveShadow = true;
+    slotSideTop.castShadow = true;
+    scene.add(slotSideTop);
+
+    // Hai dải cầu nối mép bàn trước & sau liên kết 2 phần mặt bàn thành khe rãnh khép kín
+    const bridgeGeo = new THREE.BoxGeometry(0.92, 0.22, 1.9);
+    const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.15 });
+    const bridgeFront = new THREE.Mesh(bridgeGeo, bridgeMat);
+    bridgeFront.position.set(6.0, TABLE_Y, 1.65);
+    bridgeFront.receiveShadow = true;
+    bridgeFront.castShadow = true;
+
+    const bridgeBack = new THREE.Mesh(bridgeGeo, bridgeMat);
+    bridgeBack.position.set(6.0, TABLE_Y, -1.65);
+    bridgeBack.receiveShadow = true;
+    bridgeBack.castShadow = true;
+    scene.add(bridgeFront, bridgeBack);
+
+    // Viền cao su liên kết mép ngoài trước & sau
+    const bridgeEdgeGeo = new THREE.BoxGeometry(0.96, 0.16, 0.08);
+    const bridgeEdgeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+    const bridgeEdgeFront = new THREE.Mesh(bridgeEdgeGeo, bridgeEdgeMat);
+    bridgeEdgeFront.position.set(6.0, TABLE_Y - 0.04, TABLE_D / 2 + 0.02);
+    const bridgeEdgeBack = new THREE.Mesh(bridgeEdgeGeo, bridgeEdgeMat);
+    bridgeEdgeBack.position.set(6.0, TABLE_Y - 0.04, -TABLE_D / 2 - 0.02);
+    scene.add(bridgeEdgeFront, bridgeEdgeBack);
+
+    // Viền bảo vệ kim loại cho khe xuyên dây
+    const slotTrimGeo = new THREE.BoxGeometry(0.08, 0.24, 1.4);
+    const slotTrimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.3 });
+    const slotTrimL = new THREE.Mesh(slotTrimGeo, slotTrimMat);
+    slotTrimL.position.set(5.58, TABLE_Y, 0);
+    const slotTrimR = new THREE.Mesh(slotTrimGeo, slotTrimMat);
+    slotTrimR.position.set(6.42, TABLE_Y, 0);
+    scene.add(slotTrimL, slotTrimR);
+
+    // 4 chân thép hộp của bàn (chân phải đỡ cả phần bàn phụ sau khe)
+    const legSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
+    [[-6.4, -2.1], [7.0, -2.1], [-6.4, 2.1], [7.0, 2.1]].forEach(([x, z]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, TABLE_Y, 0.26), legSteelMat);
+        leg.position.set(x, TABLE_Y / 2, z);
+        leg.castShadow = true;
+        scene.add(leg);
+    });
+
+    // ==========================================
+    // 3. MÁNG TRƯỢT ĐỆM KHÍ (AIR TRACK) & BƠM KHÍ
+    // ==========================================
+    const TRACK_BASE_Y = TABLE_Y + 0.11;
+    const TRACK_TOP_Y = TRACK_BASE_Y + 0.92;
+    const TRACK_LEN = 11.4;
+    const aluMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.82, roughness: 0.24 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 });
+
+    // 2 Chân đế chữ T cân bằng có ốc vặn cao su
+    [-4.8, 3.8].forEach(x => {
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.26, 2.0), darkMetalMat);
+        foot.position.set(x, TRACK_BASE_Y + 0.13, 0);
+        foot.castShadow = true;
+        scene.add(foot);
+
+        [-0.82, 0.82].forEach(z => {
+            const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.9 }));
+            knob.position.set(x, TRACK_BASE_Y + 0.08, z);
+            scene.add(knob);
+        });
+    });
+
+    // Thân máng trượt hình khối tam giác nhôm chuẩn
+    const triShape = new THREE.Shape();
+    triShape.moveTo(0, 0.68);
+    triShape.lineTo(-0.56, 0);
+    triShape.lineTo(0.56, 0);
+    triShape.closePath();
+    const trackExtrude = new THREE.ExtrudeGeometry(triShape, { depth: TRACK_LEN, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+    const airTrack = new THREE.Mesh(trackExtrude, aluMat);
+    airTrack.rotation.y = Math.PI / 2;
+    airTrack.position.set(-5.9, TRACK_BASE_Y + 0.24, 0);
+    airTrack.castShadow = true;
+    airTrack.receiveShadow = true;
+    scene.add(airTrack);
+
+    // Dải thước đo milimet gắn mặt trước máng
+    const rulerMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(TRACK_LEN - 0.6, 0.28),
+        new THREE.MeshStandardMaterial({ map: createRulerTexture(), roughness: 0.4, metalness: 0.2 })
+    );
+    rulerMesh.position.set(-0.2, TRACK_BASE_Y + 0.46, 0.36);
+    rulerMesh.rotation.x = -0.68;
+    scene.add(rulerMesh);
+
+    // Máy bơm khí (Air Blower) ở đầu trái bàn
+    const blower = new THREE.Group();
+    const blowerBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 0.85, 1.15),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45, metalness: 0.2 })
+    );
+    blowerBox.position.y = 0.425;
+    blowerBox.castShadow = true;
+    blower.add(blowerBox);
+    const blowerVent = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 24), darkMetalMat);
+    blowerVent.rotation.z = Math.PI / 2;
+    blowerVent.position.set(0.6, 0.52, 0);
+    blower.add(blowerVent);
+    blower.position.set(-6.2, TRACK_BASE_Y, -1.65);
+    scene.add(blower);
+
+    // Ống dẫn khí mềm nối máy bơm vào máng trượt
+    const hoseCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-5.6, TRACK_BASE_Y + 0.52, -1.65),
+        new THREE.Vector3(-6.25, TRACK_BASE_Y + 0.58, -1.0),
+        new THREE.Vector3(-5.95, TRACK_BASE_Y + 0.55, 0)
+    ]);
+    const hoseMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(hoseCurve, 24, 0.13, 12, false),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 })
+    );
+    hoseMesh.castShadow = true;
+    scene.add(hoseMesh);
+
+    // Ròng rọc gắn ở đầu phải máng
+    const PULLEY_X = 5.75;
+    const PULLEY_Y = TRACK_TOP_Y + 0.42;
+    const pulleyBracket = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.24), darkMetalMat);
+    pulleyBracket.position.set(PULLEY_X - 0.18, PULLEY_Y - 0.08, 0);
+    scene.add(pulleyBracket);
+
+    const pulleyWheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.12, 32),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 })
+    );
+    pulleyWheel.rotation.x = Math.PI / 2;
+    pulleyWheel.position.set(PULLEY_X, PULLEY_Y, 0);
+    pulleyWheel.castShadow = true;
+    scene.add(pulleyWheel);
+
+    // ==========================================
+    // 4. ĐỒNG HỒ ĐO THỜI GIAN 3D & 2 CỔNG QUANG ĐIỆN
+    // ==========================================
+    const timerBox = new THREE.Group();
+    const timerChassis = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 0.78, 1.15),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.3 })
+    );
+    timerChassis.position.y = 0.39;
+    timerChassis.castShadow = true;
+    timerBox.add(timerChassis);
+
+    let timerScreenTex = createTimerScreenTexture('0.000 s');
+    const timerScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.45, 0.48),
+        new THREE.MeshBasicMaterial({ map: timerScreenTex })
+    );
+    timerScreen.position.set(0, 0.44, 0.585);
+    timerBox.add(timerScreen);
+    // Đặt đồng hồ ra mặt trước bàn để người đo quan sát trực tiếp
+    timerBox.position.set(-1.5, TRACK_BASE_Y, 1.75);
+    scene.add(timerBox);
+
+    const GATE_A_X = -3.8;
+    const GATE_B_X = 2.2;
+    const DIST_REAL = 0.60;
+    const SCALE_M_TO_WORLD = (GATE_B_X - GATE_A_X) / DIST_REAL;
+
+    function createPhotogate(xPos, ledColor) {
+        const g = new THREE.Group();
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.35, 0.16), darkMetalMat);
+        postL.position.set(0, 0.675, -0.78);
+        const postR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.35, 0.16), darkMetalMat);
+        postR.position.set(0, 0.675, 0.78);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 1.72), darkMetalMat);
+        topBar.position.set(0, 1.35, 0);
+
+        const led = new THREE.Mesh(
+            new THREE.SphereGeometry(0.065, 16, 16),
+            new THREE.MeshBasicMaterial({ color: ledColor })
+        );
+        led.position.set(0, 1.46, 0.62);
+
+        const beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.015, 0.015, 1.45, 8),
+            new THREE.MeshBasicMaterial({ color: ledColor, transparent: true, opacity: 0.7 })
+        );
+        beam.rotation.x = Math.PI / 2;
+        beam.position.set(0, 0.92, 0);
+
+        g.add(postL, postR, topBar, led, beam);
+        g.position.set(xPos, TRACK_BASE_Y + 0.24, 0);
+        scene.add(g);
+
+        // Dây cáp tín hiệu nối từ cổng quang điện vòng gọn về đồng hồ ở mặt trước bàn
+        const cableCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(xPos, TRACK_BASE_Y + 1.55, 0.78),
+            new THREE.Vector3(xPos, TRACK_BASE_Y + 0.35, 1.45),
+            new THREE.Vector3(-1.5 + (xPos < 0 ? -0.4 : 0.4), TRACK_BASE_Y + 0.35, 1.75)
+        ]);
+        const cable = new THREE.Mesh(
+            new THREE.TubeGeometry(cableCurve, 20, 0.025, 8, false),
+            new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.85 })
+        );
+        scene.add(cable);
+
+        return { beam, led };
+    }
+
+    const gateA = createPhotogate(GATE_A_X, 0x22c55e);
+    const gateB = createPhotogate(GATE_B_X, 0xef4444);
+
+    // ==========================================
+    // 5. XE TRƯỢT NHÔM (GLIDER), TẤM CHẮN SÁNG & GIA TRỌNG
+    // ==========================================
+    const CART_START_X = GATE_A_X;
+    const cartGroup = new THREE.Group();
+
+    const gliderMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.65, roughness: 0.25 });
+    const gliderBody = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.24, 0.88), gliderMat);
+    gliderBody.position.set(0, 0.12, 0);
+    gliderBody.castShadow = true;
+    cartGroup.add(gliderBody);
+
+    // Tấm chắn sáng màu vàng có lỗ chữ U chuẩn
+    const flagMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.56, 0.36),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.3, roughness: 0.4 })
+    );
+    flagMesh.position.set(0.62, 0.5, 0);
+    flagMesh.castShadow = true;
+    cartGroup.add(flagMesh);
+
+    const cartWeightsGroup = new THREE.Group();
+    cartWeightsGroup.position.set(-0.2, 0.24, 0);
+    cartGroup.add(cartWeightsGroup);
+
+    cartGroup.position.set(CART_START_X, TRACK_TOP_Y + 0.02, 0);
+    scene.add(cartGroup);
+
+    // Móc treo quả nặng
+    const hangerGroup = new THREE.Group();
+    const hangerStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.85, 12), darkMetalMat);
+    hangerStem.position.y = 0.425;
+    hangerGroup.add(hangerStem);
+    const hangerPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 24), darkMetalMat);
+    hangerGroup.add(hangerPlate);
+    const hangerWeightsGroup = new THREE.Group();
+    hangerGroup.add(hangerWeightsGroup);
+    scene.add(hangerGroup);
+
+    // Dây kéo
+    const stringGeo = new THREE.BufferGeometry();
+    const stringLine = new THREE.Line(stringGeo, new THREE.LineBasicMaterial({ color: 0xf8fafc }));
+    scene.add(stringLine);
+
+    // ==========================================
+    // 6. LOGIC VẬT LÝ & ĐỒ THỊ
+    // ==========================================
+    const g = 9.81;
+    let mode = 'aF';
+    let transferCount = 1;
+    let addMassCount = 0;
+    let mu = 0.0;
+
+    let mTotal = 0.70, mHang = 0.05, F_pull = mHang * g;
+    let a_theo = F_pull / mTotal, a_actual = a_theo;
+    let isRunning = false, finished = false;
+    let cartPosM = 0, cartV = 0, elapsedT = 0;
+
+    const dataPointsAF = [];
+    const dataPointsAM = [];
+
+    function updateTimer3D(text) {
+        const c = timerScreenTex.image;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, 256, 96);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, 248, 88);
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 46px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 50);
+        timerScreenTex.needsUpdate = true;
+    }
+
+    function rebuildWeightMeshes() {
+        while (cartWeightsGroup.children.length) cartWeightsGroup.remove(cartWeightsGroup.children[0]);
+        while (hangerWeightsGroup.children.length) hangerWeightsGroup.remove(hangerWeightsGroup.children[0]);
+
+        const wMatCart = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+        const wMatHang = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 });
+
+        if (mode === 'aF') {
+            const onCart = 6 - transferCount;
+            const onHang = transferCount;
+            for (let i = 0; i < onCart; i++) {
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.11, 20), wMatCart);
+                m.position.set(0, 0.055 + i * 0.115, 0);
+                m.castShadow = true;
+                cartWeightsGroup.add(m);
+            }
+            for (let i = 0; i < onHang; i++) {
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.11, 20), wMatHang);
+                m.position.set(0, 0.09 + i * 0.115, 0);
+                m.castShadow = true;
+                hangerWeightsGroup.add(m);
+            }
+            mHang = onHang * 0.05;
+            mTotal = 0.70;
+            F_pull = mHang * g;
+            document.getElementById('transfer-val').textContent = `${onHang} quả (${mHang.toFixed(2)} kg)`;
+            document.getElementById('f-display-1').textContent = `F = ${F_pull.toFixed(2)} N`;
+        } else {
+            mHang = 0.10;
+            mTotal = 0.40 + addMassCount * 0.10 + mHang;
+            F_pull = mHang * g;
+            for (let i = 0; i < addMassCount; i++) {
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.14, 20), new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.6 }));
+                m.position.set(0, 0.07 + i * 0.145, 0);
+                m.castShadow = true;
+                cartWeightsGroup.add(m);
+            }
+            for (let i = 0; i < 2; i++) {
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.11, 20), wMatHang);
+                m.position.set(0, 0.09 + i * 0.115, 0);
+                m.castShadow = true;
+                hangerWeightsGroup.add(m);
+            }
+            document.getElementById('addmass-val').textContent = `+${addMassCount} quả (${(addMassCount * 0.1).toFixed(1)} kg)`;
+            document.getElementById('m-display-2').textContent = `M_hệ = ${mTotal.toFixed(2)} kg`;
+        }
+
+        const fFriction = mu * (mTotal - mHang) * g;
+        a_theo = F_pull / mTotal;
+        a_actual = Math.max(0.05, (F_pull - fFriction) / mTotal);
+        document.getElementById('dig-theo').textContent = a_theo.toFixed(2);
+    }
+
+    function updatePositions() {
+        const cartX = CART_START_X + cartPosM * SCALE_M_TO_WORLD;
+        cartGroup.position.x = cartX;
+
+        // Quả nặng di chuyển thẳng đứng xuyên qua khe hở giữa 2 mặt bàn (x = 6.07) mà không bị lún vào bàn
+        const hangY = Math.max(0.22, (TRACK_BASE_Y - 0.15) - cartPosM * 0.34 * SCALE_M_TO_WORLD);
+        hangerGroup.position.set(PULLEY_X + 0.32, hangY, 0);
+        pulleyWheel.rotation.y = cartPosM * 12;
+
+        stringGeo.setFromPoints([
+            new THREE.Vector3(cartX + 0.72, PULLEY_Y + 0.02, 0),
+            new THREE.Vector3(PULLEY_X, PULLEY_Y + 0.32, 0),
+            new THREE.Vector3(PULLEY_X + 0.32, PULLEY_Y, 0),
+            new THREE.Vector3(PULLEY_X + 0.32, hangY + 0.85, 0)
+        ]);
+
+        const flagX = cartX + 0.62;
+        const hitA = Math.abs(flagX - GATE_A_X) < 0.22;
+        const hitB = Math.abs(flagX - GATE_B_X) < 0.22;
+        gateA.beam.material.opacity = hitA ? 0.1 : 0.7;
+        gateA.led.material.color.setHex(hitA ? 0xfacc15 : 0x22c55e);
+        gateB.beam.material.opacity = hitB ? 0.1 : 0.7;
+        gateB.led.material.color.setHex(hitB ? 0xfacc15 : 0xef4444);
+    }
+
+    function renderChart() {
+        const svg = document.getElementById('chart-svg');
+        const pts = mode === 'aF' ? dataPointsAF : dataPointsAM;
+        const maxX = mode === 'aF' ? 2.6 : 2.2;
+        const maxY = mode === 'aF' ? 3.8 : 2.4;
+
+        const padL = 28, padR = 12, padT = 12, padB = 22;
+        const w = 280 - padL - padR, h = 115 - padT - padB;
+        const toX = v => padL + (v / maxX) * w;
+        const toY = v => padT + h - (v / maxY) * h;
+
+        let html = `
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#64748b" stroke-width="1"/>
+            <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#64748b" stroke-width="1"/>
+            <text x="${padL + w / 2}" y="110" fill="#94a3b8" font-size="9" text-anchor="middle">${mode === 'aF' ? 'Lực kéo F (N)' : 'Nghịch đảo khối lượng 1/M (kg⁻¹)'}</text>
+            <text x="9" y="${padT + h / 2}" fill="#94a3b8" font-size="9" text-anchor="middle" transform="rotate(-90 9 ${padT + h / 2})">a (m/s²)</text>
+        `;
+        const slope = mode === 'aF' ? (1 / 0.70) : 0.98;
+        const xEnd = Math.min(maxX, maxY / slope);
+        html += `<line x1="${toX(0)}" y1="${toY(0)}" x2="${toX(xEnd)}" y2="${toY(xEnd * slope)}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,3" opacity="0.75"/>`;
+        pts.forEach(p => {
+            html += `<circle cx="${toX(p.x)}" cy="${toY(p.y)}" r="3.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1"/>`;
+        });
+        svg.innerHTML = html;
+        document.getElementById('chart-title').textContent = mode === 'aF' ? 'Đồ thị a(F) — M = 0.70 kg' : 'Đồ thị a(1/M) — F = 0.98 N';
+    }
+
+    function resetSim() {
+        isRunning = false;
+        finished = false;
+        cartPosM = 0;
+        cartV = 0;
+        elapsedT = 0;
+        document.getElementById('dig-t').textContent = '0.000';
+        document.getElementById('dig-a').textContent = '0.00';
+        updateTimer3D('0.000 s');
+        document.getElementById('btn-record').disabled = true;
+        rebuildWeightMeshes();
+        updatePositions();
+        renderChart();
+    }
+
+    // Sự kiện UI
+    const btnModeAF = document.getElementById('mode-aF');
+    const btnModeAM = document.getElementById('mode-am');
+
+    btnModeAF.addEventListener('click', () => {
+        mode = 'aF';
+        btnModeAF.className = 'bg-sky-600 text-white border border-sky-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-sky-500';
+        btnModeAM.className = 'bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700';
+        document.getElementById('ctrl-aF').classList.remove('hidden');
+        document.getElementById('ctrl-am').classList.add('hidden');
+        resetSim();
+    });
+
+    btnModeAM.addEventListener('click', () => {
+        mode = 'am';
+        btnModeAM.className = 'bg-emerald-600 text-white border border-emerald-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-emerald-500';
+        btnModeAF.className = 'bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700';
+        document.getElementById('ctrl-am').classList.remove('hidden');
+        document.getElementById('ctrl-aF').classList.add('hidden');
+        resetSim();
+    });
+
+    document.getElementById('transfer-slider').addEventListener('input', e => {
+        transferCount = parseInt(e.target.value);
+        resetSim();
+    });
+
+    document.getElementById('addmass-slider').addEventListener('input', e => {
+        addMassCount = parseInt(e.target.value);
+        resetSim();
+    });
+
+    document.getElementById('friction-slider').addEventListener('input', e => {
+        mu = parseFloat(e.target.value);
+        document.getElementById('friction-val').textContent = mu === 0 ? '0.00 (Bơm khí BẬT)' : `${mu.toFixed(2)} (Có ma sát)`;
+        resetSim();
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+        if (!isRunning && !finished) isRunning = true;
+        else if (finished) { resetSim(); isRunning = true; }
+    });
+
+    document.getElementById('btn-record').addEventListener('click', () => {
+        if (!finished) return;
+        const aExp = (2 * DIST_REAL) / (elapsedT * elapsedT);
+        if (mode === 'aF') dataPointsAF.push({ x: F_pull, y: aExp });
+        else dataPointsAM.push({ x: 1 / mTotal, y: aExp });
+        renderChart();
+        document.getElementById('btn-record').disabled = true;
+    });
+
+    document.getElementById('btn-clear-chart').addEventListener('click', () => {
+        if (mode === 'aF') dataPointsAF.length = 0;
+        else dataPointsAM.length = 0;
+        renderChart();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', resetSim);
+
+    // Vòng lặp Animation
+    const clock = new THREE.Clock();
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.04);
+
+        if (isRunning && !finished) {
+            elapsedT += dt;
+            cartV += a_actual * dt;
+            cartPosM += cartV * dt;
+
+            if (cartPosM >= DIST_REAL) {
+                cartPosM = DIST_REAL;
+                finished = true;
+                isRunning = false;
+                elapsedT = Math.sqrt((2 * DIST_REAL) / a_actual);
+                const aExp = (2 * DIST_REAL) / (elapsedT * elapsedT);
+                document.getElementById('dig-t').textContent = elapsedT.toFixed(3);
+                document.getElementById('dig-a').textContent = aExp.toFixed(2);
+                updateTimer3D(elapsedT.toFixed(3) + ' s');
+                document.getElementById('btn-record').disabled = false;
+            } else {
+                document.getElementById('dig-t').textContent = elapsedT.toFixed(3);
+                updateTimer3D(elapsedT.toFixed(3) + ' s');
+            }
+            updatePositions();
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    resetSim();
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>

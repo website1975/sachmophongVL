@@ -8,7 +8,7 @@ window.DEFAULT_EBOOKS = [
     "isDefault": true,
     "title": "Vật Lí 12 — Sách Mô Phỏng Thí Nghiệm",
     "subtitle": "Bộ thí nghiệm tương tác trực quan 2D & 3D theo chương trình GDPT mới",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12",
     "edition": "Phiên bản Tương tác • Online & Offline",
     "coverTheme": "amber-navy",
     "chapters": [
@@ -332,8 +332,8 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 11 bài mô phỏng / trang HTML",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
+    "subtitle": "Thư mục vatly10 • 18 bài mô phỏng / trang HTML",
+    "author": "Thư viện Ebook HTML",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -408,14 +408,56 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p010",
         "chapterId": "book-vatly10-ch2",
-        "title": "Chương 3: Động Lực Học - Định Luật II Newton",
-        "src": "vatly10/chuong3/10.1_VL10_Bai17.html"
+        "title": "Mô phỏng 3D: Thí nghiệm Galilei về Quán tính",
+        "src": "vatly10/chuong3/1_mangnghienggalile.html"
       },
       {
         "id": "book-vatly10-p011",
         "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D: Thí nghiệm minh họa quán tính (Hình 14.3)",
+        "src": "vatly10/chuong3/1_vachamquantinh.html"
+      },
+      {
+        "id": "book-vatly10-p012",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D: Tàu vũ trụ Voyager & Quán tính",
+        "src": "vatly10/chuong3/1_voyager.html"
+      },
+      {
+        "id": "book-vatly10-p013",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Động Lực Học - Định Luật II Newton",
+        "src": "vatly10/chuong3/2_dinhluat2.html"
+      },
+      {
+        "id": "book-vatly10-p014",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Phòng Thí Nghiệm 3D: Định luật II Newton (Hệ thống Đệm khí thực tế)",
+        "src": "vatly10/chuong3/2_dinhluat2niuton.html"
+      },
+      {
+        "id": "book-vatly10-p015",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D: Khảo sát Quán tính phụ thuộc Khối lượng",
+        "src": "vatly10/chuong3/2_quantinh_khoiluong.html"
+      },
+      {
+        "id": "book-vatly10-p016",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D: Hai cảm biến lực không dây (Định luật III Newton)",
+        "src": "vatly10/chuong3/3_dinhluat3.html"
+      },
+      {
+        "id": "book-vatly10-p017",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D: Lực kế & Cân hiện số (Lực đẩy Ác-si-mét)",
+        "src": "vatly10/chuong3/4_trongluong_cantrongluong.html"
+      },
+      {
+        "id": "book-vatly10-p018",
+        "chapterId": "book-vatly10-ch2",
         "title": "Đặc điểm của lực ma sát trượt",
-        "src": "vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html"
+        "src": "vatly10/chuong3/5_Lucmasattruot.html"
       }
     ]
   }

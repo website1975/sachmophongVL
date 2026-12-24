@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng 3D: Tàu vũ trụ Voyager & Quán tính</title>
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .header-slant {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header 2 tầng cố định: Bảo tàng Vật lí -->
+<header class="fixed top-0 left-0 right-0 z-20 select-none shadow-2xl border-b border-slate-700/80">
+    <div class="relative flex items-stretch h-11 bg-[#e2eaf3] overflow-hidden">
+        <div class="header-slant flex items-center pl-16 sm:pl-20 pr-10 sm:pr-14 bg-gradient-to-r from-[#1d4ed8] via-[#0284c7] to-[#2dd4bf] w-[72%] sm:w-[68%] h-full">
+            <span class="text-white font-bold uppercase tracking-wide text-xs sm:text-sm md:text-base truncate drop-shadow">
+                VOYAGER &amp; QUÁN TÍNH
+            </span>
+        </div>
+        <div class="flex-1 flex items-center justify-end pr-3 sm:pr-5">
+            <span class="text-[#0f172a] font-bold uppercase tracking-wider text-[10px] sm:text-xs text-right truncate">
+                VẬT LÍ 10 &bull; SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+    </div>
+    <div class="flex items-center justify-between h-7 pl-16 sm:pl-20 pr-3 sm:pr-5 bg-[#0f1c2e]/95 backdrop-blur-md">
+        <span class="text-slate-300 text-[10px] sm:text-[11px] truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10 &bull; Định luật I Newton trong không gian
+        </span>
+        <span class="text-[#f59e0b] font-semibold text-[10px] sm:text-[11px] whitespace-nowrap ml-3">
+            F<sub>hợp lực</sub> = 0
+        </span>
+    </div>
+    <div class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-12 sm:w-12 sm:h-14 drop-shadow-lg pointer-events-none">
+        <svg viewBox="0 0 64 74" class="w-full h-full">
+            <path d="M32 2 L60 12 L56 44 C53 58 43 66 32 71 C21 66 11 58 8 44 L4 12 Z"
+                  fill="#0b1f3a" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+            <text x="32" y="18" text-anchor="middle" fill="#2dd4bf" font-size="6.5" font-weight="700" font-family="Inter, sans-serif">BẢO TÀNG</text>
+            <g transform="translate(32 37)">
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(0)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(60)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(-60)"/>
+                <circle r="3.4" fill="#2dd4bf"/>
+            </g>
+            <text x="32" y="61" text-anchor="middle" fill="#f8fafc" font-size="7" font-weight="800" font-family="Inter, sans-serif">VẬT LÍ</text>
+        </svg>
+    </div>
+</header>
+
+<div id="canvas-container"></div>
+
+<!-- Bảng điều khiển nổi -->
+<div class="fixed top-[84px] left-4 w-[calc(100vw-2rem)] sm:w-80 md:w-96 max-h-[calc(100vh-96px)] overflow-y-auto no-scrollbar bg-slate-950/80 backdrop-blur-md border border-slate-700/60 rounded-2xl p-5 shadow-2xl z-10">
+    <div class="mb-3">
+        <div class="inline-block px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-semibold mb-1.5">
+            NASA VOYAGER &bull; 1977 - NAY
+        </div>
+        <h1 class="text-lg font-bold text-sky-400 leading-tight">Chuyển động của Tàu Voyager</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Ứng dụng Định luật I Newton trong không gian</p>
+    </div>
+
+    <!-- Chế độ môi trường -->
+    <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="mode-vacuum" class="bg-sky-600 text-white border border-sky-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-sky-500">
+            Chân không (Thực tế)<br><span class="font-normal text-[10px] opacity-90">F<sub>cản</sub> = 0</span>
+        </button>
+        <button id="mode-drag" class="bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700">
+            Có lực cản (Giả định)<br><span class="font-normal text-[10px] opacity-80">F<sub>cản</sub> &gt; 0</span>
+        </button>
+    </div>
+
+    <!-- Thanh trượt tốc độ -->
+    <div class="space-y-3 mb-4">
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Vận tốc ban đầu (tỉ lệ)</span>
+                <span id="speed-val" class="text-sky-400 font-semibold">17.0 km/s</span>
+            </div>
+            <input id="speed-slider" type="range" min="5" max="30" step="1" value="17" class="w-full cursor-pointer">
+        </div>
+
+        <label class="flex items-center justify-between bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-2 cursor-pointer hover:bg-slate-800 transition">
+            <span class="text-xs font-medium text-slate-200">Hiển thị vectơ vận tốc (v)</span>
+            <input id="vector-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-500 cursor-pointer">
+        </label>
+    </div>
+
+    <!-- Các nút điều khiển -->
+    <div class="flex gap-2 mb-4">
+        <button id="btn-play" class="flex-1 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold py-2.5 px-3 rounded-xl text-xs shadow-lg transition active:scale-95">
+            Tạm dừng
+        </button>
+        <button id="btn-reset" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-xs transition active:scale-95">
+            Đặt lại vị trí
+        </button>
+    </div>
+
+    <!-- Số liệu trực tiếp -->
+    <div class="grid grid-cols-3 gap-2 bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 mb-3 text-center">
+        <div>
+            <div class="text-[10px] text-slate-400">Vận tốc (v)</div>
+            <div id="stat-v" class="text-sm font-bold text-emerald-400">17.0 km/s</div>
+        </div>
+        <div>
+            <div class="text-[10px] text-slate-400">Hợp lực (F)</div>
+            <div id="stat-f" class="text-sm font-bold text-sky-400">0 N</div>
+        </div>
+        <div>
+            <div class="text-[10px] text-slate-400">Quãng đường</div>
+            <div id="stat-d" class="text-sm font-bold text-amber-400">0.0 AU</div>
+        </div>
+    </div>
+
+    <!-- Trả lời câu hỏi SGK -->
+    <div id="explanation" class="bg-slate-900/60 border-l-4 border-sky-400 rounded-r-lg p-3 text-xs text-slate-300 leading-relaxed">
+        <strong class="text-sky-300">Giải thích:</strong> Trong không gian vũ trụ hầu như là chân không, không có lực cản không khí và lực hấp dẫn của Mặt Trời rất yếu. Nhờ <strong>quán tính</strong>, khi hợp lực tác dụng bằng 0, tàu Voyager tiếp tục bay thẳng đều rời xa Trái Đất mãi mãi!
+    </div>
+</div>
+
+<!-- Gợi ý thao tác 3D -->
+<div class="hidden sm:block fixed bottom-4 right-4 bg-slate-950/75 backdrop-blur-sm border border-slate-700/50 text-slate-300 text-xs px-3.5 py-2 rounded-full pointer-events-none">
+    Chuột trái: Xoay quanh tàu 360° &bull; Cuộn: Zoom &bull; Chuột phải: Di chuyển
+</div>
+
+<!-- Three.js & OrbitControls -->
+<script src="../../assets/vendor/three/three.min.js"></script>
+<script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+<script>
+    // ==========================================
+    // 1. KHỞI TẠO KHÔNG GIAN VŨ TRỤ 3D
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020617);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(5, 3.2, 8.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3;
+    controls.maxDistance = 35;
+
+    // Ánh sáng (Mặt Trời từ phía xa chiếu tới)
+    scene.add(new THREE.AmbientLight(0x334155, 0.8));
+
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.5);
+    sunLight.position.set(-40, 10, -25);
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    rimLight.position.set(20, 10, 20);
+    scene.add(rimLight);
+
+    // ==========================================
+    // 2. NỀN SAO & HỆ MẶT TRỜI Ở PHÍA XA
+    // ==========================================
+    const starCount = 2500;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+        // Phân bố sao ngẫu nhiên trong hộp lớn để cuộn tạo cảm giác bay
+        starPositions[i * 3] = (Math.random() - 0.5) * 200;
+        starPositions[i * 3 + 1] = (Math.random() - 0.5) * 120;
+        starPositions[i * 3 + 2] = (Math.random() - 0.5) * 160;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.85 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // Hệ Mặt Trời ở rất xa phía sau (-x)
+    const solarGroup = new THREE.Group();
+    solarGroup.position.set(-55, 2, -18);
+
+    const sunMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(4.2, 32, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    solarGroup.add(sunMesh);
+
+    // Vầng sáng quanh Mặt Trời
+    const glowMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(5.6, 32, 32),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.22 })
+    );
+    solarGroup.add(glowMesh);
+
+    // Trái Đất nhỏ gần Mặt Trời
+    const earthMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.65, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.5 })
+    );
+    earthMesh.position.set(8, 0.5, 4);
+    solarGroup.add(earthMesh);
+
+    // Sao Thổ có vành đai
+    const saturnMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.4, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xd6b078, roughness: 0.7 })
+    );
+    saturnMesh.position.set(19, -1, 8);
+    const saturnRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.9, 2.9, 32),
+        new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+    );
+    saturnRing.rotation.x = Math.PI / 2.6;
+    saturnMesh.add(saturnRing);
+    solarGroup.add(saturnMesh);
+
+    scene.add(solarGroup);
+
+    // ==========================================
+    // 3. MÔ HÌNH 3D TÀU VŨ TRỤ VOYAGER
+    // ==========================================
+    const voyager = new THREE.Group();
+
+    // Ăng-ten chảo lớn màu trắng hướng về phía Trái Đất (-x)
+    const dishPoints = [];
+    for (let i = 0; i <= 12; i++) {
+        const t = i / 12;
+        const r = t * 1.9;
+        const y = t * t * 0.55;
+        dishPoints.push(new THREE.Vector2(r, y));
+    }
+    const dishGeo = new THREE.LatheGeometry(dishPoints, 32);
+    const dishMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.35,
+        side: THREE.DoubleSide
+    });
+    const dishMesh = new THREE.Mesh(dishGeo, dishMat);
+    dishMesh.rotation.z = Math.PI / 2;
+    dishMesh.position.set(-0.3, 0, 0);
+    voyager.add(dishMesh);
+
+    // Bộ thu tín hiệu trên 3 chân trước chảo
+    const feedMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.25, 0.35, 16),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 })
+    );
+    feedMesh.rotation.z = Math.PI / 2;
+    feedMesh.position.set(-1.35, 0, 0);
+    voyager.add(feedMesh);
+
+    const strutMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 });
+    for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3;
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.35, 8), strutMat);
+        strut.position.set(-0.85, Math.sin(ang) * 0.45, Math.cos(ang) * 0.45);
+        strut.rotation.z = Math.PI / 2;
+        strut.lookAt(-1.35, 0, 0);
+        strut.rotateX(Math.PI / 2);
+        voyager.add(strut);
+    }
+
+    // Thân tàu hình 10 cạnh màu tối + bạc
+    const busMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.75, 0.75, 0.65, 10),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 })
+    );
+    busMesh.rotation.z = Math.PI / 2;
+    busMesh.position.set(0.35, 0, 0);
+    voyager.add(busMesh);
+
+    // Đĩa Vàng (Golden Record) gắn trên thân tàu
+    const goldenRecord = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.24, 0.05, 24),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 })
+    );
+    goldenRecord.position.set(0.35, 0, 0.76);
+    goldenRecord.rotation.x = Math.PI / 2;
+    voyager.add(goldenRecord);
+
+    // Cần phát điện hạt nhân RTG (phía dưới phải)
+    const rtgBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 8), strutMat);
+    rtgBoom.rotation.x = Math.PI / 2;
+    rtgBoom.rotation.z = -0.35;
+    rtgBoom.position.set(0.6, -0.5, 1.4);
+    voyager.add(rtgBoom);
+
+    const rtgUnit = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 1.2, 12),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+    );
+    rtgUnit.rotation.x = Math.PI / 2;
+    rtgUnit.rotation.z = -0.35;
+    rtgUnit.position.set(0.85, -0.5, 2.2);
+    voyager.add(rtgUnit);
+
+    // Cần thiết bị khoa học (phía trên trái)
+    const sciBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.5, 8), strutMat);
+    sciBoom.rotation.x = Math.PI / 2;
+    sciBoom.rotation.z = 0.25;
+    sciBoom.position.set(0.45, 0.25, -1.35);
+    voyager.add(sciBoom);
+
+    const cameraPod = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.3, 0.35),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 })
+    );
+    cameraPod.position.set(0.75, 0.25, -2.55);
+    voyager.add(cameraPod);
+
+    // Ăng-ten từ trường dài
+    const magBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 5.2, 8), strutMat);
+    magBoom.rotation.z = Math.PI / 2;
+    magBoom.rotation.y = 0.35;
+    magBoom.position.set(2.9, 0.1, 0.6);
+    voyager.add(magBoom);
+
+    // Vectơ vận tốc (mũi tên xanh lá chỉ hướng chuyển động +x)
+    const velArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(1, 0, 0),
+        new THREE.Vector3(0.5, 0, 0),
+        3.2,
+        0x10b981,
+        0.55,
+        0.32
+    );
+    voyager.add(velArrow);
+
+    scene.add(voyager);
+
+    // ==========================================
+    // 4. TRẠNG THÁI VẬT LÝ & ĐIỀU KHIỂN
+    // ==========================================
+    let mode = 'vacuum'; // 'vacuum' | 'drag'
+    let isPlaying = true;
+    let baseSpeed = 17.0;
+    let currentV = 17.0;
+    let distanceAU = 0.0;
+
+    const modeVacuumBtn = document.getElementById('mode-vacuum');
+    const modeDragBtn = document.getElementById('mode-drag');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedVal = document.getElementById('speed-val');
+    const vectorToggle = document.getElementById('vector-toggle');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const explanationEl = document.getElementById('explanation');
+
+    function setMode(newMode) {
+        mode = newMode;
+        const isVac = mode === 'vacuum';
+        modeVacuumBtn.className = isVac
+            ? 'bg-sky-600 text-white border border-sky-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-sky-500'
+            : 'bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700';
+        modeDragBtn.className = !isVac
+            ? 'bg-rose-600 text-white border border-rose-400 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-rose-500'
+            : 'bg-slate-800/80 text-slate-300 border border-slate-600/60 py-2 px-2 rounded-xl text-xs font-semibold transition hover:bg-slate-700';
+
+        if (isVac) {
+            explanationEl.innerHTML = '<strong class="text-sky-300">Chân không (Thực tế):</strong> Hợp lực tác dụng lên tàu gần bằng 0. Nhờ <strong>quán tính</strong>, tàu Voyager giữ nguyên vận tốc và bay thẳng đều mãi mãi!';
+            explanationEl.style.borderLeftColor = '#38bdf8';
+            document.getElementById('stat-f').textContent = '0 N';
+            document.getElementById('stat-f').className = 'text-sm font-bold text-sky-400';
+        } else {
+            explanationEl.innerHTML = '<strong class="text-rose-300">Có lực cản (Giả định):</strong> Nếu trong vũ trụ có không khí gây lực cản ngược chiều chuyển động, tàu Voyager sẽ chuyển động <em>chậm dần rồi dừng hẳn</em>!';
+            explanationEl.style.borderLeftColor = '#f43f5e';
+            document.getElementById('stat-f').textContent = 'F cản';
+            document.getElementById('stat-f').className = 'text-sm font-bold text-rose-400';
+        }
+        resetSim();
+    }
+
+    function resetSim() {
+        currentV = baseSpeed;
+        distanceAU = 0;
+        solarGroup.position.set(-55, 2, -18);
+        isPlaying = true;
+        btnPlay.textContent = 'Tạm dừng';
+    }
+
+    modeVacuumBtn.addEventListener('click', () => setMode('vacuum'));
+    modeDragBtn.addEventListener('click', () => setMode('drag'));
+
+    speedSlider.addEventListener('input', () => {
+        baseSpeed = parseFloat(speedSlider.value);
+        speedVal.textContent = baseSpeed.toFixed(1) + ' km/s';
+        currentV = baseSpeed;
+    });
+
+    vectorToggle.addEventListener('change', () => {
+        velArrow.visible = vectorToggle.checked;
+    });
+
+    btnPlay.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        btnPlay.textContent = isPlaying ? 'Tạm dừng' : 'Tiếp tục';
+    });
+
+    btnReset.addEventListener('click', resetSim);
+
+    // ==========================================
+    // 5. VÒNG LẶP ANIMATION
+    // ==========================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        if (isPlaying) {
+            if (mode === 'drag' && currentV > 0) {
+                currentV = Math.max(0, currentV - 3.2 * dt);
+            }
+
+            // Chuyển động tương đối: cho sao và Hệ Mặt Trời trôi về phía -x
+            const starSpeed = currentV * 0.85 * dt;
+            const posAttr = starGeo.getAttribute('position');
+            for (let i = 0; i < starCount; i++) {
+                let x = posAttr.getX(i) - starSpeed;
+                if (x < -100) x = 100;
+                posAttr.setX(i, x);
+            }
+            posAttr.needsUpdate = true;
+
+            // Hệ Mặt Trời lùi dần ra xa
+            solarGroup.position.x -= currentV * 0.12 * dt;
+            distanceAU += currentV * 0.08 * dt;
+
+            // Cập nhật độ dài mũi tên vận tốc
+            const arrowLen = Math.max(0.01, (currentV / 17.0) * 3.2);
+            velArrow.visible = vectorToggle.checked && currentV > 0.1;
+            if (velArrow.visible) {
+                velArrow.setLength(arrowLen, 0.55, 0.32);
+            }
+
+            // Rung nhẹ cực nhỏ cho sinh động khi đang bay
+            voyager.rotation.x = Math.sin(clock.elapsedTime * 0.6) * 0.03;
+
+            document.getElementById('stat-v').textContent = currentV.toFixed(1) + ' km/s';
+            document.getElementById('stat-d').textContent = distanceAU.toFixed(1) + ' AU';
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>

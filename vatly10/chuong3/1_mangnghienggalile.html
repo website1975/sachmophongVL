@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng 3D: Thí nghiệm Galilei về Quán tính</title>
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        /* Thanh trượt tùy chỉnh */
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+        /* Ẩn thanh cuộn nhưng vẫn cuộn được trên mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .header-slant {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header 2 tầng cố định: Bảo tàng Vật lí -->
+<header class="fixed top-0 left-0 right-0 z-20 select-none shadow-2xl border-b border-slate-700/80">
+    <div class="relative flex items-stretch h-11 bg-[#e2eaf3] overflow-hidden">
+        <div class="header-slant flex items-center pl-16 sm:pl-20 pr-10 sm:pr-14 bg-gradient-to-r from-[#1d4ed8] via-[#0284c7] to-[#2dd4bf] w-[72%] sm:w-[68%] h-full">
+            <span class="text-white font-bold uppercase tracking-wide text-xs sm:text-sm md:text-base truncate drop-shadow">
+                THÍ NGHIỆM GALILEI
+            </span>
+        </div>
+        <div class="flex-1 flex items-center justify-end pr-3 sm:pr-5">
+            <span class="text-[#0f172a] font-bold uppercase tracking-wider text-[10px] sm:text-xs text-right truncate">
+                VẬT LÍ 10 &bull; SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+    </div>
+    <div class="flex items-center justify-between h-7 pl-16 sm:pl-20 pr-3 sm:pr-5 bg-[#0f1c2e]/95 backdrop-blur-md">
+        <span class="text-slate-300 text-[10px] sm:text-[11px] truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10 &bull; Máng nghiêng Hình 14.1 &amp; Quán tính
+        </span>
+        <span class="text-[#f59e0b] font-semibold text-[10px] sm:text-[11px] whitespace-nowrap ml-3">
+            &mu; = 0 &rarr; Chuyển động thẳng đều
+        </span>
+    </div>
+    <div class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-12 sm:w-12 sm:h-14 drop-shadow-lg pointer-events-none">
+        <svg viewBox="0 0 64 74" class="w-full h-full">
+            <path d="M32 2 L60 12 L56 44 C53 58 43 66 32 71 C21 66 11 58 8 44 L4 12 Z"
+                  fill="#0b1f3a" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+            <text x="32" y="18" text-anchor="middle" fill="#2dd4bf" font-size="6.5" font-weight="700" font-family="Inter, sans-serif">BẢO TÀNG</text>
+            <g transform="translate(32 37)">
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(0)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(60)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(-60)"/>
+                <circle r="3.4" fill="#2dd4bf"/>
+            </g>
+            <text x="32" y="61" text-anchor="middle" fill="#f8fafc" font-size="7" font-weight="800" font-family="Inter, sans-serif">VẬT LÍ</text>
+        </svg>
+    </div>
+</header>
+
+<div id="canvas-container"></div>
+
+<!-- Bảng điều khiển nổi -->
+<div class="fixed top-[84px] left-4 w-[calc(100vw-2rem)] sm:w-80 md:w-96 max-h-[calc(100vh-96px)] overflow-y-auto no-scrollbar bg-slate-900/85 backdrop-blur-md border border-slate-700/60 rounded-2xl p-5 shadow-2xl z-10">
+    <div class="mb-3">
+        <h1 class="text-lg font-bold text-sky-400 leading-tight">Thí nghiệm Galilei (3D)</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Khám phá Định luật I Newton qua máng nghiêng</p>
+    </div>
+
+    <!-- 3 chế độ theo SGK (Hình 14.1) -->
+    <div class="grid grid-cols-3 gap-2 mb-4">
+        <button data-preset="a" class="preset-btn active bg-sky-600 text-white border border-sky-400 py-2 px-1 rounded-xl text-xs font-semibold transition hover:bg-sky-500">
+            Hình a<br><span class="font-normal opacity-90">Nghiêng 30°</span>
+        </button>
+        <button data-preset="b" class="preset-btn bg-slate-800/80 text-slate-200 border border-slate-600/60 py-2 px-1 rounded-xl text-xs font-semibold transition hover:bg-slate-700">
+            Hình b<br><span class="font-normal opacity-80">Nghiêng 15°</span>
+        </button>
+        <button data-preset="c" class="preset-btn bg-slate-800/80 text-slate-200 border border-slate-600/60 py-2 px-1 rounded-xl text-xs font-semibold transition hover:bg-slate-700">
+            Hình c<br><span class="font-normal opacity-80">Nằm ngang 0°</span>
+        </button>
+    </div>
+
+    <!-- Các thanh trượt thông số -->
+    <div class="space-y-3 mb-4">
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Góc nghiêng máng 2 (&alpha;<sub>2</sub>)</span>
+                <span id="angle2-val" class="text-sky-400 font-semibold">30°</span>
+            </div>
+            <input id="angle2-slider" type="range" min="0" max="40" step="1" value="30" class="w-full cursor-pointer">
+        </div>
+
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Hệ số ma sát (&mu;)</span>
+                <span id="friction-val" class="text-sky-400 font-semibold">0.08</span>
+            </div>
+            <input id="friction-slider" type="range" min="0" max="0.25" step="0.01" value="0.08" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>Không ma sát (Lý tưởng)</span>
+                <span>Ma sát lớn</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Các nút điều khiển -->
+    <div class="flex gap-2 mb-4">
+        <button id="btn-play" class="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold py-2.5 px-3 rounded-xl text-xs shadow-lg transition active:scale-95">
+            Thả bi
+        </button>
+        <button id="btn-pause" class="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold py-2.5 px-3 rounded-xl text-xs transition active:scale-95">
+            Tạm dừng
+        </button>
+        <button id="btn-reset" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-xs transition active:scale-95">
+            Đặt lại
+        </button>
+    </div>
+
+    <!-- Bảng số liệu trực tiếp -->
+    <div class="grid grid-cols-3 gap-2 bg-slate-950/60 rounded-xl p-2.5 border border-slate-800 mb-3 text-center">
+        <div>
+            <div class="text-[10px] text-slate-400">Độ cao h</div>
+            <div id="stat-h" class="text-sm font-bold text-emerald-400">3.00 m</div>
+        </div>
+        <div>
+            <div class="text-[10px] text-slate-400">Vận tốc v</div>
+            <div id="stat-v" class="text-sm font-bold text-amber-400">0.00 m/s</div>
+        </div>
+        <div>
+            <div class="text-[10px] text-slate-400">Quãng đường s<sub>2</sub></div>
+            <div id="stat-s2" class="text-sm font-bold text-sky-400">0.00 m</div>
+        </div>
+    </div>
+
+    <!-- Giải thích hiện tượng -->
+    <div id="explanation" class="bg-slate-950/50 border-l-4 border-sky-400 rounded-r-lg p-2.5 text-xs text-slate-300 leading-relaxed">
+        <strong>Nhận xét:</strong> Khi có ma sát (&mu; &gt; 0), hòn bi lăn lên máng 2 chỉ đạt độ cao <em>thấp hơn</em> độ cao ban đầu h = 3.0 m. Hãy thử giảm ma sát về 0!
+    </div>
+</div>
+
+<!-- Gợi ý thao tác 3D -->
+<div class="hidden sm:block fixed bottom-4 right-4 bg-slate-900/75 backdrop-blur-sm border border-slate-700/50 text-slate-300 text-xs px-3.5 py-2 rounded-full pointer-events-none">
+    Chuột trái: Xoay 360° &bull; Cuộn: Zoom &bull; Chuột phải: Di chuyển
+</div>
+
+<!-- Three.js & OrbitControls -->
+<script src="../../assets/vendor/three/three.min.js"></script>
+<script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+<script>
+    // ==========================================
+    // 1. KHỞI TẠO SCENE, CAMERA, RENDERER
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(1.5, 5.2, 16.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(1.5, 1.8, 0);
+
+    // Ánh sáng
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(6, 15, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.left = -15;
+    dirLight.shadow.camera.right = 20;
+    dirLight.shadow.camera.top = 12;
+    dirLight.shadow.camera.bottom = -8;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+    rimLight.position.set(-10, 6, -8);
+    scene.add(rimLight);
+
+    // Mặt sàn & lưới
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 40),
+        new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(60, 60, 0x334155, 0x1e293b);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // ==========================================
+    // 2. THÔNG SỐ VẬT LÝ & HÌNH HỌC MÁNG
+    // ==========================================
+    const g = 9.81;             // Gia tốc trọng trường (m/s^2)
+    const H0 = 3.0;             // Độ cao thả bi ban đầu (m)
+    const ANGLE1_DEG = 32;      // Góc nghiêng máng 1 cố định
+    const angle1 = ANGLE1_DEG * Math.PI / 180;
+    const L1 = H0 / Math.sin(angle1); // Chiều dài máng 1
+    const L2 = 18.0;            // Chiều dài máng 2 (đủ dài để quan sát)
+    const BALL_RADIUS = 0.32;
+
+    let angle2Deg = 30;
+    let angle2 = angle2Deg * Math.PI / 180;
+    let mu = 0.08;
+
+    // Tọa độ s dọc theo đường trượt:
+    // s < 0: trên máng 1 (bắt đầu tại s = -L1)
+    // s = 0: đáy máng (x = 0, y = 0)
+    // s > 0: trên máng 2
+    let sPos = -L1;
+    let v = 0;
+    let maxH2 = 0;
+    let maxS2 = 0;
+    let isRunning = false;
+    let isPaused = false;
+
+    // Nhóm vật thể 3D
+    const trackGroup = new THREE.Group();
+    scene.add(trackGroup);
+
+    let ramp2Mesh, maxMarker, trailLine;
+    const trailPoints = [];
+
+    // Vật liệu
+    const rampMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.1 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.3 });
+
+    // Đường ngang nét đứt đánh dấu độ cao ban đầu h = 3.0m
+    const refLineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-L1 * Math.cos(angle1) - 1, H0 + BALL_RADIUS, 0),
+        new THREE.Vector3(18, H0 + BALL_RADIUS, 0)
+    ]);
+    const refLine = new THREE.Line(
+        refLineGeo,
+        new THREE.LineDashedMaterial({ color: 0x10b981, dashSize: 0.35, gapSize: 0.2, opacity: 0.75, transparent: true })
+    );
+    refLine.computeLineDistances();
+    scene.add(refLine);
+
+    // Máng 1 (bên trái, cố định)
+    const ramp1Group = new THREE.Group();
+    const ramp1Body = new THREE.Mesh(new THREE.BoxGeometry(L1, 0.18, 1.4), rampMat);
+    ramp1Body.position.set(-L1 / 2, -0.09, 0);
+    ramp1Body.receiveShadow = true;
+    ramp1Body.castShadow = true;
+    ramp1Group.add(ramp1Body);
+
+    // Thanh lan can máng 1
+    [-0.62, 0.62].forEach(z => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(L1, 0.22, 0.1), railMat);
+        rail.position.set(-L1 / 2, 0.08, z);
+        ramp1Group.add(rail);
+    });
+    ramp1Group.rotation.z = -angle1;
+    scene.add(ramp1Group);
+
+    // Khớp nối tròn ở đáy máng (y = 0)
+    const pivot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.18, 1.42, 24),
+        new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.3 })
+    );
+    pivot.rotation.x = Math.PI / 2;
+    pivot.position.set(0, -0.09, 0);
+    scene.add(pivot);
+
+    // Máng 2 (bên phải, xoay quanh trục Z tại gốc tọa độ)
+    const ramp2Group = new THREE.Group();
+    const ramp2Body = new THREE.Mesh(new THREE.BoxGeometry(L2, 0.18, 1.4), rampMat);
+    ramp2Body.position.set(L2 / 2, -0.09, 0);
+    ramp2Body.receiveShadow = true;
+    ramp2Body.castShadow = true;
+    ramp2Group.add(ramp2Body);
+
+    [-0.62, 0.62].forEach(z => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(L2, 0.22, 0.1), railMat);
+        rail.position.set(L2 / 2, 0.08, z);
+        ramp2Group.add(rail);
+    });
+    scene.add(ramp2Group);
+
+    // Hòn bi kim loại
+    const ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(BALL_RADIUS, 32, 32),
+        new THREE.MeshStandardMaterial({
+            color: 0xf8fafc,
+            metalness: 0.75,
+            roughness: 0.2
+        })
+    );
+    ballMesh.castShadow = true;
+    scene.add(ballMesh);
+
+    // Hòn bi mờ đánh dấu vị trí ban đầu trên đỉnh máng 1
+    const ghostBall = new THREE.Mesh(
+        new THREE.SphereGeometry(BALL_RADIUS, 24, 24),
+        new THREE.MeshStandardMaterial({
+            color: 0x94a3b8,
+            transparent: true,
+            opacity: 0.35
+        })
+    );
+    ghostBall.position.set(-L1 * Math.cos(angle1), H0 + BALL_RADIUS, 0);
+    scene.add(ghostBall);
+
+    // Vạch đánh dấu độ cao lớn nhất đạt được trên máng 2
+    maxMarker = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.3, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide })
+    );
+    maxMarker.visible = false;
+    scene.add(maxMarker);
+
+    // Vệt quỹ đạo chuyển động
+    const trailGeo = new THREE.BufferGeometry();
+    trailLine = new THREE.Line(
+        trailGeo,
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 })
+    );
+    scene.add(trailLine);
+
+    // ==========================================
+    // 3. CẬP NHẬT TỌA ĐỘ HÒN BI & UI
+    // ==========================================
+    function getWorldPos(s) {
+        if (s <= 0) {
+            // Trên máng 1
+            const dist = -s; // khoảng cách từ đáy máng lên
+            const x = -dist * Math.cos(angle1);
+            const y = dist * Math.sin(angle1) + BALL_RADIUS;
+            return { x, y, h: dist * Math.sin(angle1) };
+        } else {
+            // Trên máng 2
+            const x = s * Math.cos(angle2);
+            const y = s * Math.sin(angle2) + BALL_RADIUS;
+            return { x, y, h: s * Math.sin(angle2) };
+        }
+    }
+
+    function updateBallTransform() {
+        const pos = getWorldPos(sPos);
+        ballMesh.position.set(pos.x, pos.y, 0);
+        // Xoay bi cho thật mắt (không trượt)
+        ballMesh.rotation.z = -sPos / BALL_RADIUS;
+
+        // Cập nhật số liệu
+        document.getElementById('stat-h').textContent = pos.h.toFixed(2) + ' m';
+        document.getElementById('stat-v').textContent = Math.abs(v).toFixed(2) + ' m/s';
+        document.getElementById('stat-s2').textContent = Math.max(0, sPos).toFixed(2) + ' m';
+    }
+
+    function updateExplanation() {
+        const el = document.getElementById('explanation');
+        if (mu === 0 && angle2Deg === 0) {
+            el.innerHTML = '<strong>Trường hợp lý tưởng (Hình c):</strong> Không có ma sát (&mu; = 0) và máng 2 nằm ngang (0°). Hòn bi sẽ <em>lăn mãi mãi với vận tốc không đổi</em>!';
+        } else if (angle2Deg === 0) {
+            el.innerHTML = '<strong>Hình c (máng ngang):</strong> Do có ma sát (&mu; = ' + mu.toFixed(2) + '), hòn bi chậm dần rồi dừng lại. Hãy kéo &mu; về <strong>0</strong> để kiểm chứng tiên đoán của Galilei!';
+        } else if (mu === 0) {
+            el.innerHTML = '<strong>Không có ma sát (&mu; = 0):</strong> Dù máng 2 nghiêng ' + angle2Deg + '°, hòn bi vẫn lăn lên đến đúng độ cao ban đầu <strong>h = 3.00 m</strong> (vạch xanh nét đứt)!';
+        } else {
+            el.innerHTML = '<strong>Có ma sát (&mu; = ' + mu.toFixed(2) + '):</strong> Hòn bi lăn lên máng 2 rồi dừng lại ở độ cao <em>thấp hơn</em> h = 3.00 m. Hạ thấp góc nghiêng máng 2 sẽ giúp bi đi được đoạn đường dài hơn.';
+        }
+    }
+
+    function resetSimulation() {
+        isRunning = false;
+        isPaused = false;
+        sPos = -L1;
+        v = 0;
+        maxH2 = 0;
+        maxS2 = 0;
+        maxMarker.visible = false;
+        trailPoints.length = 0;
+        trailGeo.setFromPoints([]);
+        ramp2Group.rotation.z = angle2;
+        updateBallTransform();
+        updateExplanation();
+    }
+
+    // ==========================================
+    // 4. XỬ LÝ SỰ KIỆN GIAO DIỆN
+    // ==========================================
+    const angle2Slider = document.getElementById('angle2-slider');
+    const frictionSlider = document.getElementById('friction-slider');
+    const angle2Val = document.getElementById('angle2-val');
+    const frictionVal = document.getElementById('friction-val');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    function setActivePresetBtn(key) {
+        presetBtns.forEach(btn => {
+            const active = btn.dataset.preset === key;
+            btn.classList.toggle('bg-sky-600', active);
+            btn.classList.toggle('border-sky-400', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('bg-slate-800/80', !active);
+            btn.classList.toggle('border-slate-600/60', !active);
+            btn.classList.toggle('text-slate-200', !active);
+        });
+    }
+
+    presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const p = btn.dataset.preset;
+            setActivePresetBtn(p);
+            if (p === 'a') { angle2Deg = 30; }
+            if (p === 'b') { angle2Deg = 15; }
+            if (p === 'c') { angle2Deg = 0; }
+            angle2 = angle2Deg * Math.PI / 180;
+            angle2Slider.value = angle2Deg;
+            angle2Val.textContent = angle2Deg + '°';
+            resetSimulation();
+        });
+    });
+
+    angle2Slider.addEventListener('input', () => {
+        angle2Deg = parseFloat(angle2Slider.value);
+        angle2 = angle2Deg * Math.PI / 180;
+        angle2Val.textContent = angle2Deg + '°';
+        if (angle2Deg === 30) setActivePresetBtn('a');
+        else if (angle2Deg === 15) setActivePresetBtn('b');
+        else if (angle2Deg === 0) setActivePresetBtn('c');
+        else setActivePresetBtn('');
+        resetSimulation();
+    });
+
+    frictionSlider.addEventListener('input', () => {
+        mu = parseFloat(frictionSlider.value);
+        frictionVal.textContent = mu.toFixed(2);
+        updateExplanation();
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+        if (!isRunning) {
+            resetSimulation();
+            isRunning = true;
+            isPaused = false;
+        } else {
+            isPaused = false;
+        }
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+        if (isRunning) isPaused = !isPaused;
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', resetSimulation);
+
+    // ==========================================
+    // 5. VÒNG LẶP VẬT LÝ & ANIMATION
+    // ==========================================
+    const clock = new THREE.Clock();
+    let frameCount = 0;
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.04);
+
+        if (isRunning && !isPaused) {
+            // Tính gia tốc dọc theo máng
+            let a = 0;
+            const currentAngle = sPos < 0 ? -angle1 : angle2;
+            const aGravity = -g * Math.sin(currentAngle);
+
+            // Lực ma sát luôn ngược chiều chuyển động
+            let aFriction = 0;
+            if (Math.abs(v) > 0.001) {
+                aFriction = -Math.sign(v) * mu * g * Math.cos(currentAngle);
+            } else if (Math.abs(aGravity) > mu * g * Math.cos(currentAngle)) {
+                aFriction = -Math.sign(aGravity) * mu * g * Math.cos(currentAngle);
+            } else {
+                // Đứng yên do ma sát nghỉ
+                a = 0;
+                v = 0;
+            }
+
+            if (Math.abs(v) > 0.001 || Math.abs(aGravity) > mu * g * Math.cos(currentAngle)) {
+                a = aGravity + aFriction;
+                v += a * dt;
+                sPos += v * dt;
+            }
+
+            // Chặn ở đầu máng 2 nếu đi quá xa (đặc biệt trường hợp c lý tưởng)
+            if (sPos >= L2 - 0.5) {
+                if (mu === 0 && angle2Deg === 0) {
+                    // Lặp lại mượt mà để thể hiện chuyển động mãi mãi
+                    sPos = 0;
+                    trailPoints.length = 0;
+                } else {
+                    sPos = L2 - 0.5;
+                    v = 0;
+                }
+            }
+
+            // Chặn ở đầu máng 1
+            if (sPos < -L1) {
+                sPos = -L1;
+                v = 0;
+            }
+
+            // Ghi nhận độ cao cực đại đạt được trên máng 2
+            const pos = getWorldPos(sPos);
+            if (sPos > 0 && pos.h > maxH2) {
+                maxH2 = pos.h;
+                maxS2 = sPos;
+                maxMarker.position.set(pos.x, pos.y, 0.35);
+                maxMarker.visible = true;
+            }
+
+            // Cập nhật vệt quỹ đạo
+            if (frameCount++ % 2 === 0) {
+                trailPoints.push(new THREE.Vector3(pos.x, pos.y, 0));
+                if (trailPoints.length > 180) trailPoints.shift();
+                trailGeo.setFromPoints(trailPoints);
+            }
+
+            updateBallTransform();
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    resetSimulation();
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>

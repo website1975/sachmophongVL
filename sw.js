@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261222-232043';
+const CACHE_VERSION = 'ebook-html-20261224-203559';
 
 const CORE_ASSETS = [
   './',
@@ -106,8 +106,15 @@ const LESSON_PAGES = [
   './vatly10/chuong2/7_dogiatocroitudo.html',
   './vatly10/chuong2/8_nemngang.html',
   './vatly10/chuong2/9_nemxien.html',
-  './vatly10/chuong3/10.1_VL10_Bai17.html',
-  './vatly10/chuong3/10_2_VL10_Bai18_Lucmasattruot.html'
+  './vatly10/chuong3/1_mangnghienggalile.html',
+  './vatly10/chuong3/1_vachamquantinh.html',
+  './vatly10/chuong3/1_voyager.html',
+  './vatly10/chuong3/2_dinhluat2.html',
+  './vatly10/chuong3/2_dinhluat2niuton.html',
+  './vatly10/chuong3/2_quantinh_khoiluong.html',
+  './vatly10/chuong3/3_dinhluat3.html',
+  './vatly10/chuong3/4_trongluong_cantrongluong.html',
+  './vatly10/chuong3/5_Lucmasattruot.html'
 ];
 
 // Ánh xạ CDN bên ngoài sang bản cục bộ để chạy 100% Offline

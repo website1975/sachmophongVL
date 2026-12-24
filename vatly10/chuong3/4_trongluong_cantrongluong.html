@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng 3D: Lực kế &amp; Cân hiện số (Lực đẩy Ác-si-mét)</title>
+    <script src="../../assets/vendor/tailwindcss.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0b1120;
+            color: #f8fafc;
+        }
+        .font-mono-digital {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .header-slant {
+            clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header 2 tầng cố định: Bảo tàng Vật lí -->
+<header class="fixed top-0 left-0 right-0 z-20 select-none shadow-2xl border-b border-slate-700/80">
+    <!-- Dải trên -->
+    <div class="relative flex items-stretch h-11 bg-[#e2eaf3] overflow-hidden">
+        <!-- Phần nền chuyển sắc xanh dương -> xanh ngọc cắt vát chéo -->
+        <div class="header-slant flex items-center pl-16 sm:pl-20 pr-10 sm:pr-14 bg-gradient-to-r from-[#1d4ed8] via-[#0284c7] to-[#2dd4bf] w-[72%] sm:w-[68%] h-full">
+            <span class="text-white font-bold uppercase tracking-wide text-xs sm:text-sm md:text-base truncate drop-shadow">
+                LỰC KẾ &amp; CÂN HIỆN SỐ &mdash; LỰC ĐẨY ÁC-SI-MÉT
+            </span>
+        </div>
+        <!-- Phần bên phải nền xám sáng -->
+        <div class="flex-1 flex items-center justify-end pr-3 sm:pr-5">
+            <span class="text-[#0f172a] font-bold uppercase tracking-wider text-[10px] sm:text-xs text-right truncate">
+                VẬT LÍ 10 &bull; SÁCH MÔ PHỎNG THÍ NGHIỆM
+            </span>
+        </div>
+    </div>
+
+    <!-- Dải dưới -->
+    <div class="flex items-center justify-between h-7 pl-16 sm:pl-20 pr-3 sm:pr-5 bg-[#0f1c2e]/95 backdrop-blur-md">
+        <span class="text-slate-300 text-[10px] sm:text-[11px] truncate">
+            Sách mô phỏng thí nghiệm - Vật lí 10 &bull; Khảo sát P' = P &minus; F<sub>A</sub> (3 Tab)
+        </span>
+        <span class="text-[#f59e0b] font-semibold text-[10px] sm:text-[11px] whitespace-nowrap ml-3">
+            Tương tác 3D trực quan
+        </span>
+    </div>
+
+    <!-- Logo hình khiên viền vàng (SVG) -->
+    <div class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-12 sm:w-12 sm:h-14 drop-shadow-lg pointer-events-none">
+        <svg viewBox="0 0 64 74" class="w-full h-full">
+            <path d="M32 2 L60 12 L56 44 C53 58 43 66 32 71 C21 66 11 58 8 44 L4 12 Z"
+                  fill="#0b1f3a" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+            <text x="32" y="18" text-anchor="middle" fill="#2dd4bf" font-size="6.5" font-weight="700" font-family="Inter, sans-serif">BẢO TÀNG</text>
+            <!-- Biểu tượng nguyên tử -->
+            <g transform="translate(32 37)">
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(0)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(60)"/>
+                <ellipse rx="14" ry="5.5" fill="none" stroke="#facc15" stroke-width="2" transform="rotate(-60)"/>
+                <circle r="3.4" fill="#2dd4bf"/>
+            </g>
+            <text x="32" y="61" text-anchor="middle" fill="#f8fafc" font-size="7" font-weight="800" font-family="Inter, sans-serif">VẬT LÍ</text>
+        </svg>
+    </div>
+</header>
+
+<div id="canvas-container"></div>
+
+<!-- Bảng điều khiển nổi (đẩy xuống dưới header) -->
+<div class="fixed top-[84px] left-3 w-[calc(100vw-1.5rem)] sm:w-80 md:w-[370px] max-h-[calc(100vh-96px)] overflow-y-auto no-scrollbar bg-slate-900/88 backdrop-blur-md border border-slate-600/50 rounded-2xl p-4 shadow-2xl z-10">
+    <div class="mb-3">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[10px] font-semibold mb-1">
+            THÍ NGHIỆM 3D &bull; LỰC ĐẨY ÁC-SI-MÉT
+        </div>
+        <h1 class="text-base font-bold text-white leading-tight">Trọng lượng &amp; Lực đẩy Ác-si-mét</h1>
+    </div>
+
+    <!-- Chuyển đổi 3 Tab -->
+    <div class="grid grid-cols-3 gap-1 mb-3 bg-slate-950/75 p-1 rounded-xl border border-slate-700/70">
+        <button id="tab-1" class="bg-sky-600 text-white py-1.5 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold transition">
+            Tab 1: Lực kế
+        </button>
+        <button id="tab-2" class="text-slate-300 hover:bg-slate-800 py-1.5 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold transition">
+            Tab 2: Cân số
+        </button>
+        <button id="tab-3" class="text-slate-300 hover:bg-slate-800 py-1.5 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold transition">
+            Tab 3: Kết hợp
+        </button>
+    </div>
+
+    <!-- Điều chỉnh thông số -->
+    <div class="space-y-2.5 mb-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+        <div>
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-200 font-medium">Vị trí hạ vật (độ chìm)</span>
+                <span id="depth-val" class="text-sky-400 font-semibold font-mono-digital">0% (Ngoài KK)</span>
+            </div>
+            <input id="depth-slider" type="range" min="0" max="100" step="1" value="0" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>Trong không khí</span>
+                <span>Chìm một nửa</span>
+                <span>Chìm hoàn toàn</span>
+            </div>
+        </div>
+
+        <div class="pt-1.5 border-t border-slate-800/80">
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Khối lượng riêng chất lỏng</span>
+                <span id="liquid-val" class="text-cyan-300 font-semibold">Nước (1000 kg/m³)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+                <button data-rho="800" class="rho-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-1 rounded-lg text-[10px] font-medium">Dầu (800)</button>
+                <button data-rho="1000" class="rho-btn bg-cyan-700 border border-cyan-400 text-white py-1 rounded-lg text-[10px] font-medium">Nước (1000)</button>
+                <button data-rho="1200" class="rho-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-1 rounded-lg text-[10px] font-medium">Nước muối (1200)</button>
+            </div>
+        </div>
+
+        <div class="pt-1.5 border-t border-slate-800/80">
+            <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Thể tích vật nặng (V)</span>
+                <span id="vol-val" class="text-amber-400 font-semibold font-mono-digital">150 cm³</span>
+            </div>
+            <input id="vol-slider" type="range" min="50" max="250" step="10" value="150" class="w-full cursor-pointer">
+        </div>
+
+        <label class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 cursor-pointer">
+            <span class="text-xs text-slate-300">Hiển thị vectơ lực (P, F<sub>A</sub>)</span>
+            <input id="vec-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-500 cursor-pointer">
+        </label>
+    </div>
+
+    <!-- Nút nhanh -->
+    <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="btn-air" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold py-2 rounded-xl text-xs transition active:scale-95">
+            Nhấc lên (Không khí)
+        </button>
+        <button id="btn-submerge" class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold py-2 rounded-xl text-xs shadow-lg transition active:scale-95">
+            Nhúng chìm hoàn toàn
+        </button>
+    </div>
+
+    <!-- Bảng số liệu trực tiếp -->
+    <div class="bg-black/80 border border-slate-700 rounded-xl p-2.5 mb-3 shadow-inner">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider mb-1.5 flex justify-between">
+            <span>Số liệu đo tức thời</span>
+            <span id="formula-tag" class="text-emerald-400 font-mono-digital">P' = P - F_A</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center font-mono-digital text-xs">
+            <div class="bg-sky-950/50 border border-sky-800/60 rounded-lg p-1.5">
+                <div class="text-[10px] text-sky-300 font-sans">Số chỉ Lực kế (P')</div>
+                <div id="read-scale" class="text-sm font-bold text-white">4.00 N</div>
+            </div>
+            <div class="bg-emerald-950/50 border border-emerald-800/60 rounded-lg p-1.5">
+                <div class="text-[10px] text-emerald-300 font-sans">Lực đẩy Ác-si-mét (F<sub>A</sub>)</div>
+                <div id="read-fa" class="text-sm font-bold text-emerald-400">0.00 N</div>
+            </div>
+            <div class="bg-amber-950/40 border border-amber-800/60 rounded-lg p-1.5 col-span-2" id="balance-readout-box">
+                <div class="text-[10px] text-amber-300 font-sans">Số chỉ Cân hiện số (Cốc nước = 500 g)</div>
+                <div id="read-balance" class="text-base font-bold text-amber-400">500.0 g (4.91 N)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giải thích theo từng Tab -->
+    <div id="info-box" class="bg-slate-950/60 border-l-4 border-sky-400 rounded-r-lg p-2.5 text-[11px] text-slate-300 leading-relaxed">
+        <strong>Tab 1 (Lực kế):</strong> Khi hạ vật chìm dần vào chất lỏng, lực đẩy Ác-si-mét F<sub>A</sub> hướng lên giúp nâng đỡ vật nên số chỉ lực kế giảm đi: <strong>P' = P &minus; F<sub>A</sub></strong>.
+    </div>
+</div>
+
+<!-- Gợi ý camera -->
+<div class="hidden sm:block fixed bottom-3 right-4 bg-slate-900/80 backdrop-blur-sm border border-slate-700/60 text-slate-300 text-xs px-3.5 py-2 rounded-full pointer-events-none">
+    Chuột trái: Xoay 360° &bull; Cuộn: Zoom &bull; Chuột phải: Kéo
+</div>
+
+<script src="../../assets/vendor/three/three.min.js"></script>
+<script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+<script>
+    // ==========================================
+    // 1. KHỞI TẠO KHÔNG GIAN 3D PHÒNG THÍ NGHIỆM
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+    scene.fog = new THREE.FogExp2(0x0b1120, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(2.2, 4.8, 11.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0.3, 3.0, 0);
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+
+    // Ánh sáng
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.55));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(6, 15, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+    rimLight.position.set(-10, 6, -6);
+    scene.add(rimLight);
+
+    // Mặt bàn thí nghiệm
+    const TABLE_Y = 0;
+    const tableTop = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 0.3, 8),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+    );
+    tableTop.position.set(0, -0.15, 0);
+    tableTop.receiveShadow = true;
+    scene.add(tableTop);
+
+    const grid = new THREE.GridHelper(24, 24, 0x334155, 0x162032);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // Giá đỡ thí nghiệm (trụ sắt đứng)
+    const standMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.3 });
+    const standBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 1.8), standMat);
+    standBase.position.set(-1.6, 0.08, 0);
+    standBase.castShadow = true;
+    standBase.receiveShadow = true;
+    scene.add(standBase);
+
+    const standPole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 8.6, 16), standMat);
+    standPole.position.set(-2.2, 4.3, 0);
+    standPole.castShadow = true;
+    scene.add(standPole);
+
+    const armGroup = new THREE.Group();
+    const standArm = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.16), standMat);
+    standArm.position.set(-0.7, 0, 0);
+    armGroup.add(standArm);
+    armGroup.position.set(-1.5, 7.6, 0);
+    scene.add(armGroup);
+
+    // ==========================================
+    // 2. CÂN ĐIỆN TỬ HIỆN SỐ 3D
+    // ==========================================
+    const balanceGroup = new THREE.Group();
+    const balanceBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.55, 2.4),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.15 })
+    );
+    balanceBody.position.y = 0.275;
+    balanceBody.castShadow = true;
+    balanceBody.receiveShadow = true;
+    balanceGroup.add(balanceBody);
+
+    // Đĩa cân kim loại
+    const balancePan = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.05, 1.05, 0.08, 32),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 })
+    );
+    balancePan.position.set(0, 0.59, 0);
+    balancePan.receiveShadow = true;
+    balanceGroup.add(balancePan);
+
+    // Màn hình LED cân điện tử
+    const balCanvas = document.createElement('canvas');
+    balCanvas.width = 256;
+    balCanvas.height = 80;
+    const balCtx = balCanvas.getContext('2d');
+    const balTex = new THREE.CanvasTexture(balCanvas);
+    const balScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 0.36),
+        new THREE.MeshBasicMaterial({ map: balTex })
+    );
+    balScreen.position.set(0, 0.28, 1.21);
+    balanceGroup.add(balScreen);
+
+    function updateBalanceScreen(grams) {
+        balCtx.fillStyle = '#09090b';
+        balCtx.fillRect(0, 0, 256, 80);
+        balCtx.strokeStyle = '#334155';
+        balCtx.lineWidth = 4;
+        balCtx.strokeRect(3, 3, 250, 74);
+        balCtx.fillStyle = '#22c55e';
+        balCtx.font = 'bold 42px monospace';
+        balCtx.textAlign = 'center';
+        balCtx.textBaseline = 'middle';
+        balCtx.fillText(grams.toFixed(1) + ' g', 128, 42);
+        balTex.needsUpdate = true;
+    }
+
+    balanceGroup.position.set(0.3, 0, 0);
+    scene.add(balanceGroup);
+
+    // ==========================================
+    // 3. CỐC THỦY TINH & CHẤT LỎNG
+    // ==========================================
+    const beakerGroup = new THREE.Group();
+    const BEAKER_H = 2.4;
+    const BEAKER_R = 0.92;
+    const glassMat = new THREE.MeshStandardMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.1,
+        metalness: 0.1,
+        side: THREE.DoubleSide
+    });
+    const beakerWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(BEAKER_R, BEAKER_R, BEAKER_H, 32, 1, true),
+        glassMat
+    );
+    beakerWall.position.y = BEAKER_H / 2;
+    beakerGroup.add(beakerWall);
+
+    const beakerBottom = new THREE.Mesh(
+        new THREE.CylinderGeometry(BEAKER_R, BEAKER_R, 0.06, 32),
+        glassMat
+    );
+    beakerBottom.position.y = 0.03;
+    beakerGroup.add(beakerBottom);
+
+    // Khối chất lỏng trong cốc
+    const liquidMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        transparent: true,
+        opacity: 0.52,
+        roughness: 0.15
+    });
+    const liquidMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(BEAKER_R - 0.04, BEAKER_R - 0.04, 1.0, 32),
+        liquidMat
+    );
+    beakerGroup.add(liquidMesh);
+
+    scene.add(beakerGroup);
+
+    // ==========================================
+    // 4. LỰC KẾ LÒ XO 3D (GIỐNG MINH HỌA SGK)
+    // ==========================================
+    const scaleGroup = new THREE.Group();
+
+    // Vỏ lực kế trong suốt
+    const housing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 2.2, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.28, roughness: 0.15 })
+    );
+    scaleGroup.add(housing);
+
+    // Nắp trên và đáy dưới màu cam gỗ giống hình SGK
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+    const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.48), capMat);
+    topCap.position.y = 1.1;
+    const botCap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.48), capMat);
+    botCap.position.y = -1.1;
+    scaleGroup.add(topCap, botCap);
+
+    // Vòng treo trên đỉnh
+    const topRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.2, 0.045, 10, 24),
+        new THREE.MeshStandardMaterial({ color: 0x14b8a6, metalness: 0.6, roughness: 0.3 })
+    );
+    topRing.position.y = 1.38;
+    scaleGroup.add(topRing);
+
+    // Mặt vạch chia 0 - 5 N
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = 128;
+    faceCanvas.height = 512;
+    const faceCtx = faceCanvas.getContext('2d');
+    faceCtx.fillStyle = 'rgba(248,250,252,0.92)';
+    faceCtx.fillRect(0, 0, 128, 512);
+    faceCtx.fillStyle = '#0f172a';
+    faceCtx.font = 'bold 26px monospace';
+    for (let i = 0; i <= 50; i++) {
+        const y = 40 + (i / 50) * 432;
+        const isMajor = i % 10 === 0;
+        const isMid = i % 5 === 0;
+        faceCtx.fillRect(isMajor ? 62 : 76, y, isMajor ? 48 : (isMid ? 34 : 20), isMajor ? 4 : 2);
+        if (isMajor) {
+            faceCtx.fillText(String(i / 10), 22, y + 8);
+        }
+    }
+    const faceMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.58, 1.98),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(faceCanvas) })
+    );
+    faceMesh.position.set(0, 0, -0.18);
+    scaleGroup.add(faceMesh);
+
+    // Lò xo xoắn
+    const sPts = [];
+    for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const ang = t * 10 * Math.PI * 2;
+        sPts.push(new THREE.Vector3(Math.cos(ang) * 0.12, -t, Math.sin(ang) * 0.12));
+    }
+    const springMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sPts), 90, 0.024, 8, false),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 })
+    );
+    springMesh.position.y = 0.98;
+    scaleGroup.add(springMesh);
+
+    // Kim chỉ thị màu xanh ngọc giống hình minh họa
+    const pointerMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, 0.06, 0.36),
+        new THREE.MeshBasicMaterial({ color: 0x0d9488 })
+    );
+    scaleGroup.add(pointerMesh);
+
+    // Thanh móc kéo phía dưới
+    const rodGroup = new THREE.Group();
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.5, 10), standMat);
+    rod.position.y = 0.75;
+    rodGroup.add(rod);
+    const hook = new THREE.Mesh(
+        new THREE.TorusGeometry(0.14, 0.032, 10, 20, Math.PI * 1.4),
+        standMat
+    );
+    hook.position.set(0, -0.12, 0);
+    hook.rotation.z = Math.PI * 0.8;
+    rodGroup.add(hook);
+    scaleGroup.add(rodGroup);
+
+    // Vật nặng treo dưới móc (làm sáng hơn để dễ quan sát trong chất lỏng)
+    const weightMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.25 });
+    const weightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.85, 24), weightMat);
+    weightMesh.castShadow = true;
+    scene.add(weightMesh);
+
+    // Vectơ lực P (xuống - đỏ) và F_A (lên - xanh lá)
+    const arrowP = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 0), 1.5, 0xef4444, 0.3, 0.18);
+    const arrowFA = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 0.1, 0x10b981, 0.3, 0.18);
+    scene.add(arrowP, arrowFA);
+
+    scene.add(scaleGroup);
+
+    // ==========================================
+    // 5. TRẠNG THÁI VẬT LÝ & CẬP NHẬT 3 TAB
+    // ==========================================
+    const g = 9.81;
+    const BEAKER_MASS_KG = 0.50; // Cốc + nước = 500 g
+    const WEIGHT_MASS_KG = 0.408; // Vật nặng P = 4.00 N trong không khí
+
+    let activeTab = 1; // 1: Lực kế | 2: Cân số | 3: Kết hợp
+    let submergePct = 0; // 0 - 100%
+    let liquidRho = 1000; // kg/m^3
+    let volumeCm3 = 150; // cm^3
+    let showVec = true;
+
+    function updateSimulation() {
+        const isTab1 = activeTab === 1;
+        const isTab2 = activeTab === 2;
+        const isTab3 = activeTab === 3;
+
+        // Ẩn/hiện thiết bị theo Tab:
+        // Tab 1: Chỉ Lực kế + vật + cốc nước
+        // Tab 2: Chỉ Cân hiện số + cốc nước (bỏ vật & lực kế)
+        // Tab 3: Kết hợp cả Lực kế (có lò xo) + vật + Cân hiện số
+        scaleGroup.visible = isTab1 || isTab3;
+        weightMesh.visible = isTab1 || isTab3;
+        balanceGroup.visible = isTab2 || isTab3;
+
+        // Đặt độ cao cốc nước (trên mặt bàn ở Tab 1, trên đĩa cân ở Tab 2 & 3)
+        const beakerBaseY = (isTab2 || isTab3) ? 0.63 : 0.0;
+        beakerGroup.position.set(0.3, beakerBaseY, 0);
+
+        // Điều chỉnh màu chất lỏng theo loại
+        if (liquidRho === 800) liquidMat.color.setHex(0xeab308);
+        else if (liquidRho === 1000) liquidMat.color.setHex(0x0ea5e9);
+        else liquidMat.color.setHex(0x06b6d4);
+
+        // Kích thước vật theo thể tích
+        const volScale = Math.pow(volumeCm3 / 150, 1 / 3);
+        weightMesh.scale.set(volScale, volScale, volScale);
+        const wHeight = 0.85 * volScale;
+
+        // Tính lực đẩy Ác-si-mét (Tab 2 không có vật nên F_A = 0)
+        const P_air = WEIGHT_MASS_KG * g; // ~4.00 N
+        const volM3 = volumeCm3 * 1e-6;
+        const subRatio = isTab2 ? 0 : (submergePct / 100);
+        const F_A = liquidRho * g * volM3 * subRatio;
+        const P_scale = Math.max(0, P_air - F_A);
+
+        // Mực chất lỏng dâng lên nhẹ khi vật chìm vào
+        const liquidHeight = 1.45 + subRatio * 0.28 * (volumeCm3 / 150);
+        liquidMesh.scale.y = liquidHeight;
+        liquidMesh.position.y = liquidHeight / 2;
+
+        // Khớp chính xác % thể tích chìm với hình ảnh 3D:
+        // subRatio = 0 -> đáy vật chạm đúng mặt thoáng
+        // subRatio = 1 -> mặt trên vật vừa ngập sát mặt thoáng (không hạ xuống đáy)
+        const liquidTopWorldY = beakerBaseY + liquidHeight;
+        const wBottomY = liquidTopWorldY - subRatio * wHeight;
+        const wCenterY = wBottomY + wHeight / 2;
+        const wTopY = wBottomY + wHeight;
+        weightMesh.position.set(0.3, wCenterY, 0);
+
+        // Cập nhật lực kế 3D ở phía trên vật
+        const scaleOffsetY = wTopY + 1.65 + (P_scale / 5.0) * 0.35;
+        scaleGroup.position.set(0.3, scaleOffsetY, 0);
+        armGroup.position.y = scaleOffsetY + 1.45;
+
+        const springStretch = 0.5 + (P_scale / 5.0) * 1.15;
+        springMesh.scale.y = springStretch;
+        pointerMesh.position.y = 0.98 - springStretch;
+        rodGroup.position.y = -0.5 - springStretch;
+
+        // Cập nhật cân điện tử 3D (chỉ tăng thêm F_A / g khi vật chìm trong chất lỏng)
+        const balanceKg = BEAKER_MASS_KG + (F_A / g);
+        const balanceGrams = balanceKg * 1000;
+        updateBalanceScreen(balanceGrams);
+
+        // Mũi tên vectơ lực (ẩn ở Tab 2 vì không có vật)
+        arrowP.visible = showVec && !isTab2;
+        arrowFA.visible = showVec && !isTab2 && F_A > 0.05;
+        arrowP.position.set(0.75, wCenterY, 0);
+        arrowP.setLength(Math.max(0.2, P_air * 0.35), 0.28, 0.16);
+        arrowFA.position.set(-0.15, wCenterY, 0);
+        if (arrowFA.visible) {
+            arrowFA.setLength(Math.max(0.1, F_A * 0.35), 0.28, 0.16);
+        }
+
+        // Cập nhật số liệu UI
+        document.getElementById('depth-val').textContent = isTab2
+            ? 'Không có vật'
+            : (submergePct === 0 ? '0% (Ngoài KK)' : (submergePct === 100 ? '100% (Chìm hết)' : submergePct + '% chìm'));
+        document.getElementById('read-scale').textContent = isTab2 ? '--' : (P_scale.toFixed(2) + ' N');
+        document.getElementById('read-fa').textContent = F_A.toFixed(2) + ' N';
+        document.getElementById('read-balance').textContent = `${balanceGrams.toFixed(1)} g (${(balanceKg * g).toFixed(2)} N)`;
+
+        // Ẩn/hiện hộp cân ở Tab 1 cho gọn
+        document.getElementById('balance-readout-box').style.opacity = isTab1 ? '0.45' : '1';
+    }
+
+    function setTab(tab) {
+        activeTab = tab;
+        [1, 2, 3].forEach(n => {
+            const btn = document.getElementById('tab-' + n);
+            btn.className = (n === tab)
+                ? 'bg-sky-600 text-white py-1.5 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold transition'
+                : 'text-slate-300 hover:bg-slate-800 py-1.5 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold transition';
+        });
+
+        const info = document.getElementById('info-box');
+        if (tab === 1) {
+            info.innerHTML = '<strong>Tab 1 (Lực kế):</strong> Khi hạ vật chìm dần vào chất lỏng, lực đẩy Ác-si-mét F<sub>A</sub> hướng lên giúp nâng đỡ vật nên số chỉ lực kế giảm đi: <strong>P\' = P &minus; F<sub>A</sub></strong>.';
+            info.style.borderLeftColor = '#38bdf8';
+        } else if (tab === 2) {
+            info.innerHTML = '<strong>Tab 2 (Cân hiện số):</strong> Dù vật được treo trên giá không chạm đáy cốc, khi nhúng vào chất lỏng thì số chỉ của cân <strong>tăng thêm đúng bằng F<sub>A</sub>/g</strong> do phản lực hướng xuống tác dụng lên chất lỏng.';
+            info.style.borderLeftColor = '#f59e0b';
+        } else {
+            info.innerHTML = '<strong>Tab 3 (Kết hợp):</strong> Quan sát song song để kiểm chứng: Độ giảm số chỉ trên <strong>lực kế</strong> bằng đúng độ tăng số chỉ trên <strong>cân hiện số</strong> (= F<sub>A</sub>)!';
+            info.style.borderLeftColor = '#10b981';
+        }
+        updateSimulation();
+    }
+
+    // Sự kiện UI
+    document.getElementById('tab-1').addEventListener('click', () => setTab(1));
+    document.getElementById('tab-2').addEventListener('click', () => setTab(2));
+    document.getElementById('tab-3').addEventListener('click', () => setTab(3));
+
+    const depthSlider = document.getElementById('depth-slider');
+    depthSlider.addEventListener('input', e => {
+        submergePct = parseInt(e.target.value);
+        updateSimulation();
+    });
+
+    document.getElementById('btn-air').addEventListener('click', () => {
+        submergePct = 0;
+        depthSlider.value = 0;
+        updateSimulation();
+    });
+
+    document.getElementById('btn-submerge').addEventListener('click', () => {
+        submergePct = 100;
+        depthSlider.value = 100;
+        updateSimulation();
+    });
+
+    document.querySelectorAll('.rho-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            liquidRho = parseInt(btn.dataset.rho);
+            const name = liquidRho === 800 ? 'Dầu (800 kg/m³)' : (liquidRho === 1000 ? 'Nước (1000 kg/m³)' : 'Nước muối (1200 kg/m³)');
+            document.getElementById('liquid-val').textContent = name;
+            document.querySelectorAll('.rho-btn').forEach(b => {
+                const active = parseInt(b.dataset.rho) === liquidRho;
+                b.className = active
+                    ? 'rho-btn bg-cyan-700 border border-cyan-400 text-white py-1 rounded-lg text-[10px] font-medium'
+                    : 'rho-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-1 rounded-lg text-[10px] font-medium';
+            });
+            updateSimulation();
+        });
+    });
+
+    document.getElementById('vol-slider').addEventListener('input', e => {
+        volumeCm3 = parseInt(e.target.value);
+        document.getElementById('vol-val').textContent = volumeCm3 + ' cm³';
+        updateSimulation();
+    });
+
+    document.getElementById('vec-toggle').addEventListener('change', e => {
+        showVec = e.target.checked;
+        updateSimulation();
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    setTab(1);
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>
