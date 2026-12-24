@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Truyền nhiệt & Nhiệt độ sôi</title>
+  <style>
+    :root {
+      --header-h: 82px;
+      --bg-dark: #0b1120;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.25);
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* HEADER CỐ ĐỊNH 2 TẦNG - PHONG CÁCH BẢO TÀNG VẬT LÍ */
+    .museum-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      z-index: 100;
+      display: flex;
+      align-items: stretch;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      background: #0f172a;
+    }
+
+    .logo-shield {
+      width: 118px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-right: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .logo-shield svg { width: 30px; height: 30px; }
+
+    .logo-text {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .header-content { flex: 1; display: flex; flex-direction: column; }
+
+    .header-top {
+      display: flex;
+      height: 48px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .header-title-band {
+      flex: 1.6;
+      background: linear-gradient(90deg, #0369a1 0%, #0ea5e9 70%, #06b6d4 100%);
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      clip-path: polygon(0 0, 100% 0, 94% 100%, 0% 100%);
+      z-index: 2;
+    }
+
+    .header-title-band h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .header-badge-band {
+      flex: 1;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 20px;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .header-bottom {
+      height: 34px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .header-subtitle { color: #cbd5e1; font-weight: 500; }
+    .header-highlight { color: #fbbf24; font-weight: 700; }
+
+    /* KHUNG CANVAS 3D */
+    #canvas-container {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - var(--header-h));
+    }
+
+    /* BẢNG ĐIỀU KHIỂN */
+    .control-panel {
+      position: fixed;
+      top: calc(var(--header-h) + 16px);
+      right: 16px;
+      width: 325px;
+      max-height: calc(100vh - var(--header-h) - 32px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      z-index: 50;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-card {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .status-row:last-child { margin-bottom: 0; }
+    .val-outer { color: #fb923c; font-weight: 700; }
+    .val-inner { color: #38bdf8; font-weight: 700; }
+    .val-state { font-weight: 700; color: #facc15; font-size: 11px; }
+
+    .bar-wrap {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 3px 0 6px;
+    }
+    .bar-fill { height: 100%; transition: width 0.1s linear; }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #fff;
+    }
+
+    .btn-primary { background: #0284c7; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-reset { background: #475569; }
+    .btn-reset:hover { background: #334155; }
+    .btn-salt {
+      grid-column: span 2;
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .btn-salt:hover { filter: brightness(1.08); }
+    .btn-salt:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .slider-group { margin-bottom: 10px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .result-box {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.9);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .result-box strong { color: #fbbf24; }
+
+    @media (max-width: 768px) {
+      .header-badge-band { display: none; }
+      .header-title-band { clip-path: none; }
+      .header-title-band h1 { font-size: 14px; }
+      .control-panel { width: calc(100% - 32px); max-height: 44vh; top: auto; bottom: 12px; right: 16px; }
+      .result-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="museum-header">
+    <div class="logo-shield">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#f59e0b" stroke-width="3">
+        <circle cx="32" cy="32" r="5" fill="#f59e0b"/>
+        <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(0 32 32)"/>
+        <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(60 32 32)"/>
+        <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(120 32 32)"/>
+      </svg>
+      <div class="logo-text">BẢO TÀNG<br>VẬT LÍ</div>
+    </div>
+    <div class="header-content">
+      <div class="header-top">
+        <div class="header-title-band">
+          <h1>Mô phỏng Truyền nhiệt & Nhiệt độ sôi</h1>
+        </div>
+        <div class="header-badge-band">
+          VẬT LÍ 12 • MÔ HÌNH CÂN BẰNG NHIỆT
+        </div>
+      </div>
+      <div class="header-bottom">
+        <span class="header-subtitle">Cân bằng công suất dây đốt P và tốc độ truyền nhiệt giữa 2 lọ k·(T₁ - T₂)</span>
+        <span class="header-highlight">Lọ 2: 100°C • Lọ 1 (muối): 106°C</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="canvas-container"></div>
+
+  <div class="result-box" id="conclusionBox">
+    <strong>Giai đoạn 1 (Chưa bỏ muối):</strong> Cả hai lọ đều sôi ở $100^\circ\text{C}$. Lọ 1 sôi trước và hóa hơi cạn nước, còn lọ 2 chỉ đạt $100^\circ\text{C}$ mà không sôi vì $\Delta T = 0$.
+  </div>
+
+  <aside class="control-panel">
+    <div class="panel-title">
+      <span>Bảng điều khiển 3D</span>
+      <span id="phaseBadge" class="val-state">CHƯA BỎ MUỐI</span>
+    </div>
+
+    <div class="status-card">
+      <div class="status-row">
+        <span>Lọ 1 (Lớn - Ngoài)</span>
+        <span class="val-outer" id="tempOuter">25.0 °C</span>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="volOuterBar" style="width:100%; background:#fb923c;"></div></div>
+      <div class="status-row" style="font-size:11.5px; color:#94a3b8;">
+        <span id="stateOuter">Đang đun nóng...</span>
+        <span id="volOuterTxt">100%</span>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <div class="status-row">
+        <span>Lọ 2 (Bé - Trong)</span>
+        <span class="val-inner" id="tempInner">25.0 °C</span>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="volInnerBar" style="width:100%; background:#38bdf8;"></div></div>
+      <div class="status-row" style="font-size:11.5px; color:#94a3b8;">
+        <span id="stateInner">Đang nhận nhiệt...</span>
+        <span id="volInnerTxt">100%</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" id="btnToggle">⏸ Tạm dừng</button>
+      <button class="btn-reset" id="btnReset">↺ Đặt lại</button>
+      <button class="btn-salt" id="btnSalt">🧂 Bỏ muối vào lọ 1 (T sôi 106°C)</button>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Công suất dây đốt ($P$)</span>
+        <span id="powerVal">100%</span>
+      </div>
+      <input type="range" id="powerSlider" min="30" max="200" value="100" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Hệ số truyền nhiệt ($k$)</span>
+        <span id="kVal">1.0x</span>
+      </div>
+      <input type="range" id="kSlider" min="0.2" max="2.5" step="0.1" value="1.0" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Tốc độ thời gian</span>
+        <span id="speedVal">1.0x</span>
+      </div>
+      <input type="range" id="speedSlider" min="0.5" max="4" step="0.1" value="1.0" />
+    </div>
+  </aside>
+
+  <script src="../assets/vendor/three/three.min.js"></script>
+  <script src="../assets/vendor/three/OrbitControls.js"></script>
+
+  <script>
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+    scene.fog = new THREE.FogExp2(0x0b1120, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0, 5.2, 10.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 2.0, 0);
+    controls.minDistance = 4;
+    controls.maxDistance = 18;
+    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+
+    // Ánh sáng
+    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(6, 12, 8);
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimLight.position.set(-7, 6, -5);
+    scene.add(rimLight);
+
+    const heaterLight = new THREE.PointLight(0xff4500, 1.8, 8);
+    heaterLight.position.set(0, 0.45, 0);
+    scene.add(heaterLight);
+
+    // Bàn & dây đốt
+    const table = new THREE.Mesh(
+      new THREE.CylinderGeometry(7, 7.2, 0.3, 48),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.2 })
+    );
+    table.position.y = -0.15;
+    scene.add(table);
+
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.6, 2.8, 0.32, 36),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.5 })
+    );
+    base.position.y = 0.16;
+    scene.add(base);
+
+    const coilMat = new THREE.MeshStandardMaterial({
+      color: 0xff5500,
+      emissive: 0xff3300,
+      emissiveIntensity: 1.5,
+      roughness: 0.3
+    });
+    [0.7, 1.25, 1.8].forEach(r => {
+      const torus = new THREE.Mesh(new THREE.TorusGeometry(r, 0.08, 12, 36), coilMat);
+      torus.rotation.x = Math.PI / 2;
+      torus.position.y = 0.36;
+      scene.add(torus);
+    });
+
+    // Vật liệu thủy tinh
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe, transparent: true, opacity: 0.22,
+      roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false
+    });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5 });
+
+    // Lọ 1 (lớn)
+    const outerRadius = 2.25, outerHeight = 3.8, outerWaterMaxH = 3.1;
+    const outerBeaker = new THREE.Mesh(new THREE.CylinderGeometry(outerRadius, outerRadius, outerHeight, 48, 1, true), glassMat);
+    outerBeaker.position.y = 0.42 + outerHeight / 2;
+    scene.add(outerBeaker);
+
+    const outerRim = new THREE.Mesh(new THREE.TorusGeometry(outerRadius, 0.06, 10, 48), rimMat);
+    outerRim.rotation.x = Math.PI / 2;
+    outerRim.position.y = 0.42 + outerHeight;
+    scene.add(outerRim);
+
+    const outerWaterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0ea5e9, transparent: true, opacity: 0.42, roughness: 0.15, depthWrite: false
+    });
+    const outerWater = new THREE.Mesh(new THREE.CylinderGeometry(outerRadius - 0.06, outerRadius - 0.06, outerWaterMaxH, 40), outerWaterMat);
+    outerWater.position.y = 0.45 + outerWaterMaxH / 2;
+    scene.add(outerWater);
+
+    // Lọ 2 (bé)
+    const innerRadius = 1.05, innerHeight = 3.2, innerWaterMaxH = 2.4;
+    const innerBeaker = new THREE.Mesh(new THREE.CylinderGeometry(innerRadius, innerRadius, innerHeight, 36, 1, true), glassMat);
+    innerBeaker.position.y = 1.05 + innerHeight / 2;
+    scene.add(innerBeaker);
+
+    const innerRim = new THREE.Mesh(new THREE.TorusGeometry(innerRadius, 0.045, 10, 36), rimMat);
+    innerRim.rotation.x = Math.PI / 2;
+    innerRim.position.y = 1.05 + innerHeight;
+    scene.add(innerRim);
+
+    const innerStand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.0, 0.6, 24),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, transparent: true, opacity: 0.4 })
+    );
+    innerStand.position.y = 0.72;
+    scene.add(innerStand);
+
+    const innerWaterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.62, roughness: 0.12, depthWrite: false
+    });
+    const innerWater = new THREE.Mesh(new THREE.CylinderGeometry(innerRadius - 0.05, innerRadius - 0.05, innerWaterMaxH, 32), innerWaterMat);
+    innerWater.position.y = 1.08 + innerWaterMaxH / 2;
+    scene.add(innerWater);
+
+    // Nhiệt kế 3D
+    function createThermometer(xPos, colorHex) {
+      const group = new THREE.Group();
+      const tube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 2.8, 12),
+        new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })
+      );
+      tube.position.y = 1.4;
+      group.add(tube);
+
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 16, 16),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.3 })
+      );
+      group.add(bulb);
+
+      const fluid = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, 2.4, 10),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.45 })
+      );
+      fluid.position.y = 1.2;
+      group.add(fluid);
+
+      group.position.set(xPos, 1.5, 0);
+      scene.add(group);
+      return fluid;
+    }
+    const thermoOuter = createThermometer(-1.65, 0xfb923c);
+    const thermoInner = createThermometer(0, 0x38bdf8);
+
+    // Bọt khí
+    const bubblesOuter = [], bubblesInner = [];
+    const bubbleGeo = new THREE.SphereGeometry(0.06, 8, 8);
+    const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 });
+
+    for (let i = 0; i < 45; i++) {
+      const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+      const ang = Math.random() * Math.PI * 2, rad = 1.25 + Math.random() * 0.8;
+      b.position.set(Math.cos(ang) * rad, 0.5 + Math.random() * 2.5, Math.sin(ang) * rad);
+      b.userData = { speed: 0.9 + Math.random() * 1.4 };
+      b.visible = false;
+      scene.add(b);
+      bubblesOuter.push(b);
+    }
+
+    for (let i = 0; i < 36; i++) {
+      const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+      const ang = Math.random() * Math.PI * 2, rad = Math.random() * 0.8;
+      b.position.set(Math.cos(ang) * rad, 1.1 + Math.random() * 2.0, Math.sin(ang) * rad);
+      b.userData = { speed: 0.8 + Math.random() * 1.4 };
+      b.visible = false;
+      scene.add(b);
+      bubblesInner.push(b);
+    }
+
+    // Hạt muối
+    const saltParticles = [];
+    const saltGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09);
+    const saltMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (let i = 0; i < 35; i++) {
+      const s = new THREE.Mesh(saltGeo, saltMat);
+      s.visible = false;
+      scene.add(s);
+      saltParticles.push(s);
+    }
+
+    // TRẠNG THÁI VẬT LÍ (MÔ HÌNH CÂN BẰNG NHIỆT LIÊN TỤC)
+    let state = {
+      running: true,
+      hasSalt: false,
+      t1: 25.0, // Lọ 1 (lớn)
+      t2: 25.0, // Lọ 2 (bé)
+      vol1: 100.0,
+      vol2: 100.0,
+      power: 1.0,
+      kTransfer: 1.0,
+      speed: 1.0
+    };
+
+    const tBoilInner = 100.0;
+    const tBoilOuterSalt = 106.0;
+
+    // UI Elements
+    const elTempOuter = document.getElementById('tempOuter');
+    const elTempInner = document.getElementById('tempInner');
+    const elVolOuterBar = document.getElementById('volOuterBar');
+    const elVolInnerBar = document.getElementById('volInnerBar');
+    const elVolOuterTxt = document.getElementById('volOuterTxt');
+    const elVolInnerTxt = document.getElementById('volInnerTxt');
+    const elStateOuter = document.getElementById('stateOuter');
+    const elStateInner = document.getElementById('stateInner');
+    const elPhaseBadge = document.getElementById('phaseBadge');
+    const elConclusion = document.getElementById('conclusionBox');
+    const btnToggle = document.getElementById('btnToggle');
+    const btnReset = document.getElementById('btnReset');
+    const btnSalt = document.getElementById('btnSalt');
+
+    btnToggle.addEventListener('click', () => {
+      state.running = !state.running;
+      btnToggle.textContent = state.running ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.t1 = 25.0;
+      state.t2 = 25.0;
+      state.vol1 = 100.0;
+      state.vol2 = 100.0;
+      state.hasSalt = false;
+      state.running = true;
+      btnToggle.textContent = '⏸ Tạm dừng';
+      btnSalt.disabled = false;
+      btnSalt.textContent = '🧂 Bỏ muối vào lọ 1 (T sôi 106°C)';
+      outerWaterMat.color.setHex(0x0ea5e9);
+      elPhaseBadge.textContent = 'CHƯA BỎ MUỐI';
+      elConclusion.innerHTML = '<strong>Giai đoạn 1 (Chưa bỏ muối):</strong> Cả hai lọ đều sôi ở $100^\\circ\\text{C}$. Lọ 1 sôi trước và hóa hơi cạn nước, còn lọ 2 chỉ đạt $100^\\circ\\text{C}$ mà không sôi vì $\\Delta T = 0$.';
+    });
+
+    btnSalt.addEventListener('click', () => {
+      if (state.hasSalt) return;
+      state.hasSalt = true;
+      btnSalt.disabled = true;
+      btnSalt.textContent = '✓ Đã bỏ muối (T sôi 106°C)';
+      elPhaseBadge.textContent = 'ĐÃ BỎ MUỐI';
+      outerWaterMat.color.setHex(0x3898a8);
+
+      saltParticles.forEach(s => {
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 1.25 + Math.random() * 0.75;
+        s.position.set(Math.cos(ang) * rad, 4.5 + Math.random() * 1.5, Math.sin(ang) * rad);
+        s.visible = true;
+      });
+    });
+
+    document.getElementById('powerSlider').addEventListener('input', e => {
+      state.power = e.target.value / 100;
+      document.getElementById('powerVal').textContent = e.target.value + '%';
+      coilMat.emissiveIntensity = 0.5 + state.power * 1.4;
+      heaterLight.intensity = 0.6 + state.power * 1.4;
+    });
+
+    document.getElementById('kSlider').addEventListener('input', e => {
+      state.kTransfer = parseFloat(e.target.value);
+      document.getElementById('kVal').textContent = state.kTransfer.toFixed(1) + 'x';
+    });
+
+    document.getElementById('speedSlider').addEventListener('input', e => {
+      state.speed = parseFloat(e.target.value);
+      document.getElementById('speedVal').textContent = state.speed.toFixed(1) + 'x';
+    });
+
+    // VÒNG LẶP MÔ PHỎNG VẬT LÍ LIÊN TỤC
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05) * state.speed;
+
+      saltParticles.forEach(s => {
+        if (s.visible) {
+          s.position.y -= 2.4 * dt;
+          if (s.position.y < 1.2) s.visible = false;
+        }
+      });
+
+      let outerBoiling = false;
+      let innerBoiling = false;
+
+      if (state.running) {
+        const tBoil1 = state.hasSalt ? tBoilOuterSalt : 100.0;
+        const tBoil2 = tBoilInner;
+
+        // Nhiệt dung hiệu dụng (càng ít nước càng thay đổi nhiệt nhanh hơn một chút)
+        const C1 = 1.0;
+        const C2 = 0.45;
+
+        // Công suất dây đốt cấp cho lọ 1
+        const P_heat = state.vol1 > 0 ? 15.0 * state.power : 0;
+
+        // Công suất truyền nhiệt từ lọ 1 -> lọ 2: tỷ lệ với chênh lệch (T1 - T2)
+        const dT = state.t1 - state.t2;
+        const P_12 = (state.vol1 > 0 && state.vol2 > 0 && dT > 0)
+          ? 2.2 * state.kTransfer * dT
+          : 0;
+
+        // 1. CẬP NHẬT LỌ 2 (BÉ)
+        if (state.vol2 > 0) {
+          if (state.t2 < tBoil2) {
+            state.t2 += (P_12 / C2) * dt;
+            if (state.t2 > tBoil2) state.t2 = tBoil2;
+          } else {
+            // Lọ 2 đang ở 100°C -> mọi nhiệt lượng P_12 đều dùng để hóa hơi!
+            if (P_12 > 0.05) {
+              innerBoiling = true;
+              state.vol2 = Math.max(0, state.vol2 - 0.35 * P_12 * dt);
+            }
+          }
+        }
+
+        // 2. CẬP NHẬT LỌ 1 (LỚN)
+        if (state.vol1 > 0) {
+          const P_net1 = P_heat - P_12;
+          if (state.t1 < tBoil1) {
+            state.t1 += (P_net1 / C1) * dt;
+            if (state.t1 > tBoil1) state.t1 = tBoil1;
+            if (state.t1 < 20) state.t1 = 20;
+          } else {
+            // Lọ 1 đạt nhiệt độ sôi (100°C nếu nước ngọt, 106°C nếu nước muối)
+            if (P_net1 > 0) {
+              outerBoiling = true;
+              state.vol1 = Math.max(0, state.vol1 - 0.25 * P_net1 * dt);
+            } else {
+              // Bị lọ 2 hút nhiệt mạnh hơn dây đốt cấp -> nhiệt độ lọ 1 giảm nhẹ xuống dưới T sôi
+              state.t1 += (P_net1 / C1) * dt;
+            }
+          }
+        }
+
+        // CẬP NHẬT THÔNG BÁO KẾT LUẬN TỰ ĐỘNG
+        if (state.hasSalt) {
+          if (outerBoiling && innerBoiling) {
+            elConclusion.innerHTML = '<strong>Cả hai lọ đều đang sôi:</strong> Do lọ 1 nóng nhanh đạt $106^\\circ\\text{C}$ trước (hoặc công suất đun $P$ lớn hơn truyền nhiệt $k$), nên lọ 1 vẫn sôi ở $106^\\circ\\text{C}$ trong khi lọ 2 sôi ở $100^\\circ\\text{C}$.';
+          } else if (innerBoiling && !outerBoiling) {
+            elConclusion.innerHTML = '<strong>Lọ 2 sôi trước, lọ 1 bị ghìm nhiệt:</strong> Lọ 2 đạt $100^\\circ\\text{C}$ và hút nhiệt hóa hơi ($P_{12}$), giữ nhiệt độ lọ 1 gần $100^\\circ\\text{C}$ nên lọ 1 chưa sôi. Lọ 2 sẽ cạn nước trước!';
+          } else if (state.vol2 <= 0 && state.vol1 > 0) {
+            elConclusion.innerHTML = '<strong>Lọ 2 đã cạn sạch nước!</strong> Không còn nơi hút nhiệt nữa, lọ 1 tự do tăng lên $106^\\circ\\text{C}$ và sôi trở lại.';
+          }
+        }
+      }
+
+      // Cập nhật mực nước 3D
+      const hOuter = Math.max(0.01, (state.vol1 / 100) * outerWaterMaxH);
+      outerWater.scale.y = hOuter / outerWaterMaxH;
+      outerWater.position.y = 0.45 + hOuter / 2;
+      outerWater.visible = state.vol1 > 0.5;
+
+      const hInner = Math.max(0.01, (state.vol2 / 100) * innerWaterMaxH);
+      innerWater.scale.y = hInner / innerWaterMaxH;
+      innerWater.position.y = 1.08 + hInner / 2;
+      innerWater.visible = state.vol2 > 0.5;
+
+      // Nhiệt kế 3D
+      const sOuter = 0.1 + (state.t1 / 110) * 0.9;
+      thermoOuter.scale.y = sOuter;
+      thermoOuter.position.y = (sOuter * 2.4) / 2;
+
+      const sInner = 0.1 + (state.t2 / 110) * 0.9;
+      thermoInner.scale.y = sInner;
+      thermoInner.position.y = (sInner * 2.4) / 2;
+
+      // Bọt khí 3D
+      bubblesOuter.forEach(b => {
+        b.visible = outerBoiling && state.vol1 > 0.5;
+        if (b.visible) {
+          b.position.y += b.userData.speed * state.power * dt * 1.6;
+          if (b.position.y > 0.45 + hOuter) b.position.y = 0.5;
+        }
+      });
+
+      bubblesInner.forEach(b => {
+        b.visible = innerBoiling && state.vol2 > 0.5;
+        if (b.visible) {
+          b.position.y += b.userData.speed * state.power * dt * 1.6;
+          if (b.position.y > 1.08 + hInner) b.position.y = 1.15;
+        }
+      });
+
+      // UI text
+      elTempOuter.textContent = state.t1.toFixed(1) + ' °C';
+      elTempInner.textContent = state.t2.toFixed(1) + ' °C';
+      elVolOuterBar.style.width = state.vol1.toFixed(1) + '%';
+      elVolInnerBar.style.width = state.vol2.toFixed(1) + '%';
+      elVolOuterTxt.textContent = state.vol1.toFixed(0) + '%';
+      elVolInnerTxt.textContent = state.vol2.toFixed(0) + '%';
+
+      if (state.vol1 <= 0) elStateOuter.textContent = 'Đã cạn sạch!';
+      else if (outerBoiling) elStateOuter.textContent = state.hasSalt ? 'Đang sôi (106°C)!' : 'Đang sôi (100°C)!';
+      else elStateOuter.textContent = 'Đang tăng/truyền nhiệt';
+
+      if (state.vol2 <= 0) elStateInner.textContent = 'Đã cạn sạch!';
+      else if (innerBoiling) elStateInner.textContent = 'Đang sôi & bay hơi!';
+      else if (state.t2 >= 99.9) elStateInner.textContent = '100°C (Không sôi)';
+      else elStateInner.textContent = 'Đang nhận nhiệt...';
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+</body>
+</html>

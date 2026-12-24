@@ -8,7 +8,7 @@ window.DEFAULT_EBOOKS = [
     "isDefault": true,
     "title": "Vật Lí 12 — Sách Mô Phỏng Thí Nghiệm",
     "subtitle": "Bộ thí nghiệm tương tác trực quan 2D & 3D theo chương trình GDPT mới",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Phiên bản Tương tác • Online & Offline",
     "coverTheme": "amber-navy",
     "chapters": [
@@ -83,35 +83,41 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "chuong1-08",
         "chapterId": "chuong1",
+        "title": "Mô phỏng Truyền nhiệt & Nhiệt độ sôi",
+        "src": "chuong1/08_truyennhiet_muoi.html"
+      },
+      {
+        "id": "chuong1-09",
+        "chapterId": "chuong1",
         "title": "Truyền nhiệt năng & Cân bằng nhiệt - Vật lí 12",
         "src": "chuong1/08_truyennhietnang.html"
       },
       {
-        "id": "chuong1-09",
+        "id": "chuong1-10",
         "chapterId": "chuong1",
         "title": "Thí Nghiệm Vật Lí 12: Thang Nhiệt Độ Celsius & Kelvin",
         "src": "chuong1/09_thangnhietdo.html"
       },
       {
-        "id": "chuong1-10",
+        "id": "chuong1-11",
         "chapterId": "chuong1",
         "title": "Đo nhiệt nóng chảy riêng của nước đá - Vật lí 12",
         "src": "chuong1/10_do nhiet nong chay rieng.html"
       },
       {
-        "id": "chuong1-11",
+        "id": "chuong1-12",
         "chapterId": "chuong1",
         "title": "Mô Phỏng Thí Nghiệm Vật Lí 12: Đo Nhiệt Dung Riêng Của Nước",
         "src": "chuong1/11_donhietdungrieng.html"
       },
       {
-        "id": "chuong1-12",
+        "id": "chuong1-13",
         "chapterId": "chuong1",
         "title": "Mô phỏng Thí nghiệm Vật lí 12 - Xác định nhiệt hóa hơi riêng của chất lỏng",
         "src": "chuong1/12_nhiethoahoirieng.html"
       },
       {
-        "id": "chuong1-13",
+        "id": "chuong1-14",
         "chapterId": "chuong1",
         "title": "Thí nghiệm bánh guồng của Joule (1844) - Vật lí 12",
         "src": "chuong1/051_noinagthanhconang.html"
@@ -332,8 +338,8 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 18 bài mô phỏng / trang HTML",
-    "author": "Thư viện Ebook HTML",
+    "subtitle": "Thư mục vatly10 • 19 bài mô phỏng / trang HTML",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -426,7 +432,7 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "book-vatly10-p013",
         "chapterId": "book-vatly10-ch2",
-        "title": "Động Lực Học - Định Luật II Newton",
+        "title": "Định Luật II Newton",
         "src": "vatly10/chuong3/2_dinhluat2.html"
       },
       {
@@ -455,6 +461,12 @@ window.DEFAULT_EBOOKS = [
       },
       {
         "id": "book-vatly10-p018",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D Lực Ma Sát Nghỉ và Trượt",
+        "src": "vatly10/chuong3/5_lucmasattruot3d.html"
+      },
+      {
+        "id": "book-vatly10-p019",
         "chapterId": "book-vatly10-ch2",
         "title": "Đặc điểm của lực ma sát trượt",
         "src": "vatly10/chuong3/5_Lucmasattruot.html"

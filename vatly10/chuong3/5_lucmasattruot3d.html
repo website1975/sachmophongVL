@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng 3D Lực Ma Sát Nghỉ và Trượt</title>
+  <script src="../../assets/vendor/three/three.min.js"></script>
+  <script src="../../assets/vendor/three/OrbitControls.js"></script>
+  <style>
+    :root {
+      --header-h: 76px;
+      --navy: #0c1f38;
+      --blue1: #0052a5;
+      --teal: #00a8b5;
+      --gold: #f6b73c;
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { overflow: hidden; background: #e8eef5; color: var(--text); }
+
+    /* ===== HEADER CỐ ĐỊNH 2 TẦNG ("BẢO TÀNG VẬT LÍ") ===== */
+    .museum-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      user-select: none;
+    }
+
+    .header-top {
+      height: 46px;
+      display: flex;
+      align-items: stretch;
+      background: #e2e8f0;
+      position: relative;
+    }
+
+    .header-shield-wrap {
+      position: absolute;
+      left: 12px;
+      top: 4px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+    }
+
+    .header-title-left {
+      display: flex;
+      align-items: center;
+      padding: 0 44px 0 78px;
+      background: linear-gradient(90deg, var(--blue1) 0%, var(--teal) 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+      min-width: 48%;
+      white-space: nowrap;
+    }
+
+    .header-title-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 18px;
+      background: #e2e8f0;
+      color: #0f2942;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .header-bottom {
+      height: 30px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 0 78px;
+      font-size: 0.78rem;
+    }
+
+    .header-subtitle {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .header-note {
+      color: #fbbf24;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* ===== BỐ CỤC CHÍNH ===== */
+    #canvas-container {
+      position: fixed;
+      top: var(--header-h);
+      left: 0; right: 0; bottom: 0;
+      z-index: 1;
+    }
+
+    /* ===== BẢNG ĐIỀU KHIỂN NỔI (BÊN PHẢI) ===== */
+    .control-panel {
+      position: fixed;
+      top: calc(var(--header-h) + 12px);
+      right: 14px;
+      width: 330px;
+      max-height: calc(100vh - var(--header-h) - 24px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(12, 31, 56, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 5px; }
+    .control-panel::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* ===== TABS PHƯƠNG ÁN ===== */
+    .tab-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+      background: transparent;
+      transition: all 0.2s;
+      line-height: 1.25;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue1), var(--teal));
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 82, 165, 0.3);
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue1);
+      letter-spacing: 0.4px;
+      margin: 10px 0 6px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+
+    .control-row {
+      margin-bottom: 9px;
+    }
+
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+
+    .val-badge {
+      color: var(--blue1);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.82rem;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      accent-color: var(--blue1);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .action-btn {
+      border: none;
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      color: #fff;
+    }
+
+    .action-btn:active { transform: scale(0.96); }
+    .btn-start { background: #16a34a; }
+    .btn-pause { background: #d97706; }
+    .btn-reset { background: #475569; }
+
+    /* ===== THẺ SỐ ĐO REALTIME ===== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .metric-card {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .state-pill {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 5px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .state-rest { background: #dbeafe; color: #1e40af; }
+    .state-peak { background: #fef3c7; color: #b45309; }
+    .state-slide { background: #dcfce7; color: #15803d; }
+
+    /* ===== BẢNG ĐỒ THỊ & SO SÁNH (GÓC TRÁI) ===== */
+    .left-overlay {
+      position: fixed;
+      top: calc(var(--header-h) + 12px);
+      left: 14px;
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+      pointer-events: auto;
+    }
+
+    .info-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: 0 6px 22px rgba(12, 31, 56, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .info-card h4 {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    canvas#forceChart {
+      width: 100%;
+      height: 115px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .procon-list {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #334155;
+    }
+
+    .procon-list div { margin-bottom: 4px; }
+    .tag-pro { color: #15803d; font-weight: 800; }
+    .tag-con { color: #b91c1c; font-weight: 800; }
+
+    @media (max-width: 900px) {
+      .left-overlay { display: none; }
+      .control-panel { width: 270px; }
+      .header-title-right { display: none; }
+      .header-title-left { min-width: 100%; clip-path: none; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER CỐ ĐỊNH 2 TẦNG ("BẢO TÀNG VẬT LÍ") ===== -->
+  <header class="museum-header">
+    <div class="header-top">
+      <div class="header-shield-wrap">
+        <svg width="56" height="64" viewBox="0 0 60 68" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 2 L56 11 V33 C56 50 44 61 30 66 C16 61 4 50 4 33 V11 Z" fill="#0c1f38" stroke="#f6b73c" stroke-width="3"/>
+          <path d="M30 7 L51 14 V32 C51 46 41 56 30 60 C19 56 9 46 9 32 V14 Z" fill="none" stroke="rgba(246,183,60,0.45)" stroke-width="1"/>
+          <g transform="translate(30,27)" stroke="#38bdf8" stroke-width="1.6" fill="none">
+            <ellipse rx="13" ry="5" transform="rotate(0)"/>
+            <ellipse rx="13" ry="5" transform="rotate(60)"/>
+            <ellipse rx="13" ry="5" transform="rotate(120)"/>
+            <circle r="2.6" fill="#f6b73c" stroke="none"/>
+          </g>
+          <text x="30" y="47" text-anchor="middle" fill="#f6b73c" font-size="6.4" font-weight="800" font-family="Segoe UI, sans-serif">BẢO TÀNG</text>
+          <text x="30" y="54.5" text-anchor="middle" fill="#ffffff" font-size="6.4" font-weight="800" font-family="Segoe UI, sans-serif">VẬT LÍ</text>
+        </svg>
+      </div>
+      <div class="header-title-left">
+        MÔ PHỎNG LỰC MA SÁT NGHỈ &amp; TRƯỢT
+      </div>
+      <div class="header-title-right">
+        VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="header-subtitle">Hộp lực kế Mica trong suốt: Quan sát trực tiếp lò xo giãn &amp; vạch chỉ dịch chuyển</div>
+      <div class="header-note">★ Khảo sát Fms theo vật liệu, độ nhám &amp; áp lực N</div>
+    </div>
+  </header>
+
+  <!-- ===== VÙNG CANVAS 3D ===== -->
+  <div id="canvas-container"></div>
+
+  <!-- ===== GÓC TRÁI: ĐỒ THỊ & SO SÁNH ƯU/NHƯỢC ĐIỂM ===== -->
+  <div class="left-overlay">
+    <div class="info-card">
+      <h4>
+        <span>Đồ thị F<sub>k</sub> theo thời gian</span>
+        <span style="color:#0052a5; font-size:0.7rem;" id="chartPeakLabel">F<sub>max</sub>: -- N</span>
+      </h4>
+      <canvas id="forceChart" width="276" height="115"></canvas>
+      <div style="font-size:0.68rem; color:#64748b; margin-top:4px; display:flex; justify-content:space-between;">
+        <span>🟢 Lực kéo F (trên lực kế)</span>
+        <span style="color:#d97706;">--- F<sub>msn,max</sub></span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h4 id="compareTitle">Đánh giá phương án hiện tại</h4>
+      <div class="procon-list" id="compareContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== BẢNG ĐIỀU KHIỂN NỔI BÊN PHẢI ===== -->
+  <aside class="control-panel">
+    <div class="tab-group">
+      <button class="tab-btn active" id="tab1Btn" onclick="switchTab(1)">
+        Tab 1: Ván cố định<br><small>Kéo lực kế</small>
+      </button>
+      <button class="tab-btn" id="tab2Btn" onclick="switchTab(2)">
+        Tab 2: Lực kế cố định<br><small>Kéo tấm ván</small>
+      </button>
+    </div>
+
+    <div class="section-title">Cấu hình mặt tiếp xúc &amp; Áp lực</div>
+
+    <div class="control-row">
+      <label for="materialSelect">Vật liệu bề mặt tấm lót</label>
+      <select id="materialSelect" onchange="updatePhysicsParams()">
+        <option value="wood" selected>a) Mặt gỗ (mộc)</option>
+        <option value="paper">b) Tờ giấy trắng</option>
+        <option value="glass">c) Kính / Nhựa bóng</option>
+        <option value="rubber">d) Cao su / Giấy nhám</option>
+      </select>
+    </div>
+
+    <div class="control-row">
+      <label for="conditionSelect">Tình trạng mặt tiếp xúc</label>
+      <select id="conditionSelect" onchange="updatePhysicsParams()">
+        <option value="dry" selected>Khô ráo (bình thường)</option>
+        <option value="rough">Bụi / Nhám nhẹ (tăng μ)</option>
+        <option value="wet">Bôi trơn / Ẩm (giảm μ)</option>
+      </select>
+    </div>
+
+    <div class="control-row">
+      <label>Khối lượng vật + quả cân (m) <span class="val-badge" id="massVal">0.50 kg (N = 5.0 N)</span></label>
+      <input type="range" id="massSlider" min="0.2" max="1.2" step="0.1" value="0.5" oninput="updatePhysicsParams()">
+    </div>
+
+    <div class="section-title">Điều khiển kéo &amp; mô phỏng</div>
+
+    <div class="control-row">
+      <label>Tốc độ kéo (v) <span class="val-badge" id="speedVal">0.35 m/s</span></label>
+      <input type="range" id="speedSlider" min="0.1" max="0.8" step="0.05" value="0.35" oninput="updateSpeedLabel()">
+    </div>
+
+    <div class="control-row" id="jitterRow">
+      <label style="align-items:center;">
+        <span>Độ rung tay khi kéo (sai số thực tế)</span>
+        <input type="checkbox" id="jitterCheck" checked style="width:auto; accent-color:#0052a5;">
+      </label>
+    </div>
+
+    <div class="control-row">
+      <label style="align-items:center;">
+        <span>Lặp lại liên tục (hiệu ứng kéo dài)</span>
+        <input type="checkbox" id="loopCheck" checked style="width:auto; accent-color:#16a34a;">
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="action-btn btn-start" onclick="startSim()">▶ Bắt đầu</button>
+      <button class="action-btn btn-pause" onclick="pauseSim()">⏸ Tạm dừng</button>
+      <button class="action-btn btn-reset" onclick="resetSim()">↺ Làm lại</button>
+    </div>
+
+    <div class="section-title">Số đo trực tiếp (g = 10 m/s²)</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Số chỉ lực kế (F)</div>
+        <div class="metric-val" id="readForce" style="color:#0052a5;">0.00 N</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Áp lực (N = P)</div>
+        <div class="metric-val" id="readNormal">5.00 N</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">μ<sub>n</sub> / μ<sub>t</sub></div>
+        <div class="metric-val" id="readMu">0.45 / 0.35</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">F<sub>msn,max</sub> / F<sub>mst</sub></div>
+        <div class="metric-val" id="readFmax">2.25 / 1.75 N</div>
+      </div>
+      <div class="state-pill state-rest" id="stateBadge">Trạng thái: Đang nghỉ (sẵn sàng kéo)</div>
+    </div>
+  </aside>
+
+  <script>
+    // ===== 1. THÔNG SỐ VẬT LÍ =====
+    const MATERIALS = {
+      wood:   { name: 'Mặt gỗ',      muS: 0.45, muK: 0.35, color: 0xc29258, grain: '#8f6230', roughness: 0.78 },
+      paper:  { name: 'Tờ giấy',     muS: 0.30, muK: 0.22, color: 0xf4f6f8, grain: '#dce3ea', roughness: 0.90 },
+      glass:  { name: 'Kính/Nhựa',   muS: 0.22, muK: 0.16, color: 0x99d6ea, grain: '#6bb8d1', roughness: 0.15 },
+      rubber: { name: 'Cao su/Nhám', muS: 0.72, muK: 0.58, color: 0x475569, grain: '#334155', roughness: 0.95 }
+    };
+
+    const CONDITIONS = {
+      dry:   { label: 'Khô ráo',   mult: 1.00 },
+      rough: { label: 'Bụi/Nhám',  mult: 1.25 },
+      wet:   { label: 'Bôi trơn',  mult: 0.55 }
+    };
+
+    const G = 10; // m/s^2
+    let currentTab = 1; // 1: ván cố định kéo lực kế | 2: lực kế cố định kéo ván
+    let isRunning = false;
+    let isPaused = false;
+
+    let state = {
+      mass: 0.5,
+      muS: 0.45,
+      muK: 0.35,
+      normalForce: 5.0,
+      fMax: 2.25,
+      fKin: 1.75,
+      pullSpeed: 0.35,
+      phase: 'rest', // 'rest' | 'sliding'
+      simTime: 0,
+      blockX: -1.6,
+      boardX: 0,
+      dynaX: 0.2,
+      springForce: 0,
+      measuredPeak: 0,
+      history: []
+    };
+
+    // ===== 2. KHỞI TẠO THREE.JS =====
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef2f7);
+    scene.fog = new THREE.Fog(0xeef2f7, 18, 38);
+
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0.5, 4.2, 8.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0.4, 0.4, 0);
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 18;
+
+    // Ánh sáng
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.45));
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    dirLight.position.set(6, 12, 8);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.left = -9;
+    dirLight.shadow.camera.right = 9;
+    dirLight.shadow.camera.top = 6;
+    dirLight.shadow.camera.bottom = -6;
+    scene.add(dirLight);
+
+    // Mặt bàn thí nghiệm
+    const tableMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(18, 0.4, 6.5),
+      new THREE.MeshStandardMaterial({ color: 0xebd7dc, roughness: 0.72 })
+    );
+    tableMesh.position.set(0, -0.36, 0);
+    tableMesh.receiveShadow = true;
+    scene.add(tableMesh);
+
+    // Lưới tọa độ nhẹ trên bàn
+    const grid = new THREE.GridHelper(18, 36, 0xb8a3a8, 0xdcc7cd);
+    grid.position.y = -0.155;
+    scene.add(grid);
+
+    // ===== 3. TEXTURE VẬT LIỆU & THƯỚC ĐO LỰC KẾ (0 -> 10 N, TỪ PHẢI SANG TRÁI) =====
+    function createSurfaceTexture(matKey) {
+      const mat = MATERIALS[matKey];
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#' + mat.color.toString(16).padStart(6, '0');
+      ctx.fillRect(0, 0, 512, 256);
+
+      if (matKey === 'wood') {
+        ctx.strokeStyle = mat.grain;
+        ctx.globalAlpha = 0.35;
+        for (let i = 0; i < 40; i++) {
+          ctx.lineWidth = 1 + Math.random() * 3;
+          ctx.beginPath();
+          const y = i * 6.5;
+          ctx.moveTo(0, y);
+          ctx.bezierCurveTo(160, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y);
+          ctx.stroke();
+        }
+      } else if (matKey === 'rubber') {
+        ctx.fillStyle = '#1e293b';
+        ctx.globalAlpha = 0.45;
+        for (let i = 0; i < 800; i++) {
+          ctx.fillRect(Math.random() * 512, Math.random() * 256, 3, 3);
+        }
+      } else if (matKey === 'paper') {
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(4, 4, 504, 248);
+      } else if (matKey === 'glass') {
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.moveTo(60, 0); ctx.lineTo(130, 0); ctx.lineTo(30, 256); ctx.lineTo(-40, 256);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Vạch chia từ PHẢI (0 N - gần điểm kéo/cố định) sang TRÁI (10 N - xa điểm kéo)
+    function createScaleTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 160;
+      const ctx = canvas.getContext('2d');
+
+      // Nền trắng trong mờ nhẹ giống mica
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 512, 160);
+
+      // Viền thước trên dưới
+      ctx.strokeStyle = '#0f172a';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+
+      // Đánh số từ 0 (bên phải) -> 10 N (bên trái)
+      // Khi lò xo giãn, vạch chỉ dịch sang trái (xa điểm kéo/điểm cố định)
+      for (let i = 0; i <= 50; i++) {
+        const val = i / 5; // 0 .. 10 N
+        const x = 472 - (i / 50) * 432;
+        const isMajor = i % 5 === 0;
+        const isEven = (i / 5) % 2 === 0;
+
+        ctx.lineWidth = isMajor ? 3.2 : 1.5;
+        ctx.strokeStyle = isMajor ? '#0f172a' : '#64748b';
+        // Vạch chia ở mép dưới và mép trên để luôn thấy rõ khi kim trượt qua
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, isMajor ? 28 : 16);
+        ctx.moveTo(x, 160);
+        ctx.lineTo(x, isMajor ? 132 : 144);
+        ctx.stroke();
+
+        if (isMajor && isEven) {
+          ctx.fillStyle = val === 0 ? '#dc2626' : '#0f172a';
+          ctx.fillText(String(val), x, 58);
+          ctx.fillText(String(val), x, 122);
+        }
+      }
+
+      ctx.font = 'bold 18px Segoe UI, sans-serif';
+      ctx.fillStyle = '#0052a5';
+      ctx.fillText('LỰC KẾ LÒ XO (N)', 256, 88);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // ===== 4. DỰNG CÁC ĐỐI TƯỢNG 3D =====
+    // Tấm ván / tấm lót được tách làm 2 phần ở Tab 2:
+    // - boardMesh: Phần ván kéo tự do phía TRÁI (nằm dưới khối gỗ, trượt sang trái khi kéo)
+    // - fixedBoardMesh: Phần đế cố định phía PHẢI (gắn thanh chốt và giữ cố định đầu lực kế)
+    const boardMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 0.16, 3.0),
+      new THREE.MeshStandardMaterial({ map: createSurfaceTexture('wood'), roughness: 0.78 })
+    );
+    boardMesh.position.set(-1.9, -0.07, 0);
+    boardMesh.castShadow = true;
+    boardMesh.receiveShadow = true;
+    scene.add(boardMesh);
+
+    const fixedBoardMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.16, 3.0),
+      new THREE.MeshStandardMaterial({ map: createSurfaceTexture('wood'), roughness: 0.78 })
+    );
+    fixedBoardMesh.position.set(2.8, -0.07, 0);
+    fixedBoardMesh.castShadow = true;
+    fixedBoardMesh.receiveShadow = true;
+    scene.add(fixedBoardMesh);
+
+    // Khối gỗ thí nghiệm
+    const blockGroup = new THREE.Group();
+    const blockBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 0.65, 1.15),
+      new THREE.MeshStandardMaterial({ color: 0xeba144, roughness: 0.65 })
+    );
+    blockBody.position.y = 0.325;
+    blockBody.castShadow = true;
+    blockBody.receiveShadow = true;
+    blockGroup.add(blockBody);
+
+    // Quả cân xếp chồng
+    const weightsGroup = new THREE.Group();
+    for (let i = 0; i < 5; i++) {
+      const wMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.32, 0.14, 24),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
+      );
+      wMesh.position.set((i % 2 === 0 ? -0.34 : 0.34), 0.72 + Math.floor(i / 2) * 0.145, 0);
+      wMesh.castShadow = true;
+      weightsGroup.add(wMesh);
+    }
+    blockGroup.add(weightsGroup);
+
+    // Móc sắt bên phải khối gỗ
+    const hookMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(0.11, 0.03, 12, 24, Math.PI * 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.25 })
+    );
+    hookMesh.position.set(0.92, 0.34, 0);
+    hookMesh.rotation.z = -Math.PI * 0.2;
+    blockGroup.add(hookMesh);
+
+    blockGroup.position.set(-1.6, 0.01, 0);
+    scene.add(blockGroup);
+
+    // ===== HỘP LỰC KẾ MICA TRONG SUỐT =====
+    const dynaGroup = new THREE.Group();
+    const DYNA_LEN = 2.8;
+
+    // Bảng chia độ đặt phía sau hộp mica để nhìn rõ cả lò xo lẫn vạch chia
+    const scalePlate = new THREE.Mesh(
+      new THREE.BoxGeometry(DYNA_LEN - 0.16, 0.92, 0.05),
+      new THREE.MeshStandardMaterial({ map: createScaleTexture(), roughness: 0.35 })
+    );
+    scalePlate.position.set(DYNA_LEN / 2, 0.36, -0.26);
+    scalePlate.receiveShadow = true;
+    dynaGroup.add(scalePlate);
+
+    // Hai đầu nắp hộp lực kế
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xe69f56, roughness: 0.45 });
+    const leftCap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.98, 0.6), capMat);
+    leftCap.position.set(0.0, 0.36, 0);
+    leftCap.castShadow = true;
+    dynaGroup.add(leftCap);
+
+    const rightCap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.98, 0.6), capMat);
+    rightCap.position.set(DYNA_LEN, 0.36, 0);
+    rightCap.castShadow = true;
+    dynaGroup.add(rightCap);
+
+    // Vỏ hộp Mica trong suốt (có cạnh viền sáng rõ)
+    const micaGeo = new THREE.BoxGeometry(DYNA_LEN - 0.16, 0.94, 0.54);
+    const micaMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdff5ff,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.08,
+      metalness: 0.05,
+      depthWrite: false
+    });
+    const micaBox = new THREE.Mesh(micaGeo, micaMat);
+    micaBox.position.set(DYNA_LEN / 2, 0.36, 0.02);
+    dynaGroup.add(micaBox);
+
+    // Viền cạnh hộp mica giúp nhận diện rõ chất liệu hộp trong suốt
+    const micaEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(micaGeo),
+      new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.65 })
+    );
+    micaEdges.position.copy(micaBox.position);
+    dynaGroup.add(micaEdges);
+
+    // Kim / vạch chỉ thị mảnh màu đỏ-xanh nổi bật (chỉ rõ vạch chia phía sau)
+    const pointerGroup = new THREE.Group();
+    const pointerBar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.045, 0.88, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x064e3b, roughness: 0.25 })
+    );
+    pointerBar.position.set(0, 0.36, 0.18);
+    pointerGroup.add(pointerBar);
+
+    // Đầu kim nhọn màu đỏ chỉ xuống sát vạch chia
+    const tipTop = new THREE.Mesh(
+      new THREE.ConeGeometry(0.05, 0.12, 4),
+      new THREE.MeshStandardMaterial({ color: 0xef4444 })
+    );
+    tipTop.rotation.x = Math.PI;
+    tipTop.position.set(0, 0.76, 0.18);
+    pointerGroup.add(tipTop);
+
+    const tipBot = new THREE.Mesh(
+      new THREE.ConeGeometry(0.05, 0.12, 4),
+      new THREE.MeshStandardMaterial({ color: 0xef4444 })
+    );
+    tipBot.position.set(0, -0.04, 0.18);
+    pointerGroup.add(tipBot);
+
+    dynaGroup.add(pointerGroup);
+
+    // Thanh kéo bên trong nối vạch chỉ thị sang móc khối gỗ
+    const rodMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.028, 0.028, 1.0, 12),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.25 })
+    );
+    rodMesh.rotation.z = Math.PI / 2;
+    rodMesh.position.set(0, 0.36, 0.04);
+    dynaGroup.add(rodMesh);
+
+    // Lò xo xoắn ốc 3D (một đầu cố định bên trái ở x=0.14, đầu kia gắn vạch chỉ — HOẶC gắn bên phải)
+    // Theo yêu cầu: "khi kéo lực kế thì lò xo giãn, vạch chỉ xa điểm kéo"
+    // => Điểm kéo ở BÊN PHẢI (rightCap, x = DYNA_LEN - 0.1), lò xo nối từ điểm kéo (bên phải) sang vạch chỉ (bên trái).
+    // Khi lực F tăng, vạch chỉ dịch sang TRÁI (xa điểm kéo bên phải), làm lò xo giãn dài ra!
+    const springMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.2 });
+    let springMesh = new THREE.Mesh(new THREE.BufferGeometry(), springMat);
+    dynaGroup.add(springMesh);
+
+    function updateSpringGeometry(leftX, rightX) {
+      const len = Math.max(0.22, rightX - leftX);
+      const turns = 10;
+      const pts = [];
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const angle = t * turns * Math.PI * 2;
+        pts.push(new THREE.Vector3(
+          leftX + t * len,
+          0.36 + Math.sin(angle) * 0.13,
+          0.04 + Math.cos(angle) * 0.13
+        ));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const newGeo = new THREE.TubeGeometry(curve, 120, 0.022, 8, false);
+      springMesh.geometry.dispose();
+      springMesh.geometry = newGeo;
+    }
+
+    dynaGroup.position.set(0.2, 0, 0);
+    scene.add(dynaGroup);
+
+    // Dây nối từ móc khối gỗ đến thanh kéo lực kế
+    const stringMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+    const stringMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1, 8), stringMat);
+    stringMesh.rotation.z = Math.PI / 2;
+    scene.add(stringMesh);
+
+    // Cột giá đỡ cố định màu xanh ngọc (dùng cho Tab 2 - cắm ngay mép phải tấm ván lúc đầu)
+    const standGroup = new THREE.Group();
+    const standPost = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 2.5, 20),
+      new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4, metalness: 0.2 })
+    );
+    standPost.position.set(3.55, 1.02, 0);
+    standPost.castShadow = true;
+    standGroup.add(standPost);
+
+    // Đế nhỏ của giá đỡ đặt sát mặt bàn (tiếp xúc cạnh phải tấm ván lúc ban đầu)
+    const standBase = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.14, 0.7),
+      new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.5 })
+    );
+    standBase.position.set(3.55, -0.09, 0);
+    standBase.castShadow = true;
+    standGroup.add(standBase);
+
+    const standPin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.04, 0.65, 12),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a, metalness: 0.4 })
+    );
+    standPin.rotation.z = Math.PI / 2;
+    standPin.position.set(3.25, 0.36, 0);
+    standGroup.add(standPin);
+    scene.add(standGroup);
+
+    // Mũi tên chỉ hướng kéo
+    const pullArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.25, 0xef4444, 0.32, 0.22);
+    scene.add(pullArrow);
+
+    // ===== 5. LOGIC CẬP NHẬT THÔNG SỐ & UI =====
+    const COMPARE_DATA = {
+      1: `
+        <div><span class="tag-pro">✓ Ưu điểm:</span> Bố trí đơn giản, không cần giá cố định lực kế; trực quan khi mới giới thiệu lực kéo.</div>
+        <div><span class="tag-con">✗ Nhược điểm:</span> Rất khó kéo lực kế chuyển động thẳng đều bằng tay; hộp lực kế di chuyển liên tục kèm rung tay nên khó đọc chính xác <i>F<sub>msn,max</sub></i> và <i>F<sub>mst</sub></i>.</div>
+      `,
+      2: `
+        <div><span class="tag-pro">✓ Ưu điểm:</span> Lực kế cố định hoàn toàn (đứng yên), mắt học sinh dễ đọc vạch chia qua hộp mica; khi kéo ván bên dưới, lò xo tự giãn cân bằng với ma sát giúp xác định <i>F<sub>msn,max</sub></i> và <i>F<sub>mst</sub></i> rất chính xác.</div>
+        <div><span class="tag-con">✗ Nhược điểm:</span> Cần thêm giá đỡ/điểm cố định lực kế và tấm ván đủ dài để kéo trượt bên dưới vật.</div>
+      `
+    };
+
+    function updatePhysicsParams() {
+      const matKey = document.getElementById('materialSelect').value;
+      const condKey = document.getElementById('conditionSelect').value;
+      const mass = parseFloat(document.getElementById('massSlider').value);
+
+      const mat = MATERIALS[matKey];
+      const cond = CONDITIONS[condKey];
+
+      state.mass = mass;
+      state.muS = +(mat.muS * cond.mult).toFixed(2);
+      state.muK = +(mat.muK * cond.mult).toFixed(2);
+      state.normalForce = +(mass * G).toFixed(2);
+      state.fMax = +(state.muS * state.normalForce).toFixed(2);
+      state.fKin = +(state.muK * state.normalForce).toFixed(2);
+
+      boardMesh.material.map = createSurfaceTexture(matKey);
+      boardMesh.material.roughness = condKey === 'wet' ? 0.18 : mat.roughness;
+      boardMesh.material.needsUpdate = true;
+
+      fixedBoardMesh.material.map = boardMesh.material.map;
+      fixedBoardMesh.material.roughness = boardMesh.material.roughness;
+      fixedBoardMesh.material.needsUpdate = true;
+
+      const numWeights = Math.min(5, Math.max(0, Math.round((mass - 0.2) / 0.2)));
+      weightsGroup.children.forEach((w, idx) => { w.visible = idx < numWeights; });
+
+      document.getElementById('massVal').textContent = `${mass.toFixed(2)} kg (N = ${state.normalForce.toFixed(1)} N)`;
+      document.getElementById('readNormal').textContent = `${state.normalForce.toFixed(2)} N`;
+      document.getElementById('readMu').textContent = `${state.muS.toFixed(2)} / ${state.muK.toFixed(2)}`;
+      document.getElementById('readFmax').textContent = `${state.fMax.toFixed(2)} / ${state.fKin.toFixed(2)} N`;
+
+      if (!isRunning) resetSim();
+    }
+
+    function updateSpeedLabel() {
+      state.pullSpeed = parseFloat(document.getElementById('speedSlider').value);
+      document.getElementById('speedVal').textContent = `${state.pullSpeed.toFixed(2)} m/s`;
+    }
+
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      document.getElementById('tab1Btn').classList.toggle('active', tabNum === 1);
+      document.getElementById('tab2Btn').classList.toggle('active', tabNum === 2);
+      document.getElementById('compareTitle').textContent =
+        tabNum === 1 ? 'Đánh giá Tab 1 (Kéo lực kế)' : 'Đánh giá Tab 2 (Kéo tấm ván)';
+      document.getElementById('compareContent').innerHTML = COMPARE_DATA[tabNum];
+      standGroup.visible = (tabNum === 2);
+      resetSim();
+    }
+
+    function startSim() {
+      if (isPaused) {
+        isPaused = false;
+        isRunning = true;
+        return;
+      }
+      resetSim();
+      isRunning = true;
+      isPaused = false;
+    }
+
+    function pauseSim() {
+      if (isRunning) {
+        isPaused = true;
+        isRunning = false;
+      }
+    }
+
+    function resetSim() {
+      isRunning = false;
+      isPaused = false;
+      state.phase = 'rest';
+      state.simTime = 0;
+      state.springForce = 0;
+      state.measuredPeak = 0;
+      state.history = [];
+      state.blockX = -1.6;
+      state.boardX = -1.9;
+      state.dynaX = 0.2;
+      dynaGroup.position.x = state.dynaX;
+      document.getElementById('chartPeakLabel').innerHTML = 'F<sub>max</sub>: -- N';
+      document.getElementById('readForce').textContent = '0.00 N';
+      updateStateBadge('rest');
+      sync3DPositions();
+      drawChart();
+    }
+
+    function updateStateBadge(type) {
+      const el = document.getElementById('stateBadge');
+      el.className = 'state-pill';
+      if (type === 'rest') {
+        el.classList.add('state-rest');
+        el.textContent = 'Trạng thái: Đang nghỉ (lò xo bắt đầu giãn)';
+      } else if (type === 'peak') {
+        el.classList.add('state-peak');
+        el.textContent = '⚡ Đạt ma sát nghỉ cực đại (Fmsn,max)';
+      } else {
+        el.classList.add('state-slide');
+        el.textContent = currentTab === 1
+          ? 'Trạng thái: Vật đang trượt đều (F ≈ Fmst)'
+          : 'Trạng thái: Ván đang trượt dưới vật (kim ổn định)';
+      }
+    }
+
+    // ===== 6. ĐỒNG BỘ MÔ HÌNH 3D (VẠCH CHỈ DỊCH XA ĐIỂM KÉO KHI LÒ XO GIÃN) =====
+    function sync3DPositions() {
+      boardMesh.position.x = state.boardX;
+      blockGroup.position.x = state.blockX;
+      dynaGroup.position.x = state.dynaX;
+
+      // Vạch 0 N ở BÊN PHẢI (gần điểm kéo/cố định: localX = 2.48)
+      // Khi lực F tăng từ 0 -> 10 N, vạch chỉ dịch sang TRÁI (về localX = 0.28), XA điểm kéo!
+      const ratio = Math.min(1, Math.max(0, state.springForce / 10));
+      const zeroLocalX = 2.52;
+      const maxLocalX = 0.24;
+      const ptrLocalX = zeroLocalX - ratio * (zeroLocalX - maxLocalX);
+      pointerGroup.position.x = ptrLocalX;
+
+      // Lò xo nối từ vạch chỉ (ptrLocalX) đến đầu phải hộp (2.68 - điểm kéo/cố định)
+      // Khi lực tăng -> ptrLocalX giảm -> lò xo giãn dài ra rõ rệt!
+      updateSpringGeometry(ptrLocalX, DYNA_LEN - 0.12);
+
+      // Thanh kéo bên trong nối từ đầu trái hộp (x=0) đến vạch chỉ (ptrLocalX)
+      const rodLen = Math.max(0.05, ptrLocalX);
+      rodMesh.scale.set(1, rodLen, 1);
+      rodMesh.position.x = rodLen * 0.5;
+
+      // Dây nối từ móc khối gỗ đến đầu trái thanh kéo
+      const blockHookX = state.blockX + 0.92;
+      const dynaLeftX = state.dynaX;
+      const strLen = Math.max(0.05, dynaLeftX - blockHookX);
+      stringMesh.scale.set(1, strLen, 1);
+      stringMesh.position.set(blockHookX + strLen * 0.5, 0.36, 0);
+
+      // Mũi tên hướng kéo
+      if (currentTab === 1) {
+        pullArrow.setDirection(new THREE.Vector3(1, 0, 0));
+        pullArrow.position.set(state.dynaX + DYNA_LEN + 0.15, 0.36, 0);
+      } else {
+        pullArrow.setDirection(new THREE.Vector3(-1, 0, 0));
+        pullArrow.position.set(state.boardX - 2.95, 0.42, 0);
+      }
+    }
+
+    // ===== 7. VẼ ĐỒ THỊ F(t) =====
+    const chartCanvas = document.getElementById('forceChart');
+    const cCtx = chartCanvas.getContext('2d');
+
+    function drawChart() {
+      const w = chartCanvas.width;
+      const h = chartCanvas.height;
+      cCtx.clearRect(0, 0, w, h);
+
+      const maxF = Math.max(6, Math.ceil(state.fMax * 1.4));
+      const padL = 28, padR = 10, padT = 10, padB = 18;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      cCtx.strokeStyle = '#94a3b8';
+      cCtx.lineWidth = 1;
+      cCtx.beginPath();
+      cCtx.moveTo(padL, padT);
+      cCtx.lineTo(padL, h - padB);
+      cCtx.lineTo(w - padR, h - padB);
+      cCtx.stroke();
+
+      const yMaxLine = h - padB - (state.fMax / maxF) * plotH;
+      cCtx.save();
+      cCtx.setLineDash([4, 4]);
+      cCtx.strokeStyle = '#d97706';
+      cCtx.beginPath();
+      cCtx.moveTo(padL, yMaxLine);
+      cCtx.lineTo(w - padR, yMaxLine);
+      cCtx.stroke();
+      cCtx.restore();
+
+      cCtx.fillStyle = '#475569';
+      cCtx.font = '10px Segoe UI, sans-serif';
+      cCtx.fillText(maxF + 'N', 2, padT + 6);
+      cCtx.fillText('0', 14, h - padB + 3);
+
+      if (state.history.length < 2) return;
+
+      const maxT = Math.max(4, state.simTime);
+      cCtx.strokeStyle = '#16a34a';
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      state.history.forEach((pt, idx) => {
+        const x = padL + (pt.t / maxT) * plotW;
+        const y = h - padB - (Math.min(maxF, pt.f) / maxF) * plotH;
+        if (idx === 0) cCtx.moveTo(x, y);
+        else cCtx.lineTo(x, y);
+      });
+      cCtx.stroke();
+    }
+
+    // ===== 8. VÒNG LẶP MÔ PHỎNG =====
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+
+      if (isRunning) {
+        state.simTime += dt;
+        const jitterOn = document.getElementById('jitterCheck').checked;
+        const noiseAmp = jitterOn
+          ? (currentTab === 1 ? 0.22 : 0.03) * (state.phase === 'sliding' ? 1.0 : 0.4)
+          : 0;
+        const jitter = (Math.sin(state.simTime * 19) * 0.6 + Math.sin(state.simTime * 37) * 0.4) * noiseAmp;
+
+        if (state.phase === 'rest') {
+          state.springForce = Math.min(state.fMax + 0.04, state.springForce + state.pullSpeed * 4.2 * dt);
+          if (state.springForce > state.measuredPeak) state.measuredPeak = state.springForce;
+
+          if (currentTab === 1) {
+            // Tab 1: kéo hộp lực kế sang phải, khối gỗ còn đứng yên nên lò xo giãn
+            state.dynaX = 0.2 + (state.springForce / 10) * 0.85;
+          } else {
+            // Tab 2: lực kế cố định, ván trượt sang trái kéo vật theo một đoạn nhỏ làm lò xo giãn
+            state.boardX -= state.pullSpeed * 0.55 * dt;
+            state.blockX = -1.6 - (state.springForce / 10) * 0.35;
+          }
+
+          if (state.springForce >= state.fMax) {
+            state.phase = 'sliding';
+            updateStateBadge('peak');
+            setTimeout(() => { if (isRunning && state.phase === 'sliding') updateStateBadge('sliding'); }, 450);
+          }
+        } else {
+          const targetF = Math.max(0.05, state.fKin + jitter);
+          state.springForce += (targetF - state.springForce) * Math.min(1, dt * 8);
+          const loopOn = document.getElementById('loopCheck').checked;
+
+          if (currentTab === 1) {
+            // Vật trượt theo hộp lực kế sang phải
+            const dx = state.pullSpeed * 0.85 * dt;
+            state.blockX += dx;
+            state.dynaX += dx;
+            if (state.dynaX > 2.35) {
+              if (loopOn) {
+                resetSim();
+                isRunning = true;
+              } else {
+                isRunning = false;
+              }
+            }
+          } else {
+            // Ván tiếp tục trượt sang trái, khối gỗ gần như đứng yên nhờ lò xo giữ lại
+            state.boardX -= state.pullSpeed * 0.9 * dt;
+            state.blockX = -1.6 - (state.springForce / 10) * 0.35;
+            if (state.boardX < -4.2) {
+              if (loopOn) {
+                // Giữ nguyên đồ thị & trạng thái trượt ở Tab 2 bằng cách cuộn ván mượt về vị trí đầu
+                state.boardX = -1.9;
+              } else {
+                isRunning = false;
+              }
+            }
+          }
+        }
+
+        document.getElementById('readForce').textContent = `${state.springForce.toFixed(2)} N`;
+        document.getElementById('chartPeakLabel').innerHTML = `F<sub>max</sub>: ${state.measuredPeak.toFixed(2)} N`;
+        state.history.push({ t: state.simTime, f: state.springForce });
+        if (state.history.length > 350) state.history.shift();
+        drawChart();
+      }
+
+      sync3DPositions();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    switchTab(1);
+    updatePhysicsParams();
+    animate();
+  </script>
+</body>
+</html>
