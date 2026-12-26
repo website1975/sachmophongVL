@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảo tàng Vật lí - Mô phỏng 3D Lực cản & Lực nâng</title>
+  <style>
+    :root {
+      --bg-page: #f4f7f9;
+      --card-bg: #ffffff;
+      --navy-dark: #0f2035;
+      --navy-mid: #1a365d;
+      --teal: #0ea5a4;
+      --gold: #f59e0b;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --header-h: 92px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Header cố định 2 tầng - Bảo tàng Vật lí */
+    #museum-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      z-index: 100;
+      display: flex;
+      align-items: stretch;
+      box-shadow: 0 4px 16px rgba(15, 32, 53, 0.22);
+      background: var(--navy-dark);
+    }
+
+    .shield-wrap {
+      width: 112px; min-width: 112px;
+      background: linear-gradient(180deg, #162b47 0%, #0b1726 100%);
+      display: flex; align-items: center; justify-content: center;
+      border-right: 2px solid var(--gold);
+    }
+
+    .header-bars { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .header-top { height: 54px; display: flex; align-items: stretch; background: #e2e8f0; }
+
+    .title-slant {
+      flex: 1;
+      background: linear-gradient(110deg, #000080 0%, #0f4c81 58%, #0ea5a4 100%);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+      display: flex; align-items: center;
+      padding: 0 42px 0 20px;
+      color: #fff; font-weight: 800;
+      font-size: clamp(14px, 1.8vw, 21px);
+      letter-spacing: 0.6px; text-transform: uppercase;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .grade-badge {
+      display: flex; align-items: center;
+      padding: 0 18px 0 8px;
+      color: var(--navy-dark); font-weight: 800;
+      font-size: clamp(11px, 1.15vw, 13px);
+      white-space: nowrap;
+    }
+
+    .header-bottom {
+      flex: 1; background: var(--navy-dark);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; gap: 12px; font-size: 12.5px; color: #cbd5e1;
+    }
+    .header-note { color: #fbbf24; font-weight: 700; white-space: nowrap; }
+
+    /* Workspace */
+    #app-workspace {
+      position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0;
+      display: flex; background: var(--bg-page);
+    }
+
+    #canvas-container { flex: 1; position: relative; min-width: 0; height: 100%; }
+
+    #hud-overlay {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; flex-wrap: wrap; gap: 10px;
+      pointer-events: none; z-index: 10;
+    }
+
+    .hud-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      box-shadow: 0 2px 8px rgba(15, 32, 53, 0.08);
+    }
+    .hud-card strong { color: var(--navy-mid); }
+
+    /* Kính lúp mặt cắt cánh máy bay (Tab 3) */
+    #airfoil-loupe {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      width: 264px;
+      height: 264px;
+      border-radius: 50%;
+      border: 5px solid #0f2035;
+      box-shadow: 0 0 0 3px #f59e0b, 0 12px 28px rgba(15, 32, 53, 0.35);
+      background: #0b192c;
+      overflow: hidden;
+      z-index: 15;
+      display: none;
+    }
+    #airfoil-loupe-label {
+      position: absolute;
+      top: 10px;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      pointer-events: none;
+      text-shadow: 0 1px 3px #000;
+    }
+    #airfoil-loupe-sub {
+      position: absolute;
+      bottom: 12px;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 10px;
+      color: #e2e8f0;
+      pointer-events: none;
+      text-shadow: 0 1px 2px #000;
+    }
+    #airfoil-canvas { width: 100%; height: 100%; display: block; }
+
+    /* Control Panel */
+    #control-panel {
+      width: 360px; max-width: 100vw; height: 100%;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow-y: auto; z-index: 20;
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); background: #f8fafc;
+      position: sticky; top: 0; z-index: 5;
+    }
+    .tab-btn {
+      padding: 11px 6px; border: none; background: transparent;
+      font-size: 12px; font-weight: 700; color: var(--text-muted);
+      cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--navy-mid); background: #fff; border-bottom-color: var(--teal); }
+
+    .panel-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .section-card {
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 11px 12px; background: #f8fafc;
+    }
+    .section-title {
+      font-size: 12.5px; font-weight: 800; color: var(--navy-mid);
+      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .control-row { margin-bottom: 9px; }
+    .control-row:last-child { margin-bottom: 0; }
+    .control-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 600; margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--navy-mid); cursor: pointer; }
+    select {
+      width: 100%; padding: 7px 9px; border-radius: 7px;
+      border: 1px solid var(--border); background: #fff;
+      font-size: 12.5px; color: var(--text-main);
+    }
+    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .btn {
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--navy-mid);
+      background: var(--navy-mid); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn.secondary { background: #fff; color: var(--navy-mid); }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-box {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px;
+    }
+    .metric-box .k { font-size: 11px; color: var(--text-muted); }
+    .metric-box .v { font-size: 14px; font-weight: 800; color: var(--navy-dark); margin-top: 2px; }
+    .explain-box {
+      font-size: 12px; line-height: 1.5; color: var(--text-main);
+      background: #fff; border-left: 4px solid var(--gold); padding: 9px 11px; border-radius: 6px;
+    }
+
+    @media (max-width: 900px) {
+      #app-workspace { flex-direction: column; overflow-y: auto; }
+      #canvas-container { height: 54vh; flex: none; }
+      #control-panel { width: 100%; height: auto; border-left: none; border-top: 1px solid var(--border); }
+      #airfoil-loupe { width: 170px; height: 170px; bottom: 10px; left: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="museum-header">
+    <div class="shield-wrap" aria-label="Logo Bảo tàng Vật lí">
+      <svg width="68" height="76" viewBox="0 0 68 76">
+        <path d="M34 3 L62 14 V39 C62 56 49 68 34 73 C19 68 6 56 6 39 V14 Z"
+              fill="#0b1f3a" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="34" cy="31" r="4" fill="#fbbf24"/>
+        <ellipse cx="34" cy="31" rx="16" ry="6.5" fill="none" stroke="#38bdf8" stroke-width="1.6" transform="rotate(28 34 31)"/>
+        <ellipse cx="34" cy="31" rx="16" ry="6.5" fill="none" stroke="#38bdf8" stroke-width="1.6" transform="rotate(-28 34 31)"/>
+        <text x="34" y="55" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800">BẢO TÀNG</text>
+        <text x="34" y="64" text-anchor="middle" fill="#fbbf24" font-size="7.8" font-weight="800">VẬT LÍ</text>
+      </svg>
+    </div>
+    <div class="header-bars">
+      <div class="header-top">
+        <div class="title-slant" id="header-title">LỰC CẢN CHẤT LƯU &amp; KHÍ ĐỘNG HỌC 3D</div>
+        <div class="grade-badge">VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM</div>
+      </div>
+      <div class="header-bottom">
+        <span id="header-sub">Thử nghiệm 2 ô tô, yếu tố phụ thuộc lực cản và cánh máy bay</span>
+        <span class="header-note">Kéo chuột xoay 360° • Cuộn zoom</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="app-workspace">
+    <div id="canvas-container">
+      <div id="hud-overlay">
+        <div class="hud-card" id="hud-main">Chế độ: <strong>Tab 1 - Lực cản 2 xe</strong></div>
+        <div class="hud-card" id="hud-metrics">v = 20.0 m/s (72 km/h)</div>
+      </div>
+
+      <!-- Kính lúp mặt cắt cánh máy bay -->
+      <div id="airfoil-loupe">
+        <div id="airfoil-loupe-label">Kính lúp: Mặt cắt cánh (Airfoil)</div>
+        <canvas id="airfoil-canvas" width="264" height="264"></canvas>
+        <div id="airfoil-loupe-sub">Áp suất thấp (trên) • Áp suất cao (dưới)</div>
+      </div>
+    </div>
+
+    <aside id="control-panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="0">Tab 1: 2 Ô tô</button>
+        <button class="tab-btn" data-tab="1">Tab 2: Yếu tố</button>
+        <button class="tab-btn" data-tab="2">Tab 3: Cánh bay</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="btn-row">
+          <button class="btn" id="btn-toggle">Tạm dừng</button>
+          <button class="btn secondary" id="btn-reset">Đặt lại</button>
+          <button class="btn secondary" id="btn-cam">Góc nhìn</button>
+        </div>
+
+        <!-- TAB 1 -->
+        <div id="panel-tab-0" class="tab-content">
+          <div class="section-card">
+            <div class="section-title">Bài toán 2 ô tô (100 km • 72 km/h)</div>
+            <div class="control-row">
+              <div class="control-label"><span>Tốc độ thử nghiệm v</span><span id="t1-v-val">72 km/h (20.0 m/s)</span></div>
+              <input type="range" id="t1-v" min="20" max="140" value="72" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Diện tích cản ngang A</span><span id="t1-a-val">2.10 m²</span></div>
+              <input type="range" id="t1-a" min="1.5" max="3.2" step="0.05" value="2.10" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Hệ số cản xe A (thể thao vàng)</span><span id="t1-cda-val">0.28</span></div>
+              <input type="range" id="t1-cda" min="0.18" max="0.45" step="0.01" value="0.28" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Hệ số cản xe B (sedan xanh)</span><span id="t1-cdb-val">0.42</span></div>
+              <input type="range" id="t1-cdb" min="0.30" max="0.75" step="0.01" value="0.42" />
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">So sánh lực cản &amp; tiêu thụ (100 km)</div>
+            <div class="metric-grid">
+              <div class="metric-box"><div class="k">Lực cản Xe A (vàng)</div><div class="v" id="m-fca">-- N</div></div>
+              <div class="metric-box"><div class="k">Lực cản Xe B (xanh)</div><div class="v" id="m-fcb">-- N</div></div>
+              <div class="metric-box"><div class="k">Công cản 100 km (A)</div><div class="v" id="m-wa">-- MJ</div></div>
+              <div class="metric-box"><div class="k">Công cản 100 km (B)</div><div class="v" id="m-wb">-- MJ</div></div>
+            </div>
+          </div>
+
+          <div class="explain-box">
+            Cùng động cơ và khối lượng nhưng xe A có dáng thuôn mượt nên hệ số cản nhỏ hơn, giảm đáng kể lực cản không khí và lượng nhiên liệu tiêu thụ trên quãng đường 100 km.
+          </div>
+        </div>
+
+        <!-- TAB 2 -->
+        <div id="panel-tab-1" class="tab-content" style="display:none;">
+          <div class="section-card">
+            <div class="section-title">Yếu tố ảnh hưởng lực cản</div>
+            <div class="control-row">
+              <div class="control-label"><span>Hình dáng &amp; bề mặt</span></div>
+              <select id="t2-shape">
+                <option value="plate">Tấm phẳng vuông góc (Cd = 1.17)</option>
+                <option value="sphere">Hình cầu (Cd = 0.47)</option>
+                <option value="cone">Hình nón quay mũi (Cd = 0.50)</option>
+                <option value="streamline" selected>Dạng giọt nước / khí động học (Cd = 0.08)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Môi trường chất lưu</span></div>
+              <select id="t2-rho">
+                <option value="1.225" selected>Không khí (ρ ≈ 1.225 kg/m³)</option>
+                <option value="1000">Nước (ρ ≈ 1000 kg/m³)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Tốc độ chuyển động v</span><span id="t2-v-val">15.0 m/s</span></div>
+              <input type="range" id="t2-v" min="2" max="40" step="0.5" value="15" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Diện tích mặt cắt A</span><span id="t2-a-val">1.00 m²</span></div>
+              <input type="range" id="t2-a" min="0.4" max="3.0" step="0.1" value="1.0" />
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">Kết quả tính toán</div>
+            <div class="metric-grid">
+              <div class="metric-box"><div class="k">Lực cản Fc</div><div class="v" id="m-t2-fc">-- N</div></div>
+              <div class="metric-box"><div class="k">Công suất cản Pc</div><div class="v" id="m-t2-pc">-- kW</div></div>
+            </div>
+          </div>
+
+          <div class="explain-box">
+            Lực cản tỉ lệ thuận với mật độ chất lưu $\rho$, diện tích cản $A$, hệ số hình dáng $C_d$ và <strong>bình phương tốc độ</strong> $v^2$. Tăng gấp đôi tốc độ làm lực cản tăng gấp 4 lần.
+          </div>
+        </div>
+
+        <!-- TAB 3 -->
+        <div id="panel-tab-2" class="tab-content" style="display:none;">
+          <div class="section-card">
+            <div class="section-title">Điều chỉnh cánh &amp; chế độ bay</div>
+            <div class="control-row">
+              <div class="control-label"><span>Góc tấn cánh α</span><span id="t3-aoa-val">6°</span></div>
+              <input type="range" id="t3-aoa" min="-4" max="22" step="1" value="6" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Độ mở cánh tà (Flaps)</span><span id="t3-flap-val">10°</span></div>
+              <input type="range" id="t3-flap" min="0" max="35" step="1" value="10" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Tốc độ dòng khí / bay v</span><span id="t3-v-val">65 m/s</span></div>
+              <input type="range" id="t3-v" min="25" max="120" step="1" value="65" />
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Lực đẩy động cơ Fd (tương đối)</span><span id="t3-thrust-val">65%</span></div>
+              <input type="range" id="t3-thrust" min="20" max="100" step="5" value="65" />
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">Trạng thái khí động học</div>
+            <div class="metric-grid">
+              <div class="metric-box"><div class="k">Lực nâng Fn (tương đối)</div><div class="v" id="m-fl">--</div></div>
+              <div class="metric-box"><div class="k">Lực cản Fc (tương đối)</div><div class="v" id="m-fd">--</div></div>
+              <div class="metric-box"><div class="k">Trạng thái bay</div><div class="v" id="m-state">Bằng</div></div>
+              <div class="metric-box"><div class="k">Tỉ số Fn / Fc</div><div class="v" id="m-ld">--</div></div>
+            </div>
+          </div>
+
+          <div class="explain-box">
+            Quan sát <strong>Kính lúp mặt cắt cánh</strong> ở góc dưới trái: khi tăng góc tấn hoặc mở cánh tà, dòng khí phía trên uốn nhanh hơn tạo vùng áp suất thấp giúp tăng lực nâng $F_n$. Vượt quá $16^\circ$ sẽ xuất hiện xoáy tách lớp gây thất tốc.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../assets/vendor/three/three.min.js"></script>
+  <script src="../../assets/vendor/three/OrbitControls.js"></script>
+  <script>
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf4f7f9);
+    scene.fog = new THREE.Fog(0xf4f7f9, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(48, container.clientWidth / container.clientHeight, 0.1, 400);
+    camera.position.set(0, 8.5, 22);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+
+    // Ánh sáng
+    scene.add(new THREE.AmbientLight(0xffffff, 0.68));
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x94a3b8, 0.45));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight.position.set(16, 28, 18);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    // Mặt đường thử nghiệm có vạch kẻ chạy động
+    const roadGeo = new THREE.PlaneGeometry(160, 26);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+    const road = new THREE.Mesh(roadGeo, roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = -2.2;
+    road.receiveShadow = true;
+    scene.add(road);
+
+    const laneDashes = [];
+    const dashGeo = new THREE.BoxGeometry(3.2, 0.04, 0.25);
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    for (let i = -8; i <= 8; i++) {
+      const d = new THREE.Mesh(dashGeo, dashMat);
+      d.position.set(i * 6.5, -2.17, 0);
+      laneDashes.push(d);
+      scene.add(d);
+    }
+
+    const grid = new THREE.GridHelper(140, 28, 0x64748b, 0xcbd5e1);
+    grid.position.y = -2.21;
+    scene.add(grid);
+
+    const tabGroups = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+    tabGroups.forEach(g => scene.add(g));
+
+    function makeArrow(dir, origin, length, color) {
+      return new THREE.ArrowHelper(dir.clone().normalize(), origin.clone(), Math.max(0.6, length), color, 0.7, 0.42);
+    }
+
+    // Tạo ô tô đồ chơi 3D đẹp bằng ExtrudeGeometry + bánh xe quay
+    function buildToyCar(colorHex, sleek) {
+      const car = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.22 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.65 });
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.85 });
+
+      const shape = new THREE.Shape();
+      if (sleek) {
+        // Xe thể thao khí động học A
+        shape.moveTo(-3.4, 0.35);
+        shape.lineTo(3.45, 0.35);
+        shape.quadraticCurveTo(3.65, 0.75, 3.1, 0.98);
+        shape.lineTo(1.75, 1.18);
+        shape.quadraticCurveTo(0.85, 1.98, -0.85, 1.96);
+        shape.quadraticCurveTo(-2.15, 1.85, -3.15, 1.25);
+        shape.lineTo(-3.45, 0.85);
+        shape.closePath();
+      } else {
+        // Xe sedan B dáng cao hơn
+        shape.moveTo(-3.4, 0.35);
+        shape.lineTo(3.35, 0.35);
+        shape.lineTo(3.45, 1.18);
+        shape.lineTo(1.95, 1.38);
+        shape.lineTo(1.05, 2.38);
+        shape.lineTo(-1.85, 2.38);
+        shape.lineTo(-2.65, 1.48);
+        shape.lineTo(-3.42, 1.28);
+        shape.closePath();
+      }
+
+      const bodyGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: 2.3, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.18, bevelSegments: 4
+      });
+      bodyGeo.translate(0, 0, -1.15);
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.castShadow = true;
+      car.add(body);
+
+      // Kính cabin
+      const winGeo = new THREE.BoxGeometry(sleek ? 2.7 : 2.9, sleek ? 0.56 : 0.78, 2.48);
+      const win = new THREE.Mesh(winGeo, glassMat);
+      win.position.set(sleek ? -0.15 : -0.35, sleek ? 1.52 : 1.85, 0);
+      car.add(win);
+
+      // Cánh gió sau xe thể thao
+      if (sleek) {
+        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 2.35), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        spoiler.position.set(-3.15, 1.65, 0);
+        car.add(spoiler);
+      }
+
+      // Đèn pha trước & đèn hậu sau
+      const headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      [-0.85, 0.85].forEach(z => {
+        const hl = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), headMat);
+        hl.position.set(3.38, 0.78, z);
+        car.add(hl);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.45), tailMat);
+        tl.position.set(-3.46, 0.92, z);
+        car.add(tl);
+      });
+
+      // Bánh xe quay có mâm nan hoa
+      const wheels = [];
+      const tireGeo = new THREE.CylinderGeometry(0.64, 0.64, 0.46, 24);
+      tireGeo.rotateX(Math.PI / 2);
+      const rimGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.49, 12);
+      rimGeo.rotateX(Math.PI / 2);
+      const spokeGeo = new THREE.BoxGeometry(0.68, 0.09, 0.52);
+
+      [[-2.05, 0.42, 1.3], [2.05, 0.42, 1.3], [-2.05, 0.42, -1.3], [2.05, 0.42, -1.3]].forEach(([x, y, z]) => {
+        const wg = new THREE.Group();
+        wg.position.set(x, y, z);
+        wg.add(new THREE.Mesh(tireGeo, tireMat));
+        wg.add(new THREE.Mesh(rimGeo, rimMat));
+        const s1 = new THREE.Mesh(spokeGeo, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        const s2 = new THREE.Mesh(spokeGeo, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        s2.rotation.z = Math.PI / 2;
+        wg.add(s1, s2);
+        car.add(wg);
+        wheels.push(wg);
+      });
+
+      return { group: car, wheels };
+    }
+
+    // --- TAB 1 ---
+    const carAObj = buildToyCar(0xf59e0b, true);
+    const carBObj = buildToyCar(0x2563eb, false);
+    carAObj.group.position.set(-1.2, -1.96, -4.6);
+    carBObj.group.position.set(-1.2, -1.96, 4.6);
+    tabGroups[0].add(carAObj.group, carBObj.group);
+
+    const arrowFcA = makeArrow(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(2.8, -0.8, -4.6), 3, 0xdc2626);
+    const arrowFcB = makeArrow(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(2.8, -0.5, 4.6), 5, 0xdc2626);
+    tabGroups[0].add(arrowFcA, arrowFcB);
+
+    const streamParticles = [];
+    const pGeo = new THREE.SphereGeometry(0.11, 8, 8);
+    for (let i = 0; i < 90; i++) {
+      const pMat = new THREE.MeshBasicMaterial({ color: i < 45 ? 0x0284c7 : 0x0ea5e9, transparent: true, opacity: 0.78 });
+      const m = new THREE.Mesh(pGeo, pMat);
+      m.position.set((Math.random() - 0.5) * 28, -1.2 + Math.random() * 3.1, (Math.random() - 0.5) * 16);
+      streamParticles.push({ mesh: m, lane: i < 45 ? -4.6 : 4.6, speedOffset: 0.75 + Math.random() * 0.55 });
+      tabGroups[0].add(m);
+    }
+
+    // --- TAB 2 ---
+    let t2BodyMesh = new THREE.Mesh();
+    const t2Anchor = new THREE.Group();
+    t2Anchor.position.set(0, 1.2, 0);
+    tabGroups[1].add(t2Anchor);
+
+    const t2Particles = [];
+    for (let i = 0; i < 80; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+      m.position.set((Math.random() - 0.5) * 28, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+      t2Particles.push({ mesh: m, k: 0.7 + Math.random() * 0.6 });
+      tabGroups[1].add(m);
+    }
+    const arrowT2Fc = makeArrow(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(2.8, 1.2, 0), 3, 0xdc2626);
+    tabGroups[1].add(arrowT2Fc);
+
+    function rebuildT2Shape(type) {
+      t2Anchor.remove(t2BodyMesh);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.35, metalness: 0.2 });
+      let geo;
+      if (type === 'plate') geo = new THREE.BoxGeometry(0.5, 3.6, 3.6);
+      else if (type === 'sphere') geo = new THREE.SphereGeometry(2.0, 28, 28);
+      else if (type === 'cone') { geo = new THREE.ConeGeometry(2.0, 4.4, 28); geo.rotateZ(-Math.PI / 2); }
+      else { geo = new THREE.SphereGeometry(1.75, 28, 24); geo.scale(2.4, 0.85, 0.85); }
+      t2BodyMesh = new THREE.Mesh(geo, mat);
+      t2BodyMesh.castShadow = true;
+      t2Anchor.add(t2BodyMesh);
+    }
+    rebuildT2Shape('streamline');
+
+    // --- TAB 3 ---
+    const planeGroup = new THREE.Group();
+    planeGroup.position.set(0, 2.2, 0);
+    tabGroups[2].add(planeGroup);
+
+    const fuselageMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.2 });
+    const flapMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 });
+
+    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.55, 11, 20), fuselageMat);
+    fuselage.rotation.z = Math.PI / 2;
+    planeGroup.add(fuselage);
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.2, 20), fuselageMat);
+    nose.rotation.z = -Math.PI / 2;
+    nose.position.x = 6.6;
+    planeGroup.add(nose);
+
+    const wingPivot = new THREE.Group();
+    planeGroup.add(wingPivot);
+    const mainWing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.34, 15.5), wingMat);
+    wingPivot.add(mainWing);
+
+    const flapPivot = new THREE.Group();
+    flapPivot.position.set(-1.7, -0.05, 0);
+    const flapMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 11.5), flapMat);
+    flapMesh.position.x = -0.5;
+    flapPivot.add(flapMesh);
+    wingPivot.add(flapPivot);
+
+    const tailFin = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.5, 0.25), wingMat);
+    tailFin.position.set(-4.6, 1.3, 0);
+    tailFin.rotation.z = -0.25;
+    planeGroup.add(tailFin);
+
+    const arrowLift = makeArrow(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.5, 0), 3, 0x16a34a);
+    const arrowDrag = makeArrow(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-1.5, 0, 0), 2, 0xdc2626);
+    const arrowWeight = makeArrow(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, -0.5, 0), 3, 0x475569);
+    const arrowThrust = makeArrow(new THREE.Vector3(1, 0, 0), new THREE.Vector3(3.5, 0, 0), 3, 0x0ea5e9);
+    planeGroup.add(arrowLift, arrowDrag, arrowWeight, arrowThrust);
+
+    const airLines = [];
+    for (let i = 0; i < 18; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+      bar.position.set((Math.random() - 0.5) * 28, -1.5 + (i % 6) * 1.4, -5 + Math.floor(i / 6) * 5);
+      airLines.push({ mesh: bar, speed: 0.4 + Math.random() * 0.4 });
+      tabGroups[2].add(bar);
+    }
+
+    // Kính lúp 2D vẽ mặt cắt cánh máy bay (Airfoil)
+    const airfoilLoupe = document.getElementById('airfoil-loupe');
+    const aCanvas = document.getElementById('airfoil-canvas');
+    const actx = aCanvas.getContext('2d');
+
+    function drawAirfoilLoupe(aoaDeg, flapDeg, v, time) {
+      const w = aCanvas.width, h = aCanvas.height;
+      actx.clearRect(0, 0, w, h);
+
+      // Nền kính lúp
+      const bg = actx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w / 2);
+      bg.addColorStop(0, '#102a49');
+      bg.addColorStop(1, '#081526');
+      actx.fillStyle = bg;
+      actx.fillRect(0, 0, w, h);
+
+      const stall = aoaDeg > 16;
+
+      // Vẽ đường dòng chảy khí (Streamlines)
+      actx.lineWidth = 1.8;
+      for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        const yBase = h / 2 + i * 20;
+        const isTop = i < 0;
+        actx.strokeStyle = stall && isTop && i >= -2 ? 'rgba(248,113,113,0.75)' : 'rgba(56,189,248,0.68)';
+        actx.beginPath();
+        for (let x = 0; x <= w; x += 6) {
+          const dx = (x - w / 2) / 68;
+          const bump = Math.exp(-dx * dx * 1.8);
+          let yOff = 0;
+          if (isTop) {
+            yOff = -bump * (26 + Math.max(0, aoaDeg) * 1.1) / Math.abs(i * 0.65);
+            if (stall && x > w * 0.42 && i >= -2) {
+              yOff += Math.sin(x * 0.12 - time * 8 + i) * 7;
+            }
+          } else {
+            yOff = bump * (9 + flapDeg * 0.22) / Math.abs(i * 0.7);
+          }
+          if (x === 0) actx.moveTo(x, yBase + yOff);
+          else actx.lineTo(x, yBase + yOff);
+        }
+        actx.stroke();
+
+        // Hạt khí chạy dọc đường dòng
+        const px = ((time * (v * 1.45) + (i + 5) * 43) % w);
+        const dx = (px - w / 2) / 68;
+        const bump = Math.exp(-dx * dx * 1.8);
+        const py = yBase + (isTop ? -bump * 24 / Math.abs(i * 0.7) : bump * 9 / Math.abs(i * 0.7));
+        actx.fillStyle = '#e0f2fe';
+        actx.beginPath();
+        actx.arc(px, py, 2.3, 0, Math.PI * 2);
+        actx.fill();
+      }
+
+      // Vẽ biên dạng cánh máy bay xoay theo góc tấn α
+      actx.save();
+      actx.translate(w / 2, h / 2 + 4);
+      actx.rotate((-aoaDeg * Math.PI) / 180);
+
+      // Cánh chính
+      actx.beginPath();
+      actx.moveTo(64, 0);
+      actx.bezierCurveTo(44, -28, -22, -26, -64, 0);
+      actx.bezierCurveTo(-18, 10, 42, 12, 64, 0);
+      actx.closePath();
+      const wg = actx.createLinearGradient(0, -24, 0, 12);
+      wg.addColorStop(0, '#38bdf8');
+      wg.addColorStop(1, '#0284c7');
+      actx.fillStyle = wg;
+      actx.fill();
+      actx.strokeStyle = '#f8fafc';
+      actx.lineWidth = 1.6;
+      actx.stroke();
+
+      // Cánh tà (Flap) phía sau
+      actx.save();
+      actx.translate(-62, 0);
+      actx.rotate((flapDeg * Math.PI) / 180);
+      actx.fillStyle = '#f59e0b';
+      actx.strokeStyle = '#fef3c7';
+      actx.lineWidth = 1.2;
+      actx.beginPath();
+      actx.roundRect(-24, -4, 24, 8, 3);
+      actx.fill();
+      actx.stroke();
+      actx.restore();
+
+      actx.restore();
+    }
+
+    // Điều khiển
+    let activeTab = 0, isRunning = true, camMode = 0, simTime = 0, altitude = 2.2;
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const headerTitle = document.getElementById('header-title');
+    const headerSub = document.getElementById('header-sub');
+    const hudMain = document.getElementById('hud-main');
+    const hudMetrics = document.getElementById('hud-metrics');
+
+    function setTab(idx) {
+      activeTab = idx;
+      tabBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      tabContents.forEach((c, i) => c.style.display = i === idx ? 'block' : 'none');
+      tabGroups.forEach((g, i) => g.visible = i === idx);
+      road.visible = idx !== 2;
+      grid.visible = idx !== 2;
+      laneDashes.forEach(d => d.visible = idx === 0);
+      airfoilLoupe.style.display = idx === 2 ? 'block' : 'none';
+
+      if (idx === 0) {
+        headerTitle.textContent = 'MÔ PHỎNG LỰC CẢN 2 Ô TÔ (100 KM • 72 KM/H)';
+        headerSub.textContent = 'So sánh xe khí động học A và xe sedan B cùng động cơ, khối lượng';
+        hudMain.innerHTML = 'Chế độ: <strong>Tab 1 - Lực cản 2 xe</strong>';
+        camera.position.set(0, 8.2, 22);
+      } else if (idx === 1) {
+        headerTitle.textContent = 'YẾU TỐ PHỤ THUỘC CỦA LỰC CẢN 3D';
+        headerSub.textContent = 'Khảo sát hình dáng bề mặt, môi trường chất lưu, diện tích và tốc độ';
+        hudMain.innerHTML = 'Chế độ: <strong>Tab 2 - Yếu tố lực cản</strong>';
+        camera.position.set(0, 5.5, 16);
+      } else {
+        headerTitle.textContent = 'CÁNH MÁY BAY, LỰC NÂNG & MÔ PHỎNG BAY 3D';
+        headerSub.textContent = 'Điều chỉnh góc tấn, cánh tà và quan sát mặt cắt qua kính lúp';
+        hudMain.innerHTML = 'Chế độ: <strong>Tab 3 - Cánh máy bay</strong>';
+        camera.position.set(-14, 9, 20);
+      }
+      controls.update();
+    }
+    setTab(0);
+
+    tabBtns.forEach(btn => btn.addEventListener('click', () => setTab(Number(btn.dataset.tab))));
+    document.getElementById('btn-toggle').addEventListener('click', (e) => {
+      isRunning = !isRunning;
+      e.target.textContent = isRunning ? 'Tạm dừng' : 'Chạy tiếp';
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      altitude = 2.2; planeGroup.position.y = altitude;
+      document.getElementById('t1-v').value = 72; document.getElementById('t1-a').value = 2.1;
+      document.getElementById('t1-cda').value = 0.28; document.getElementById('t1-cdb').value = 0.42;
+      document.getElementById('t2-v').value = 15; document.getElementById('t2-a').value = 1.0;
+      document.getElementById('t2-shape').value = 'streamline'; document.getElementById('t2-rho').value = '1.225';
+      rebuildT2Shape('streamline');
+      document.getElementById('t3-aoa').value = 6; document.getElementById('t3-flap').value = 10;
+      document.getElementById('t3-v').value = 65; document.getElementById('t3-thrust').value = 65;
+    });
+    document.getElementById('btn-cam').addEventListener('click', () => {
+      camMode = (camMode + 1) % 3;
+      if (camMode === 0) camera.position.set(0, 8.2, 22);
+      if (camMode === 1) camera.position.set(18, 5.2, 0.5);
+      if (camMode === 2) camera.position.set(0, 22, 0.1);
+      controls.update();
+    });
+    document.getElementById('t2-shape').addEventListener('change', (e) => rebuildT2Shape(e.target.value));
+
+    function updatePhysicsAndHUD(dt) {
+      const rhoAir = 1.225;
+      if (activeTab === 0) {
+        const vKmh = Number(document.getElementById('t1-v').value);
+        const v = vKmh / 3.6;
+        const A = Number(document.getElementById('t1-a').value);
+        const cdA = Number(document.getElementById('t1-cda').value);
+        const cdB = Number(document.getElementById('t1-cdb').value);
+
+        document.getElementById('t1-v-val').textContent = `${vKmh} km/h (${v.toFixed(1)} m/s)`;
+        document.getElementById('t1-a-val').textContent = `${A.toFixed(2)} m²`;
+        document.getElementById('t1-cda-val').textContent = cdA.toFixed(2);
+        document.getElementById('t1-cdb-val').textContent = cdB.toFixed(2);
+
+        const fcA = 0.5 * rhoAir * cdA * A * v * v;
+        const fcB = 0.5 * rhoAir * cdB * A * v * v;
+        const wA = (fcA * 100000) / 1e6;
+        const wB = (fcB * 100000) / 1e6;
+
+        document.getElementById('m-fca').textContent = `${fcA.toFixed(0)} N`;
+        document.getElementById('m-fcb').textContent = `${fcB.toFixed(0)} N`;
+        document.getElementById('m-wa').textContent = `${wA.toFixed(1)} MJ`;
+        document.getElementById('m-wb').textContent = `${wB.toFixed(1)} MJ`;
+
+        arrowFcA.setLength(Math.min(8, Math.max(0.8, fcA / 180)));
+        arrowFcB.setLength(Math.min(8, Math.max(0.8, fcB / 180)));
+        hudMetrics.textContent = `v = ${v.toFixed(1)} m/s | Chênh lệch công cản: ${(wB - wA).toFixed(1)} MJ`;
+
+        if (isRunning) {
+          // Quay bánh xe & chạy vạch đường
+          const wheelRot = dt * (v / 0.64);
+          carAObj.wheels.forEach(w => w.rotation.z -= wheelRot);
+          carBObj.wheels.forEach(w => w.rotation.z -= wheelRot);
+          carAObj.group.position.y = -1.96 + Math.sin(simTime * 16) * 0.03;
+          carBObj.group.position.y = -1.96 + Math.sin(simTime * 15 + 1.2) * 0.04;
+
+          laneDashes.forEach(d => {
+            d.position.x -= dt * v * 0.85;
+            if (d.position.x < -52) d.position.x += 110.5;
+          });
+          streamParticles.forEach(p => {
+            p.mesh.position.x -= dt * v * 0.55 * p.speedOffset;
+            if (p.mesh.position.x < -14) p.mesh.position.x = 14;
+            p.mesh.position.z = p.lane + (Math.random() - 0.5) * 2.2;
+          });
+        }
+      } else if (activeTab === 1) {
+        const shape = document.getElementById('t2-shape').value;
+        const cdMap = { plate: 1.17, sphere: 0.47, cone: 0.50, streamline: 0.08 };
+        const cd = cdMap[shape];
+        const rho = Number(document.getElementById('t2-rho').value);
+        const v = Number(document.getElementById('t2-v').value);
+        const A = Number(document.getElementById('t2-a').value);
+
+        document.getElementById('t2-v-val').textContent = `${v.toFixed(1)} m/s`;
+        document.getElementById('t2-a-val').textContent = `${A.toFixed(2)} m²`;
+
+        const fc = 0.5 * rho * cd * A * v * v;
+        const pc = (fc * v) / 1000;
+        document.getElementById('m-t2-fc').textContent = `${fc.toFixed(1)} N`;
+        document.getElementById('m-t2-pc').textContent = `${pc.toFixed(2)} kW`;
+
+        const sA = Math.sqrt(A);
+        t2Anchor.scale.set(sA, sA, sA);
+        arrowT2Fc.setLength(Math.min(8, Math.max(0.8, Math.log10(fc + 10) * 2.1)));
+        hudMetrics.textContent = `Cd = ${cd} | ρ = ${rho} kg/m³ | Fc = ${fc.toFixed(0)} N`;
+
+        if (isRunning) {
+          const flowSpeed = rho > 100 ? v * 0.12 : v * 0.55;
+          t2Particles.forEach(p => {
+            p.mesh.position.x -= dt * flowSpeed * p.k;
+            if (p.mesh.position.x < -14) p.mesh.position.x = 14;
+          });
+        }
+      } else {
+        const aoa = Number(document.getElementById('t3-aoa').value);
+        const flap = Number(document.getElementById('t3-flap').value);
+        const v = Number(document.getElementById('t3-v').value);
+        const thrustPct = Number(document.getElementById('t3-thrust').value);
+
+        document.getElementById('t3-aoa-val').textContent = `${aoa}°`;
+        document.getElementById('t3-flap-val').textContent = `${flap}°`;
+        document.getElementById('t3-v-val').textContent = `${v} m/s`;
+        document.getElementById('t3-thrust-val').textContent = `${thrustPct}%`;
+
+        const stallFactor = aoa > 16 ? Math.max(0.35, 1 - (aoa - 16) * 0.12) : 1;
+        const cl = Math.max(-0.2, (0.095 * (aoa + 3.5) + 0.018 * flap) * stallFactor);
+        const cd = 0.03 + 0.0018 * aoa * aoa + 0.0012 * flap + (aoa > 16 ? (aoa - 16) * 0.03 : 0);
+        const q = 0.5 * rhoAir * v * v * 0.05;
+        const lift = cl * q, drag = cd * q * 6, weight = 195, thrust = thrustPct * 2.6;
+
+        document.getElementById('m-fl').textContent = lift.toFixed(0);
+        document.getElementById('m-fd').textContent = drag.toFixed(0);
+        document.getElementById('m-ld').textContent = (lift / Math.max(1, drag)).toFixed(1);
+
+        const netLift = lift - weight;
+        let stateTxt = 'Bằng';
+        if (aoa > 16) stateTxt = 'Thất tốc!';
+        else if (netLift > 18) stateTxt = 'Leo cao';
+        else if (netLift < -18) stateTxt = 'Hạ độ cao';
+        document.getElementById('m-state').textContent = stateTxt;
+
+        wingPivot.rotation.z = THREE.MathUtils.degToRad(aoa * 0.7);
+        flapPivot.rotation.z = THREE.MathUtils.degToRad(-flap * 0.8);
+        planeGroup.rotation.z = THREE.MathUtils.clamp(netLift * 0.0018, -0.28, 0.32);
+
+        if (isRunning) {
+          altitude = THREE.MathUtils.clamp(altitude + netLift * dt * 0.018 * (thrustPct / 65), -2.5, 11.5);
+          planeGroup.position.y = altitude;
+          airLines.forEach(a => {
+            a.mesh.position.x -= dt * v * 0.25 * a.speed;
+            if (a.mesh.position.x < -16) a.mesh.position.x = 16;
+          });
+        }
+
+        arrowLift.setLength(Math.min(7.5, Math.max(0.7, lift / 55)));
+        arrowDrag.setLength(Math.min(6.5, Math.max(0.7, drag / 45)));
+        arrowThrust.setLength(Math.min(7.5, Math.max(0.8, thrust / 40)));
+        hudMetrics.textContent = `α = ${aoa}° | Flaps = ${flap}° | Trạng thái: ${stateTxt}`;
+        drawAirfoilLoupe(aoa, flap, v, simTime);
+      }
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (isRunning) simTime += dt;
+      updatePhysicsAndHUD(dt);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+</body>
+</html>

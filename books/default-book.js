@@ -305,32 +305,26 @@ window.DEFAULT_EBOOKS = [
       {
         "id": "chuong4-06",
         "chapterId": "chuong4",
-        "title": "Mô phỏng Phản ứng Phân hạch & Lò Phản ứng Hạt nhân - Vật lí 12",
-        "src": "chuong4/6_lophanungphanhach.html"
+        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
+        "src": "chuong4/6_phanunghatnha.html"
       },
       {
         "id": "chuong4-07",
         "chapterId": "chuong4",
-        "title": "Mô Phỏng Phản Ứng Hạt Nhân - Vật Lí 12",
-        "src": "chuong4/7_phanunghatnha.html"
+        "title": "Buồng sương nghiên cứu phóng xạ - Vật lí 12",
+        "src": "chuong4/7_buongsuong.html"
       },
       {
         "id": "chuong4-08",
         "chapterId": "chuong4",
-        "title": "Buồng sương nghiên cứu phóng xạ - Vật lí 12",
-        "src": "chuong4/8_buongsuong.html"
+        "title": "Mô phỏng Vật lí 12 - Tính chất & Quy luật phóng xạ",
+        "src": "chuong4/8_tiaphongxa.html"
       },
       {
         "id": "chuong4-09",
         "chapterId": "chuong4",
-        "title": "Mô phỏng Vật lí 12 - Tính chất & Quy luật phóng xạ",
-        "src": "chuong4/9_tiaphongxa.html"
-      },
-      {
-        "id": "chuong4-10",
-        "chapterId": "chuong4",
         "title": "Mô phỏng Nguyên lý Nhà máy Điện Hạt nhân - Vật lí 12",
-        "src": "chuong4/10_nhamayhatnhan.html"
+        "src": "chuong4/9_nhamayhatnhan.html"
       }
     ]
   },
@@ -338,8 +332,8 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 19 bài mô phỏng / trang HTML",
-    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
+    "subtitle": "Thư mục vatly10 • 20 bài mô phỏng / trang HTML",
+      "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -470,6 +464,12 @@ window.DEFAULT_EBOOKS = [
         "chapterId": "book-vatly10-ch2",
         "title": "Đặc điểm của lực ma sát trượt",
         "src": "vatly10/chuong3/5_Lucmasattruot.html"
+      },
+      {
+        "id": "book-vatly10-p020",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Bảo tàng Vật lí - Mô phỏng 3D Lực cản & Lực nâng",
+        "src": "vatly10/chuong3/6_lucnang1.html"
       }
     ]
   }
