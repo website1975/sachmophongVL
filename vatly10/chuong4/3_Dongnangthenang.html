@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Động năng, Thế năng &amp; Chuyển hóa Năng lượng | Bảo tàng Vật lí</title>
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+    :root {
+      --header-h: 88px;
+      --bg-dark: #06101f;
+      --panel-bg: rgba(9, 22, 42, 0.88);
+      --accent-cyan: #14d8c4;
+      --accent-gold: #f5b027;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f1f5f9;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Header 2 tầng phong cách Bảo tàng Vật lí */
+    .museum-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      z-index: 100;
+      display: flex;
+      background: #071324;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+      border-top: 2px solid #ef4444;
+      border-bottom: 1px solid rgba(20, 216, 196, 0.25);
+    }
+
+    .logo-wrap {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .header-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .header-top {
+      height: 58%;
+      display: flex;
+      background: #e2e8f0;
+    }
+
+    .header-top-left {
+      flex: 1.5;
+      min-width: 0;
+      overflow: hidden;
+      background: linear-gradient(90deg, #0640b8 0%, #0284c7 60%, #14d8c4 100%);
+      display: flex;
+      align-items: center;
+      padding-left: 98px;
+      padding-right: 40px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0% 100%);
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-size: clamp(12px, 1.55vw, 21px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .header-top-right {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 22px;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: clamp(10px, 1.05vw, 14px);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .header-bottom {
+      height: 42%;
+      min-width: 0;
+      overflow: hidden;
+      background: #071324;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 22px 0 98px;
+      font-size: clamp(10px, 0.9vw, 12.5px);
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-size: clamp(14px, 1.85vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-top-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 22px;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: clamp(11px, 1.15vw, 15px);
+      white-space: nowrap;
+    }
+
+    .header-bottom {
+      height: 42%;
+      background: #071324;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px 0 98px;
+      font-size: clamp(11px, 0.95vw, 13px);
+    }
+
+    #canvas-container {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - var(--header-h));
+    }
+
+    .control-panel {
+      position: fixed;
+      top: calc(var(--header-h) + 14px);
+      right: 14px;
+      width: min(325px, calc(100vw - 28px));
+      max-height: calc(100vh - var(--header-h) - 28px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(20, 216, 196, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 50;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      word-wrap: break-word;
+    }
+
+    .knowledge-overlay {
+      position: fixed;
+      top: calc(var(--header-h) + 14px);
+      left: 14px;
+      right: 353px;
+      bottom: 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: rgba(7, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(20, 216, 196, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      z-index: 60;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      word-wrap: break-word;
+    }
+
+    .knowledge-overlay {
+      position: fixed;
+      top: calc(var(--header-h) + 14px);
+      left: 14px;
+      right: 353px;
+      bottom: 14px;
+      overflow-y: auto;
+      background: rgba(7, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(20, 216, 196, 0.35);
+      border-radius: 16px;
+      padding: 24px;
+      z-index: 60;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0640b8, #0ea5e9);
+      color: #fff;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.5);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #14d8c4;
+      cursor: pointer;
+    }
+
+    .energy-bar-track {
+      height: 12px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      transition: width 0.05s linear;
+    }
+
+    @media (max-width: 900px) {
+      .knowledge-overlay {
+        right: 14px;
+        bottom: auto;
+        max-height: calc(100vh - var(--header-h) - 28px);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .control-panel {
+        top: auto;
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-height: 44vh;
+      }
+      .header-top-right, .hint-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER 2 TẦNG -->
+  <header class="museum-header">
+    <div class="logo-wrap">
+      <svg width="68" height="76" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 4 L92 18 L90 76 L50 108 L10 76 L8 18 Z"
+              fill="#0a1f3d" stroke="#f5a623" stroke-width="5" stroke-linejoin="round"/>
+        <text x="50" y="33" text-anchor="middle" fill="#14d8c4" font-size="13.5" font-weight="800" letter-spacing="-0.2">BẢO TÀNG</text>
+        <g transform="translate(50,60)">
+          <ellipse rx="23" ry="9" fill="none" stroke="#18d8e6" stroke-width="2.8" transform="rotate(30)"/>
+          <ellipse rx="23" ry="9" fill="none" stroke="#18d8e6" stroke-width="2.8" transform="rotate(-30)"/>
+          <ellipse rx="23" ry="9" fill="none" stroke="#18d8e6" stroke-width="2.8" transform="rotate(90)"/>
+          <circle r="5.5" fill="#facc15"/>
+        </g>
+        <text x="50" y="95" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="0.4">VẬT LÍ</text>
+      </svg>
+    </div>
+    <div class="header-content">
+      <div class="header-top">
+        <div class="header-top-left">
+          <div class="header-title">ĐỘNG NĂNG, THẾ NĂNG &amp; CƠ NĂNG</div>
+        </div>
+        <div class="header-top-right">
+          VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+        </div>
+      </div>
+      <div class="header-bottom">
+        <div class="text-slate-300 truncate min-w-0">Mô phỏng 3D: Tàu lượn siêu tốc (Thế năng hấp dẫn) &amp; Con lắc lò xo (Thế năng đàn hồi)</div>
+        <div class="text-amber-400 font-bold shrink-0 whitespace-nowrap">W = Wđ + Wt</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KHUNG 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- TAB KIẾN THỨC -->
+  <section id="knowledgePanel" class="knowledge-overlay hidden">
+    <div class="flex items-center justify-between mb-5 pb-3 border-b border-teal-400/30">
+      <div class="flex justify-between gap-2 text-xs mb-1">
+        <span class="text-slate-200 truncate">Khối lượng vật (m)</span>
+        <span id="valMass" class="font-bold text-amber-400 shrink-0 whitespace-nowrap">2.0 kg</span>
+      </div>
+      <button id="btnCloseKnowledge" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-bold text-slate-200">
+        Đóng bảng
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+      <!-- Động năng -->
+      <div class="bg-slate-900/90 border border-emerald-500/35 rounded-xl p-4">
+        <div class="text-emerald-400 font-extrabold text-sm uppercase mb-1">1. Động năng (Wđ)</div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Là năng lượng mà vật có được do <strong>chuyển động</strong>. Vật càng nặng và chạy càng nhanh thì động năng càng lớn.
+        </p>
+        <div class="bg-slate-950 rounded-lg p-2.5 text-center border border-white/10">
+          <span class="text-emerald-300 font-bold text-sm">Wđ = ½ · m · v²</span>
+        </div>
+        <ul class="text-[11px] text-slate-400 mt-2.5 space-y-1">
+          <li>• <b>m</b>: khối lượng vật (kg)</li>
+          <li>• <b>v</b>: vận tốc vật (m/s)</li>
+          <li>• Đơn vị: Jun (J)</li>
+        </ul>
+      </div>
+
+      <!-- Thế năng hấp dẫn -->
+      <div class="bg-slate-900/90 border border-sky-500/35 rounded-xl p-4">
+        <div class="text-sky-400 font-extrabold text-sm uppercase mb-1">2. Thế năng hấp dẫn (Wt)</div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Là năng lượng vật có được do <strong>độ cao</strong> so với mốc thế năng. Ví dụ: tàu lượn ở đỉnh đường ray.
+        </p>
+        <div class="bg-slate-950 rounded-lg p-2.5 text-center border border-white/10">
+          <span class="text-sky-300 font-bold text-sm">Wt = m · g · h</span>
+        </div>
+        <ul class="text-[11px] text-slate-400 mt-2.5 space-y-1">
+          <li>• <b>g</b> ≈ 9,8 m/s² (gia tốc trọng trường)</li>
+          <li>• <b>h</b>: độ cao so với mốc thế năng (m)</li>
+          <li>• Lên càng cao → Wt càng lớn</li>
+        </ul>
+      </div>
+
+      <!-- Thế năng đàn hồi -->
+      <div class="bg-slate-900/90 border border-amber-500/35 rounded-xl p-4">
+        <div class="text-amber-400 font-extrabold text-sm uppercase mb-1">3. Thế năng đàn hồi (Wđh)</div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Là năng lượng tích trữ khi vật bị <strong>biến dạng đàn hồi</strong> (lò xo bị giãn hoặc nén khỏi chiều dài tự nhiên).
+        </p>
+        <div class="bg-slate-950 rounded-lg p-2.5 text-center border border-white/10">
+          <span class="text-amber-300 font-bold text-sm">Wđh = ½ · k · (Δl)²</span>
+        </div>
+        <ul class="text-[11px] text-slate-400 mt-2.5 space-y-1">
+          <li>• <b>k</b>: độ cứng lò xo (N/m)</li>
+          <li>• <b>Δl</b>: độ biến dạng giãn/nén (m)</li>
+          <li>• Giãn càng nhiều → Wđh càng lớn</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Mối quan hệ chuyển hóa -->
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800/90 border border-teal-400/30 rounded-xl p-5">
+      <h3 class="text-teal-300 font-extrabold text-sm uppercase mb-3">4. Mối quan hệ chuyển hóa &amp; Định luật bảo toàn cơ năng</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-200 leading-relaxed">
+        <div class="bg-slate-950/70 rounded-lg p-3.5 border border-white/10">
+          <div class="font-bold text-rose-400 mb-1.5">🎢 Trên Tàu lượn siêu tốc:</div>
+          <p>• Khi <b>lao từ đỉnh xuống thấp</b>: độ cao <i>h</i> giảm → <b>Thế năng hấp dẫn giảm</b>, tốc độ <i>v</i> tăng → <b>Động năng tăng</b> (Wt chuyển hóa thành Wđ).</p>
+          <p class="mt-1.5">• Khi <b>leo từ chân dốc lên đỉnh</b>: tốc độ <i>v</i> giảm → <b>Động năng giảm</b>, độ cao <i>h</i> tăng → <b>Thế năng hấp dẫn tăng</b> (Wđ chuyển hóa thành Wt).</p>
+        </div>
+        <div class="bg-slate-950/70 rounded-lg p-3.5 border border-white/10">
+          <div class="font-bold text-amber-400 mb-1.5">🔬 Trên Con lắc lò xo:</div>
+          <p>• Khi quả nặng đi từ <b>biên về vị trí cân bằng</b>: độ biến dạng giảm → <b>Thế năng đàn hồi chuyển hóa thành Động năng</b> (vận tốc đạt cực đại).</p>
+          <p class="mt-1.5">• Khi đi từ <b>vị trí cân bằng ra biên</b>: vận tốc giảm về 0 → <b>Động năng chuyển hóa ngược lại thành Thế năng đàn hồi</b>.</p>
+        </div>
+      </div>
+      <div class="mt-4 bg-slate-950 rounded-lg p-3 text-center border border-teal-400/25">
+        <span class="text-xs text-slate-300">Khi bỏ qua ma sát, tổng cơ năng luôn được bảo toàn: </span>
+        <span class="text-teal-300 font-extrabold text-sm ml-1">W = Wđ + Wt = hằng số</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BẢNG ĐIỀU KHIỂN -->
+  <aside class="control-panel">
+    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-300 pb-2 mb-3 border-b border-white/10">
+      Chọn chế độ mô phỏng
+    </div>
+
+    <div class="grid grid-cols-3 gap-1.5 mb-3">
+      <button id="btnTabCoaster" class="tab-btn active py-2 px-1 rounded-lg border border-white/20 bg-white/5 text-[11px] font-bold text-slate-200">
+        Tàu ray
+      </button>
+      <button id="btnTabSpring" class="tab-btn py-2 px-1 rounded-lg border border-white/20 bg-white/5 text-[11px] font-bold text-slate-200">
+        Lò xo
+      </button>
+      <button id="btnTabKnowledge" class="tab-btn py-2 px-1 rounded-lg border border-white/20 bg-white/5 text-[11px] font-bold text-slate-200">
+        Kiến thức
+      </button>
+    </div>
+
+    <!-- Khối lượng -->
+    <div class="mb-3">
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">Khối lượng vật (m)</span>
+        <span id="valMass" class="font-bold text-amber-400">2.0 kg</span>
+      </div>
+      <input type="range" id="sliderMass" min="0.5" max="5" step="0.5" value="2" />
+    </div>
+
+    <!-- Điều khiển Tàu ray -->
+    <div id="controlsCoaster" class="mb-3">
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">Ma sát đường ray</span>
+        <span id="valFriction" class="font-bold text-teal-300">0% (Lý tưởng)</span>
+      </div>
+      <input type="range" id="sliderFriction" min="0" max="100" step="10" value="0" />
+    </div>
+
+    <!-- Điều khiển Lò xo -->
+    <div id="controlsSpring" class="mb-3 hidden">
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">Độ cứng lò xo (k)</span>
+        <span id="valK" class="font-bold text-teal-300">40 N/m</span>
+      </div>
+      <input type="range" id="sliderK" min="20" max="100" step="5" value="40" />
+    </div>
+
+    <!-- Nút điều khiển -->
+    <div class="grid grid-cols-3 gap-2 my-3">
+      <button id="btnStart" class="py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-white transition">Chạy</button>
+      <button id="btnPause" class="py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white transition">Tạm dừng</button>
+      <button id="btnReset" class="py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-xs font-bold text-white transition">Đặt lại</button>
+    </div>
+
+    <!-- Biểu đồ cột năng lượng -->
+    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-300 mt-3 mb-2">
+      Biểu đồ chuyển hóa năng lượng
+    </div>
+    <div class="bg-slate-950/80 border border-white/10 rounded-xl p-3 space-y-2.5 text-xs">
+      <div>
+        <div class="flex justify-between gap-2 mb-1">
+          <span class="text-emerald-400 font-semibold truncate">Động năng (Wđ)</span>
+          <span id="outKE" class="font-bold text-emerald-300 shrink-0 whitespace-nowrap">0.0 J</span>
+        </div>
+        <div class="energy-bar-track">
+          <div id="barKE" class="energy-bar-fill bg-emerald-400" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between gap-2 mb-1">
+          <span id="labelPE" class="text-sky-400 font-semibold truncate">Thế năng hấp dẫn (Wt)</span>
+          <span id="outPE" class="font-bold text-sky-300 shrink-0 whitespace-nowrap">0.0 J</span>
+        </div>
+        <div class="energy-bar-track">
+          <div id="barPE" class="energy-bar-fill bg-sky-400" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between gap-2 mb-1">
+          <span class="text-amber-400 font-semibold truncate">Cơ năng (W = Wđ + Wt)</span>
+          <span id="outTotal" class="font-bold text-amber-300 shrink-0 whitespace-nowrap">0.0 J</span>
+        </div>
+        <div class="energy-bar-track">
+          <div id="barTotal" class="energy-bar-fill bg-amber-400" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="pt-1.5 border-t border-white/10 grid grid-cols-2 gap-2 text-[11px]">
+        <div class="flex justify-between gap-1 min-w-0">
+          <span class="text-slate-400 truncate">Vận tốc v:</span>
+          <span id="outV" class="font-bold text-white shrink-0 whitespace-nowrap">0.0 m/s</span>
+        </div>
+        <div class="flex justify-between gap-1 min-w-0">
+          <span id="labelPos" class="text-slate-400 truncate">Độ cao h:</span>
+          <span id="outPos" class="font-bold text-white shrink-0 whitespace-nowrap">0.0 m</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- THREE.JS & ORBITCONTROLS -->
+  <script src="../../assets/vendor/three/three.min.js"></script>
+  <script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+  <script>
+    // ================== 1. KHỞI TẠO CẢNH 3D ==================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06101f);
+    scene.fog = new THREE.FogExp2(0x06101f, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 150);
+    camera.position.set(0, 5.5, 21);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 1, 0);
+
+    // Ánh sáng studio
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(10, 18, 12);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.PointLight(0x14d8c4, 1.1, 45);
+    rimLight.position.set(-12, 8, -8);
+    scene.add(rimLight);
+
+    // Mặt sàn lưới kỹ thuật
+    const grid = new THREE.GridHelper(48, 48, 0x1e3a5f, 0x0d1f38);
+    grid.position.y = -4;
+    scene.add(grid);
+
+    // ================== 2. MÔ HÌNH TÀU LƯỢN SIÊU TỐC (3D) ==================
+    const coasterGroup = new THREE.Group();
+    const matSupport = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.3 });
+    const matRail = new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.65, roughness: 0.25 });
+    const matTie = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.55, roughness: 0.35 });
+
+    // Đường ray vòng khép kín 3D (có đỉnh cao, dốc sâu, đồi nhấp nhô)
+    const trackPoints = [
+      new THREE.Vector3(-12, 6.2, -3.5),
+      new THREE.Vector3(-7, 5.2, -5.5),
+      new THREE.Vector3(-2, -1.8, -5.5),
+      new THREE.Vector3(3, -3.2, -4.5),
+      new THREE.Vector3(8, 2.8, -3.0),
+      new THREE.Vector3(12, 4.2, 0.5),
+      new THREE.Vector3(10, 0.8, 5.0),
+      new THREE.Vector3(4, -2.8, 5.8),
+      new THREE.Vector3(-2, 1.8, 5.5),
+      new THREE.Vector3(-8, 3.8, 4.5),
+      new THREE.Vector3(-12, 5.5, 1.5)
+    ];
+    const trackCurve = new THREE.CatmullRomCurve3(trackPoints, true, 'catmullrom', 0.45);
+
+    // Tạo 2 thanh ray song song + thanh xương sống (spine) bên dưới
+    const railSamples = 180;
+    const halfGauge = 0.42; // khoảng cách từ tâm ra mỗi thanh ray
+    const leftPts = [];
+    const rightPts = [];
+    const spinePts = [];
+    const worldUp = new THREE.Vector3(0, 1, 0);
+
+    for (let i = 0; i < railSamples; i++) {
+      const u = i / railSamples;
+      const p = trackCurve.getPointAt(u);
+      const t = trackCurve.getTangentAt(u).normalize();
+      const side = new THREE.Vector3().crossVectors(t, worldUp).normalize();
+      const up = new THREE.Vector3().crossVectors(side, t).normalize();
+
+      leftPts.push(p.clone().addScaledVector(side, -halfGauge));
+      rightPts.push(p.clone().addScaledVector(side, halfGauge));
+      spinePts.push(p.clone().addScaledVector(up, -0.32));
+    }
+
+    const leftCurve = new THREE.CatmullRomCurve3(leftPts, true);
+    const rightCurve = new THREE.CatmullRomCurve3(rightPts, true);
+    const spineCurve = new THREE.CatmullRomCurve3(spinePts, true);
+
+    coasterGroup.add(new THREE.Mesh(new THREE.TubeGeometry(leftCurve, 180, 0.085, 8, true), matRail));
+    coasterGroup.add(new THREE.Mesh(new THREE.TubeGeometry(rightCurve, 180, 0.085, 8, true), matRail));
+    coasterGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 180, 0.14, 10, true), matSupport));
+
+    // Các thanh tà vẹt ngang nối 2 thanh ray và thanh xương sống
+    const tieGeo = new THREE.BoxGeometry(halfGauge * 2 + 0.1, 0.07, 0.09);
+    const strutGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.34, 6);
+    for (let i = 0; i < railSamples; i += 2) {
+      const u = i / railSamples;
+      const p = trackCurve.getPointAt(u);
+      const t = trackCurve.getTangentAt(u).normalize();
+      const side = new THREE.Vector3().crossVectors(t, worldUp).normalize();
+      const up = new THREE.Vector3().crossVectors(side, t).normalize();
+
+      const tieGroup = new THREE.Group();
+      tieGroup.position.copy(p);
+      const m = new THREE.Matrix4().makeBasis(side, up, t);
+      tieGroup.quaternion.setFromRotationMatrix(m);
+
+      const tie = new THREE.Mesh(tieGeo, matTie);
+      tie.position.y = -0.02;
+      tieGroup.add(tie);
+
+      const strut = new THREE.Mesh(strutGeo, matSupport);
+      strut.position.y = -0.17;
+      tieGroup.add(strut);
+
+      coasterGroup.add(tieGroup);
+    }
+
+    // Các cột chống thép đỡ đường ray
+    for (let i = 0.02; i < 1.0; i += 0.085) {
+      const pt = trackCurve.getPointAt(i);
+      const colH = (pt.y - 0.32) - (-4);
+      if (colH > 0.3) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, colH, 12), matSupport);
+        col.position.set(pt.x, -4 + colH / 2, pt.z);
+        coasterGroup.add(col);
+      }
+    }
+
+    // Đoàn tàu 3 toa chi tiết liền khối giống tàu lượn siêu tốc thực tế
+    const cars = [];
+    const carColors = [0xdc2626, 0xb91c1c, 0x991b1b];
+    const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+    const matSeat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+    const matHarness = new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.3, roughness: 0.35 });
+    const matPassenger = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+    const matGlass = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1, transparent: true, opacity: 0.7 });
+
+    // Hình dạng mũi tàu khí động học vuốt dốc
+    const noseShape = new THREE.Shape();
+    noseShape.moveTo(0, 0);
+    noseShape.lineTo(1.25, 0);
+    noseShape.quadraticCurveTo(1.38, 0.08, 1.25, 0.22);
+    noseShape.quadraticCurveTo(0.75, 0.42, 0.1, 0.52);
+    noseShape.lineTo(0, 0.52);
+    noseShape.closePath();
+
+    const noseGeo = new THREE.ExtrudeGeometry(noseShape, {
+      depth: 0.88,
+      bevelEnabled: true,
+      bevelThickness: 0.06,
+      bevelSize: 0.04,
+      bevelSegments: 3
+    });
+    noseGeo.translate(0, 0, -0.44);
+
+    for (let i = 0; i < 3; i++) {
+      const car = new THREE.Group();
+      // Nhóm con xoay -90 độ quanh trục Y để đầu tàu (+X) trùng với hướng lookAt (+Z) của đường ray
+      const carModel = new THREE.Group();
+      carModel.rotation.y = -Math.PI / 2;
+      car.add(carModel);
+
+      const matBody = new THREE.MeshStandardMaterial({ color: carColors[i], metalness: 0.55, roughness: 0.22 });
+
+      // Khung gầm thép liền khối
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.18, 0.92), matDarkMetal);
+      chassis.position.y = 0.14;
+      carModel.add(chassis);
+
+      // Thân toa chính + viền sườn khí động học
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.34, 0.94), matBody);
+      body.position.y = 0.34;
+      carModel.add(body);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.98), matHarness);
+      stripe.position.y = 0.24;
+      carModel.add(stripe);
+
+      // Khớp nối giữa các toa để tạo thành 1 khối thống nhất
+      if (i > 0) {
+        const coupler = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.28), matDarkMetal);
+        coupler.position.set(0.82, 0.2, 0);
+        carModel.add(coupler);
+      }
+
+      // Đầu kéo khí động học ở toa đầu tiên (i === 0)
+      if (i === 0) {
+        const noseMesh = new THREE.Mesh(noseGeo, matBody);
+        noseMesh.position.set(0.65, 0.1, 0);
+        carModel.add(noseMesh);
+
+        // Cản trước thể thao màu cam
+        const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.78), matHarness);
+        bumper.position.set(1.82, 0.14, 0);
+        carModel.add(bumper);
+
+        // Kính chắn gió nghiêng phía trước
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.72), matGlass);
+        windshield.position.set(0.75, 0.62, 0);
+        windshield.rotation.z = Math.PI / 5;
+        carModel.add(windshield);
+
+        // Cặp đèn pha trước
+        [-0.28, 0.28].forEach(zPos => {
+          const headlight = new THREE.Mesh(
+            new THREE.SphereGeometry(0.065, 10, 10),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          );
+          headlight.position.set(1.68, 0.26, zPos);
+          carModel.add(headlight);
+        });
+      }
+
+      // 2 hàng ghế ngồi + vai đỡ an toàn chữ U màu cam (giống hình mẫu)
+      [-0.24, 0.24].forEach(zPos => {
+        const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.34), matSeat);
+        seatBack.position.set(-0.26, 0.62, zPos);
+        carModel.add(seatBack);
+
+        // Vai đỡ an toàn chữ U
+        const harness = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.038, 8, 16, Math.PI), matHarness);
+        harness.position.set(-0.08, 0.76, zPos);
+        harness.rotation.y = Math.PI / 2;
+        carModel.add(harness);
+
+        // Mô hình hành khách
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), matPassenger);
+        head.position.set(-0.1, 0.84, zPos);
+        carModel.add(head);
+      });
+
+      // 4 cụm bánh xe kẹp ray
+      [[-0.44, -0.36], [-0.44, 0.36], [0.44, -0.36], [0.44, 0.36]].forEach(([wx, wz]) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 12), matDarkMetal);
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(wx, 0.07, wz);
+        carModel.add(wheel);
+      });
+
+      coasterGroup.add(car);
+      cars.push(car);
+    }
+    scene.add(coasterGroup);
+
+    // ================== 3. MÔ HÌNH CON LẮC LÒ XO (3D) ==================
+    const springGroup = new THREE.Group();
+    springGroup.visible = false;
+
+    const matStand = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.28 });
+    const matSensorBody = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.4 });
+    const matSensorScreen = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    // Chân đế 3 chạc màu đen giống hình mẫu
+    const hubBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 0.65, 20), matStand);
+    hubBase.position.set(-0.8, -3.55, 0);
+    springGroup.add(hubBase);
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.32, 0.45), matStand);
+      leg.position.set(-0.8 + Math.cos(ang) * 1.25, -3.72, Math.sin(ang) * 1.25);
+      leg.rotation.y = -ang;
+      springGroup.add(leg);
+    }
+
+    // Trụ đứng & 2 tay kẹp ngang
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 9.2, 16), matSupport);
+    pole.position.set(-0.8, 0.9, 0);
+    const armTop = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.8, 14), matSupport);
+    armTop.rotation.z = Math.PI / 2;
+    armTop.position.set(-0.5, 5.1, 0);
+    const armMid = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.9, 14), matSupport);
+    armMid.rotation.z = Math.PI / 2;
+    armMid.position.set(0.3, 3.6, 0);
+    springGroup.add(pole, armTop, armMid);
+
+    // Vạch mốc vị trí cân bằng
+    const eqLine = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.04, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x14d8c4 })
+    );
+    eqLine.position.set(-1.6, 0.3, 0);
+    springGroup.add(eqLine);
+
+    // Máy đo cảm biến chuyển động / Cổng quang điện ở bên phải (giống hình mẫu)
+    const sensorGroup = new THREE.Group();
+    const sensorStandPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 12), matStand);
+    sensorStandPole.position.set(1.55, -2.7, 0);
+    const sensorBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.7), matStand);
+    sensorBase.position.set(1.55, -3.75, 0);
+    const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.15, 0.55), matSensorBody);
+    sensorBox.position.set(1.55, -1.2, 0);
+
+    // Màn hình LCD động bằng CanvasTexture hiển thị số đo trực tiếp
+    const sensorCanvas = document.createElement('canvas');
+    sensorCanvas.width = 256;
+    sensorCanvas.height = 128;
+    const sensorCtx = sensorCanvas.getContext('2d');
+    const sensorTexture = new THREE.CanvasTexture(sensorCanvas);
+    const sensorScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.38, 0.68),
+      new THREE.MeshBasicMaterial({ map: sensorTexture })
+    );
+    sensorScreen.position.set(1.55, -1.12, 0.285);
+    sensorGroup.add(sensorStandPole, sensorBase, sensorBox, sensorScreen);
+
+    function updateSensorDisplay(xVal, vVal, keVal, peVal) {
+      sensorCtx.fillStyle = '#071b2e';
+      sensorCtx.fillRect(0, 0, 256, 128);
+      sensorCtx.strokeStyle = '#38bdf8';
+      sensorCtx.lineWidth = 5;
+      sensorCtx.strokeRect(4, 4, 248, 120);
+
+      sensorCtx.fillStyle = '#7dd3fc';
+      sensorCtx.font = 'bold 16px monospace';
+      sensorCtx.fillText('CAM BIEN LO XO', 16, 26);
+
+      sensorCtx.fillStyle = '#14d8c4';
+      sensorCtx.font = 'bold 26px monospace';
+      sensorCtx.fillText(`x: ${xVal.toFixed(2)} m`, 16, 62);
+
+      sensorCtx.fillStyle = '#facc15';
+      sensorCtx.font = 'bold 24px monospace';
+      sensorCtx.fillText(`v: ${vVal.toFixed(2)} m/s`, 16, 94);
+
+      sensorCtx.fillStyle = '#94a3b8';
+      sensorCtx.font = '14px monospace';
+      sensorCtx.fillText(`Wd:${keVal.toFixed(0)}J  Wt:${peVal.toFixed(0)}J`, 16, 116);
+
+      sensorTexture.needsUpdate = true;
+    }
+    updateSensorDisplay(2.0, 0, 0, 80);
+
+    // Dây treo con lắc đơn phụ bên phải nối xuống trước cảm biến
+    const auxString = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 5.2, 8), matSupport);
+    auxString.position.set(1.65, 2.5, 0.45);
+    const auxBob = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 20, 20),
+      new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.3, roughness: 0.3 })
+    );
+    auxBob.position.set(1.65, -0.1, 0.45);
+    springGroup.add(sensorGroup, auxString, auxBob);
+
+    // Lò xo xoắn ốc động (đặt bên trái giống hình mẫu)
+    const springMat = new THREE.MeshStandardMaterial({ color: 0xf5b027, metalness: 0.85, roughness: 0.2 });
+    let springMesh = null;
+    function updateSpringMesh(length) {
+      if (springMesh) {
+        springMesh.geometry.dispose();
+        springGroup.remove(springMesh);
+      }
+      const pts = [];
+      const turns = 14;
+      const samples = 140;
+      for (let i = 0; i <= samples; i++) {
+        const frac = i / samples;
+        const angle = frac * turns * Math.PI * 2;
+        const r = (i < 5 || i > samples - 5) ? 0 : 0.36;
+        pts.push(new THREE.Vector3(-1.8 + Math.cos(angle) * r, 5.0 - frac * length, Math.sin(angle) * r));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      springMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.045, 7, false), springMat);
+      springGroup.add(springMesh);
+    }
+
+    // Quả nặng treo bên trái
+    const bobMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.62, 0.72, 28),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.25, roughness: 0.35 })
+    );
+    springGroup.add(bobMesh);
+    updateSpringMesh(4.7);
+    bobMesh.position.set(-1.8, 0.3, 0);
+    scene.add(springGroup);
+
+    // ================== 4. TRẠNG THÁI & LOGIC VẬT LÍ ==================
+    let activeTab = 'coaster';
+    let isRunning = true;
+    let mass = 2.0;
+    let g = 9.8;
+    let frictionPct = 0;
+    let kSpring = 40;
+
+    // Biến Tàu ray
+    let uPos = 0.08;
+    let uVel = 0.0;
+    const hMax = trackPoints.reduce((m, p) => Math.max(m, p.y - (-4)), 0);
+    const hMin = trackPoints.reduce((m, p) => Math.min(m, p.y - (-4)), 99);
+    let totalCoasterE = mass * g * (hMax - hMin);
+
+    // Biến Lò xo
+    let springTime = 0;
+    const amp = 2.0; // biên độ dao động (m)
+
+    const btnTabCoaster = document.getElementById('btnTabCoaster');
+    const btnTabSpring = document.getElementById('btnTabSpring');
+    const btnTabKnowledge = document.getElementById('btnTabKnowledge');
+    const knowledgePanel = document.getElementById('knowledgePanel');
+    const controlsCoaster = document.getElementById('controlsCoaster');
+    const controlsSpring = document.getElementById('controlsSpring');
+
+    function setTab(tab) {
+      activeTab = tab;
+      [btnTabCoaster, btnTabSpring, btnTabKnowledge].forEach(b => b.classList.remove('active'));
+      if (tab === 'coaster') {
+        btnTabCoaster.classList.add('active');
+        coasterGroup.visible = true;
+        springGroup.visible = false;
+        knowledgePanel.classList.add('hidden');
+        controlsCoaster.classList.remove('hidden');
+        controlsSpring.classList.add('hidden');
+        document.getElementById('labelPE').textContent = 'Thế năng hấp dẫn (Wt)';
+        document.getElementById('labelPos').textContent = 'Độ cao h:';
+        camera.position.set(0, 5.5, 21);
+        controls.target.set(0, 1, 0);
+      } else if (tab === 'spring') {
+        btnTabSpring.classList.add('active');
+        coasterGroup.visible = false;
+        springGroup.visible = true;
+        knowledgePanel.classList.add('hidden');
+        controlsCoaster.classList.add('hidden');
+        controlsSpring.classList.remove('hidden');
+        document.getElementById('labelPE').textContent = 'Thế năng đàn hồi (Wđh)';
+        document.getElementById('labelPos').textContent = 'Độ giãn Δl:';
+        camera.position.set(0.8, 1.5, 13);
+        controls.target.set(0.5, 0.5, 0);
+      } else {
+        btnTabKnowledge.classList.add('active');
+        knowledgePanel.classList.remove('hidden');
+      }
+    }
+
+    btnTabCoaster.addEventListener('click', () => setTab('coaster'));
+    btnTabSpring.addEventListener('click', () => setTab('spring'));
+    btnTabKnowledge.addEventListener('click', () => setTab('knowledge'));
+    document.getElementById('btnCloseKnowledge').addEventListener('click', () => setTab(coasterGroup.visible ? 'coaster' : 'spring'));
+
+    document.getElementById('sliderMass').addEventListener('input', (e) => {
+      mass = Number(e.target.value);
+      document.getElementById('valMass').textContent = `${mass.toFixed(1)} kg`;
+      totalCoasterE = mass * g * (hMax - hMin);
+    });
+    document.getElementById('sliderFriction').addEventListener('input', (e) => {
+      frictionPct = Number(e.target.value);
+      document.getElementById('valFriction').textContent = frictionPct === 0 ? '0% (Lý tưởng)' : `${frictionPct}%`;
+    });
+    document.getElementById('sliderK').addEventListener('input', (e) => {
+      kSpring = Number(e.target.value);
+      document.getElementById('valK').textContent = `${kSpring} N/m`;
+    });
+
+    document.getElementById('btnStart').addEventListener('click', () => isRunning = true);
+    document.getElementById('btnPause').addEventListener('click', () => isRunning = false);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      uPos = 0.08;
+      uVel = 0;
+      springTime = 0;
+      totalCoasterE = mass * g * (hMax - hMin);
+      isRunning = true;
+    });
+
+    // ================== 5. VÒNG LẶP MÔ PHỎNG ==================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.04);
+      lastTime = now;
+
+      let ke = 0, pe = 0, total = 1, v = 0, posLabel = 0;
+
+      if (coasterGroup.visible) {
+        const p = trackCurve.getPointAt(uPos);
+        const h = (p.y - (-4)) - hMin;
+        pe = mass * g * Math.max(h, 0);
+        if (isRunning) {
+          // Chạy liên tục theo vòng ray khép kín
+          if (totalCoasterE < pe) totalCoasterE = pe;
+          ke = Math.max(totalCoasterE - pe, 0.35);
+          v = Math.sqrt((2 * ke) / mass);
+          uVel = Math.max(v * 0.0095, 0.032);
+          uPos = (uPos + uVel * dt) % 1;
+
+          if (frictionPct > 0) {
+            totalCoasterE = Math.max(pe + 0.5, totalCoasterE - (frictionPct * 0.0012) * mass * g * dt);
+          }
+        } else {
+          ke = Math.max(totalCoasterE - pe, 0);
+          v = Math.sqrt((2 * ke) / mass);
+        }
+        total = Math.max(ke + pe, 1);
+        posLabel = h;
+
+        cars.forEach((car, i) => {
+          const offsetU = ((uPos - i * 0.022) % 1 + 1) % 1;
+          const cp = trackCurve.getPointAt(offsetU);
+          const ct = trackCurve.getTangentAt(offsetU);
+          car.position.copy(cp);
+          car.lookAt(cp.clone().add(ct));
+        });
+      } else {
+        const omega = Math.sqrt(kSpring / mass);
+        if (isRunning) springTime += dt;
+        const x = amp * Math.cos(omega * springTime);
+        v = Math.abs(-amp * omega * Math.sin(omega * springTime));
+        pe = 0.5 * kSpring * x * x;
+        ke = 0.5 * mass * v * v;
+        total = Math.max(0.5 * kSpring * amp * amp, 1);
+        posLabel = Math.abs(x);
+
+        const len = 4.7 + x * 0.85;
+        updateSpringMesh(len);
+        bobMesh.position.set(-1.8, 5.0 - len - 0.35, 0);
+        updateSensorDisplay(x, v, ke, pe);
+      }
+
+      document.getElementById('outKE').textContent = `${ke.toFixed(1)} J`;
+      document.getElementById('outPE').textContent = `${pe.toFixed(1)} J`;
+      document.getElementById('outTotal').textContent = `${total.toFixed(1)} J`;
+      document.getElementById('outV').textContent = `${v.toFixed(2)} m/s`;
+      document.getElementById('outPos').textContent = `${posLabel.toFixed(2)} m`;
+
+      document.getElementById('barKE').style.width = `${Math.min(100, (ke / total) * 100)}%`;
+      document.getElementById('barPE').style.width = `${Math.min(100, (pe / total) * 100)}%`;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => animate(performance.now());
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+</body>
+</html>

@@ -332,8 +332,8 @@ window.DEFAULT_EBOOKS = [
     "id": "book-vatly10",
     "isDefault": true,
     "title": "Vật Lí 10 — Sách Mô Phỏng",
-    "subtitle": "Thư mục vatly10 • 20 bài mô phỏng / trang HTML",
-      "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 10: GV Hà Văn Thạnh - Trợ giúp AI",
+    "subtitle": "Thư mục vatly10 • 25 bài mô phỏng / trang HTML",
+    "author": "Bộ Sưu Tập Mô Phỏng Vật Lí 12: GV Hà Văn Thạnh - Trợ giúp AI",
     "edition": "Tự động cập nhật • Online & Offline",
     "coverTheme": "ocean",
     "chapters": [
@@ -348,6 +348,12 @@ window.DEFAULT_EBOOKS = [
         "title": "Chương 3",
         "description": "",
         "accent": "#38bdf8"
+      },
+      {
+        "id": "book-vatly10-ch3",
+        "title": "Chương 4",
+        "description": "",
+        "accent": "#a78bfa"
       }
     ],
     "pages": [
@@ -470,6 +476,36 @@ window.DEFAULT_EBOOKS = [
         "chapterId": "book-vatly10-ch2",
         "title": "Bảo tàng Vật lí - Mô phỏng 3D Lực cản & Lực nâng",
         "src": "vatly10/chuong3/6_lucnang1.html"
+      },
+      {
+        "id": "book-vatly10-p021",
+        "chapterId": "book-vatly10-ch2",
+        "title": "Mô phỏng 3D: Khinh khí cầu & Chuồn chuồn",
+        "src": "vatly10/chuong3/7_khinhkhicau.html"
+      },
+      {
+        "id": "book-vatly10-p022",
+        "chapterId": "book-vatly10-ch3",
+        "title": "Mô phỏng 3D - Chuyển hóa Năng lượng (Bảo tàng Vật lí)",
+        "src": "vatly10/chuong4/1_chuyenhoanangluong.html"
+      },
+      {
+        "id": "book-vatly10-p023",
+        "chapterId": "book-vatly10-ch3",
+        "title": "Công và Công suất - Líp xe đạp & Hộp số | Bảo tàng Vật lí",
+        "src": "vatly10/chuong4/2_cong.html"
+      },
+      {
+        "id": "book-vatly10-p024",
+        "chapterId": "book-vatly10-ch3",
+        "title": "Công và Công suất 3D | Hệ truyền động Xe đạp & Hộp số Hành tinh",
+        "src": "vatly10/chuong4/2_cong_1.html"
+      },
+      {
+        "id": "book-vatly10-p025",
+        "chapterId": "book-vatly10-ch3",
+        "title": "Động năng, Thế năng & Chuyển hóa Năng lượng | Bảo tàng Vật lí",
+        "src": "vatly10/chuong4/3_Dongnangthenang.html"
       }
     ]
   }

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công và Công suất 3D | Hệ truyền động Xe đạp &amp; Hộp số Hành tinh</title>
+  <script src="../../assets/vendor/tailwindcss.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+    :root {
+      --header-h: 88px;
+      --bg-dark: #06101f;
+      --panel-bg: rgba(9, 22, 42, 0.88);
+      --accent-cyan: #14d8c4;
+      --accent-gold: #f5b027;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f1f5f9;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Header 2 tầng phong cách Bảo tàng Vật lí */
+    .museum-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      z-index: 100;
+      display: flex;
+      background: #071324;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+      border-top: 2px solid #ef4444;
+      border-bottom: 1px solid rgba(20, 216, 196, 0.25);
+    }
+
+    .logo-wrap {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .header-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .header-top {
+      height: 58%;
+      display: flex;
+      background: #e2e8f0;
+    }
+
+    .header-top-left {
+      flex: 1.5;
+      background: linear-gradient(90deg, #0640b8 0%, #0284c7 60%, #14d8c4 100%);
+      display: flex;
+      align-items: center;
+      padding-left: 98px;
+      padding-right: 40px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0% 100%);
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-size: clamp(14px, 1.9vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-top-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 22px;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: clamp(11px, 1.15vw, 15px);
+      white-space: nowrap;
+    }
+
+    .header-bottom {
+      height: 42%;
+      background: #071324;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px 0 98px;
+      font-size: clamp(11px, 0.95vw, 13px);
+    }
+
+    #canvas-container {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - var(--header-h));
+    }
+
+    .control-panel {
+      position: fixed;
+      top: calc(var(--header-h) + 14px);
+      right: 14px;
+      width: 315px;
+      max-height: calc(100vh - var(--header-h) - 28px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(20, 216, 196, 0.35);
+      border-radius: 14px;
+      padding: 15px;
+      z-index: 50;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .control-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .control-panel::-webkit-scrollbar-thumb {
+      background: rgba(20, 216, 196, 0.4);
+      border-radius: 4px;
+    }
+
+    .mode-btn {
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0640b8, #0ea5e9);
+      color: #fff;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.5);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #14d8c4;
+      cursor: pointer;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    @media (max-width: 768px) {
+      .control-panel {
+        top: auto;
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-height: 44vh;
+      }
+      .header-top-right {
+        display: none;
+      }
+      .hint-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER 2 TẦNG -->
+  <header class="museum-header">
+    <div class="logo-wrap">
+      <svg width="68" height="76" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 4 L92 18 L90 76 L50 108 L10 76 L8 18 Z"
+              fill="#0a1f3d" stroke="#f5a623" stroke-width="5" stroke-linejoin="round"/>
+        <text x="50" y="33" text-anchor="middle" fill="#14d8c4" font-size="13.5" font-weight="800" letter-spacing="-0.2">BẢO TÀNG</text>
+        <g transform="translate(50,60)">
+          <ellipse rx="23" ry="9" fill="none" stroke="#18d8e6" stroke-width="2.8" transform="rotate(30)"/>
+          <ellipse rx="23" ry="9" fill="none" stroke="#18d8e6" stroke-width="2.8" transform="rotate(-30)"/>
+          <ellipse rx="23" ry="9" fill="none" stroke="#18d8e6" stroke-width="2.8" transform="rotate(90)"/>
+          <circle r="5.5" fill="#facc15"/>
+        </g>
+        <text x="50" y="95" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="0.4">VẬT LÍ</text>
+      </svg>
+    </div>
+    <div class="header-content">
+      <div class="header-top">
+        <div class="header-top-left">
+          <div class="header-title">CÔNG &amp; CÔNG SUẤT TRONG HỆ TRUYỀN ĐỘNG</div>
+        </div>
+        <div class="header-top-right">
+          VẬT LÍ 10 • SÁCH MÔ PHỎNG THÍ NGHIỆM
+        </div>
+      </div>
+      <div class="header-bottom">
+        <div class="text-slate-300 truncate">Mô phỏng 3D: Hệ thống truyền động xe đạp &amp; Hộp số bánh răng hành tinh</div>
+        <div class="text-amber-400 font-bold ml-3 whitespace-nowrap">P = F · v = M · ω</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KHUNG 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- CHÚ THÍCH TRỰC QUAN -->
+  <div id="legendBar" class="fixed bottom-4 left-4 z-40 flex flex-wrap gap-2 max-w-[60vw]">
+    <span class="legend-chip"><span class="dot" style="background:#38bdf8"></span>Đĩa trước / Bánh răng mặt trời</span>
+    <span class="legend-chip"><span class="dot" style="background:#f5b027"></span>Xích &amp; Líp / Bánh răng hành tinh</span>
+    <span class="legend-chip"><span class="dot" style="background:#ef4444"></span>Cùi đề sau</span>
+  </div>
+
+  <!-- BẢNG ĐIỀU KHIỂN -->
+  <aside class="control-panel">
+    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-300 pb-2 mb-3 border-b border-white/10">
+      Bảng điều khiển thí nghiệm
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <button id="btnModeBike" class="mode-btn active py-2 px-2 rounded-lg border border-white/20 bg-white/5 text-xs font-semibold text-slate-200">
+        Hệ thống Xe đạp
+      </button>
+      <button id="btnModeGearbox" class="mode-btn py-2 px-2 rounded-lg border border-white/20 bg-white/5 text-xs font-semibold text-slate-200">
+        Hộp số Hành tinh
+      </button>
+    </div>
+
+    <!-- Công suất đầu vào -->
+    <div class="mb-3">
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">Công suất đầu vào (P)</span>
+        <span id="valPower" class="font-bold text-amber-400">320 W</span>
+      </div>
+      <input type="range" id="sliderPower" min="100" max="1500" step="20" value="320" />
+    </div>
+
+    <!-- Điều khiển riêng cho Xe đạp -->
+    <div id="controlsBike" class="mb-3">
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">Tầng líp sau (số răng Z₂)</span>
+        <span id="valBikeGear" class="font-bold text-teal-300">Tầng 3 (20R)</span>
+      </div>
+      <input type="range" id="sliderBikeGear" min="0" max="5" step="1" value="2" />
+      <p class="text-[11px] text-slate-400 mt-1">
+        Đĩa trước cố định Z₁ = 42 răng. Líp càng lớn → lực kéo càng lớn khi leo dốc.
+      </p>
+    </div>
+
+    <!-- Điều khiển riêng cho Hộp số hành tinh -->
+    <div id="controlsGearbox" class="mb-3 hidden">
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">Chế độ hộp số tự động</span>
+        <span id="valMotoGear" class="font-bold text-teal-300">Số 1 (Giảm tốc)</span>
+      </div>
+      <input type="range" id="sliderMotoGear" min="0" max="3" step="1" value="0" />
+      <p id="gearboxDesc" class="text-[11px] text-slate-400 mt-1">
+        Giữ cố định vành răng ngoài, truyền động từ bánh răng mặt trời ra cần dẫn hành tinh.
+      </p>
+    </div>
+
+    <!-- Nút hành động -->
+    <div class="grid grid-cols-3 gap-2 my-3">
+      <button id="btnStart" class="py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-white transition">
+        Chạy
+      </button>
+      <button id="btnPause" class="py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white transition">
+        Tạm dừng
+      </button>
+      <button id="btnReset" class="py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-xs font-bold text-white transition">
+        Đặt lại
+      </button>
+    </div>
+
+    <!-- Bảng số liệu -->
+    <div class="text-xs font-extrabold uppercase tracking-wider text-teal-300 mt-3 mb-2">
+      Thông số động học trực tiếp
+    </div>
+    <div class="bg-slate-950/75 border border-white/10 rounded-xl p-2.5 text-xs space-y-1.5">
+      <div class="flex justify-between border-b border-dashed border-white/10 pb-1">
+        <span class="text-slate-400">Công suất (P)</span>
+        <span id="outPower" class="font-bold text-amber-400">320 W</span>
+      </div>
+      <div class="flex justify-between border-b border-dashed border-white/10 pb-1">
+        <span class="text-slate-400">Tỉ số truyền (i)</span>
+        <span id="outRatio" class="font-bold text-teal-300">0.48</span>
+      </div>
+      <div class="flex justify-between border-b border-dashed border-white/10 pb-1">
+        <span class="text-slate-400">Lực kéo tiếp tuyến (F)</span>
+        <span id="outForce" class="font-bold text-emerald-400">0.0 N</span>
+      </div>
+      <div class="flex justify-between border-b border-dashed border-white/10 pb-1">
+        <span class="text-slate-400">Tốc độ dài (v)</span>
+        <span id="outVelocity" class="font-bold text-sky-400">0.0 m/s</span>
+      </div>
+      <div class="flex justify-between border-b border-dashed border-white/10 pb-1">
+        <span class="text-slate-400">Tốc độ góc trục ra (ω)</span>
+        <span id="outOmega" class="font-bold text-sky-300">0.0 rad/s</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">Công thực hiện (A = P·t)</span>
+        <span id="outWork" class="font-bold text-amber-300">0 J</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="hint-bar fixed bottom-4 right-[345px] z-30 bg-slate-900/80 border border-white/15 px-3 py-1.5 rounded-full text-[11.5px] text-slate-300 pointer-events-none">
+    Kéo chuột xoay 360° • Cuộn thu phóng • Chuột phải di chuyển
+  </div>
+
+  <!-- THREE.JS & ORBITCONTROLS -->
+  <script src="../../assets/vendor/three/three.min.js"></script>
+  <script src="../../assets/vendor/three/OrbitControls.js"></script>
+
+  <script>
+    // ================== 1. KHỞI TẠO SCENE 3D ==================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06101f);
+    scene.fog = new THREE.FogExp2(0x06101f, 0.025);
+
+    const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0.5, 2.2, 12.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4;
+    controls.maxDistance = 26;
+
+    // Ánh sáng studio
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    keyLight.position.set(7, 10, 9);
+    keyLight.castShadow = true;
+    scene.add(keyLight);
+
+    const cyanRim = new THREE.PointLight(0x14d8c4, 1.4, 28);
+    cyanRim.position.set(-8, 4, -5);
+    scene.add(cyanRim);
+
+    const warmRim = new THREE.PointLight(0xf5b027, 0.9, 25);
+    warmRim.position.set(6, -3, 6);
+    scene.add(warmRim);
+
+    // Sàn lưới kỹ thuật
+    const grid = new THREE.GridHelper(36, 36, 0x1e3a5f, 0x0d1f38);
+    grid.position.y = -3.8;
+    scene.add(grid);
+
+    // ================== 2. HÀM TẠO BÁNH RĂNG 3D ==================
+    function createGearGeometry(innerR, outerR, teeth, depth) {
+      const shape = new THREE.Shape();
+      const step = (Math.PI * 2) / teeth;
+      const toothDepth = (outerR - innerR) * 0.2;
+      const baseR = outerR - Math.min(toothDepth, outerR * 0.14);
+
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.2;
+        const a2 = a0 + step * 0.5;
+        const a3 = a0 + step * 0.7;
+
+        const x0 = Math.cos(a0) * baseR, y0 = Math.sin(a0) * baseR;
+        const x1 = Math.cos(a1) * outerR, y1 = Math.sin(a1) * outerR;
+        const x2 = Math.cos(a2) * outerR, y2 = Math.sin(a2) * outerR;
+        const x3 = Math.cos(a3) * baseR, y3 = Math.sin(a3) * baseR;
+
+        if (i === 0) shape.moveTo(x0, y0);
+        else shape.lineTo(x0, y0);
+        shape.lineTo(x1, y1);
+        shape.lineTo(x2, y2);
+        shape.lineTo(x3, y3);
+      }
+      shape.closePath();
+
+      if (innerR > 0.04) {
+        const hole = new THREE.Path();
+        hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
+        shape.holes.push(hole);
+      }
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.015,
+        bevelSegments: 2
+      });
+      geo.center();
+      return geo;
+    }
+
+    function createInternalRingGearGeometry(outerR, innerBaseR, toothHeight, teeth, depth) {
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+
+      const hole = new THREE.Path();
+      const step = (Math.PI * 2) / teeth;
+      const tipR = innerBaseR - toothHeight;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.22;
+        const a2 = a0 + step * 0.5;
+        const a3 = a0 + step * 0.72;
+
+        const x0 = Math.cos(a0) * innerBaseR, y0 = Math.sin(a0) * innerBaseR;
+        const x1 = Math.cos(a1) * tipR, y1 = Math.sin(a1) * tipR;
+        const x2 = Math.cos(a2) * tipR, y2 = Math.sin(a2) * tipR;
+        const x3 = Math.cos(a3) * innerBaseR, y3 = Math.sin(a3) * innerBaseR;
+
+        if (i === 0) hole.moveTo(x0, y0);
+        else hole.lineTo(x0, y0);
+        hole.lineTo(x1, y1);
+        hole.lineTo(x2, y2);
+        hole.lineTo(x3, y3);
+      }
+      hole.closePath();
+      shape.holes.push(hole);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.015,
+        bevelSegments: 1
+      });
+      geo.center();
+      return geo;
+    }
+
+    // ================== 3. HỆ THỐNG TRUYỀN ĐỘNG XE ĐẠP (3D) ==================
+    const bikeGroup = new THREE.Group();
+    const rearCenter = new THREE.Vector3(-3.0, 0, 0);
+    const frontCenter = new THREE.Vector3(2.8, -0.35, 0);
+
+    // Vật liệu
+    const matTire = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85, metalness: 0.1 });
+    const matRim = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 });
+    const matFrame = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.7 });
+    const matFrameStripe = new THREE.MeshStandardMaterial({ color: 0x14d8c4, emissive: 0x064e4b, roughness: 0.3 });
+    const matSpoke = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.25 });
+    const matSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+    const matBronze = new THREE.MeshStandardMaterial({ color: 0xc28a53, metalness: 0.8, roughness: 0.3 });
+    const matChain = new THREE.MeshStandardMaterial({ color: 0xf5b027, metalness: 0.7, roughness: 0.35 });
+    const matRedPulley = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.4, roughness: 0.3 });
+
+    // Cụm bánh sau (Lốp + vành + nan hoa + moay-ơ + líp nhiều tầng)
+    const rearWheelGroup = new THREE.Group();
+    rearWheelGroup.position.copy(rearCenter);
+    bikeGroup.add(rearWheelGroup);
+
+    const tireMesh = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.26, 16, 64), matTire);
+    const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(2.88, 0.1, 12, 64), matRim);
+    rearWheelGroup.add(tireMesh, rimMesh);
+
+    // Nan hoa (Spokes)
+    for (let i = 0; i < 24; i++) {
+      const ang = (i / 24) * Math.PI * 2;
+      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 5.65, 6), matSpoke);
+      spoke.rotation.z = ang;
+      spoke.position.z = (i % 2 === 0 ? 0.18 : -0.18);
+      rearWheelGroup.add(spoke);
+    }
+
+    // Moay-ơ (Hub)
+    const hubGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.35, 24);
+    hubGeo.rotateX(Math.PI / 2);
+    const hubMesh = new THREE.Mesh(hubGeo, matFrame);
+    rearWheelGroup.add(hubMesh);
+
+    // Cụm líp 6 tầng
+    const bikeSpecs = [
+      { teeth: 14, r: 0.62, label: 'Tầng 1 (14R) — Tốc độ cao' },
+      { teeth: 16, r: 0.74, label: 'Tầng 2 (16R)' },
+      { teeth: 20, r: 0.88, label: 'Tầng 3 (20R) — Cân bằng' },
+      { teeth: 24, r: 1.04, label: 'Tầng 4 (24R)' },
+      { teeth: 28, r: 1.20, label: 'Tầng 5 (28R)' },
+      { teeth: 32, r: 1.36, label: 'Tầng 6 (32R) — Leo dốc mạnh' }
+    ];
+
+    bikeSpecs.forEach((spec, idx) => {
+      const gear = new THREE.Mesh(createGearGeometry(0.32, spec.r, spec.teeth, 0.07), idx % 2 === 0 ? matBronze : matSteel);
+      gear.position.z = 0.25 + idx * 0.095;
+      rearWheelGroup.add(gear);
+    });
+
+    // Khung sườn xe (giống hình mẫu HACKER)
+    function makeTube(p1, p2, r, mat) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 12), mat);
+      mesh.position.copy(p1).addScaledVector(dir, 0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return mesh;
+    }
+
+    const chainstay = makeTube(new THREE.Vector3(-3.0, 0, 0.88), new THREE.Vector3(2.8, -0.35, 0.88), 0.13, matFrame);
+    const chainstayStripe = makeTube(new THREE.Vector3(-2.4, -0.04, 1.0), new THREE.Vector3(1.8, -0.29, 1.0), 0.04, matFrameStripe);
+    const seatstay = makeTube(new THREE.Vector3(-3.0, 0, 0.88), new THREE.Vector3(0.9, 3.2, 0.88), 0.1, matFrame);
+    const seattube = makeTube(new THREE.Vector3(2.8, -0.35, 0.88), new THREE.Vector3(1.8, 3.4, 0.88), 0.16, matFrame);
+    bikeGroup.add(chainstay, chainstayStripe, seatstay, seattube);
+
+    // Cụm đĩa trước & đùi đĩa / bàn đạp
+    const frontCrankGroup = new THREE.Group();
+    frontCrankGroup.position.copy(frontCenter);
+    const frontZ = 0.44;
+    const frontR = 1.65;
+    const chainring = new THREE.Mesh(
+      createGearGeometry(0.45, frontR, 42, 0.09),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.78, roughness: 0.25 })
+    );
+    chainring.position.z = frontZ;
+    frontCrankGroup.add(chainring);
+
+    const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.0, 0.12), matFrame);
+    crankArm.position.set(0, -0.9, frontZ + 0.16);
+    frontCrankGroup.add(crankArm);
+
+    const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.4), matRedPulley);
+    pedal.position.set(0, -1.85, frontZ + 0.35);
+    frontCrankGroup.add(pedal);
+    bikeGroup.add(frontCrankGroup);
+
+    // Cùi đề sau (Rear Derailleur) với 2 bánh răng nhỏ màu đỏ
+    const derailleurGroup = new THREE.Group();
+    derailleurGroup.position.set(rearCenter.x, rearCenter.y - 1.55, 0.44);
+    const derBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.3, 0.12), matFrame);
+    const pulleyTop = new THREE.Mesh(createGearGeometry(0.08, 0.28, 11, 0.08), matRedPulley);
+    const pulleyBottom = new THREE.Mesh(createGearGeometry(0.08, 0.28, 11, 0.08), matRedPulley);
+    pulleyTop.position.set(0.05, 0.45, 0);
+    pulleyBottom.position.set(-0.22, -0.55, 0);
+    derailleurGroup.add(derBody, pulleyTop, pulleyBottom);
+    bikeGroup.add(derailleurGroup);
+
+    // Sợi xích chuyển động gồm các mắt xích (dựng theo cung tròn chuẩn xác)
+    const chainLinks = [];
+    const LINK_COUNT = 68;
+    const linkGeo = new THREE.BoxGeometry(0.2, 0.09, 0.12);
+    for (let i = 0; i < LINK_COUNT; i++) {
+      const link = new THREE.Mesh(linkGeo, matChain);
+      bikeGroup.add(link);
+      chainLinks.push(link);
+    }
+
+    let bikeIdx = 2;
+    let chainOffset = 0;
+
+    function updateChainPositions(offset) {
+      const spec = bikeSpecs[bikeIdx];
+      const zRear = 0.25 + bikeIdx * 0.095;
+      const zMid = (zRear + frontZ) * 0.5;
+      const rRear = spec.r - 0.03;
+      const rFront = frontR - 0.03;
+
+      // Căn chỉnh cùi đề theo đúng tầng líp và hạ thấp vừa đủ để không va chạm líp lớn
+      derailleurGroup.position.set(rearCenter.x, rearCenter.y - rRear - 0.72, zRear);
+
+      const pts = [];
+      // 1. Nhánh trên đi thẳng từ đỉnh đĩa trước sang đỉnh líp sau
+      pts.push(new THREE.Vector3(frontCenter.x, frontCenter.y + rFront, frontZ));
+      pts.push(new THREE.Vector3((frontCenter.x + rearCenter.x) * 0.5, (frontCenter.y + rFront + rearCenter.y + rRear) * 0.5, zMid));
+
+      // 2. Ôm sát nửa trái của tầng líp sau (từ 90° -> 270°)
+      for (let i = 0; i <= 8; i++) {
+        const a = Math.PI * 0.5 + (i / 8) * Math.PI;
+        pts.push(new THREE.Vector3(rearCenter.x + Math.cos(a) * rRear, rearCenter.y + Math.sin(a) * rRear, zRear));
+      }
+
+      // 3. Đi qua 2 bánh răng nhỏ (pulley) của cùi đề sau
+      pts.push(new THREE.Vector3(rearCenter.x + 0.05, derailleurGroup.position.y + 0.45, zRear));
+      pts.push(new THREE.Vector3(rearCenter.x - 0.22, derailleurGroup.position.y - 0.55 - 0.24, zRear));
+
+      // 4. Nhánh dưới nối thẳng về đáy đĩa trước
+      pts.push(new THREE.Vector3((frontCenter.x + rearCenter.x) * 0.5, (frontCenter.y - rFront + derailleurGroup.position.y - 0.78) * 0.5, zMid));
+
+      // 5. Ôm sát nửa phải của đĩa trước (từ -90° -> +90°)
+      for (let i = 0; i <= 10; i++) {
+        const a = -Math.PI * 0.5 + (i / 10) * Math.PI;
+        pts.push(new THREE.Vector3(frontCenter.x + Math.cos(a) * rFront, frontCenter.y + Math.sin(a) * rFront, frontZ));
+      }
+
+      const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.12);
+
+      for (let i = 0; i < LINK_COUNT; i++) {
+        const t = ((i / LINK_COUNT) + offset) % 1;
+        const u = t < 0 ? t + 1 : t;
+        const pos = curve.getPointAt(u);
+        const tangent = curve.getTangentAt(u);
+        chainLinks[i].position.copy(pos);
+        chainLinks[i].rotation.z = Math.atan2(tangent.y, tangent.x);
+      }
+    }
+    updateChainPositions(0);
+    scene.add(bikeGroup);
+
+    // ================== 4. HỘP SỐ BÁNH RĂNG HÀNH TINH (3D) ==================
+    const gearboxGroup = new THREE.Group();
+    gearboxGroup.visible = false;
+
+    const matSun = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x082f49, metalness: 0.85, roughness: 0.18 });
+    const matPlanet = new THREE.MeshStandardMaterial({ color: 0xf5b027, metalness: 0.85, roughness: 0.2 });
+    const matRing = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.25 });
+    const matCarrier = new THREE.MeshStandardMaterial({ color: 0x14d8c4, metalness: 0.7, roughness: 0.25, transparent: true, opacity: 0.9 });
+    const matPin = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.15 });
+
+    // Trục đầu vào & trục đầu ra (xuyên tâm, phát sáng xanh theo hình mẫu)
+    const shaftGeo = new THREE.CylinderGeometry(0.32, 0.32, 9.6, 28);
+    shaftGeo.rotateZ(Math.PI / 2);
+    const mainShaft = new THREE.Mesh(
+      shaftGeo,
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.2 })
+    );
+    gearboxGroup.add(mainShaft);
+
+    // Các vòng then hoa & ổ bi trên trục
+    [-3.1, -1.6, 1.6, 3.1].forEach(xPos => {
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.35, 24), matRing);
+      collar.rotation.z = Math.PI / 2;
+      collar.position.x = xPos;
+      gearboxGroup.add(collar);
+    });
+
+    // Mũi tên luồng công suất xanh ở 2 đầu trục
+    const coneGeo = new THREE.ConeGeometry(0.55, 1.0, 20);
+    coneGeo.rotateZ(-Math.PI / 2);
+    const powerArrowIn = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    powerArrowIn.position.set(-5.0, 0, 0);
+    const powerArrowOut = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x14d8c4 }));
+    powerArrowOut.position.set(5.1, 0, 0);
+    gearboxGroup.add(powerArrowIn, powerArrowOut);
+
+    // Cụm bánh răng hành tinh đặt theo trục X (xoay quanh trục X)
+    const planetaryCore = new THREE.Group();
+    planetaryCore.rotation.y = Math.PI / 2;
+    gearboxGroup.add(planetaryCore);
+
+    // 1. Bánh răng Mặt trời (Sun Gear) - Zs = 18
+    const sunGear = new THREE.Mesh(createGearGeometry(0.34, 1.05, 18, 0.88), matSun);
+    planetaryCore.add(sunGear);
+
+    // 2. Cần dẫn hành tinh (Carrier) + 3 bánh răng hành tinh (Planet Gears) - Zp = 12
+    const carrierGroup = new THREE.Group();
+    const planetMeshes = [];
+    const planetOrbitR = 1.72;
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const px = Math.cos(a) * planetOrbitR;
+      const py = Math.sin(a) * planetOrbitR;
+      const pMesh = new THREE.Mesh(createGearGeometry(0.24, 0.72, 12, 0.82), matPlanet);
+      pMesh.position.set(px, py, 0);
+      carrierGroup.add(pMesh);
+      planetMeshes.push(pMesh);
+
+      // Chốt trục thép cho từng bánh răng hành tinh
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.25, 16), matPin);
+      pin.rotation.x = Math.PI / 2;
+      pin.position.set(px, py, 0);
+      carrierGroup.add(pin);
+
+      // Thanh cần dẫn trước và sau
+      const armFront = new THREE.Mesh(new THREE.BoxGeometry(planetOrbitR, 0.24, 0.14), matCarrier);
+      armFront.position.set(px * 0.5, py * 0.5, 0.55);
+      armFront.rotation.z = a;
+      carrierGroup.add(armFront);
+
+      const armBack = new THREE.Mesh(new THREE.BoxGeometry(planetOrbitR, 0.24, 0.14), matCarrier);
+      armBack.position.set(px * 0.5, py * 0.5, -0.55);
+      armBack.rotation.z = a;
+      carrierGroup.add(armBack);
+    }
+    // Vòng khóa cần dẫn
+    const carrierRing = new THREE.Mesh(new THREE.TorusGeometry(planetOrbitR, 0.12, 12, 48), matCarrier);
+    carrierRing.position.z = 0.55;
+    carrierGroup.add(carrierRing);
+    planetaryCore.add(carrierGroup);
+
+    // 3. Vành răng ngoài (Ring Gear) - Zr = 42
+    const ringGear = new THREE.Mesh(createInternalRingGearGeometry(2.88, 2.48, 0.2, 42, 0.95), matRing);
+    planetaryCore.add(ringGear);
+
+    // Vành bích trước & sau của vỏ hộp số
+    const flangeGeo = new THREE.RingGeometry(2.9, 3.45, 42);
+    const flangeMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide });
+    const flangeFront = new THREE.Mesh(flangeGeo, flangeMat);
+    flangeFront.position.z = 0.55;
+    const flangeBack = new THREE.Mesh(flangeGeo, flangeMat);
+    flangeBack.position.z = -0.55;
+    planetaryCore.add(flangeFront, flangeBack);
+
+    // Vỏ hộp số cắt lớp (trong suốt để nhìn thấy cơ cấu bên trong)
+    const housingMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.5,
+      roughness: 0.4,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide
+    });
+    const housingCylinder = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.35, 4.8, 40, 1, true, 0, Math.PI * 1.45), housingMat);
+    housingCylinder.rotation.z = Math.PI / 2;
+    housingCylinder.rotation.x = Math.PI * 0.6;
+    gearboxGroup.add(housingCylinder);
+
+    scene.add(gearboxGroup);
+
+    // ================== 5. LOGIC ĐIỀU KHIỂN & VẬT LÍ ==================
+    let mode = 'bike';
+    let isRunning = true;
+    let powerW = 320;
+    let motoIdx = 0;
+    let totalWork = 0;
+
+    const motoModes = [
+      { label: 'Số 1 (Giảm tốc mạnh)', ratio: 3.33, desc: 'Giữ cố định vành răng ngoài, truyền từ mặt trời → cần dẫn hành tinh (Lực kéo lớn nhất).' },
+      { label: 'Số 2 (Giảm tốc vừa)', ratio: 1.85, desc: 'Vành răng quay chậm cùng chiều, cần dẫn tăng tốc vừa phải (Leo dốc/Tăng tốc).' },
+      { label: 'Số 3 (Truyền thẳng 1:1)', ratio: 1.0, desc: 'Khóa cứng cả bộ hành tinh quay cùng một khối tốc độ với trục động cơ.' },
+      { label: 'Số 4 (Tăng tốc Overdrive)', ratio: 0.72, desc: 'Giữ cố định bánh răng mặt trời, kéo cần dẫn → vành răng quay nhanh hơn động cơ.' }
+    ];
+
+    const btnModeBike = document.getElementById('btnModeBike');
+    const btnModeGearbox = document.getElementById('btnModeGearbox');
+    const controlsBike = document.getElementById('controlsBike');
+    const controlsGearbox = document.getElementById('controlsGearbox');
+    const sliderPower = document.getElementById('sliderPower');
+    const sliderBikeGear = document.getElementById('sliderBikeGear');
+    const sliderMotoGear = document.getElementById('sliderMotoGear');
+
+    btnModeBike.addEventListener('click', () => {
+      mode = 'bike';
+      bikeGroup.visible = true;
+      gearboxGroup.visible = false;
+      controlsBike.classList.remove('hidden');
+      controlsGearbox.classList.add('hidden');
+      btnModeBike.classList.add('active');
+      btnModeGearbox.classList.remove('active');
+      camera.position.set(0.5, 2.2, 12.2);
+      controls.target.set(0, 0, 0);
+    });
+
+    btnModeGearbox.addEventListener('click', () => {
+      mode = 'gearbox';
+      bikeGroup.visible = false;
+      gearboxGroup.visible = true;
+      controlsBike.classList.add('hidden');
+      controlsGearbox.classList.remove('hidden');
+      btnModeGearbox.classList.add('active');
+      btnModeBike.classList.remove('active');
+      camera.position.set(6.2, 3.4, 8.6);
+      controls.target.set(0, 0, 0);
+    });
+
+    sliderPower.addEventListener('input', (e) => {
+      powerW = Number(e.target.value);
+      document.getElementById('valPower').textContent = `${powerW} W`;
+    });
+
+    sliderBikeGear.addEventListener('input', (e) => {
+      bikeIdx = Number(e.target.value);
+      document.getElementById('valBikeGear').textContent = bikeSpecs[bikeIdx].label;
+      updateChainPositions(chainOffset);
+    });
+
+    sliderMotoGear.addEventListener('input', (e) => {
+      motoIdx = Number(e.target.value);
+      document.getElementById('valMotoGear').textContent = motoModes[motoIdx].label;
+      document.getElementById('gearboxDesc').textContent = motoModes[motoIdx].desc;
+    });
+
+    document.getElementById('btnStart').addEventListener('click', () => isRunning = true);
+    document.getElementById('btnPause').addEventListener('click', () => isRunning = false);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      totalWork = 0;
+      powerW = 320;
+      sliderPower.value = 320;
+      document.getElementById('valPower').textContent = '320 W';
+      bikeIdx = 2; sliderBikeGear.value = 2;
+      document.getElementById('valBikeGear').textContent = bikeSpecs[2].label;
+      motoIdx = 0; sliderMotoGear.value = 0;
+      document.getElementById('valMotoGear').textContent = motoModes[0].label;
+      document.getElementById('gearboxDesc').textContent = motoModes[0].desc;
+      updateChainPositions(chainOffset);
+      controls.reset();
+    });
+
+    // ================== 6. VÒNG LẶP MÔ PHỎNG ==================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      let ratio = 1;
+      let omegaOut = 0;
+      let velocity = 0;
+      let force = 0;
+
+      if (mode === 'bike') {
+        const zFront = 42;
+        const zRear = bikeSpecs[bikeIdx].teeth;
+        ratio = zRear / zFront; // Tỉ số truyền lực (Líp lớn -> ratio lớn -> F lớn, v nhỏ)
+        const omegaFront = (powerW / 320) * 2.2;
+        omegaOut = omegaFront / ratio;
+        velocity = omegaOut * 0.85; // quy đổi theo bán kính bánh xe
+        force = powerW / Math.max(velocity, 0.1);
+
+        if (isRunning) {
+          frontCrankGroup.rotation.z -= omegaFront * dt;
+          rearWheelGroup.rotation.z -= omegaOut * dt;
+          pulleyTop.rotation.z += omegaOut * 2.0 * dt;
+          pulleyBottom.rotation.z += omegaOut * 2.0 * dt;
+          chainOffset -= (omegaFront * 0.14) * dt;
+          updateChainPositions(chainOffset);
+          totalWork += powerW * dt;
+        }
+      } else {
+        const spec = motoModes[motoIdx];
+        ratio = spec.ratio;
+        const omegaIn = (powerW / 320) * 3.0;
+        omegaOut = omegaIn / ratio;
+        velocity = omegaOut * 1.1;
+        force = powerW / Math.max(velocity, 0.1);
+
+        if (isRunning) {
+          totalWork += powerW * dt;
+          if (motoIdx === 0) {
+            sunGear.rotation.z -= omegaIn * dt;
+            carrierGroup.rotation.z -= omegaOut * dt;
+            planetMeshes.forEach(p => p.rotation.z += omegaIn * 1.5 * dt);
+          } else if (motoIdx === 1) {
+            sunGear.rotation.z -= omegaIn * dt;
+            ringGear.rotation.z -= omegaIn * 0.28 * dt;
+            carrierGroup.rotation.z -= omegaOut * dt;
+            planetMeshes.forEach(p => p.rotation.z += omegaIn * 0.9 * dt);
+          } else if (motoIdx === 2) {
+            sunGear.rotation.z -= omegaIn * dt;
+            ringGear.rotation.z -= omegaIn * dt;
+            carrierGroup.rotation.z -= omegaIn * dt;
+          } else {
+            carrierGroup.rotation.z -= omegaIn * dt;
+            ringGear.rotation.z -= omegaOut * dt;
+            planetMeshes.forEach(p => p.rotation.z -= omegaIn * 1.4 * dt);
+          }
+        }
+      }
+
+      document.getElementById('outPower').textContent = `${powerW} W`;
+      document.getElementById('outRatio').textContent = ratio.toFixed(2);
+      document.getElementById('outForce').textContent = `${force.toFixed(1)} N`;
+      document.getElementById('outVelocity').textContent = `${velocity.toFixed(2)} m/s`;
+      document.getElementById('outOmega').textContent = `${omegaOut.toFixed(2)} rad/s`;
+      document.getElementById('outWork').textContent = `${totalWork.toFixed(0)} J`;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate(performance.now());
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+</body>
+</html>

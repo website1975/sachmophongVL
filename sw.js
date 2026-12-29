@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebook-html-20261226-184338';
+const CACHE_VERSION = 'ebook-html-20261230-064859';
 
 const CORE_ASSETS = [
   './',
@@ -116,7 +116,12 @@ const LESSON_PAGES = [
   './vatly10/chuong3/4_trongluong_cantrongluong.html',
   './vatly10/chuong3/5_lucmasattruot3d.html',
   './vatly10/chuong3/5_Lucmasattruot.html',
-  './vatly10/chuong3/6_lucnang1.html'
+  './vatly10/chuong3/6_lucnang1.html',
+  './vatly10/chuong3/7_khinhkhicau.html',
+  './vatly10/chuong4/1_chuyenhoanangluong.html',
+  './vatly10/chuong4/2_cong.html',
+  './vatly10/chuong4/2_cong_1.html',
+  './vatly10/chuong4/3_Dongnangthenang.html'
 ];
 
 // Ánh xạ CDN bên ngoài sang bản cục bộ để chạy 100% Offline
